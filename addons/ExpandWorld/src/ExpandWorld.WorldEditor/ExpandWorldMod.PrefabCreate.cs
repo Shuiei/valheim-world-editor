@@ -172,11 +172,14 @@ public static partial class ExpandWorldMod
         string data = "";
         bool snap = false, hadPosition = false;
         static bool IsNum(string s) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
-        for (int i = 1; i < p.Length; i++)
+        // A position or rotation takes three fields; everything else one.
+        int i = 1;
+        while (i < p.Length)
         {
             if (bool.TryParse(p[i], out _))
             {
                 // Whether the spawned object triggers rules: the editor never hands what it adds back.
+                i++;
                 continue;
             }
             if (IsNum(p[i]))
@@ -184,6 +187,7 @@ public static partial class ExpandWorldMod
                 if (p.Length <= i + 2 || !IsNum(p[i + 1]))
                 {
                     // A delay: the object comes later, the same.
+                    i++;
                     continue;
                 }
                 if (!hadPosition)
@@ -204,7 +208,7 @@ public static partial class ExpandWorldMod
                 {
                     return null;
                 }
-                i += 2;
+                i += 3;
                 continue;
             }
             if (p[i].Contains('<', StringComparison.Ordinal))
@@ -212,6 +216,7 @@ public static partial class ExpandWorldMod
                 return null;
             }
             data = p[i];
+            i++;
         }
         return new SpawnPlan(p[0], offset, turn, data, null, null, snap);
     }
