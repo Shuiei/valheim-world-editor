@@ -14,19 +14,13 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   add-on uses this to apply Expand World Prefabs' "create" rules. See `ICreationRules` in the
   [modding guide](docs/modding.md#hooks).
 
-## v1.126.2 — 2026-11-25
-
-### Fixed
-- **Blueprint groups and clear radii for add-ons.** A blueprint's parts can belong to a group, of which one is made,
-  and a location kind can clear a radius of its own: what the Expand World add-on needs to follow Expand World Data
-  1.82.
-
-## v1.126.1 — 2026-11-25
-
 ### Fixed
 - **Works with Valheim 1.0.30.** The game's update changed how it hands out an object's values, and the
   WorldEditorBridge plugin of 1.126.0 failed on it. Containers the editor saves now use the game's new item format,
   so an item's cheated mark is kept in game.
+- **Blueprint groups and clear radii for add-ons.** A blueprint's parts can belong to a group, of which one is made,
+  and a location kind can clear a radius of its own: what the Expand World add-on needs to follow Expand World Data
+  1.82.
 
 ### WorldEditorBridge
 - Built against Valheim 1.0.30 (dedicated server build 26870897): reads and writes the object values the game now
