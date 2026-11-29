@@ -13,6 +13,9 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   or regrow, which the game never creates itself. Moving or editing an object in place does not count as making it. The Expand World
   add-on uses this to apply Expand World Prefabs' "create" rules. See `ICreationRules` in the
   [modding guide](docs/modding.md#hooks).
+- **What happens to a world in the old format.** The [FAQ](docs/help/faq.md) says how to open a world still in the
+  old `.db` and `.fwl` pair: load it once in an up-to-date Valheim, which turns it into a world folder the editor
+  opens and keeps the old pair as a backup.
 
 ### Fixed
 - **Works with Valheim 1.0.30.** The game's update changed how it hands out an object's values, and the
