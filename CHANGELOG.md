@@ -26,6 +26,17 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 - Built against Valheim 1.0.30 (dedicated server build 26870897): reads and writes the object values the game now
   keeps in its new lists. It needs Valheim 1.0.30 or later.
 
+### Mods
+- **Railroads 0.5.2 and 0.5.3** (Railroads add-on 0.8.0): the S bends are drawn and offered in the Workshop under
+  Track. The new vehicle lamps (iron, green iron and blue iron torches, Dvergr lantern), a locomotive's upgrade tiers,
+  its allowed players and builder, and a station sign's id show in the inspector. A pasted station sign gets its own
+  id. Railroads 0.5.3 changes nothing the add-on reads.
+- **Expand World Data 1.82 and 1.83.0** (Expand World add-on 0.4.0): a location's `clearArea` given as a radius and
+  a blueprint's grouped chances are read as the mod reads them. Data 1.83.0 changes nothing the add-on reads.
+- **Expand World Prefabs** (Expand World add-on 0.4.0): the new **Prefab rules** tool lists its rules and marks the
+  objects of the open area each acts on, and its "create" rules are applied to the objects you place, paste or
+  regrow.
+
 ## v1.126.0 — 2026-11-17
 
 ### Added
