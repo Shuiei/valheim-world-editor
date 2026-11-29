@@ -5,7 +5,7 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
-## v1.127.0 — unreleased
+## v1.127.0 — 2026-11-29
 
 ### Added
 - **Add-ons can change objects as they are made.** An add-on can now do what its mod does when the game creates an
