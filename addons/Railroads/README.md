@@ -99,7 +99,11 @@ as the add-on pastes it (its wagons with new ids, the last one turned), the mod 
 too, where a copy still naming the original's turned wagon was turned back to face the train's way. The crossings were
 not built in a game: that needs a player.
 
-Railroads 0.5.2 is the version the add-on follows. 0.5.1 gives each station sign an id of its own, which the players'
+Railroads 0.5.3 is the version the add-on follows. 0.5.3 adds no data and changes no model: its new server settings
+(`FarTrack`, `BackUpShare`) and fixes act while the game runs. `FarTrack` sets the distant flag on track pieces and
+their poles each time a world starts; the editor keeps an object's flags as saved, and track it builds gets the flag at
+the next start (checked by comparing the versions' files and their data keys). Before, 0.5.2 was the version the add-on
+followed. 0.5.1 gives each station sign an id of its own, which the players'
 favourite stations name: a pasted sign is given its own. 0.5.2 adds the S bends (track the add-on draws and joins from
 their own models, as every piece of track), new torches for the lamps, the locomotive upgrades and the train owners
 (data the inspector names), and lets the first track snap onto the edge of a floor, which only a player building
@@ -181,7 +185,7 @@ dotnet test --project addons/Railroads/tests/Railroads.WorldEditor.Tests
 tools/addons.sh dist                    # dist/ValheimWorldEditor-addon-Railroads-<version>.zip
 ```
 
-Building the tests downloads Railroads 0.5.2, the version the add-on follows, from Thunderstore (never kept in the
+Building the tests downloads Railroads 0.5.3, the version the add-on follows, from Thunderstore (never kept in the
 repository): every model of it is read and drawn. The tests also replay objects the real mod made on a local server
 (`tests/Railroads.WorldEditor.Tests/fixtures/railroads-reference.txt`: track, a station sign, a train sent to it with
 a wagon and a flatbed carrying a floor, a hand cart), and track and an old station a player built, with their prices
