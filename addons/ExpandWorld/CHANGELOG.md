@@ -3,7 +3,7 @@
 Changes to the Expand World add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
-## v0.4.0 — unreleased
+## v0.4.0 — 2026-11-29
 
 ### Added
 - **Expand World Prefabs' rules shown.** The new **Prefab rules** tool (under **Mods** on the 3D editor's rail) lists

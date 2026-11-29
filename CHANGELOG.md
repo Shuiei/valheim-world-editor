@@ -5,7 +5,7 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
-## v1.127.0 — unreleased
+## v1.127.0 — 2026-11-29
 
 ### Added
 - **Add-ons can change objects as they are made.** An add-on can now do what its mod does when the game creates an
@@ -13,24 +13,32 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   or regrow, which the game never creates itself. Moving or editing an object in place does not count as making it. The Expand World
   add-on uses this to apply Expand World Prefabs' "create" rules. See `ICreationRules` in the
   [modding guide](docs/modding.md#hooks).
-
-## v1.126.2 — 2026-11-25
-
-### Fixed
-- **Blueprint groups and clear radii for add-ons.** A blueprint's parts can belong to a group, of which one is made,
-  and a location kind can clear a radius of its own: what the Expand World add-on needs to follow Expand World Data
-  1.82.
-
-## v1.126.1 — 2026-11-25
+- **What happens to a world in the old format.** The [FAQ](docs/help/faq.md) says how to open a world still in the
+  old `.db` and `.fwl` pair: load it once in an up-to-date Valheim, which turns it into a world folder the editor
+  opens and keeps the old pair as a backup.
 
 ### Fixed
 - **Works with Valheim 1.0.30.** The game's update changed how it hands out an object's values, and the
   WorldEditorBridge plugin of 1.126.0 failed on it. Containers the editor saves now use the game's new item format,
   so an item's cheated mark is kept in game.
+- **Blueprint groups and clear radii for add-ons.** A blueprint's parts can belong to a group, of which one is made,
+  and a location kind can clear a radius of its own: what the Expand World add-on needs to follow Expand World Data
+  1.82.
 
 ### WorldEditorBridge
 - Built against Valheim 1.0.30 (dedicated server build 26870897): reads and writes the object values the game now
   keeps in its new lists. It needs Valheim 1.0.30 or later.
+
+### Mods
+- **Railroads 0.5.2 and 0.5.3** (Railroads add-on 0.8.0): the S bends are drawn and offered in the Workshop under
+  Track. The new vehicle lamps (iron, green iron and blue iron torches, Dvergr lantern), a locomotive's upgrade tiers,
+  its allowed players and builder, and a station sign's id show in the inspector. A pasted station sign gets its own
+  id. Railroads 0.5.3 changes nothing the add-on reads.
+- **Expand World Data 1.82 and 1.83.0** (Expand World add-on 0.4.0): a location's `clearArea` given as a radius and
+  a blueprint's grouped chances are read as the mod reads them. Data 1.83.0 changes nothing the add-on reads.
+- **Expand World Prefabs** (Expand World add-on 0.4.0): the new **Prefab rules** tool lists its rules and marks the
+  objects of the open area each acts on, and its "create" rules are applied to the objects you place, paste or
+  regrow.
 
 ## v1.126.0 — 2026-11-17
 

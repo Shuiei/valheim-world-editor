@@ -3,7 +3,7 @@
 Changes to the Railroads add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
-## v0.8.0 — unreleased
+## v0.8.0 — 2026-11-29
 
 ### Added
 - **S bends.** Follows Railroads 0.5.2: the S bend left and right, which step the line 12 m to the side over 24 m, are
