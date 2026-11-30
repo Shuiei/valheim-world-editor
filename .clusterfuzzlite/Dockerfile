@@ -1,7 +1,7 @@
 # ClusterFuzzLite's build image for the .NET fuzz targets (editor/tests/Fuzz): its C++ builder, plus .NET,
 # SharpFuzz's instrumentation tool and libfuzzer-dotnet (libFuzzer's driver for .NET programs).
 # The image is pinned by digest; Dependabot moves the digest when v1 changes.
-FROM gcr.io/oss-fuzz-base/base-builder:v1@sha256:1f9cf74bc3d7029b528494542f9d9851b256dceed38d3f420989434dc5ae0760
+FROM gcr.io/oss-fuzz-base/base-builder:v1@sha256:036f688603a7b11d4128d130af99beb83f492b791ff874d8567982e6e6b01601
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates libicu-dev zip && rm -rf /var/lib/apt/lists/*
 RUN curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh \
  && bash /tmp/dotnet-install.sh --channel 10.0 --install-dir /opt/dotnet \
