@@ -404,7 +404,7 @@ after an update.
 | `verify-ingame <world> <file>` | The editor's ground against heightmaps recorded in the game by the TerrainCheck plugin. |
 | `selftest-save <world copy>` | Edits, saves and reads back a copy of a world (only under `/tmp`). |
 | `inspect <world>` / `summary <world>` | The chunk mapping and terrain objects / the overview map and the most edited zones. |
-| `create <folder> <name> <seed> [radius] [--flat]` | A new world from a seed, in the game's save format; its middle (`radius` zones around spawn) generated with the game's vegetation rules and its locations, as the New world page makes it. With `--flat` (a radius of 2 or more), the most even zone of dry Meadows without a location is left bare, and named. It refuses a folder that already holds a world. |
+| `create <folder> <name> <seed> [radius] [--flat]` | A new world from a seed, in the game's save format; its middle (`radius` zones around spawn) generated with the game's vegetation rules and its locations, as the New world page makes it. With `--flat` (a radius of 2 or more), the most even zone of dry Meadows without a location is left bare, and named. It refuses a folder that already holds a world. With `--drawn <master map.png>`, a world drawn on that map (Draw a world's, for the DrawnWorlds mod). |
 | `look <seed> [metres]` | The biomes and water around a seed's spawn, to choose one. |
 | `objects <world> [prefab]` | The most common kinds of saved objects; with a prefab (name or hash), each of its objects and its saved bytes in hex, to check them byte by byte. |
 | `altbiomes <dump> <seed> [valheim folder]` | The biome areas and the alt biomes the editor lays out for a seed, line by line against those the game made (the AltDump plugin's `AltDump.txt`). |

@@ -19,6 +19,7 @@ public class DrawnWorldFileTests
         map.Disc(1024, 1024, 300, K.Meadows);
         map.Disc(1200, 900, 60, K.Mountain);
         map.Start = (1030, 1020);
+        map.Marked[MasterMap.Marker.Haldor] = (900, 1100);
         return map;
     }
 
@@ -34,6 +35,42 @@ public class DrawnWorldFileTests
         Assert.Equal((1030, 1020), (column, row));
         // Large areas of one kind shrink a lot.
         Assert.True(kept.Length < 64 * 1024, $"{kept.Length} bytes");
+    }
+
+    [Fact]
+    public void MarkersAndHeightsComeBackAndAMapWithoutMarkersKeepsItsOlderFormat()
+    {
+        var map = Map();
+        ushort[] heights = new ushort[DrawnLand.Size * DrawnLand.Size];
+        heights[5] = 777;
+        (int, int, int)[] markers = [(0, 1000, 1000), (7, 900, 1100)];
+
+        byte[] marked = DrawnLand.Encode(map.Cells, 1030, 1020, heights, markers);
+        byte[] cells = DrawnLand.Decode(marked, out int column, out int row, out ushort[]? readHeights, out var readMarkers);
+        byte[] flat = DrawnLand.Decode(DrawnLand.Encode(map.Cells, -1, -1, null, markers), out _, out _, out ushort[]? none, out var flatMarkers);
+
+        Assert.Equal(3, BitConverter.ToInt32(marked, 0));
+        Assert.Equal(map.Cells, cells);
+        Assert.Equal((1030, 1020), (column, row));
+        Assert.Equal(777, readHeights![5]);
+        Assert.Equal(markers, readMarkers);
+        Assert.Null(none);
+        Assert.Equal(markers, flatMarkers);
+        Assert.Equal(map.Cells, flat);
+        // Without markers, the format a mod of before them reads.
+        Assert.Equal(1, BitConverter.ToInt32(DrawnLand.Encode(map.Cells, -1, -1, null, []), 0));
+        Assert.Equal(2, BitConverter.ToInt32(DrawnLand.Encode(map.Cells, -1, -1, heights), 0));
+    }
+
+    [Fact]
+    public void AMarkerOfNoPlaceTwiceOrOffTheMapIsRefused()
+    {
+        byte[] cells = new MasterMap().Cells;
+
+        Assert.Contains("no kind", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(DrawnLand.Encode(cells, -1, -1, null, [(DrawnLand.MarkerPrefabs.Length, 1, 1)]), out _, out _)).Message);
+        Assert.Contains("twice", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(DrawnLand.Encode(cells, -1, -1, null, [(2, 1, 1), (2, 5, 5)]), out _, out _)).Message);
+        Assert.Contains("off the map", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(DrawnLand.Encode(cells, -1, -1, null, [(2, DrawnLand.Size, 1)]), out _, out _)).Message);
+        Assert.Contains("cut short", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(DrawnLand.Encode(cells, -1, -1, null, [(2, 1, 1)])[..^4], out _, out _)).Message);
     }
 
     [Fact]
@@ -62,7 +99,7 @@ public class DrawnWorldFileTests
         Assert.Contains("cut short", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(header, out _, out _)).Message);
     }
 
-    /// <summary>A map as Encode keeps one, of any number of cells and any start.</summary>
+    /// <summary>A map as Encode keeps one without heights or markers (format 1), of any number of cells and any start.</summary>
     private static byte[] Kept(byte[] cells, int column, int row)
     {
         using var packed = new MemoryStream();
@@ -72,7 +109,7 @@ public class DrawnWorldFileTests
         }
         using var o = new MemoryStream();
         using var w = new BinaryWriter(o);
-        w.Write(DrawnLand.FormatVersion);
+        w.Write(1);
         w.Write(DrawnLand.Size);
         w.Write(column);
         w.Write(row);
@@ -101,6 +138,8 @@ public class DrawnWorldFileTests
             var rules = header.Generator.Rules(header.Settings, null);
             Assert.NotNull(rules.Land);
             Assert.Equal(map.StartPoint, rules.Start);
+            Assert.Equal(map.Marked, read.Marked);
+            Assert.Equal(MasterMap.CenterOf(900, 1100), rules.Markers["Vendor_BlackForest"]);
         }
         finally
         {

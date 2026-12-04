@@ -20,6 +20,9 @@ public static class MasterMapChecks
     /// <summary>The share of a dungeon kind's number the game lays out under which it is said to be few.</summary>
     private const float FewDungeons = 0.25f;
 
+    /// <summary>How far (metres) a marked place may be laid out from its marker before the check says so.</summary>
+    public const float FarFromMarker = 300f;
+
     /// <summary>The Fuling villages (the black metal's): the game's location kind.</summary>
     public const string FulingVillage = "GoblinCamp2";
 
@@ -44,6 +47,19 @@ public static class MasterMapChecks
             if (counts[(int)e.Kind] == 0)
             {
                 said.Add(Said.Of("masterMap.check.missing", Lang.T(e.Key), Lang.T(HoldsKey(e.Kind))));
+            }
+        }
+        foreach (var (marker, (mc, mr)) in map.Marked)
+        {
+            var m = MasterMap.Markers[(int)marker];
+            K under = map.At(mc, mr);
+            if (MasterMap.IsWater(under))
+            {
+                said.Add(Said.Of("masterMap.check.markerWater", Lang.T(m.Key), Lang.T(MasterMap.Legend[(int)m.Biome].Key)));
+            }
+            else if (under != m.Biome)
+            {
+                said.Add(Said.Of("masterMap.check.markerBiome", Lang.T(m.Key), Lang.T(MasterMap.Legend[(int)under].Key), Lang.T(MasterMap.Legend[(int)m.Biome].Key)));
             }
         }
         if (counts[(int)K.BlackForest] > 0)
@@ -143,6 +159,37 @@ public static class MasterMapChecks
         if (Of(FulingVillage) == 0 && rules.Locations.Any(r => r.Prefab == FulingVillage))
         {
             said.Add(Said.Of("masterMap.check.noBlackMetal"));
+        }
+        return said;
+    }
+
+    /// <summary>
+    /// Where the world made of the drawing puts the places marked: a place the game laid out none of, or far from its
+    /// marker (the ground there is not of its biome, its height or its slope, and the search found some further out). None when each is at its marker.
+    /// </summary>
+    /// <param name="map">The drawing.</param>
+    /// <param name="placed">The places laid out, by the game's location kind (prefab), where.</param>
+    /// <param name="stretch">How much bigger the world is than the drawing (Expand World Size's stretch; 1 without).</param>
+    /// <param name="radius">The world's radius, metres (a marker past it is pulled in, as the layout does).</param>
+    public static List<Said> OfMarkers(MasterMap map, IReadOnlyCollection<(string Prefab, float X, float Z)> placed, float stretch, float radius)
+    {
+        var said = new List<Said>();
+        foreach (var (marker, (column, row)) in map.Marked)
+        {
+            var m = MasterMap.Markers[(int)marker];
+            var (cx, cz) = MasterMap.CenterOf(column, row);
+            var (x, z) = SeedLocations.Placer.Inside((cx * stretch, cz * stretch), radius);
+            var at = placed.Where(p => p.Prefab == m.Prefab).ToList();
+            if (at.Count == 0)
+            {
+                said.Add(Said.Of("masterMap.check.markerNone", Lang.T(m.Key)));
+                continue;
+            }
+            float nearest = at.Min(p => MathF.Sqrt((p.X - x) * (p.X - x) + (p.Z - z) * (p.Z - z)));
+            if (nearest > FarFromMarker)
+            {
+                said.Add(Said.Of("masterMap.check.markerFar", Lang.T(m.Key), (int)MathF.Round(nearest)));
+            }
         }
         return said;
     }

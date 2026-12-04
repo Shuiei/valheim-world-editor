@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using ValheimWorldEditor.Sdk;
 
@@ -36,6 +37,13 @@ public sealed record GeneratorRules(string Id, string Name, string Version, stri
     /// </summary>
     [JsonIgnore]
     internal (float X, float Z) Start { get; init; }
+
+    /// <summary>
+    /// The places the player marked (with <see cref="Land"/>), by the game's location kind: each is laid out once,
+    /// looked for from its marker out as the start temple is from the start; none by default.
+    /// </summary>
+    [JsonIgnore]
+    internal IReadOnlyDictionary<string, (float X, float Z)> Markers { get; init; } = new Dictionary<string, (float X, float Z)>();
 
     /// <summary>Whether laying a world out takes seconds (the New world page looks at fewer seeds at once).</summary>
     [JsonIgnore]

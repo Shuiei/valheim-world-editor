@@ -22,7 +22,8 @@ rivers and lakes it adds, and where it puts the start temple, the bosses' altars
 2. In the **Legend**, choose a kind (**Meadows** to start), then drag on the map to paint land. Set the brush's
    **Size** first: big for continents, small for rivers.
 3. Paint the other biomes over it, then rivers, lakes and the sea along the coasts.
-4. Optional: choose **Start point** and click where players should arrive.
+4. Optional: choose **Start point** and click where players should arrive, and a [marker](#markers) for a boss's
+   altar or a trader you want somewhere.
 5. Press **World** to see the world your drawing makes, with where the game will put its places. Press **Drawing** to
    paint again.
 6. Press **Save…** to keep the drawing as a PNG picture.
@@ -37,6 +38,8 @@ rivers and lakes it adds, and where it puts the start temple, the bosses' altars
 | **Fill** | Paints the whole area you click (all of it of one kind, touching) with the kind chosen. |
 | **Start point** | Puts the start where you click. Without one, the start is at the middle of the world. |
 | **Size** | The brush's radius, from 10 m to 3 km. |
+| **Markers** | Choose a boss's altar or a trader, then click where it goes. See [Markers](#markers). |
+| **Remove marker** | Takes the chosen marker off the map: the game places that altar or trader itself again. |
 | **Legend** | The only colours a master map has: one per biome, and four for water. The number beside each is its share of the land (of the whole map for water). |
 | **New** | Starts again on an empty sea. |
 | **Open…** | Opens a master map saved as a PNG picture. |
@@ -70,6 +73,43 @@ rivers and lakes it adds, and where it puts the start temple, the bosses' altars
 
 The colours are the game's map colours, so a drawing looks like the in-game map.
 
+## Markers
+
+A marker puts one boss's altar or one trader where you choose. The game then lays out that one there, and only that one:
+it usually makes a few of each, and with a marker it makes just the one you placed. Everything else (the other altars,
+the other traders, the dungeons) the game still places itself.
+
+| Marker | Colour | Its biome |
+|---|---|---|
+| Eikthyr | `#FFFF00` | Meadows |
+| The Elder | `#00FF00` | Black Forest |
+| Bonemass | `#80FF00` | Swamp |
+| Moder | `#00FFFF` | Mountain |
+| Yagluth | `#FF8000` | Plains |
+| The Queen | `#8000FF` | Mistlands |
+| Fader | `#FF0000` | Ashlands |
+| Haldor | `#0000FF` | Black Forest |
+| Hildir | `#FF0080` | Meadows |
+| The Bog Witch | `#00FF80` | Swamp |
+
+Choose one under **Markers** and click on the map; click again elsewhere to move it. In a picture painted in another
+program, a marker is a dot of its colour.
+
+The game looks for a spot from the marker out, as it looks for the start temple from the start point, however far the
+marker is from the middle of the world. It still asks for its own ground: the marker's biome, a height the place
+accepts (Moder high in the Mountain, the Queen low in the Mistlands, near the coast), flat enough ground, and away from
+the biome's edge. Where the ground under the marker is not right, it looks further out, and the
+[Checks](#checks) say how far it went.
+
+![Draw a world with markers for six bosses' altars and Haldor, Haldor chosen under Markers](images/draw-world-markers.jpg)
+
+*Markers on an island: each a square of its colour on the map, Haldor chosen to place or move.*
+
+![The same drawing's World view: each marked place on its marker, Bonemass's altar on the only Swamp, far away](images/draw-world-markers-world.jpg)
+
+*Its World view: each altar and Haldor where their markers are. Bonemass's marker is off its biome, so the game put its
+altar on the only Swamp, at the island's edge, and the Checks say how far.*
+
 ## Draw in another program
 
 A master map is a square PNG picture with the legend's colours. You can paint one in any paint program and open it
@@ -78,7 +118,8 @@ here:
 - Any square size works: it is scaled to 2048 × 2048 pixels for the whole world, 20 km across.
 - Colours close to the legend's count as them, so soft or blurred edges are fine. Colours far from all of them are
   counted when you open the picture, and each is taken as the nearest colour of the legend.
-- Several separate start points: only the first (the highest on the picture) is kept, and you are told.
+- Several separate start points: only the first (the highest on the picture) is kept, and you are told. The same for
+  a marker drawn in several places.
 
 ## Start from a heightmap
 
@@ -113,12 +154,14 @@ as you paint:
 
 - the start point on water, or not in the Meadows (the game puts the start temple in the Meadows only);
 - a biome not drawn, with what the game keeps there (its boss, its trader, its metal, its dungeons);
-- no Black Forest along water: tin grows only on Black Forest shores.
+- no Black Forest along water: tin grows only on Black Forest shores;
+- a [marker](#markers) on water, or on another biome than its place's.
 
 Those about the world come once **World** has laid it out (a few seconds more):
 
 - a kind of dungeon the game lays out none of, or few of (under a quarter of what it lays out in a world);
-- no Sunken Crypts (no iron), no Fuling villages (no black metal).
+- no Sunken Crypts (no iron), no Fuling villages (no black metal);
+- a marked place the game put more than 300 m from its marker, or nowhere.
 
 A check is a warning, not a stop: you can still make the world.
 

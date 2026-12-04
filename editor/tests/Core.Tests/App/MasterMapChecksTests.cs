@@ -74,4 +74,38 @@ public class MasterMapChecksTests
         Assert.Contains("no iron", said);
         Assert.DoesNotContain("black metal", said);
     }
+
+    [Fact]
+    public void AMarkerOnWaterOrOnAnotherBiomeIsSaid()
+    {
+        var map = new MasterMap();
+        map.Disc(1024, 1024, 100, K.Meadows);
+        map.Marked[MasterMap.Marker.Eikthyr] = (1024, 1024);
+        map.Marked[MasterMap.Marker.Moder] = (1030, 1030);
+        map.Marked[MasterMap.Marker.Haldor] = (100, 100);
+
+        string said = Keys(MasterMapChecks.OfMap(map));
+
+        Assert.DoesNotContain("Eikthyr's marker", said);
+        Assert.Contains("Moder's marker is on Meadows ground: the game lays it out on Mountain ground only.", said);
+        Assert.Contains("Haldor's marker is on water: put it on Black Forest ground.", said);
+    }
+
+    [Fact]
+    public void AMarkedPlaceNoneOfOrFarFromItsMarkerIsSaid()
+    {
+        var map = new MasterMap();
+        map.Marked[MasterMap.Marker.Eikthyr] = MasterMap.CellOf(1000f, 0f);
+        map.Marked[MasterMap.Marker.Elder] = MasterMap.CellOf(-1000f, 0f);
+        map.Marked[MasterMap.Marker.Bonemass] = MasterMap.CellOf(0f, 2000f);
+
+        // Eikthyr's at its marker; the Elder's 800 m from its marker's cell centre; no Bonemass. The world twice as big
+        // (stretched 2).
+        var (ex, ez) = MasterMap.CenterOf(map.Marked[MasterMap.Marker.Elder].Column, map.Marked[MasterMap.Marker.Elder].Row);
+        string said = Keys(MasterMapChecks.OfMarkers(map, [("Eikthyrnir", 2000f, 50f), ("GDKing", ex * 2f, ez * 2f + 800f)], 2f, 20000f));
+
+        Assert.DoesNotContain("Eikthyr", said);
+        Assert.Contains("The Elder is 800 m from its marker", said);
+        Assert.Contains("Bonemass has nowhere to go", said);
+    }
 }

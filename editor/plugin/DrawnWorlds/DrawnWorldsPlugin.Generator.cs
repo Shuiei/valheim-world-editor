@@ -187,6 +187,50 @@ public sealed partial class DrawnWorldsPlugin
             return false;
         }
 
+        /// <summary>
+        /// A kind the player marked is laid out once, looked for from its marker out wherever the marker is from the
+        /// middle: while the game lays it out, it is one laid out from the middle out (as the start temple), of one, with
+        /// no ring round the middle to keep to (the search starts at its inner edge), and the search starts at the
+        /// marker's zone (<see cref="StartZoneSearch"/>). As SeedLocations.Placer lays it out in the editor. Runs after the skip above,
+        /// which reads the kind's own way.
+        /// </summary>
+        private static void Postfix(ZoneSystem.ZoneLocation location, ref System.Collections.IEnumerator __result)
+        {
+            if (Land != null && MarkerZones.TryGetValue(location.m_prefabName, out var zone))
+            {
+                __result = Marked(location, zone, __result);
+            }
+        }
+
+        /// <summary>The game's laying out of a marked kind, with the kind made one looked for from its marker meanwhile.</summary>
+        private static System.Collections.IEnumerator Marked(ZoneSystem.ZoneLocation location, Vector2s zone, System.Collections.IEnumerator inner)
+        {
+            bool centerFirst = location.m_centerFirst;
+            int quantity = location.m_quantity;
+            float minDistance = location.m_minDistance, maxDistance = location.m_maxDistance;
+            location.m_centerFirst = true;
+            location.m_quantity = 1;
+            location.m_minDistance = 0f;
+            location.m_maxDistance = 0f;
+            MarkerSearch = zone;
+            Log.LogInfo($"{location.m_prefabName}: one laid out, looked for from its marker (zone {zone.x}, {zone.y}).");
+            try
+            {
+                while (inner.MoveNext())
+                {
+                    yield return inner.Current;
+                }
+            }
+            finally
+            {
+                location.m_centerFirst = centerFirst;
+                location.m_quantity = quantity;
+                location.m_minDistance = minDistance;
+                location.m_maxDistance = maxDistance;
+                MarkerSearch = null;
+            }
+        }
+
         /// <summary>Whether one of these biomes has no point at all on the world's biome map.</summary>
         private static bool Lacks(Heightmap.Biome biomes)
         {
@@ -202,16 +246,20 @@ public sealed partial class DrawnWorldsPlugin
         }
     }
 
+    /// <summary>The zone the marked kind being laid out is looked for from (<see cref="MissingBiome"/>), or null.</summary>
+    private static Vector2s? MarkerSearch;
+
     /// <summary>
-    /// The start temple, the one kind the game lays out from the middle out, looked for from the start drawn: the same
-    /// draws, around the start's zone (ZoneSystem.GetRandomZone serves only such kinds).
+    /// The start temple, the one kind the game lays out from the middle out, looked for from the start drawn, and a kind
+    /// the player marked from its marker: the same draws, around that zone (ZoneSystem.GetRandomZone serves only kinds
+    /// laid out from the middle out).
     /// </summary>
     [HarmonyPatch(typeof(ZoneSystem), "GetRandomZone")]
     private static class StartZoneSearch
     {
         private static bool Prefix(float range, ref Vector2s __result)
         {
-            if (Land == null || StartZone is not { } start)
+            if (Land == null || (MarkerSearch ?? StartZone) is not { } start)
             {
                 return true;
             }

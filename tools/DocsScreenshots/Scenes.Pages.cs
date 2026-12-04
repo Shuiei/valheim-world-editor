@@ -495,6 +495,27 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// draw-world-markers.jpg (Draw a world with a drawing that marks six bosses' altars and Haldor, Bonemass's on the
+    /// Meadows: the markers on the map, the Markers card with Haldor chosen) and draw-world-markers-world.jpg (its World
+    /// view: each marked place at its marker, and the Checks saying Bonemass's is off its biome).
+    /// </summary>
+    private void DrawWorldMarkers(Editor e)
+    {
+        WaitForLook(e);
+        e.Send("drawing " + System.IO.Path.Combine(Editor.Repo, "tools", "DocsScreenshots", "Drawings", "markers.png"));
+        e.Send("click Haldor");
+        // The left column down to the Markers card (the wheel over the legend's heading).
+        e.Scroll(210, 600, 8);
+        e.Send("wait 1500");
+        e.Shot(Out("draw-world-markers.jpg"));
+        e.Send("click World");
+        e.Send("wait 90000");
+        e.Scroll(210, 600, 15);
+        e.Send("wait 1000");
+        e.Shot(Out("draw-world-markers-world.jpg"));
+    }
+
+    /// <summary>
     /// new-world-riverheim.jpg: the New world page with the Riverheim add-on in use and Riverheim installed: the
     /// generator set to Riverheim, its note, and a Riverheim seed's world with the start, the bosses' altars and the
     /// traders. The generator's name carries the mod's version, read from its DLL as the add-on reads it.

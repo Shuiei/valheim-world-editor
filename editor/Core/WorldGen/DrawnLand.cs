@@ -372,25 +372,45 @@ public sealed class DrawnLand
 
     // ---- The map as a world file keeps it.
 
-    /// <summary>The newest version of how a map is kept in a world file (<see cref="Encode"/>); 1 has no heights.</summary>
-    public const int FormatVersion = 2;
+    /// <summary>
+    /// The newest version of how a map is kept in a world file (<see cref="Encode"/>): 1 has no heights, 2 has heights,
+    /// 3 has its heights or not and the places marked (written only when some are, so that a map without any stays
+    /// readable by a mod of before them).
+    /// </summary>
+    public const int FormatVersion = 3;
 
     /// <summary>
-    /// A map as a world file keeps it: the format's version (1 without heights, 2 with), the side, the start cell
-    /// (column, row; -1, -1 for none), the cells deflated (a drawing of large areas of one kind shrinks to a few dozen KB),
-    /// then in version 2 the heights deflated (two bytes a cell, low first).
+    /// The places a map may mark, each to lay out once at its marker: the game's location kinds (prefabs), numbered in a
+    /// world file by their place here. Bosses' altars, then traders.
     /// </summary>
-    public static byte[] Encode(byte[] cells, int startColumn, int startRow, ushort[]? heights = null)
+    public static readonly string[] MarkerPrefabs =
+    [
+        "Eikthyrnir", "GDKing", "Bonemass", "Dragonqueen", "GoblinKing", "Mistlands_DvergrBossEntrance1", "FaderLocation",
+        "Vendor_BlackForest", "Hildir_camp", "BogWitch_Camp",
+    ];
+
+    /// <summary>
+    /// A map as a world file keeps it: the format's version, the side, the start cell (column, row; -1, -1 for none),
+    /// the cells deflated (a drawing of large areas of one kind shrinks to a few dozen KB), then the heights deflated
+    /// (two bytes a cell, low first): always in version 2, after a 1 (or a 0 for none) in version 3. Version 3 ends with
+    /// the markers: their count, then each one's place in <see cref="MarkerPrefabs"/>, column and row.
+    /// </summary>
+    public static byte[] Encode(byte[] cells, int startColumn, int startRow, ushort[]? heights = null, (int Kind, int Column, int Row)[]? markers = null)
     {
+        bool marked = markers != null && markers.Length > 0;
         using var o = new MemoryStream();
         using var w = new BinaryWriter(o);
-        w.Write(heights == null ? 1 : 2);
+        w.Write(marked ? 3 : heights == null ? 1 : 2);
         w.Write(Size);
         w.Write(startColumn);
         w.Write(startRow);
         byte[] packed = Deflate(cells);
         w.Write(packed.Length);
         w.Write(packed);
+        if (marked)
+        {
+            w.Write(heights == null ? 0 : 1);
+        }
         if (heights != null)
         {
             byte[] bytes = new byte[heights.Length * 2];
@@ -403,13 +423,26 @@ public sealed class DrawnLand
             w.Write(packed.Length);
             w.Write(packed);
         }
+        if (marked)
+        {
+            w.Write(markers!.Length);
+            foreach (var (kind, column, row) in markers)
+            {
+                w.Write(kind);
+                w.Write(column);
+                w.Write(row);
+            }
+        }
         w.Flush();
         return o.ToArray();
     }
 
-    /// <summary>A map kept by <see cref="Encode"/>: its cells, its start cell (-1, -1 for none) and its heights (or null).</summary>
-    /// <exception cref="InvalidDataException">A newer format, another size, a start off the map, data cut short or too long, or a cell that is no kind.</exception>
-    public static byte[] Decode(byte[] kept, out int startColumn, out int startRow, out ushort[]? heights)
+    /// <summary>
+    /// A map kept by <see cref="Encode"/>: its cells, its start cell (-1, -1 for none), its heights (or null) and its
+    /// markers (none before version 3).
+    /// </summary>
+    /// <exception cref="InvalidDataException">A newer format, another size, a start or a marker off the map, a marker of no place or twice, data cut short or too long, or a cell that is no kind.</exception>
+    public static byte[] Decode(byte[] kept, out int startColumn, out int startRow, out ushort[]? heights, out (int Kind, int Column, int Row)[] markers)
     {
         if (kept.Length < 4)
         {
@@ -432,7 +465,7 @@ public sealed class DrawnLand
         }
         startColumn = r.ReadInt32();
         startRow = r.ReadInt32();
-        if (!(startColumn == -1 && startRow == -1) && (startColumn < 0 || startColumn >= Size || startRow < 0 || startRow >= Size))
+        if (!(startColumn == -1 && startRow == -1) && !OnMap(startColumn, startRow))
         {
             throw new InvalidDataException("the drawn world's map has its start at " + startColumn + ", " + startRow + ", off the map");
         }
@@ -442,7 +475,12 @@ public sealed class DrawnLand
             throw new InvalidDataException("the drawn world's map has a cell of no kind");
         }
         heights = null;
-        if (version >= 2)
+        if (version == 2 || (version == 3 && Int(r) switch
+        {
+            0 => false,
+            1 => true,
+            _ => throw new InvalidDataException("the drawn world's map is damaged"),
+        }))
         {
             byte[] bytes = Inflate(Packed(r), Size * Size * 2);
             heights = new ushort[Size * Size];
@@ -451,11 +489,52 @@ public sealed class DrawnLand
                 heights[i] = (ushort)(bytes[2 * i] | (bytes[2 * i + 1] << 8));
             }
         }
+        markers = version == 3 ? Markers(r) : [];
         return cells;
     }
 
+    /// <summary>The same, for a caller that needs no markers.</summary>
+    public static byte[] Decode(byte[] kept, out int startColumn, out int startRow, out ushort[]? heights) => Decode(kept, out startColumn, out startRow, out heights, out _);
+
     /// <summary>The same, for a caller that needs no heights.</summary>
-    public static byte[] Decode(byte[] kept, out int startColumn, out int startRow) => Decode(kept, out startColumn, out startRow, out _);
+    public static byte[] Decode(byte[] kept, out int startColumn, out int startRow) => Decode(kept, out startColumn, out startRow, out _, out _);
+
+    /// <summary>Whether a cell is on the map.</summary>
+    private static bool OnMap(int column, int row) => column >= 0 && column < Size && row >= 0 && row < Size;
+
+    /// <summary>The next four bytes as a number.</summary>
+    /// <exception cref="InvalidDataException">Fewer are left.</exception>
+    private static int Int(BinaryReader r) => r.BaseStream.Length - r.BaseStream.Position >= 4
+        ? r.ReadInt32()
+        : throw new InvalidDataException("the drawn world's map is cut short");
+
+    /// <summary>The markers that come next: their count, then each one's place, column and row.</summary>
+    /// <exception cref="InvalidDataException">Cut short, a place that is none, a place twice, or a marker off the map.</exception>
+    private static (int Kind, int Column, int Row)[] Markers(BinaryReader r)
+    {
+        int count = Int(r);
+        if (count < 0 || count > MarkerPrefabs.Length)
+        {
+            throw new InvalidDataException("the drawn world's map is damaged");
+        }
+        var markers = new (int Kind, int Column, int Row)[count];
+        bool[] seen = new bool[MarkerPrefabs.Length];
+        for (int i = 0; i < count; i++)
+        {
+            int kind = Int(r), column = Int(r), row = Int(r);
+            if (kind < 0 || kind >= MarkerPrefabs.Length || seen[kind])
+            {
+                throw new InvalidDataException("the drawn world's map marks a place of no kind, or one place twice");
+            }
+            if (!OnMap(column, row))
+            {
+                throw new InvalidDataException("the drawn world's map has a marker at " + column + ", " + row + ", off the map");
+            }
+            seen[kind] = true;
+            markers[i] = (kind, column, row);
+        }
+        return markers;
+    }
 
     /// <summary>Bytes deflated.</summary>
     private static byte[] Deflate(byte[] bytes)

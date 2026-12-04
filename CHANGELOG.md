@@ -5,6 +5,16 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.132.0 — unreleased
+
+### Added
+- **Place a boss's altar or a trader yourself on a drawn world.** Draw a world has **Markers**: choose Eikthyr, the
+  Elder, Bonemass, Moder, Yagluth, the Queen, Fader, Haldor, Hildir or the Bog Witch, and click where it goes (or paint a
+  dot of its colour in a picture). The game lays that one out there, and only that one, then places everything else
+  itself. The World view shows it, and the Checks say when a marker is on water, on the wrong biome, or on ground the
+  place does not take. Update the DrawnWorlds mod on the server and on every player's game: an older one refuses a
+  drawn world with markers. See [Draw a world](docs/draw-world.md#markers).
+
 ## v1.131.1 — unreleased
 
 ### Fixed

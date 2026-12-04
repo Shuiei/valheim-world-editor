@@ -10,6 +10,9 @@ namespace ValheimGen;
 /// </summary>
 public sealed class LocationRule
 {
+    /// <summary>A copy, to change for one layout without touching the rules it came from.</summary>
+    internal LocationRule Copy() => (LocationRule)MemberwiseClone();
+
     /// <summary>
     /// The location's prefab name (the kind; also what seeds its random draws).
     /// </summary>
