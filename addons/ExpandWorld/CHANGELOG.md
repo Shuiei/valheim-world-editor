@@ -3,6 +3,14 @@
 Changes to the Expand World add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
+## v0.4.1 — unreleased
+
+### Fixed
+- **Follows Expand World Data 1.84.** Its data switches ("Location data", "World data", ...) are now On, Automatic or
+  Off instead of true or false. A switch set to On was read as off, so a world's locations, biomes and other data
+  files were left out once the mod had rewritten its settings. A kind's files are read when its switch is On, or
+  `true` in a settings file not yet rewritten, as the mod reads them.
+
 ## v0.4.0 — 2026-11-29
 
 ### Added
