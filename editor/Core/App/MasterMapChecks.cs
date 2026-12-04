@@ -108,9 +108,9 @@ public static class MasterMapChecks
     }
 
     /// <summary>
-    /// What the world made of the drawing tells: the places the game cannot lay out (the start, a boss's altar, a
-    /// trader), the dungeons it lays out none or few of, no Sunken Crypts (no iron), no Fuling villages (no black
-    /// metal). None when all is well.
+    /// What the world made of the drawing tells: the dungeons the game lays out none or few of, no Sunken Crypts (no
+    /// iron), no Fuling villages (no black metal). None when all is well. The places with nowhere to go (the start, a
+    /// boss's altar, a trader) are the World card's to name.
     /// </summary>
     /// <param name="placed">Every place laid out, by the game's location kind (prefab): the preview's landmarks and dungeons.</param>
     /// <param name="rules">The game's location rules (how many of each kind it lays out in a world).</param>
