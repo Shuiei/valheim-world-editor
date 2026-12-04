@@ -60,6 +60,19 @@ public class ExpandWorldModDataTests : AppSettingsTestBase
         Assert.False(ExpandWorldMod.ReadData(ExpandWorldMod.Found.None).Any);
     }
 
+    [Theory]
+    [InlineData("On", true)]
+    [InlineData("on", true)]
+    [InlineData("true", true)]
+    [InlineData("Automatic", false)]
+    [InlineData("Off", false)]
+    [InlineData("false", false)]
+    public void Data184SwitchesAreReadAsTheModReadsThem(string value, bool read)
+    {
+        var data = ExpandWorldMod.ReadData(ExpandWorldMod.Look(Bep($"[3. Data]\nWorld data = {value}\n", true, ("expand_world.yaml", "- biome: meadows\n")), "test"));
+        Assert.Equal(read, data.World != null);
+    }
+
     [Fact]
     public void AKindsFilesAreReadInReverseAlphabeticalOrderAndABadOneIsPassedOver()
     {

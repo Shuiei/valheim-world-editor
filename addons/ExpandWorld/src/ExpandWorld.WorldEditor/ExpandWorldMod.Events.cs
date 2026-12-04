@@ -60,7 +60,7 @@ public static partial class ExpandWorldMod
         {
             return new EventFile([], "Expand World Data is not installed in the BepInEx folders the editor knows.");
         }
-        if (!Bool(CfgOf(found.DataCfg).GetValueOrDefault(EventsSwitch), false))
+        if (!DataSwitchOn(CfgOf(found.DataCfg).GetValueOrDefault(EventsSwitch)))
         {
             return new EventFile([], $"Turn on \"{EventsSwitch}\" in Expand World Data's settings: the game then reads the events file.");
         }

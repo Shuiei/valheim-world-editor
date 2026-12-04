@@ -28,20 +28,45 @@ public static partial class ModCatalogue
         }
         else
         {
-            Over(root, kind == "prefabs" ? d.Prefabs : d.Pieces);
+            Over(root, kind == "prefabs" ? d.Prefabs : d.Pieces, kind == "prefabs");
         }
         return root.ToJsonString();
     }
 
     /// <summary>Adds the entries an object does not have yet (copies: a node has one parent).</summary>
-    private static void Over(JsonObject o, Dictionary<string, JsonNode> entries)
+    /// <param name="o">The game's own entries.</param>
+    /// <param name="entries">The mods' entries.</param>
+    /// <param name="prefabs">The entries are prefabs: an item's unknown largest stack is filled in (<see cref="UnknownStack"/>).</param>
+    private static void Over(JsonObject o, Dictionary<string, JsonNode> entries, bool prefabs = false)
     {
         foreach (var (name, entry) in entries)
         {
             if (!o.ContainsKey(name))
             {
-                o[name] = entry.DeepClone();
+                var copy = entry.DeepClone();
+                if (prefabs)
+                {
+                    UnknownStack(copy);
+                }
+                o[name] = copy;
             }
+        }
+    }
+
+    /// <summary>
+    /// The largest stack of a mod item whose report did not say it (a WorldEditorBridge before 1.127.1, and the
+    /// catalogue kept from one): the editor's own data leaves it out for items that do not stack, but here it is not
+    /// known, and taking it as 1 cut every stack of a mod's item to 1 (issue #664). Such an item takes any stack
+    /// until a newer bridge reports it.
+    /// </summary>
+    internal const int UnknownMaxStack = 65535;
+
+    /// <summary>Gives a mod item entry without a largest stack ("ms") <see cref="UnknownMaxStack"/>.</summary>
+    private static void UnknownStack(JsonNode entry)
+    {
+        if (entry is JsonObject e && e["i"]?.GetValue<int>() == 1 && !e.ContainsKey("ms"))
+        {
+            e["ms"] = UnknownMaxStack;
         }
     }
 

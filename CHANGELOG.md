@@ -15,6 +15,17 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 ### WorldEditorBridge
 - The prefabs it reports to the editor include an item's durability when new and per quality level.
 
+## v1.127.1 — unreleased
+
+### Fixed
+- **Mod items keep the stack you give them.** A modded item put in a chest (a Wizardry mushroom, say) went back to 1
+  whatever count you set, once applied: the editor did not know how far the item stacks and took it as one that does
+  not. It now uses the largest stack the game reports for it, and lets any stack through for a mod item an older
+  WorldEditorBridge did not report it for.
+
+### WorldEditorBridge
+- The prefabs it reports to the editor include each item's largest stack.
+
 ## v1.127.0 — 2026-11-29
 
 ### Added
