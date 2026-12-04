@@ -91,6 +91,8 @@ public sealed partial class DrawWorldPage : IDisposable
     {
         _disposed = true;
         _making?.Cancel();
+        _dungeons?.Cancel();
+        _checkWait?.Stop();
         Canvas.Dispose();
         Preview.Dispose();
     }
@@ -390,11 +392,17 @@ public sealed partial class DrawWorldPage : IDisposable
                     Note(Lang.T("masterMap.error.preview", ex.Message), warn: true);
                     return;
                 }
+                if (Canvas.Map.Stamp() + "/" + SeedName != stamp)
+                {
+                    // The drawing changed while its world was made: this one is out of date, and checks nothing.
+                    return;
+                }
                 var p = t.Result;
                 _shownStamp = stamp;
                 Preview.Show(p);
                 Preview.Dots = Landmarks(p);
                 ShowWorldFacts(p);
+                CheckWorld(p);
             });
         }, TaskScheduler.Default);
     }

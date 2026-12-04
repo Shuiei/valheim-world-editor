@@ -133,6 +133,7 @@ public sealed partial class Scenes
             // Live mode (live-mode.md), with $DOCS_LIVE.
             ("live", Live),
             ("new-world", NewWorld),
+            ("draw-world-checks", DrawWorldChecks),
             // With $RIVERHEIM_BEPINEX and $RIVERHEIM_ADDON (new-world.md).
             ("new-world-riverheim", NewWorldRiverheim),
         ];
