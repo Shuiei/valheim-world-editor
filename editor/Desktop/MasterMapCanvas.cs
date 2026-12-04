@@ -136,8 +136,9 @@ public sealed class MasterMapCanvas : Control, IDisposable
     private static int Shaded(int pixel, ushort[] heights, int i)
     {
         double h = DrawnWorlds.DrawnLand.ContinentOf(heights[i]);
-        int back = i - MasterMap.Size - 1;
-        double nw = back >= 0 ? DrawnWorlds.DrawnLand.ContinentOf(heights[back]) : h;
+        // The north-west neighbour; on the top row and the west column none (the cell's own height: flat).
+        bool edge = i < MasterMap.Size || i % MasterMap.Size == 0;
+        double nw = edge ? h : DrawnWorlds.DrawnLand.ContinentOf(heights[i - MasterMap.Size - 1]);
         double f = Math.Clamp(0.85 + (h - 0.15) * 0.4 + (h - nw) * 40.0, 0.5, 1.35);
         int r = Math.Min(255, (int)(((pixel >> 16) & 0xFF) * f)), g = Math.Min(255, (int)(((pixel >> 8) & 0xFF) * f)), b = Math.Min(255, (int)((pixel & 0xFF) * f));
         return unchecked((int)0xFF000000) | (r << 16) | (g << 8) | b;

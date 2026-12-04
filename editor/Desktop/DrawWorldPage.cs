@@ -328,6 +328,7 @@ public sealed partial class DrawWorldPage : IDisposable
         KeepForUndo();
         Canvas.Show(map);
         Canvas.Fit();
+        _session++;
         _file = null;
         Unsaved = true;
         RefreshWorld();
