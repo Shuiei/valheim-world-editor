@@ -12,11 +12,12 @@ internal static class LocationsCheck
     /// <param name="args">locations, the dump, the seed name, then the Valheim folder (else the one the editor finds).</param>
     internal static int Run(string[] args)
     {
+        (args, var drawn) = GameRules.Drawn(args);
         if (GameRules.Use(args.Length > 3 ? args[3] : null) is null)
         {
             return 1;
         }
-        var gen = GameRules.Generator(args[2]);
+        var gen = GameRules.Generator(args[2], drawn);
         var mine = SeedLocations.Place(gen, SeedLocations.Which.All, parallel: true)
             .Select(p => $"L {p.Rule.Prefab} {Bits(p.X)} {Bits(p.Z)}").ToHashSet(StringComparer.Ordinal);
         var game = File.ReadAllLines(args[1]).ToHashSet(StringComparer.Ordinal);

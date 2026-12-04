@@ -60,8 +60,10 @@ public sealed partial class DrawWorldPage : IDisposable
     internal Task Pending { get; private set; } = Task.CompletedTask;
 
     /// <summary>Builds the page, with a blank sea to draw on.</summary>
-    public DrawWorldPage()
+    /// <param name="roots">The world folders Create offers (tests); null for the game's own.</param>
+    public DrawWorldPage(IReadOnlyList<string>? roots = null)
     {
+        WireCreate(roots);
         Canvas.Changing += () => _before = Canvas.Map.Copy();
         Canvas.Changed += () =>
         {
@@ -163,7 +165,8 @@ public sealed partial class DrawWorldPage : IDisposable
     }
 
     /// <summary>Opens a PNG picture as the drawing, from a path (tests, the Open button).</summary>
-    internal async Task OpenPicture(string path)
+    /// <returns>Whether it is the drawing now (false: the page says why, or was left meanwhile).</returns>
+    internal async Task<bool> OpenPicture(string path)
     {
         MasterMap.Reading read;
         try
@@ -178,11 +181,11 @@ public sealed partial class DrawWorldPage : IDisposable
             {
                 Note(Lang.T("masterMap.error.open", Path.GetFileName(path), ex.Message), warn: true);
             }
-            return;
+            return false;
         }
         if (_disposed)
         {
-            return;
+            return false;
         }
         KeepForUndo();
         Canvas.Show(read.Map);
@@ -203,6 +206,7 @@ public sealed partial class DrawWorldPage : IDisposable
         Note(string.Join(" ", notes), warn: notes.Count > 1);
         FitButtons();
         ShowCounts();
+        return true;
     }
 
     /// <summary>Saves the drawing as a PNG picture, where the player chooses.</summary>
@@ -295,7 +299,11 @@ public sealed partial class DrawWorldPage : IDisposable
         Pending = Task.Run(async () =>
         {
             await gameRules.ConfigureAwait(false);
-            var rules = MasterMapWorlds.Rules(map);
+            // Over the rules the installed mods give a new world (Expand World: its world size, its locations), as the game
+            // with them makes it.
+            var mods = WorldGenerators.ForDrawnWorld(AppSettings.Load());
+            _modRules = mods;
+            var rules = MasterMapWorlds.Rules(map, mods);
             return SeedPreview.Make(seed, 512, parallel: true, landmarks: ValheimGen.SeedLocations.Available, rules: rules, cancel: cancel.Token);
         }, cancel.Token).ContinueWith(t =>
         {
@@ -321,6 +329,9 @@ public sealed partial class DrawWorldPage : IDisposable
             });
         }, TaskScheduler.Default);
     }
+
+    /// <summary>The rules the installed mods gave the World view last made (the game's own when none change it).</summary>
+    private ValheimGen.WorldRules _modRules = ValheimGen.WorldRules.Vanilla;
 
     /// <summary>The World view made again when it shows (the drawing was replaced under it, a file opened late).</summary>
     private void RefreshWorld()

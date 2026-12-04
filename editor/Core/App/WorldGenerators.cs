@@ -60,7 +60,10 @@ public static class WorldGenerators
     }
 
     /// <summary>The generator in use with this id.</summary>
-    private static ModGenerator? Of(string id) => ModExtensions.Generators.FirstOrDefault(g => g.Id == id);
+    private static ModGenerator? Of(string id) => id == MasterMapWorlds.Id ? Drawn : ModExtensions.Generators.FirstOrDefault(g => g.Id == id);
+
+    /// <summary>The editor's own generator: worlds drawn on a master map (always in use: it needs no add-on).</summary>
+    public static ModGenerator Drawn { get; } = new(new DrawnWorldGenerator(), null);
 
     /// <summary>
     /// The world file's version, and the generator header before it in a world a world generation mod made (null for
@@ -157,6 +160,18 @@ public static class WorldGenerators
         pkg.Write(Marker);
         pkg.Write(header.Generator.Id);
         header.Generator.WriteHeader(pkg, version, header.Settings);
+    }
+
+    /// <summary>
+    /// The rules a drawn world is laid over: those the installed mods give a new world (Expand World: its world size, its
+    /// locations), never another generator's (the drawing is the land). The extensions are run first when which run has
+    /// not been decided yet (<see cref="Decide"/>).
+    /// </summary>
+    /// <param name="settings">The editor's settings.</param>
+    public static WorldRules ForDrawnWorld(AppSettings settings)
+    {
+        Decide(settings);
+        return WorldRulesSource.ForNewWorld();
     }
 
     /// <summary>

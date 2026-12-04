@@ -15,12 +15,13 @@ using TerrainEditor.Save;
 //   objects <world> [prefab]      the most common kinds of saved objects; with a prefab (name or
 //                                 hash), each of its objects with its saved bytes, to check them
 //                                 byte by byte (ObjectsCheck)
-//   altbiomes <dump> <seed> [valheim folder]
+//   altbiomes <dump> <seed> [valheim folder] [--drawn <master map.png> [--size <radius>[:<stretch>]]]
 //                                 the biome areas and alt biomes against those the game made
 //                                 (the AltDump test plugin's file) (AltBiomesCheck)
-//   locations <dump> <seed> [valheim folder]
+//   locations <dump> <seed> [valheim folder] [--drawn <master map.png> [--size <radius>[:<stretch>]]]
 //                                 every location against those the game laid out (the
-//                                 AltDump test plugin's location file) (LocationsCheck)
+//                                 AltDump test plugin's location file) (LocationsCheck); with
+//                                 --drawn, of the world drawn on that master map (DrawnWorlds)
 //   regrow <world> <zones> [--no-alts] [--all-kinds]
 //                                 Regrow nature on zones the game generated against what it
 //                                 put there (the AltDump test plugin's zone file) (RegrowCheck)
@@ -34,7 +35,7 @@ using TerrainEditor.Save;
 //                                 against where the game put them (SnapCheck)
 if (args.Length < 2)
 {
-    Console.Error.WriteLine("usage: WorldCheck verify <dump> [seed] | verify-ingame <world> <file> | selftest-save <world copy> | inspect <world> | summary <world> | create <folder> <name> <seed> [radius] [--flat] | look <seed> [metres] | objects <world> [prefab] | altbiomes <dump> <seed> [valheim folder] | locations <dump> <seed> [valheim folder] | regrow <world> <zones> [--no-alts] [--all-kinds] | contents <world> <bepinex folder> <name part> | vegetation <world> <bepinex folder> <zone file> <rules> | snap <world> <name part>");
+    Console.Error.WriteLine("usage: WorldCheck verify <dump> [seed] | verify-ingame <world> <file> | selftest-save <world copy> | inspect <world> | summary <world> | create <folder> <name> <seed> [radius] [--flat] | look <seed> [metres] | objects <world> [prefab] | altbiomes <dump> <seed> [valheim folder] [--drawn <png> [--size <r>[:<s>]]] | locations <dump> <seed> [valheim folder] [--drawn <png> [--size <r>[:<s>]]] | regrow <world> <zones> [--no-alts] [--all-kinds] | contents <world> <bepinex folder> <name part> | vegetation <world> <bepinex folder> <zone file> <rules> | snap <world> <name part>");
     return 2;
 }
 if (args[0] == "create")

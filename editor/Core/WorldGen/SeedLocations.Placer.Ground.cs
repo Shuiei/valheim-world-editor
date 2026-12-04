@@ -6,11 +6,15 @@ public static partial class SeedLocations
     internal sealed partial class Placer
     {
         /// <summary>
-        /// Where a kind's distances are measured from: the start the player drew for the start temple of a drawn world
-        /// (GeneratorRules.Start), else the middle of the world.
+        /// Where a kind laid out from the middle out (the start temple) is looked for from: the start the player drew in
+        /// a drawn world (GeneratorRules.Start; the DrawnWorlds mod moves the game's search there), else the middle. Its
+        /// distances are still the middle's, as the game measures them. The drawing covers the stretched world (Expand
+        /// World Size): the start drawn is that far out in the world.
         /// </summary>
         internal (float X, float Z) StartOf(LocationRule rule) =>
-            rule.Prefab == StartPrefab && _gen.Rules.Generator is { Land: not null } drawn ? Inside(drawn.Start, _gen.Rules.Radius) : (0f, 0f);
+            rule.CenterFirst != 0 && _gen.Rules.Generator is { Land: not null } drawn
+                ? Inside((drawn.Start.X * _gen.Rules.Stretch, drawn.Start.Z * _gen.Rules.Stretch), _gen.Rules.Radius)
+                : (0f, 0f);
 
         /// <summary>
         /// A drawn start held inside the world: one drawn in a corner of the map, past the rim, is pulled in towards the

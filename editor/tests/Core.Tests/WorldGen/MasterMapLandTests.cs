@@ -13,6 +13,9 @@ namespace WorldEditor.Tests;
 /// </summary>
 public class MasterMapLandTests
 {
+    /// <summary>The game's biome of each kind of the legend.</summary>
+    private static readonly Heightmap.Biome[] LegendBiomes = [.. MasterMap.Legend.Select(e => e.Biome)];
+
     /// <summary>
     /// An island: Meadows 4 km round the middle in shallow sea, a mountain 1.2 km wide in the east, a Black Forest in the
     /// west with a lake in it, a river running north from the middle, Ashlands in the south.
@@ -104,5 +107,30 @@ public class MasterMapLandTests
 
         var start = Assert.Single(SeedLocations.Place(gen, SeedLocations.Which.Start, parallel: true, TestContext.Current.CancellationToken), p => p.Rule.Prefab == "StartTemple");
         Assert.InRange(MathF.Sqrt((start.X + 1000f) * (start.X + 1000f) + (start.Z - 1000f) * (start.Z - 1000f)), 0f, 300f);
+    }
+
+    [Fact]
+    public void ALakeWithNoLandDrawnIsInTheSea()
+    {
+        var map = new MasterMap();
+        Array.Fill(map.Cells, (byte)K.Lake);
+
+        Assert.Equal(Heightmap.Biome.Ocean, new MasterMapLand(map.Cells, LegendBiomes).Biome(0f, 0f));
+    }
+
+    [Fact]
+    public void PastThePictureIsTheSea()
+    {
+        // A world wider than the drawing reaches (Expand World Size, no stretch): the land drawn to the edge goes down to
+        // the deep sea past it, and its biome is the sea's.
+        var map = new MasterMap();
+        Array.Fill(map.Cells, (byte)K.Meadows);
+        var land = new MasterMapLand(map.Cells, LegendBiomes);
+
+        Assert.Equal(Heightmap.Biome.Meadows, land.Biome(9990f, 0f));
+        Assert.Equal(Heightmap.Biome.Ocean, land.Biome(10050f, 0f));
+        Assert.Equal(Heightmap.Biome.Ocean, land.Biome(15000f, -15000f));
+        Assert.True(land.Continent(0f, 9990f) > 0.15f);
+        Assert.True(land.Continent(0f, 12000f) < 0f);
     }
 }

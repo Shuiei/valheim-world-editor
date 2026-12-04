@@ -173,6 +173,7 @@ public sealed partial class DrawWorldPage
                 new WrapPanel { Children = { drawing, world }, ItemSpacing = 6 },
                 Ui.Hint(Lang.T("drawWorld.hint.world")),
                 Facts,
+                CreateRows(),
             },
         });
 
@@ -260,6 +261,11 @@ public sealed partial class DrawWorldPage
     private void ShowWorldFacts(SeedPreview.Preview p)
     {
         Facts.Children.Clear();
+        if (!_modRules.IsVanilla)
+        {
+            // Expand World: what the world follows (its size, its files), the drawing covering the stretched world.
+            Facts.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.expandWorld", ValheimGen.WorldRulesText.Describe(_modRules))));
+        }
         if (p.Landmarks == null)
         {
             Facts.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.noGameData")));
@@ -273,7 +279,7 @@ public sealed partial class DrawWorldPage
         }
         else
         {
-            Facts.Children.Add(new TextBlock { Text = Lang.T("drawWorld.msg.notPlaced", string.Join(", ", missing)), FontSize = 12, Foreground = Ui.Warn, TextWrapping = TextWrapping.Wrap });
+            Facts.Children.Add(new TextBlock { Text = Lang.T("drawWorld.msg.notPlaced", string.Join(", ", missing.Select(NewWorldPage.LandmarkName))), FontSize = 12, Foreground = Ui.Warn, TextWrapping = TextWrapping.Wrap });
         }
         Facts.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.marks")));
     }
