@@ -21,7 +21,7 @@ public sealed partial class HelpView
     /// <summary>The text's size, and the space between its lines.</summary>
     private const double BodySize = 14, BodyLine = 21;
 
-    /// <summary>The page drawn, under docs/ (where its links and pictures start from).</summary>
+    /// <summary>The file drawn, under docs/: a page, or its translation ("fr/map.md"). Its pictures start from its folder.</summary>
     private readonly string _page;
 
     /// <summary>What a click on a link does, with the link as written.</summary>
@@ -34,7 +34,7 @@ public sealed partial class HelpView
     public Dictionary<string, Control> Anchors { get; } = [];
 
     /// <summary>Sets up the drawing of a page.</summary>
-    /// <param name="page">The page, under docs/.</param>
+    /// <param name="page">The file drawn, under docs/: a page, or its translation.</param>
     /// <param name="follow">What a click on a link does, with the link as written.</param>
     /// <param name="enlarge">What a click on a picture does, with its path under docs/.</param>
     public HelpView(string page, Action<string> follow, Action<string> enlarge)
@@ -141,12 +141,13 @@ public sealed partial class HelpView
 
     /// <summary>
     /// A picture at the page's width (never wider than it is), its description as its tip; a click shows it full size.
-    /// One that is not carried shows its description instead.
+    /// One that is not carried shows its description instead (a translation's picture not carried shows the English
+    /// one: HelpDocs.Picture).
     /// </summary>
     private Control Picture(LinkInline pic)
     {
         string alt = HelpText.Of(pic);
-        string path = HelpDocs.Combine(_page, pic.Url ?? "");
+        string path = HelpDocs.Picture(_page, pic.Url ?? "");
         using var stream = HelpDocs.Open(path);
         if (stream == null)
         {
@@ -154,7 +155,7 @@ public sealed partial class HelpView
         }
         var bitmap = new Bitmap(stream);
         var image = new Image { Source = bitmap, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = bitmap.Size.Width };
-        var frame = new Border { Child = image, CornerRadius = new CornerRadius(6), ClipToBounds = true, BorderBrush = Ui.Line, BorderThickness = new Thickness(1) };
+        var frame = new Border { Child = image, CornerRadius = Ui.ControlRadius, ClipToBounds = true, BorderBrush = Ui.Line, BorderThickness = new Thickness(1) };
         // A button: a click, or Enter and Space from the keyboard, shows it full size.
         var button = new Button
         {
@@ -204,10 +205,10 @@ public sealed partial class HelpView
     /// <summary>A code block: its lines as written, in a fixed-width font, scrolled sideways when wider than the page.</summary>
     private static Border Code(CodeBlock code) => new()
     {
-        Background = new SolidColorBrush(Color.Parse("#0f1216")),
+        Background = new SolidColorBrush(Color.Parse("#0d0a08")),
         BorderBrush = Ui.Line,
         BorderThickness = new Thickness(1),
-        CornerRadius = new CornerRadius(6),
+        CornerRadius = Ui.ControlRadius,
         Padding = new Thickness(12, 9),
         Child = new ScrollViewer
         {
@@ -240,7 +241,7 @@ public sealed partial class HelpView
             Background = new SolidColorBrush(colour, 0.08),
             BorderBrush = new SolidColorBrush(colour),
             BorderThickness = new Thickness(3, 0, 0, 0),
-            CornerRadius = new CornerRadius(0, 6, 6, 0),
+            CornerRadius = new CornerRadius(0, 3, 3, 0),
             Padding = new Thickness(12, 8),
         };
     }
