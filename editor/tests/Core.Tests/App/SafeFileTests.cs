@@ -64,7 +64,9 @@ public class SafeFileTests
             // A folder where the companion goes: the picture is replaced first, then the companion's move fails.
             Directory.CreateDirectory(companion);
 
-            Assert.ThrowsAny<IOException>(() => SafeFile.WritePair(path, [3], companion, [4]));
+            // Linux says IOException; Windows refuses a move onto a folder as access denied.
+            var ex = Assert.ThrowsAny<Exception>(() => SafeFile.WritePair(path, [3], companion, [4]));
+            Assert.True(ex is IOException or UnauthorizedAccessException, ex.ToString());
 
             Assert.Equal([1], File.ReadAllBytes(path));
             Assert.Equal([path], Directory.GetFiles(dir));
