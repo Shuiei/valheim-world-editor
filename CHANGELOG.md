@@ -29,8 +29,8 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 
 ### Added
 - **Draw a world says where a heightmap leaves land as high as mountains outside the Mountain.** The game gives that
-  ground no snow and no Mountain creatures, since its biome is the one painted: the Checks say how much there is, and
-  the drawing shows it in red. See [Draw a world](docs/draw-world.md#checks).
+  ground no snow and no Mountain creatures, since its biome is the one painted: the drawing shows it in red, and the
+  Checks say how much there is once it covers 100 cells or more (about a hectare). See [Draw a world](docs/draw-world.md#checks).
 
 ## v1.132.0 — unreleased
 

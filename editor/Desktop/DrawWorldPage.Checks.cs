@@ -66,7 +66,8 @@ public sealed partial class DrawWorldPage
                         Log.Caught(t.Exception!.GetBaseException(), "checking a master map");
                         return;
                     }
-                    if (drawing != _drawingCount)
+                    // The page left (its canvas disposed) or the drawing changed since: nothing to show.
+                    if (_disposed || drawing != _drawingCount)
                     {
                         return;
                     }
