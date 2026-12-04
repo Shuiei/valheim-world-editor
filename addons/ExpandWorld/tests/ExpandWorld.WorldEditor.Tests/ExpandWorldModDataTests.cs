@@ -246,6 +246,25 @@ public class ExpandWorldModDataTests : AppSettingsTestBase
     }
 
     [Fact]
+    public void WithDataInstalledTheAshlandsSettingsAreDatasAlone()
+    {
+        // Expand World Size 1.46 leaves the Ashlands' limits and the gaps to Data when Data is installed.
+        string bep = Bep("[4. Poles]\nDeep North gap = false\n");
+        TestMods.Install(bep, TestMods.Size);
+        File.WriteAllText(Path.Combine(bep, "config", "expand_world_size.cfg"),
+            "[2. Poles]\nRestrict Ashlands position = false\nAshlands gap = false\nAshlands width restriction = 3000\nAshlands length restriction = 500\n");
+        var found = ExpandWorldMod.Look(bep, "test");
+        Assert.True(found.Size && found.Data);
+        var rules = ExpandWorldMod.Rules(new Dictionary<string, string>(), found);
+        var v = WorldRules.Vanilla;
+        Assert.True(rules.RestrictAshlands);
+        Assert.True(rules.AshlandsGap);
+        Assert.False(rules.DeepNorthGap);
+        Assert.Equal(v.AshlandsWidthRestriction, rules.AshlandsWidthRestriction);
+        Assert.Equal(v.AshlandsLengthRestriction, rules.AshlandsLengthRestriction);
+    }
+
+    [Fact]
     public void AFolderWithTheFilesGivesRulesWithThem()
     {
         string cfg = AllOn + "[1. General]\nLegacy generation = true\n[2. Features]\nWiggle frequency = 25\nCustom water color = true\n[4. Poles]\nAshlands gap = false\nAshlands width restriction = 5000\n";

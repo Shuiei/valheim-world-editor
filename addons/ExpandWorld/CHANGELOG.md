@@ -10,6 +10,9 @@ as its own zip and under its own version.
   Off instead of true or false. A switch set to On was read as off, so a world's locations, biomes and other data
   files were left out once the mod had rewritten its settings. A kind's files are read when its switch is On, or
   `true` in a settings file not yet rewritten, as the mod reads them.
+- **Follows Expand World Size 1.46.** With Expand World Data installed, Size now leaves the Ashlands' limits and the
+  Ashlands and Deep North gaps to Data: the editor reads them from Data's settings alone then, and from Size's only
+  without Data. Before, a gap either mod turned off, or a limit set in Size, was taken.
 
 ## v0.4.0 — 2026-11-29
 
