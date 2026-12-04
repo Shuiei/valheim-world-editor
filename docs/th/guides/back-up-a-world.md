@@ -52,4 +52,4 @@
 - [การแก้ไขครั้งแรกของคุณ](../start/first-edit.md)
 - [คืนสภาพพื้นที่หนึ่ง จากข้อมูลสำรอง](restore-from-backup.md)
 - [เลิกทำขั้นตอน ย้อนการเปลี่ยนแปลงหนึ่งรายการ หรือทิ้งทั้งหมด](undo-changes.md)
-- [ข้อมูลสำรอง](../concepts/saving-and-history.md#ขอมลสำรอง)
+- [ข้อมูลสำรอง](../concepts/saving-and-history.md#ข้อมูลสำรอง)
