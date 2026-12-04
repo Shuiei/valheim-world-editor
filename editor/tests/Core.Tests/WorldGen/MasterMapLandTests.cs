@@ -115,7 +115,7 @@ public class MasterMapLandTests
         var map = new MasterMap();
         Array.Fill(map.Cells, (byte)K.Lake);
 
-        Assert.Equal(Heightmap.Biome.Ocean, new MasterMapLand(map.Cells, LegendBiomes).Biome(0f, 0f));
+        Assert.Equal(Heightmap.Biome.Ocean, new MasterMapLand(map.Cells, null, LegendBiomes).Biome(0f, 0f));
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class MasterMapLandTests
         // the deep sea past it, and its biome is the sea's.
         var map = new MasterMap();
         Array.Fill(map.Cells, (byte)K.Meadows);
-        var land = new MasterMapLand(map.Cells, LegendBiomes);
+        var land = new MasterMapLand(map.Cells, null, LegendBiomes);
 
         Assert.Equal(Heightmap.Biome.Meadows, land.Biome(9990f, 0f));
         Assert.Equal(Heightmap.Biome.Ocean, land.Biome(10050f, 0f));

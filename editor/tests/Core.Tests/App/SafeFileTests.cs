@@ -31,6 +31,51 @@ public class SafeFileTests
     }
 
     [Fact]
+    public void APairWithoutACompanionRemovesTheOldOne()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "vwe-safefile-" + Guid.NewGuid().ToString("N")[..8]);
+        string path = Path.Combine(dir, "map.png");
+        string companion = Path.Combine(dir, "map-heights.png");
+        try
+        {
+            SafeFile.WritePair(path, [1], companion, [2]);
+            SafeFile.WritePair(path, [3], companion, null);
+
+            Assert.Equal([3], File.ReadAllBytes(path));
+            Assert.False(File.Exists(companion));
+            Assert.Equal([path], Directory.GetFiles(dir));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void APairThatCannotBeWrittenWholeLeavesTheOldPair()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "vwe-safefile-" + Guid.NewGuid().ToString("N")[..8]);
+        string path = Path.Combine(dir, "map.png");
+        string companion = Path.Combine(dir, "map-heights.png");
+        try
+        {
+            Directory.CreateDirectory(dir);
+            File.WriteAllBytes(path, [1]);
+            // A folder where the companion goes: the picture is replaced first, then the companion's move fails.
+            Directory.CreateDirectory(companion);
+
+            Assert.ThrowsAny<IOException>(() => SafeFile.WritePair(path, [3], companion, [4]));
+
+            Assert.Equal([1], File.ReadAllBytes(path));
+            Assert.Equal([path], Directory.GetFiles(dir));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
     public void WritersOfTheSameFileAtOnceEachWriteItWhole()
     {
         string dir = Path.Combine(Path.GetTempPath(), "vwe-safefile-" + Guid.NewGuid().ToString("N")[..8]);

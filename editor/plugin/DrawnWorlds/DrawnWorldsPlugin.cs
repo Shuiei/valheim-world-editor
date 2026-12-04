@@ -77,7 +77,7 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
             StartZone = null;
             return;
         }
-        byte[] cells = DrawnLand.Decode(kept, out int column, out int row);
+        byte[] cells = DrawnLand.Decode(kept, out int column, out int row, out ushort[] heights);
         if (column >= 0)
         {
             // The drawing covers the stretched world (Expand World Size): the start drawn is that far out in the world.
@@ -107,7 +107,7 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
             return;
         }
         var started = DateTime.UtcNow;
-        Land = new DrawnLand(cells, UnityEngine.Mathf.PerlinNoise);
+        Land = new DrawnLand(cells, heights, UnityEngine.Mathf.PerlinNoise);
         _landOf = kept;
         Log.LogInfo($"{what}: a drawn world, its land laid out in {(DateTime.UtcNow - started).TotalMilliseconds:0} ms" + (StartZone is { } s ? $", the start drawn in zone {s.x}, {s.y}." : ", the start at the middle."));
     }
