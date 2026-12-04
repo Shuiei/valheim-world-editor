@@ -66,6 +66,12 @@ public sealed partial class MasterMap
         // Start pixels that touch are one start (drawn bigger than a pixel); groups apart are several.
         var (groups, middle) = StartGroups(snapped, n);
         (int, int)? start = middle is var (mx, my) ? ((int)((mx + 0.5) * Size / n), (int)((my + 0.5) * Size / n)) : null;
+        // A map the editor saved names the kind under its start (ToPng): that cell's own, not its neighbours'.
+        if (start is var (scol, srow) && img.Text?.GetValueOrDefault(StartKindNote) is { } note
+            && byte.TryParse(note, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out byte under) && under < Legend.Count)
+        {
+            cells[srow * Size + scol] = under;
+        }
         return new Reading(new MasterMap(cells, start), unknown, firstUnknown, groups > 1 ? groups : 0);
     }
 
@@ -186,6 +192,11 @@ public sealed partial class MasterMap
         return rgba;
     }
 
-    /// <summary>The map as a PNG picture (<see cref="Read"/> reads it back the same).</summary>
-    public byte[] ToPng() => Png.WriteRgba8(Size, Size, Rgba());
+    /// <summary>The tEXt note naming the kind under the start (its number in the legend), which its pixel hides.</summary>
+    internal const string StartKindNote = "vwe-start-kind";
+
+    /// <summary>The map as a PNG picture (<see cref="Read"/> reads it back the same, the kind under the start in a note).</summary>
+    public byte[] ToPng() => Png.WriteRgba8(Size, Size, Rgba(), Start is { } s
+        ? new Dictionary<string, string> { [StartKindNote] = Cells[s.Row * Size + s.Column].ToString(System.Globalization.CultureInfo.InvariantCulture) }
+        : null);
 }

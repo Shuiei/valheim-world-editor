@@ -23,6 +23,9 @@ public sealed partial class DrawWorldPage
     internal TextBox SeedBox { get; } = new TextBox { PlaceholderText = "Drawn", MaxLength = 10, FontSize = 12 }.Tip("drawWorld.seed");
 
     internal Button UndoButton { get; } = new Button { Content = Lang.T("drawWorld.label.undo"), FontSize = 12 }.Tip("drawWorld.undo");
+    /// <summary>New, Open, Save, Undo and Redo: off while the World view shows (it would not show their change).</summary>
+    internal StackPanel PictureButtons { get; } = new() { Spacing = 8 };
+
     internal Button RedoButton { get; } = new Button { Content = Lang.T("drawWorld.label.redo"), FontSize = 12 }.Tip("drawWorld.redo");
 
     /// <summary>The tools and the legend: off while the World view shows (nothing to paint on).</summary>
@@ -142,14 +145,15 @@ public sealed partial class DrawWorldPage
         save.Click += async (_, _) => await SavePicture();
         UndoButton.Click += (_, _) => Undo();
         RedoButton.Click += (_, _) => Redo();
+        PictureButtons.Children.Add(new WrapPanel { Children = { newButton, open, save }, ItemSpacing = 6, LineSpacing = 6 });
+        PictureButtons.Children.Add(new WrapPanel { Children = { UndoButton, RedoButton }, ItemSpacing = 6 });
         var picture = Ui.Card(new StackPanel
         {
             Spacing = 8,
             Children =
             {
                 Head("drawWorld.head.picture"),
-                new WrapPanel { Children = { newButton, open, save }, ItemSpacing = 6, LineSpacing = 6 },
-                new WrapPanel { Children = { UndoButton, RedoButton }, ItemSpacing = 6 },
+                PictureButtons,
                 NoteText,
             },
         });

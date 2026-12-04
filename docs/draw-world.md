@@ -84,8 +84,8 @@ here:
 and the traders' spots (yellow). It takes a few seconds.
 
 The game still lays out its places by its own rules: each altar, trader and dungeon only goes on its biome, at a height
-it accepts, at its distance from the middle of the world. When one has nowhere to go, the World card names it: draw
-more of its biome, or bigger areas of it. The places are shown once the editor has read your Valheim's files.
+it accepts, at its distance from the middle of the world. When a boss's altar or a trader has nowhere to go, the World
+card names it: draw more of its biome, or bigger areas of it. The places are shown once the editor has read your Valheim's files.
 
 ## Play a drawn world
 

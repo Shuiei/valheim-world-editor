@@ -44,6 +44,12 @@ public sealed partial class DrawWorldPage : IDisposable
     /// <summary>Cancels the world being made for the World view.</summary>
     private CancellationTokenSource? _making;
 
+    /// <summary>Whether the page was left (Dispose): a file read that ends after it touches nothing.</summary>
+    private bool _disposed;
+
+    /// <summary>The map as it was when a stroke or a start move began, until it ends (Undo keeps it if it changed).</summary>
+    private MasterMap? _before;
+
     /// <summary>The latest world made for the World view, for tests to wait on.</summary>
     internal Task Pending { get; private set; } = Task.CompletedTask;
 
@@ -52,9 +58,17 @@ public sealed partial class DrawWorldPage : IDisposable
     public DrawWorldPage(IReadOnlyList<string>? roots = null)
     {
         WireCreate(roots);
-        Canvas.Changing += KeepForUndo;
+        Canvas.Changing += () => _before = Canvas.Map.Copy();
         Canvas.Changed += () =>
         {
+            // A press that changed nothing (a cell painted its own kind, the start put where it was) keeps no step.
+            if (_before is not { } before || before.Stamp() == Canvas.Map.Stamp())
+            {
+                _before = null;
+                return;
+            }
+            _before = null;
+            KeepForUndo(before);
             Unsaved = true;
             FitButtons();
             ShowCounts();
@@ -69,15 +83,16 @@ public sealed partial class DrawWorldPage : IDisposable
     /// <summary>Stops the world being made and frees the pictures.</summary>
     public void Dispose()
     {
+        _disposed = true;
         _making?.Cancel();
         Canvas.Dispose();
         Preview.Dispose();
     }
 
-    /// <summary>Keeps the map as it is for Undo (a change is about to be made); Redo is dropped.</summary>
-    private void KeepForUndo()
+    /// <summary>Keeps the map as it is (or as it was, <paramref name="before"/>) for Undo; Redo is dropped.</summary>
+    private void KeepForUndo(MasterMap? before = null)
     {
-        _undo.Add(Canvas.Map.Copy());
+        _undo.Add(before ?? Canvas.Map.Copy());
         if (_undo.Count > UndoSteps)
         {
             _undo.RemoveAt(0);
@@ -154,7 +169,14 @@ public sealed partial class DrawWorldPage : IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             Log.Caught(ex, "opening a master map");
-            Note(Lang.T("masterMap.error.open", Path.GetFileName(path), ex.Message), warn: true);
+            if (!_disposed)
+            {
+                Note(Lang.T("masterMap.error.open", Path.GetFileName(path), ex.Message), warn: true);
+            }
+            return;
+        }
+        if (_disposed)
+        {
             return;
         }
         KeepForUndo();
@@ -229,13 +251,16 @@ public sealed partial class DrawWorldPage : IDisposable
         Canvas.IsVisible = false;
         Preview.IsVisible = true;
         ToolsCard.IsEnabled = false;
+        PictureButtons.IsEnabled = false;
         var map = Canvas.Map.Copy();
         string stamp = map.Stamp() + "/" + SeedName;
+        _making?.Cancel();
         if (stamp == _shownStamp)
         {
+            // The world shown is this drawing's: one still being made for another drawing is not wanted.
+            Loading.IsVisible = false;
             return;
         }
-        _making?.Cancel();
         var cancel = _making = new CancellationTokenSource();
         Loading.IsVisible = true;
         string seed = SeedName;
@@ -285,6 +310,7 @@ public sealed partial class DrawWorldPage : IDisposable
         Preview.IsVisible = false;
         Canvas.IsVisible = true;
         ToolsCard.IsEnabled = true;
+        PictureButtons.IsEnabled = true;
     }
 
     /// <summary>The seed the world's small things come from (the seed box's, or a fixed one when it is empty).</summary>
