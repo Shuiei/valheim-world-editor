@@ -122,6 +122,11 @@ Those about the world come once **World** has laid it out (a few seconds more):
 
 A check is a warning, not a stop: you can still make the world.
 
+![Draw a world's World view of an island drawn without Ashlands, with its Checks: no Ashlands, few Sunken crypts, no Charred fortresses](images/draw-world-checks.jpg)
+
+*An island drawn without Ashlands and with a small Swamp: the Checks name the biome missing, the Sunken crypts the game
+lays out few of (1 of 175, so little iron) and the Charred fortresses it lays out none of.*
+
 ## Play a drawn world
 
 The drawing is kept inside the world's file: copy the world's folder and the drawing comes with it.

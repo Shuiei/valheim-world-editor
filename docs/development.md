@@ -60,6 +60,7 @@ message in English):
 | `picture <file.png>` / `shot <file.png>` | The view shown (3D or map) once it is drawn / the whole window, panels and view, as Avalonia's compositor draws it (never a capture of the screen). |
 | `bounds <prefab>...` | Each prefab's model box in its own frame (its parts' meshes, the root's scale): the feet and sizes the dungeon generator places props by. Needs an area or the Workshop open. |
 | `docs <page[#heading]>`, `docs search <words>`, `docs shot <file.png>`, `docs close` | The Help window at a place of the documentation (`map.md#controls`), its search, a picture of it, closed. |
+| `drawing <file.png>` | The Draw a world page with that master map opened as its drawing (its Open… without the file dialog). |
 | `note close` | The note on the locations near the area closed, as its × does. |
 | `bench <seconds>` / `state` / `quit` | Frame rates while the camera turns / the state / quit without asking. |
 

@@ -477,6 +477,24 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// draw-world-checks.jpg: Draw a world's World view of an island drawn without Ashlands and with a small Swamp
+    /// (Drawings/checks.png), its places laid out, and the Checks under the World card: the biome not drawn and the
+    /// dungeons the game lays out none or few of.
+    /// </summary>
+    private void DrawWorldChecks(Editor e)
+    {
+        WaitForLook(e);
+        e.Send("drawing " + System.IO.Path.Combine(Editor.Repo, "tools", "DocsScreenshots", "Drawings", "checks.png"));
+        e.Send("click World");
+        // The world, then its places, then its dungeons laid out for the world's checks.
+        e.Send("wait 90000");
+        // The left column down to the Checks (the wheel over the World card's text).
+        e.Scroll(210, 600, 15);
+        e.Send("wait 1000");
+        e.Shot(Out("draw-world-checks.jpg"));
+    }
+
+    /// <summary>
     /// new-world-riverheim.jpg: the New world page with the Riverheim add-on in use and Riverheim installed: the
     /// generator set to Riverheim, its note, and a Riverheim seed's world with the start, the bosses' altars and the
     /// traders. The generator's name carries the mod's version, read from its DLL as the add-on reads it.
