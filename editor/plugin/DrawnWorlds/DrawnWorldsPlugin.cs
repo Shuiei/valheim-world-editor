@@ -90,8 +90,9 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
             float d = (float)Math.Sqrt(x * x + z * z);
             if (d > limit)
             {
-                x = x * limit / d;
-                z = z * limit / d;
+                // A world too small to keep 100 m inside: the middle.
+                x = limit <= 0f ? 0f : x * limit / d;
+                z = limit <= 0f ? 0f : z * limit / d;
             }
             // The zone a point is in, as the game counts zones (64 m, centred on their middle).
             StartZone = new Vector2s((int)Math.Floor((x + 32.0) / 64.0), (int)Math.Floor((z + 32.0) / 64.0));
