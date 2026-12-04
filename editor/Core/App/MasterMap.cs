@@ -120,7 +120,7 @@ public sealed partial class MasterMap
     }
 
     /// <summary>A copy (for the painter's undo).</summary>
-    public MasterMap Copy() => new((byte[])Cells.Clone(), Start) { Heights = Heights };
+    public MasterMap Copy() => new((byte[])Cells.Clone(), Start) { Heights = Heights, Marked = new(Marked) };
 
     /// <summary>
     /// The land's height at each cell from a heightmap (<see cref="DrawnWorlds.DrawnLand.HeightOf"/>: the game's
@@ -215,8 +215,8 @@ public sealed partial class MasterMap
     }
 
     /// <summary>
-    /// A short stamp of the cells and the start (FNV-1a, 64 bits, as hex): two maps with the same stamp make the same
-    /// world, so the generator's identity carries it.
+    /// A short stamp of the cells, the start, the markers and the heights (FNV-1a, 64 bits, as hex): two maps with the
+    /// same stamp make the same world, so the generator's identity carries it.
     /// </summary>
     public string Stamp()
     {
@@ -229,6 +229,12 @@ public sealed partial class MasterMap
         {
             h = (h ^ (ulong)s.Column) * 1099511628211UL;
             h = (h ^ (ulong)s.Row) * 1099511628211UL;
+        }
+        foreach (var (marker, (column, row)) in Marked)
+        {
+            h = (h ^ (ulong)marker) * 1099511628211UL;
+            h = (h ^ (ulong)column) * 1099511628211UL;
+            h = (h ^ (ulong)row) * 1099511628211UL;
         }
         if (Heights != null)
         {

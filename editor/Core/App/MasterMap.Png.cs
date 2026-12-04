@@ -10,12 +10,19 @@ public sealed partial class MasterMap
     /// <summary>A start pixel, among a picture's pixels snapped to the legend's kinds (no kind is this high).</summary>
     private const byte StartMark = 255;
 
+    /// <summary>The first marker's pixel among the snapped pixels; each marker's is this plus its number.</summary>
+    private const byte MarkerMark = 200;
+
+    /// <summary>Whether a snapped pixel is a start's or a marker's (not ground).</summary>
+    private static bool IsMark(byte snapped) => snapped >= MarkerMark;
+
     /// <summary>A picture read as a master map, with what the reading noticed.</summary>
     /// <param name="Map">The map.</param>
     /// <param name="Unknown">Pixels of a colour too far from every colour of the legend (each taken as the nearest).</param>
     /// <param name="FirstUnknown">The first such pixel (column, row of the picture read), or null.</param>
     /// <param name="Starts">How many starts were drawn far apart when more than one was (only the first is kept), else 0.</param>
-    public sealed record Reading(MasterMap Map, int Unknown, (int Column, int Row)? FirstUnknown, int Starts);
+    /// <param name="Twice">The markers drawn more than once far apart (only the first of each is kept).</param>
+    public sealed record Reading(MasterMap Map, int Unknown, (int Column, int Row)? FirstUnknown, int Starts, IReadOnlyList<Marker>? Twice = null);
 
     /// <summary>
     /// The master map a PNG picture draws: square, any size (scaled to <see cref="Size"/> by the nearest pixel), each
@@ -44,6 +51,11 @@ public sealed partial class MasterMap
                 snapped[i] = StartMark;
                 continue;
             }
+            if (MarkerNear(r, g, b) is { } marker)
+            {
+                snapped[i] = (byte)(MarkerMark + (int)marker);
+                continue;
+            }
             var (kind, d2) = Nearest(r, g, b);
             snapped[i] = (byte)kind;
             if (d2 > Tolerance * Tolerance)
@@ -60,26 +72,67 @@ public sealed partial class MasterMap
             {
                 int sx = (int)((long)col * n / Size);
                 byte c = snapped[sy * n + sx];
-                cells[row * Size + col] = c == StartMark ? Around(snapped, n, sx, sy) : c;
+                cells[row * Size + col] = IsMark(c) ? Around(snapped, n, sx, sy) : c;
             }
         }
         // Start pixels that touch are one start (drawn bigger than a pixel); groups apart are several.
-        var (groups, middle) = StartGroups(snapped, n);
-        (int, int)? start = middle is var (mx, my) ? ((int)((mx + 0.5) * Size / n), (int)((my + 0.5) * Size / n)) : null;
+        var (groups, middle) = Groups(snapped, n, StartMark);
+        (int, int)? start = middle is var (mx, my) ? CellOfPixel(mx, my, n) : null;
         // A map the editor saved names the kind under its start (ToPng): that cell's own, not its neighbours'.
-        if (start is var (scol, srow) && img.Text?.GetValueOrDefault(StartKindNote) is { } note
-            && byte.TryParse(note, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out byte under) && under < Legend.Count)
+        if (start is var (scol, srow) && KindIn(img.Text?.GetValueOrDefault(StartKindNote)) is { } under)
         {
             cells[srow * Size + scol] = under;
         }
-        return new Reading(new MasterMap(cells, start), unknown, firstUnknown, groups > 1 ? groups : 0);
+        var map = new MasterMap(cells, start);
+        var twice = new List<Marker>();
+        var underMarkers = MarkerKinds(img.Text?.GetValueOrDefault(MarkerKindsNote));
+        foreach (var m in Markers)
+        {
+            var (count, at) = Groups(snapped, n, (byte)(MarkerMark + (int)m.Marker));
+            if (at is not var (ax, ay))
+            {
+                continue;
+            }
+            var cell = CellOfPixel(ax, ay, n);
+            map.Marked[m.Marker] = cell;
+            if (count > 1)
+            {
+                twice.Add(m.Marker);
+            }
+            if (underMarkers.TryGetValue(m.Marker, out byte kind))
+            {
+                cells[cell.Row * Size + cell.Column] = kind;
+            }
+        }
+        return new Reading(map, unknown, firstUnknown, groups > 1 ? groups : 0, twice);
+    }
+
+    /// <summary>The map's cell a pixel's middle falls in, for a picture <paramref name="n"/> pixels across.</summary>
+    private static (int Column, int Row) CellOfPixel(double x, double y, int n) => ((int)((x + 0.5) * Size / n), (int)((y + 0.5) * Size / n));
+
+    /// <summary>A kind of the legend written as its number, or null.</summary>
+    private static byte? KindIn(string? text) =>
+        byte.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out byte k) && k < Legend.Count ? k : null;
+
+    /// <summary>The marker a colour is (within <see cref="Tolerance"/> of its colour), or null.</summary>
+    private static Marker? MarkerNear(byte r, byte g, byte b)
+    {
+        foreach (var m in Markers)
+        {
+            if (Distance2(r, g, b, m.R, m.G, m.B) <= Tolerance * Tolerance)
+            {
+                return m.Marker;
+            }
+        }
+        return null;
     }
 
     /// <summary>
-    /// The groups of touching start pixels (sideways, up and down or across a corner), counted up to 100 (plenty to say
-    /// there are too many), and the middle of the first one (in the picture's pixels), or null when there is none.
+    /// The groups of touching pixels of a mark, a start's or a marker's (sideways, up and down or across a corner),
+    /// counted up to 100 (plenty to say there are too many), and the middle of the first one (in the picture's pixels),
+    /// or null when there is none.
     /// </summary>
-    private static (int Groups, (double X, double Y)? First) StartGroups(byte[] snapped, int n)
+    private static (int Groups, (double X, double Y)? First) Groups(byte[] snapped, int n, byte mark)
     {
         bool[] seen = new bool[snapped.Length];
         int groups = 0;
@@ -87,7 +140,7 @@ public sealed partial class MasterMap
         var todo = new Stack<int>();
         for (int i = 0; i < snapped.Length && groups < 100; i++)
         {
-            if (snapped[i] != StartMark || seen[i])
+            if (snapped[i] != mark || seen[i])
             {
                 continue;
             }
@@ -105,7 +158,7 @@ public sealed partial class MasterMap
                     for (int dx = -1; dx <= 1; dx++)
                     {
                         int nx = x + dx, ny = y + dy;
-                        if (nx >= 0 && ny >= 0 && nx < n && ny < n && snapped[ny * n + nx] == StartMark && !seen[ny * n + nx])
+                        if (nx >= 0 && ny >= 0 && nx < n && ny < n && snapped[ny * n + nx] == mark && !seen[ny * n + nx])
                         {
                             seen[ny * n + nx] = true;
                             todo.Push(ny * n + nx);
@@ -118,7 +171,7 @@ public sealed partial class MasterMap
         return (groups, first);
     }
 
-    /// <summary>The kind most of the pixels round a start pixel are (the Meadows when all are start pixels).</summary>
+    /// <summary>The kind most of the pixels round a start's or a marker's pixel are (the Meadows when all are such pixels).</summary>
     private static byte Around(byte[] snapped, int n, int x, int y)
     {
         Span<int> votes = stackalloc int[Legend.Count];
@@ -129,7 +182,7 @@ public sealed partial class MasterMap
                 for (int dx = -r; dx <= r; dx++)
                 {
                     int px = x + dx, py = y + dy;
-                    if (px >= 0 && py >= 0 && px < n && py < n && snapped[py * n + px] is var c && c != StartMark)
+                    if (px >= 0 && py >= 0 && px < n && py < n && snapped[py * n + px] is var c && !IsMark(c))
                     {
                         votes[c]++;
                     }
@@ -170,7 +223,7 @@ public sealed partial class MasterMap
     /// <summary>The squared straight-line distance between two colours.</summary>
     private static int Distance2(int r, int g, int b, int r2, int g2, int b2) => (r - r2) * (r - r2) + (g - g2) * (g - g2) + (b - b2) * (b - b2);
 
-    /// <summary>The map as an RGBA picture, each cell its kind's colour, the start cell the start colour.</summary>
+    /// <summary>The map as an RGBA picture, each cell its kind's colour, the start cell the start colour, each marker's cell its colour.</summary>
     public byte[] Rgba()
     {
         byte[] rgba = new byte[Size * Size * 4];
@@ -189,14 +242,55 @@ public sealed partial class MasterMap
             rgba[i * 4 + 1] = StartColour.G;
             rgba[i * 4 + 2] = StartColour.B;
         }
+        foreach (var (marker, (column, row)) in Marked)
+        {
+            var m = Markers[(int)marker];
+            int i = row * Size + column;
+            rgba[i * 4] = m.R;
+            rgba[i * 4 + 1] = m.G;
+            rgba[i * 4 + 2] = m.B;
+        }
         return rgba;
     }
 
     /// <summary>The tEXt note naming the kind under the start (its number in the legend), which its pixel hides.</summary>
     internal const string StartKindNote = "vwe-start-kind";
 
-    /// <summary>The map as a PNG picture (<see cref="Read"/> reads it back the same, the kind under the start in a note).</summary>
-    public byte[] ToPng() => Png.WriteRgba8(Size, Size, Rgba(), Start is { } s
-        ? new Dictionary<string, string> { [StartKindNote] = Cells[s.Row * Size + s.Column].ToString(System.Globalization.CultureInfo.InvariantCulture) }
-        : null);
+    /// <summary>
+    /// The tEXt note naming the kind under each marker, which its pixel hides: "marker:kind" pairs, by their numbers,
+    /// apart by commas ("0:1,7:1").
+    /// </summary>
+    internal const string MarkerKindsNote = "vwe-marker-kinds";
+
+    /// <summary>The map as a PNG picture (<see cref="Read"/> reads it back the same, the kinds under the start and the markers in notes).</summary>
+    public byte[] ToPng()
+    {
+        var notes = new Dictionary<string, string>();
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        if (Start is { } s)
+        {
+            notes[StartKindNote] = Cells[s.Row * Size + s.Column].ToString(inv);
+        }
+        if (Marked.Count > 0)
+        {
+            notes[MarkerKindsNote] = string.Join(",", Marked.Select(m => ((int)m.Key).ToString(inv) + ":" + Cells[m.Value.Row * Size + m.Value.Column].ToString(inv)));
+        }
+        return Png.WriteRgba8(Size, Size, Rgba(), notes.Count > 0 ? notes : null);
+    }
+
+    /// <summary>The kinds under the markers a note names (<see cref="MarkerKindsNote"/>); a pair it cannot read is left out.</summary>
+    private static Dictionary<Marker, byte> MarkerKinds(string? note)
+    {
+        var kinds = new Dictionary<Marker, byte>();
+        foreach (string pair in (note ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] parts = pair.Split(':');
+            if (parts.Length == 2 && int.TryParse(parts[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int m)
+                && m < Markers.Count && KindIn(parts[1]) is { } kind)
+            {
+                kinds[(Marker)m] = kind;
+            }
+        }
+        return kinds;
+    }
 }

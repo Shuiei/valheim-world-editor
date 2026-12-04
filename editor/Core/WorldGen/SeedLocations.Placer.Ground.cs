@@ -6,18 +6,34 @@ public static partial class SeedLocations
     internal sealed partial class Placer
     {
         /// <summary>
-        /// Where a kind laid out from the middle out (the start temple) is looked for from: the start the player drew in
-        /// a drawn world (GeneratorRules.Start; the DrawnWorlds mod moves the game's search there), else the middle. Its
-        /// distances are still the middle's, as the game measures them. The drawing covers the stretched world (Expand
-        /// World Size): the start drawn is that far out in the world.
+        /// Where a kind laid out from the middle out (the start temple) is looked for from: its marker when the player
+        /// marked the kind on a drawn world (GeneratorRules.Markers), else the start the player drew (GeneratorRules.Start;
+        /// the DrawnWorlds mod moves the game's search there), else the middle. Its distances are still the middle's, as
+        /// the game measures them. The drawing covers the stretched world (Expand World Size): what is drawn is that far
+        /// out in the world.
         /// </summary>
-        internal (float X, float Z) StartOf(LocationRule rule) =>
-            rule.CenterFirst != 0 && _gen.Rules.Generator is { Land: not null } drawn
+        internal (float X, float Z) StartOf(LocationRule rule)
+        {
+            if (Marked(rule) is { } marker)
+            {
+                return marker;
+            }
+            return rule.CenterFirst != 0 && _gen.Rules.Generator is { Land: not null } drawn
                 ? Inside((drawn.Start.X * _gen.Rules.Stretch, drawn.Start.Z * _gen.Rules.Stretch), _gen.Rules.Radius)
                 : (0f, 0f);
+        }
 
         /// <summary>
-        /// A drawn start held inside the world: one drawn in a corner of the map, past the rim, is pulled in towards the
+        /// The marker of a kind the player marked on a drawn world, in the world (stretched, and held inside it as the
+        /// start is), or null.
+        /// </summary>
+        internal (float X, float Z)? Marked(LocationRule rule) =>
+            _gen.Rules.Generator is { Land: not null } drawn && drawn.Markers.TryGetValue(rule.Prefab, out var m)
+                ? Inside((m.X * _gen.Rules.Stretch, m.Z * _gen.Rules.Stretch), _gen.Rules.Radius)
+                : null;
+
+        /// <summary>
+        /// A drawn start (or marker) held inside the world: one drawn in a corner of the map, past the rim, is pulled in towards the
         /// middle to 100 m inside it, so that its own zone lies in the world (the temple's search draws only around it,
         /// and would look forever). DrawnWorldsPlugin does the same sums.
         /// </summary>

@@ -70,6 +70,60 @@ public class MasterMapTests
     }
 
     [Fact]
+    public void MarkersAreSavedAndReadBackWithTheGroundUnderThem()
+    {
+        var map = new MasterMap();
+        map.Disc(1000, 1000, 300, K.Meadows);
+        map.Disc(1200, 1000, 0, K.Swamp);
+        map.Marked[MasterMap.Marker.Eikthyr] = (950, 1000);
+        map.Marked[MasterMap.Marker.BogWitch] = (1200, 1000);
+
+        var read = MasterMap.Read(map.ToPng());
+
+        Assert.Equal(map.Stamp(), read.Map.Stamp());
+        Assert.Equal(map.Marked, read.Map.Marked);
+        Assert.Equal(K.Meadows, read.Map.At(950, 1000));
+        // A marker on a cell unlike its neighbours keeps that cell's kind (a note in the picture).
+        Assert.Equal(K.Swamp, read.Map.At(1200, 1000));
+        Assert.Empty(read.Twice!);
+    }
+
+    [Fact]
+    public void AMarkersColourIsItsMarkerAndOneDrawnTwiceIsSaid()
+    {
+        var plains = MasterMap.Legend[(int)K.Plains];
+        var yagluth = MasterMap.Markers[(int)MasterMap.Marker.Yagluth];
+        byte[] rgba = Filled(64, plains.R, plains.G, plains.B);
+        // A little off its colour, as a blurred dot is.
+        Set(rgba, 64, 10, 20, (byte)(yagluth.R - 10), (byte)(yagluth.G + 12), yagluth.B);
+        Set(rgba, 64, 40, 40, yagluth.R, yagluth.G, yagluth.B);
+
+        var read = MasterMap.Read(Png.WriteRgba8(64, 64, rgba));
+
+        Assert.Equal((336, 656), read.Map.Marked[MasterMap.Marker.Yagluth]);
+        Assert.Equal(K.Plains, read.Map.At(336, 656));
+        Assert.Equal([MasterMap.Marker.Yagluth], read.Twice);
+        Assert.Equal(0, read.Unknown);
+    }
+
+    [Fact]
+    public void TheMarkersColoursAreFarFromEveryOtherColour()
+    {
+        var colours = MasterMap.Legend.Select(e => (e.R, e.G, e.B)).Append(MasterMap.StartColour).ToList();
+        foreach (var m in MasterMap.Markers)
+        {
+            foreach (var (r, g, b) in colours)
+            {
+                Assert.True(Distance(m.R, m.G, m.B, r, g, b) > 2 * MasterMap.Tolerance, $"{m.Marker} is near {r:X2}{g:X2}{b:X2}");
+            }
+            colours.Add((m.R, m.G, m.B));
+            Assert.Equal(DrawnWorlds.DrawnLand.MarkerPrefabs[(int)m.Marker], m.Prefab);
+        }
+    }
+
+    private static double Distance(int r, int g, int b, int r2, int g2, int b2) => Math.Sqrt((r - r2) * (r - r2) + (g - g2) * (g - g2) + (b - b2) * (b - b2));
+
+    [Fact]
     public void AStartOnACellUnlikeItsNeighboursKeepsThatCellsKind()
     {
         var map = new MasterMap();

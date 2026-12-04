@@ -110,6 +110,20 @@ public class MasterMapLandTests
     }
 
     [Fact]
+    public void AMarkedPlaceIsLaidOutOnceAtItsMarker()
+    {
+        Fixtures.UseLocations();
+        var map = Island();
+        // Haldor in the Black Forest drawn round (-2500, 0), away from its lake.
+        map.Marked[MasterMap.Marker.Haldor] = MasterMap.CellOf(-2500f, 700f);
+
+        var gen = SeedPreview.Generator("Drawn", MasterMapWorlds.Rules(map));
+
+        var haldor = Assert.Single(SeedLocations.Place(gen, SeedLocations.Which.All, parallel: true, TestContext.Current.CancellationToken), p => p.Rule.Prefab == "Vendor_BlackForest");
+        Assert.InRange(MathF.Sqrt((haldor.X + 2500f) * (haldor.X + 2500f) + (haldor.Z - 700f) * (haldor.Z - 700f)), 0f, MasterMapChecks.FarFromMarker);
+    }
+
+    [Fact]
     public void ALakeWithNoLandDrawnIsInTheSea()
     {
         var map = new MasterMap();

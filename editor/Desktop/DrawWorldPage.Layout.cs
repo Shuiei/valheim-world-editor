@@ -40,6 +40,9 @@ public sealed partial class DrawWorldPage
     /// <summary>The swatches, to show which kind is chosen.</summary>
     private readonly Dictionary<MasterMap.Kind, ToggleButton> _swatches = [];
 
+    /// <summary>The markers' buttons, to show which is chosen.</summary>
+    private readonly Dictionary<MasterMap.Marker, ToggleButton> _markers = [];
+
     /// <summary>The tools' buttons, to show which is chosen.</summary>
     private readonly Dictionary<MasterMapCanvas.Tool, ToggleButton> _tools = [];
 
@@ -139,6 +142,43 @@ public sealed partial class DrawWorldPage
         ToolsCard.Children.Add(legend);
         ToolsCard.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.start")));
 
+        // The markers: a boss's altar or a trader put where clicked, the game placing the rest.
+        ToolsCard.Children.Add(Head("drawWorld.head.markers"));
+        var markers = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), RowSpacing = 4, ColumnSpacing = 6 };
+        for (int i = 0; i < MasterMap.Markers.Count; i++)
+        {
+            var m = MasterMap.Markers[i];
+            markers.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            var button = new ToggleButton
+            {
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Padding = new Thickness(6, 3),
+                Content = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 6,
+                    Children =
+                    {
+                        new Border { Width = 12, Height = 12, BorderBrush = Brushes.Black, BorderThickness = new Thickness(1.5), Background = new SolidColorBrush(Color.FromRgb(m.R, m.G, m.B)) },
+                        new TextBlock { Text = Lang.T(m.Key), FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
+                    },
+                },
+            };
+            ToolTip.SetTip(button, Lang.T("drawWorld.markerTip", Lang.T(m.Key), m.Hex, Lang.T(MasterMap.Legend[(int)m.Biome].Key)));
+            var marker = m.Marker;
+            button.Click += (_, _) => ChooseMarker(marker);
+            _markers[marker] = button;
+            Grid.SetRow(button, i / 2);
+            Grid.SetColumn(button, i % 2);
+            markers.Children.Add(button);
+        }
+        ToolsCard.Children.Add(markers);
+        var unmark = new Button { Content = Lang.T("drawWorld.label.unmark"), FontSize = 12 }.Tip("drawWorld.unmark");
+        unmark.Click += (_, _) => Canvas.Unmark(Canvas.Marking);
+        ToolsCard.Children.Add(unmark);
+        ToolsCard.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.markers")));
+
         // The picture: new, open, save, undo, redo.
         var newButton = new Button { Content = Lang.T("drawWorld.label.new"), FontSize = 12 }.Tip("drawWorld.new");
         var heightmap = new Button { Content = Lang.T("drawWorld.label.heightmap"), FontSize = 12 }.Tip("drawWorld.heightmap");
@@ -230,6 +270,18 @@ public sealed partial class DrawWorldPage
         {
             b.IsChecked = t == tool;
         }
+        // A toggle clicked shows checked by itself: each shows only whether it is the one in use.
+        foreach (var (m, b) in _markers)
+        {
+            b.IsChecked = tool == MasterMapCanvas.Tool.Marker && m == Canvas.Marking;
+        }
+    }
+
+    /// <summary>Chooses the marker the left button puts (and the Marker tool).</summary>
+    internal void ChooseMarker(MasterMap.Marker marker)
+    {
+        Canvas.Marking = marker;
+        Choose(MasterMapCanvas.Tool.Marker);
     }
 
     /// <summary>Chooses the kind the brush and the fill paint (and the brush, unless the fill is chosen).</summary>
@@ -240,7 +292,7 @@ public sealed partial class DrawWorldPage
         {
             b.IsChecked = k == kind;
         }
-        if (Canvas.Using == MasterMapCanvas.Tool.Start)
+        if (Canvas.Using is MasterMapCanvas.Tool.Start or MasterMapCanvas.Tool.Marker)
         {
             Choose(MasterMapCanvas.Tool.Brush);
         }

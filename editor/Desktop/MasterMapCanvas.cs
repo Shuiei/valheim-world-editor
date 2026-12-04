@@ -10,9 +10,9 @@ namespace TerrainEditor.Desktop;
 
 /// <summary>
 /// The master map being drawn (the Draw a world page), north up: the left button paints with the tool chosen (a brush
-/// of the kind chosen, a fill, or the start point), the right or middle button drags the view, the wheel zooms where
-/// the pointer is, a double click with the right button shows all of it. The world's edge (its 10 km circle) and the
-/// start are drawn over the cells.
+/// of the kind chosen, a fill, the start point, or a marker), the right or middle button drags the view, the wheel zooms where
+/// the pointer is, a double click with the right button shows all of it. The world's edge (its 10 km circle), the
+/// start and the markers are drawn over the cells.
 /// </summary>
 public sealed class MasterMapCanvas : Control, IDisposable
 {
@@ -25,6 +25,8 @@ public sealed class MasterMapCanvas : Control, IDisposable
         Fill,
         /// <summary>Puts the start point where clicked.</summary>
         Start,
+        /// <summary>Puts the marker chosen (<see cref="Marking"/>) where clicked.</summary>
+        Marker,
     }
 
     /// <summary>The map drawn on.</summary>
@@ -32,6 +34,9 @@ public sealed class MasterMapCanvas : Control, IDisposable
 
     /// <summary>What the left button does.</summary>
     public Tool Using { get; set; } = Tool.Brush;
+
+    /// <summary>The marker the Marker tool puts.</summary>
+    public MasterMap.Marker Marking { get; set; } = MasterMap.Marker.Eikthyr;
 
     /// <summary>The kind the brush and the fill paint.</summary>
     public MasterMap.Kind Paint { get; set; } = MasterMap.Kind.Meadows;
@@ -56,7 +61,7 @@ public sealed class MasterMapCanvas : Control, IDisposable
     /// <summary>Metres a screen pixel: the zoom.</summary>
     public float MetersPerPixel { get; private set; } = 40;
 
-    /// <summary>A change is about to be made (a stroke, a fill, the start moved): the page keeps the map as it was, to undo.</summary>
+    /// <summary>A change is about to be made (a stroke, a fill, the start or a marker moved): the page keeps the map as it was, to undo.</summary>
     public event Action? Changing;
 
     /// <summary>A stroke, a fill or the start's move is done.</summary>
@@ -89,6 +94,8 @@ public sealed class MasterMapCanvas : Control, IDisposable
     private static readonly Pen BrushShadow = new(new SolidColorBrush(Color.FromArgb(150, 0, 0, 0)), 3);
     private static readonly IBrush StartFill = new SolidColorBrush(Color.FromRgb(MasterMap.StartColour.R, MasterMap.StartColour.G, MasterMap.StartColour.B));
     private static readonly Pen StartRing = new(Brushes.White, 2);
+    private static readonly Pen MarkerLine = new(Brushes.Black, 1.5);
+    private static readonly IBrush[] MarkerFills = [.. MasterMap.Markers.Select(m => new SolidColorBrush(Color.FromRgb(m.R, m.G, m.B)))];
     private static readonly Pen MiddleRing = new(new SolidColorBrush(Color.FromArgb(200, 255, 0, 255)), 2, new DashStyle([3, 3], 0));
 
     /// <summary>An empty sea to draw on.</summary>
@@ -108,6 +115,19 @@ public sealed class MasterMapCanvas : Control, IDisposable
     {
         Map = map;
         Repaint(0, 0, MasterMap.Size, MasterMap.Size);
+    }
+
+    /// <summary>Takes a marker off the map (an undoable change); nothing when it is not on it.</summary>
+    public void Unmark(MasterMap.Marker marker)
+    {
+        if (!Map.Marked.ContainsKey(marker))
+        {
+            return;
+        }
+        Changing?.Invoke();
+        Map.Marked.Remove(marker);
+        InvalidateVisual();
+        Changed?.Invoke();
     }
 
     /// <summary>Copies a rectangle of cells into the picture and redraws.</summary>
@@ -214,6 +234,13 @@ public sealed class MasterMapCanvas : Control, IDisposable
         {
             context.DrawEllipse(null, MiddleRing, middle, 6, 6);
         }
+        // The markers: a square of each one's colour.
+        foreach (var (marker, (column, row)) in Map.Marked)
+        {
+            var (x, z) = MasterMap.CenterOf(column, row);
+            var at = ScreenOf(x, z);
+            context.DrawRectangle(MarkerFills[(int)marker], MarkerLine, new Rect(at.X - 5, at.Y - 5, 10, 10));
+        }
         if (_pointer is { } p && Using == Tool.Brush)
         {
             double r = Math.Max(2, BrushMetres / MetersPerPixel);
@@ -278,6 +305,12 @@ public sealed class MasterMapCanvas : Control, IDisposable
             case Tool.Start:
                 Changing?.Invoke();
                 Map.Start = cell;
+                InvalidateVisual();
+                Changed?.Invoke();
+                break;
+            case Tool.Marker:
+                Changing?.Invoke();
+                Map.Marked[Marking] = cell;
                 InvalidateVisual();
                 Changed?.Invoke();
                 break;

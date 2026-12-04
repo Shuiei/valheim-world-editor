@@ -46,6 +46,9 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
     /// <summary>The start the map draws, as the zone the start temple is looked for from; null for the middle.</summary>
     internal static Vector2s? StartZone { get; private set; }
 
+    /// <summary>The places the map marks, by the game's location kind: the zone each is looked for from.</summary>
+    internal static Dictionary<string, Vector2s> MarkerZones { get; } = [];
+
     /// <summary>Patches the game.</summary>
     private void Awake()
     {
@@ -75,32 +78,15 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
             Land = null;
             _landOf = null;
             StartZone = null;
+            MarkerZones.Clear();
             return;
         }
-        byte[] cells = DrawnLand.Decode(kept, out int column, out int row, out ushort[] heights);
-        if (column >= 0)
+        byte[] cells = DrawnLand.Decode(kept, out int column, out int row, out ushort[] heights, out var markers);
+        StartZone = column >= 0 ? ZoneOfCell(column, row) : null;
+        MarkerZones.Clear();
+        foreach (var (kind, markerColumn, markerRow) in markers)
         {
-            // The drawing covers the stretched world (Expand World Size): the start drawn is that far out in the world.
-            DrawnLand.CenterOf(column, row, out float x, out float z);
-            x *= Stretch;
-            z *= Stretch;
-            // A start drawn past the rim (a corner of the map) pulled in to 100 m inside the world, so that the temple's
-            // search, drawing only around it, ends: the editor's SeedLocations.Placer.Inside, the same sums.
-            float limit = Radius - 100f;
-            float d = (float)Math.Sqrt(x * x + z * z);
-            if (d > limit)
-            {
-                // A world too small to keep 100 m inside: the middle.
-                x = limit <= 0f ? 0f : x * limit / d;
-                z = limit <= 0f ? 0f : z * limit / d;
-            }
-            // The zone a point is in, as the game counts zones (64 m, centred on their middle).
-            // The quotient rounded to a float before the floor, as the editor's ZoneOf does.
-            StartZone = new Vector2s((int)Math.Floor((float)((x + 32.0) / 64.0)), (int)Math.Floor((float)((z + 32.0) / 64.0)));
-        }
-        else
-        {
-            StartZone = null;
+            MarkerZones[DrawnLand.MarkerPrefabs[kind]] = ZoneOfCell(markerColumn, markerRow);
         }
         if (ReferenceEquals(kept, _landOf) && Land != null)
         {
@@ -109,6 +95,30 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
         var started = DateTime.UtcNow;
         Land = new DrawnLand(cells, heights, UnityEngine.Mathf.PerlinNoise);
         _landOf = kept;
-        Log.LogInfo($"{what}: a drawn world, its land laid out in {(DateTime.UtcNow - started).TotalMilliseconds:0} ms" + (StartZone is { } s ? $", the start drawn in zone {s.x}, {s.y}." : ", the start at the middle."));
+        Log.LogInfo($"{what}: a drawn world, its land laid out in {(DateTime.UtcNow - started).TotalMilliseconds:0} ms" + (StartZone is { } s ? $", the start drawn in zone {s.x}, {s.y}" : ", the start at the middle")
+            + (MarkerZones.Count > 0 ? ", " + string.Join(", ", MarkerZones.Select(m => $"{m.Key} marked in zone {m.Value.x}, {m.Value.y}")) + "." : "."));
+    }
+
+    /// <summary>
+    /// The zone a cell of the map is in, in the world: the drawing covers the stretched world (Expand World Size), so a
+    /// cell is that far out; one past the rim (a corner of the map) is pulled in to 100 m inside the world, so that a
+    /// search drawing only around it ends. The editor's SeedLocations.Placer.Inside and ZoneOf, the same sums.
+    /// </summary>
+    private static Vector2s ZoneOfCell(int column, int row)
+    {
+        DrawnLand.CenterOf(column, row, out float x, out float z);
+        x *= Stretch;
+        z *= Stretch;
+        float limit = Radius - 100f;
+        float d = (float)Math.Sqrt(x * x + z * z);
+        if (d > limit)
+        {
+            // A world too small to keep 100 m inside: the middle.
+            x = limit <= 0f ? 0f : x * limit / d;
+            z = limit <= 0f ? 0f : z * limit / d;
+        }
+        // The zone a point is in, as the game counts zones (64 m, centred on their middle).
+        // The quotient rounded to a float before the floor, as the editor's ZoneOf does.
+        return new Vector2s((int)Math.Floor((float)((x + 32.0) / 64.0)), (int)Math.Floor((float)((z + 32.0) / 64.0)));
     }
 }

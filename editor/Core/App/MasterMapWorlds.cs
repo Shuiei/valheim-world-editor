@@ -27,7 +27,7 @@ public static class MasterMapWorlds
         (over ?? WorldRules.Vanilla) with { Generator = Generator(map, DrawnWorldGenerator.Settings(map)) };
 
     /// <summary>
-    /// The generator's rules for a map: its land, its start, and the header a new world's file starts with (the map).
+    /// The generator's rules for a map: its land, its start, its markers, and the header a new world's file starts with (the map).
     /// </summary>
     /// <param name="map">The map.</param>
     /// <param name="settings">Its settings (the world file's header, read or to write).</param>
@@ -36,6 +36,7 @@ public static class MasterMapWorlds
         {
             Land = new MasterMapLand(map.Cells, map.Heights, Biomes),
             Start = map.StartPoint,
+            Markers = map.Marked.ToDictionary(m => MasterMap.Markers[(int)m.Key].Prefab, m => MasterMap.CenterOf(m.Value.Column, m.Value.Row)),
             Header = new GeneratorHeader(WorldGenerators.Drawn, settings),
         };
 }

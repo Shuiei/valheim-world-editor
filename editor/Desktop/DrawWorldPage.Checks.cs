@@ -95,7 +95,10 @@ public sealed partial class DrawWorldPage
             return;
         }
         var cancel = _dungeons = new CancellationTokenSource();
-        var prefabs = SeedPreview.Dungeons.SelectMany(d => d.Prefabs).Append(MasterMapChecks.FulingVillage).ToHashSet();
+        var map = Canvas.Map.Copy();
+        var (stretch, radius) = (_modRules.Stretch, _modRules.Radius);
+        var marked = map.Marked.Keys.Select(m => MasterMap.Markers[(int)m].Prefab);
+        var prefabs = SeedPreview.Dungeons.SelectMany(d => d.Prefabs).Append(MasterMapChecks.FulingVillage).Concat(marked).ToHashSet();
         _world = WorldCheck.Running;
         ShowChecks();
         CheckPending = Task.Run(() =>
@@ -103,7 +106,8 @@ public sealed partial class DrawWorldPage
             var placed = layout.PlaceKinds(prefabs, cancel.Token);
             var counts = placed.GroupBy(x => x.Rule.Prefab).Select(g => (g.Key, g.Count())).ToList();
             // Checked against the rules the layout used: the world's own (Expand World's) when it has them.
-            return MasterMapChecks.OfWorld(counts, layout.Rules);
+            var where = placed.Select(x => (x.Rule.Prefab, x.X, x.Z)).ToList();
+            return MasterMapChecks.OfMarkers(map, where, stretch, radius).Concat(MasterMapChecks.OfWorld(counts, layout.Rules)).ToList();
         }, cancel.Token).ContinueWith(t => Dispatcher.UIThread.Post(() =>
         {
             if (cancel.IsCancellationRequested)

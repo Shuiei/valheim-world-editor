@@ -109,8 +109,18 @@ public static partial class SeedLocations
                 // fail picking a point of it). Each kind draws from its own seed, so the others are as they were.
                 return;
             }
+            if (Marked(rule) != null)
+            {
+                // A kind the player marked on a drawn world: one, looked for from its marker out, wherever the marker is
+                // from the middle (the DrawnWorlds mod lays it out so).
+                rule = rule.Copy();
+                rule.CenterFirst = 1;
+                rule.Quantity = 1;
+                rule.MinDistance = 0f;
+                rule.MaxDistance = 0f;
+            }
             float margin = MathF.Max(rule.ExteriorRadius, rule.InteriorRadius);
-            // Kinds laid out from the middle out (the start temple): the reach grows a metre a try.
+            // Kinds laid out from the middle out (the start temple), or from their marker: the reach grows a metre a try.
             float reach = rule.MinDistance;
             for (int left = rule.Prioritized != 0 ? 60000 : 12000; left > 0 && have < rule.Quantity; left--)
             {
