@@ -12,7 +12,7 @@ namespace ExpandWorld.WorldEditor;
 /// editor knows that has any of the mods.
 /// </summary>
 /// <remarks>
-/// Followed: Expand World Size 1.45 (expand_world_size.cfg; WorldSettings: the keys), Expand World Rivers 1.11
+/// Followed: Expand World Size 1.46 (expand_world_size.cfg; WorldSettings: the keys), Expand World Rivers 1.11
 /// (expand_world_rivers.cfg), Expand World Data 1.84 (expand_world_data.cfg and the expand_world folder: the biome,
 /// world, territory, location, vegetation and alt biome files). The parts: this file (the mods in a BepInEx folder),
 /// ExpandWorldMod.Resolve (a world's rules and the log), ExpandWorldMod.Live (a live world's, the files through the game's
