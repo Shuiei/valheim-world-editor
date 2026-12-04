@@ -91,7 +91,7 @@ editor's SDK (`IWorldGenerator`, see the editor's [modding guide](../../docs/mod
 Riverheim's own id and Worldhalla's (`worldhalla:dev.gurebu.riverheim`): the header Riverheim keeps in a world file
 (or the settings it keeps in Worldhalla's), and your Riverheim.dll loaded in a context of its own (with BepInEx's core,
 Worldhalla and the game's Managed folder for the assemblies its plugin classes name) to lay each world out. Its tests
-(`tests/Riverheim.WorldEditor.Tests`) download the real Riverheim 1.3.1 with Worldhalla 1.0.0, and Riverheim 1.2.1, and
+(`tests/Riverheim.WorldEditor.Tests`) download the real Riverheim 1.3.1 with Worldhalla 1.0.1, and Riverheim 1.2.1, and
 compare their ground with values recorded on a server running each (`fixtures/riverheim-reference.txt`,
 `fixtures/riverheim-reference-1.2.1.txt`), to the bit. The add-on's version is `VERSION` here, its changes
 `CHANGELOG.md`: it goes out with every editor release, under its own version.
