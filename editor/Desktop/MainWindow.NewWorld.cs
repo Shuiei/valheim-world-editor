@@ -72,7 +72,7 @@ public sealed partial class MainWindow
             DrawWorld = null;
             ShowStart();
         };
-        page.CreateRequested += async (folder, name, seed, rules) => await CreateWorld(folder, name, seed, rules);
+        page.CreateRequested = CreateWorld;
         Title = Lang.T("world.title.drawWorld", BuildInfo.Version);
         _pages.Content = page.View;
     }

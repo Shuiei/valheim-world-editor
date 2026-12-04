@@ -11,8 +11,11 @@ namespace TerrainEditor.Desktop;
 /// </summary>
 public sealed partial class DrawWorldPage
 {
-    /// <summary>Create, once checked: the world's folder, its name and seed, and the rules of its land.</summary>
-    public event Action<string, string, string, ValheimGen.WorldRules>? CreateRequested;
+    /// <summary>
+    /// Create, once checked: the world's folder, its name and seed, and the rules of its land; done when the world is
+    /// written (Create stays off until then).
+    /// </summary>
+    public Func<string, string, string, ValheimGen.WorldRules, Task>? CreateRequested { get; set; }
 
     /// <summary>The world's name.</summary>
     internal TextBox NameBox { get; } = new TextBox { PlaceholderText = Lang.T("newWorld.hint.name"), FontSize = 13 }.Tip("newWorld.name");
@@ -76,15 +79,25 @@ public sealed partial class DrawWorldPage
         _making?.Cancel();
         Loading.IsVisible = false;
         var map = Canvas.Map.Copy();
+        // The drawing held as copied until the world is made: a stroke now would not be in it.
         Create.IsEnabled = false;
+        Canvas.IsHitTestVisible = false;
+        PictureButtons.IsEnabled = false;
         try
         {
             var rules = await Task.Run(() => MasterMapWorlds.Rules(map, WorldGenerators.ForDrawnWorld(AppSettings.Load())));
-            CreateRequested?.Invoke(Path.Combine(root, name), name, seed, rules);
+            if (_disposed || CreateRequested is not { } create)
+            {
+                // The page was left meanwhile: no world.
+                return;
+            }
+            await create(Path.Combine(root, name), name, seed, rules);
         }
         finally
         {
             Create.IsEnabled = true;
+            Canvas.IsHitTestVisible = true;
+            PictureButtons.IsEnabled = !Preview.IsVisible;
         }
     }
 }

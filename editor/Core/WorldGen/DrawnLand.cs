@@ -359,11 +359,20 @@ public sealed class DrawnLand
     /// <exception cref="InvalidDataException">Another format's version, another size, a start off the map, cells cut short or too many, or a cell that is no kind.</exception>
     public static byte[] Decode(byte[] kept, out int startColumn, out int startRow)
     {
+        if (kept.Length < 4)
+        {
+            throw new InvalidDataException("the drawn world's map is cut short");
+        }
         using var r = new BinaryReader(new MemoryStream(kept));
         int version = r.ReadInt32();
         if (version != FormatVersion)
         {
             throw new InvalidDataException("the drawn world's map is of format " + version + ", this one reads " + FormatVersion + " (a newer editor made it)");
+        }
+        // The rest of the header: size, start column and row, the cells' packed length.
+        if (kept.Length < 20)
+        {
+            throw new InvalidDataException("the drawn world's map is cut short");
         }
         if (r.ReadInt32() != Size)
         {
