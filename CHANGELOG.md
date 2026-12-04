@@ -37,7 +37,7 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   (or open a picture drawn elsewhere), and see the world the game will make from it, with where its altars and traders
   go. See [Draw a world](docs/draw-world.md).
 
-## v1.127.2 — unreleased
+## v1.127.2 — 2026-12-04
 
 ### Fixed
 - **Mod weapons and armour hung on a stand are new.** A modded item put on an item stand or an armour stand was given
@@ -47,7 +47,7 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 ### WorldEditorBridge
 - The prefabs it reports to the editor include an item's durability when new and per quality level.
 
-## v1.127.1 — unreleased
+## v1.127.1 — 2026-12-04
 
 ### Fixed
 - **Mod items keep the stack you give them.** A modded item put in a chest (a Wizardry mushroom, say) went back to 1
