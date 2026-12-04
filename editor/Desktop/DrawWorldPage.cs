@@ -158,7 +158,8 @@ public sealed partial class DrawWorldPage : IDisposable
     }
 
     /// <summary>Opens a PNG picture as the drawing, from a path (tests, the Open button).</summary>
-    internal async Task OpenPicture(string path)
+    /// <returns>Whether it is the drawing now (false: the page says why, or was left meanwhile).</returns>
+    internal async Task<bool> OpenPicture(string path)
     {
         MasterMap.Reading read;
         try
@@ -173,11 +174,11 @@ public sealed partial class DrawWorldPage : IDisposable
             {
                 Note(Lang.T("masterMap.error.open", Path.GetFileName(path), ex.Message), warn: true);
             }
-            return;
+            return false;
         }
         if (_disposed)
         {
-            return;
+            return false;
         }
         KeepForUndo();
         Canvas.Show(read.Map);
@@ -196,6 +197,7 @@ public sealed partial class DrawWorldPage : IDisposable
         Note(string.Join(" ", notes), warn: notes.Count > 1);
         FitButtons();
         ShowCounts();
+        return true;
     }
 
     /// <summary>Saves the drawing as a PNG picture, where the player chooses.</summary>

@@ -45,7 +45,38 @@ public class DrawnWorldFileTests
         byte[] cut = kept[..^8];
 
         Assert.Contains("format 99", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(newer, out _, out _)).Message);
-        Assert.ThrowsAny<Exception>(() => DrawnLand.Decode(cut, out _, out _));
+        Assert.Contains("cut short", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(cut, out _, out _)).Message);
+    }
+
+    [Fact]
+    public void AMapOfTooFewOrTooManyCellsOrAStartOffItIsRefused()
+    {
+        int cells = DrawnLand.Size * DrawnLand.Size;
+
+        Assert.Contains("cut short", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(Kept(new byte[cells - 1], -1, -1), out _, out _)).Message);
+        Assert.Contains("more cells", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(Kept(new byte[cells + 1], -1, -1), out _, out _)).Message);
+        Assert.Contains("off the map", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(Kept(new byte[cells], DrawnLand.Size, 0), out _, out _)).Message);
+        Assert.Contains("off the map", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(Kept(new byte[cells], -1, 0), out _, out _)).Message);
+    }
+
+    /// <summary>A map as Encode keeps one, of any number of cells and any start.</summary>
+    private static byte[] Kept(byte[] cells, int column, int row)
+    {
+        using var packed = new MemoryStream();
+        using (var z = new System.IO.Compression.DeflateStream(packed, System.IO.Compression.CompressionLevel.Fastest, leaveOpen: true))
+        {
+            z.Write(cells, 0, cells.Length);
+        }
+        using var o = new MemoryStream();
+        using var w = new BinaryWriter(o);
+        w.Write(DrawnLand.FormatVersion);
+        w.Write(DrawnLand.Size);
+        w.Write(column);
+        w.Write(row);
+        w.Write((int)packed.Length);
+        w.Write(packed.ToArray());
+        w.Flush();
+        return o.ToArray();
     }
 
     [Fact]

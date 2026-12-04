@@ -72,7 +72,9 @@ public sealed partial class DrawWorldPage
             return;
         }
         Problem.Text = "";
+        // The World view's world is not wanted any more: its continuation, cancelled, leaves Loading to this.
         _making?.Cancel();
+        Loading.IsVisible = false;
         var map = Canvas.Map.Copy();
         Create.IsEnabled = false;
         try

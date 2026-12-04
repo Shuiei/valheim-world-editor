@@ -84,6 +84,15 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
             DrawnLand.CenterOf(column, row, out float x, out float z);
             x *= Stretch;
             z *= Stretch;
+            // A start drawn past the rim (a corner of the map) pulled in to 100 m inside the world, so that the temple's
+            // search, drawing only around it, ends: the editor's SeedLocations.Placer.Inside, the same sums.
+            float limit = Radius - 100f;
+            float d = (float)Math.Sqrt(x * x + z * z);
+            if (d > limit)
+            {
+                x = x * limit / d;
+                z = z * limit / d;
+            }
             // The zone a point is in, as the game counts zones (64 m, centred on their middle).
             StartZone = new Vector2s((int)Math.Floor((x + 32.0) / 64.0), (int)Math.Floor((z + 32.0) / 64.0));
         }

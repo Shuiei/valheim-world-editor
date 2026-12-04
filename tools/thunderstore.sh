@@ -34,7 +34,7 @@ package() {   # $1 package name, $2 its folder in tools/thunderstore; the files 
   local tags
   tags=$(git -C "$repo" tag -l 'v*')
   (cd "$repo" && "${DOTNET:-dotnet}" run tools/release/publish.cs -- notes-all CHANGELOG.md docs/releases "$work/notes" "$version" $tags)
-  pkg changelog "$repo/CHANGELOG.md" "$work/notes" "$dir/CHANGELOG.md" "$version"
+  pkg changelog "$repo/CHANGELOG.md" "$work/notes" "$dir/CHANGELOG.md" "$version" "$1"
   pkg check "$dir"
   rm -f "$dist/$name-$version.zip"
   (cd "$dir" && zip -qrX "$dist/$name-$version.zip" .)

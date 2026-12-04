@@ -109,7 +109,8 @@ public sealed class DrawnLand
                 v = 0.03;
             }
             raw[i] = (float)v;
-            _biome[i] = k is River or Lake ? cells[nearestLand[i]] is var bank && bank < River ? bank : Meadows : k;
+            // A river or lake is in its banks' biome; with no land drawn at all, in the sea's.
+            _biome[i] = k is River or Lake ? cells[nearestLand[i]] is var bank && bank < River ? bank : Sea : k;
         }
         // Softened (two passes of a 5-cell box, about 50 m), the rivers and lakes kept as deep as drawn.
         _land = Blur(Blur(raw, 2), 2);
@@ -143,7 +144,8 @@ public sealed class DrawnLand
 
     /// <summary>
     /// The continents' height at a point (the game's GetBaseHeight inside the world; the caller sinks it past the
-    /// edge): between the four nearest cells' middles, held to the picture's edge.
+    /// edge): between the four nearest cells' middles. Past the picture (a world wider than the drawing reaches) the
+    /// edge's height goes down to the deep sea over 1 km.
     /// </summary>
     /// <param name="x">World x (east).</param>
     /// <param name="z">World z (north).</param>
@@ -157,17 +159,28 @@ public sealed class DrawnLand
         double tx = fx - x0, ty = fy - y0;
         double a = _land[y0 * Size + x0], b = _land[y0 * Size + x1], c = _land[y1 * Size + x0], d = _land[y1 * Size + x1];
         double top = a + (b - a) * tx, bottom = c + (d - c) * tx;
-        return (float)(top + (bottom - top) * ty);
+        double h = top + (bottom - top) * ty;
+        double ax = x < 0f ? -(double)x : x, az = z < 0f ? -(double)z : z;
+        double past = (ax > az ? ax : az) - Half;
+        if (past > 0.0)
+        {
+            h += (-0.25 - h) * Ease(past / 1000.0);
+        }
+        return (float)h;
     }
 
     /// <summary>
     /// The kind whose biome a point is in: its cell's, read a little off the point (by up to 12 m, by noise) so that
-    /// the edges between biomes wander instead of following the cells' steps.
+    /// the edges between biomes wander instead of following the cells' steps. Past the picture: the sea.
     /// </summary>
     /// <param name="x">World x (east).</param>
     /// <param name="z">World z (north).</param>
     public byte BiomeKind(float x, float z)
     {
+        if (x > Half || x < -Half || z > Half || z < -Half)
+        {
+            return Sea;
+        }
         double nx = _noise((float)((double)x * 0.02 + 731.0), (float)((double)z * 0.02 + 113.0));
         double nz = _noise((float)((double)x * 0.02 + 257.0), (float)((double)z * 0.02 + 919.0));
         double wx = (double)x + (nx - 0.5) * 24.0, wz = (double)z + (nz - 0.5) * 24.0;
@@ -343,7 +356,7 @@ public sealed class DrawnLand
     }
 
     /// <summary>A map kept by <see cref="Encode"/>: its cells, and its start cell (-1, -1 for none).</summary>
-    /// <exception cref="InvalidDataException">Another format's version, another size, cells cut short, or a cell that is no kind.</exception>
+    /// <exception cref="InvalidDataException">Another format's version, another size, a start off the map, cells cut short or too many, or a cell that is no kind.</exception>
     public static byte[] Decode(byte[] kept, out int startColumn, out int startRow)
     {
         using var r = new BinaryReader(new MemoryStream(kept));
@@ -358,7 +371,16 @@ public sealed class DrawnLand
         }
         startColumn = r.ReadInt32();
         startRow = r.ReadInt32();
-        byte[] packed = r.ReadBytes(r.ReadInt32());
+        if (!(startColumn == -1 && startRow == -1) && (startColumn < 0 || startColumn >= Size || startRow < 0 || startRow >= Size))
+        {
+            throw new InvalidDataException("the drawn world's map has its start at " + startColumn + ", " + startRow + ", off the map");
+        }
+        int length = r.ReadInt32();
+        if (length < 0 || length != kept.Length - r.BaseStream.Position)
+        {
+            throw new InvalidDataException("the drawn world's map is cut short");
+        }
+        byte[] packed = r.ReadBytes(length);
         byte[] cells = new byte[Size * Size];
         using var z = new DeflateStream(new MemoryStream(packed), CompressionMode.Decompress);
         int got = 0, n;
@@ -369,6 +391,10 @@ public sealed class DrawnLand
         if (got != cells.Length)
         {
             throw new InvalidDataException("the drawn world's map is cut short");
+        }
+        if (z.ReadByte() >= 0)
+        {
+            throw new InvalidDataException("the drawn world's map holds more cells than one map");
         }
         if (Array.FindIndex(cells, c => c >= Kinds) >= 0)
         {

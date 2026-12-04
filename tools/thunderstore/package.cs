@@ -1,5 +1,5 @@
 // The plugin package's helpers for tools/thunderstore.sh (a .NET file-based app: dotnet run package.cs).
-//   changelog <CHANGELOG.md> <notes folder> <out.md> <version>
+//   changelog <CHANGELOG.md> <notes folder> <out.md> <version> <plugin>
 //       The plugin's changelog for its mod pages (Thunderstore, Hexium: the same text for both): one part
 //       for each release, with its notes as its GitHub release has them (the editor and the plugin share one
 //       version and one release), from the notes folder (v<version>.md each, made by tools/release/publish.cs
@@ -27,14 +27,14 @@ try
 {
     switch (args.FirstOrDefault())
     {
-        case "changelog" when args.Length == 5:
-            File.WriteAllText(args[3], Changelog(File.ReadAllText(args[1]), args[2], args[4]), new UTF8Encoding(false));
+        case "changelog" when args.Length == 6:
+            File.WriteAllText(args[3], Changelog(File.ReadAllText(args[1]), args[2], args[4], args[5]), new UTF8Encoding(false));
             return 0;
         case "check" when args.Length == 2:
             Check(args[1]);
             return 0;
         default:
-            Console.Error.WriteLine("usage: package.cs changelog <CHANGELOG.md> <notes folder> <out.md> <version> | check <folder>");
+            Console.Error.WriteLine("usage: package.cs changelog <CHANGELOG.md> <notes folder> <out.md> <version> <plugin> | check <folder>");
             return 2;
     }
 }
@@ -46,9 +46,9 @@ catch (InvalidDataException ex)
 
 // The changelog command: the mod pages' changelog, one part for each release whose notes are in notesDir (v1.2.3.md),
 // newest first, dated as text's (CHANGELOG.md's) heading of that version. version's notes must be there.
-static string Changelog(string text, string notesDir, string version)
+static string Changelog(string text, string notesDir, string version, string plugin)
 {
-    var lines = ChangelogHeader(version);
+    var lines = ChangelogHeader(version, plugin);
     string older = $"Older history: [the full changelog]({Repo}/blob/main/CHANGELOG.md).";
     int length = Length(lines) + Length([older]);
     var releases = Directory.GetFiles(notesDir, "v*.md")
@@ -83,15 +83,17 @@ static string Changelog(string text, string notesDir, string version)
 }
 
 // The first lines of the mod pages' changelog, before its releases.
-static List<string> ChangelogHeader(string version) =>
+static List<string> ChangelogHeader(string version, string plugin) =>
 [
     "# Changelog", "",
-    "WorldEditorBridge is the live-editing plugin of **Valheim World Editor**: the two share one version.",
+    plugin == "DrawnWorlds"
+        ? "DrawnWorlds is the game mod of **Valheim World Editor**'s drawn worlds: the two share one version."
+        : $"{plugin} is the live-editing plugin of **Valheim World Editor**: the two share one version.",
     "**Download the editor that goes with this plugin from GitHub:**",
     $"[Valheim World Editor v{version}]({Repo}/releases/tag/v{version}) (every version: the",
     $"[releases page]({Repo}/releases)). This mod page only hosts the plugin.", "",
     "Each release below as its GitHub release page tells it: what it brings to the editor, and under",
-    "**WorldEditorBridge** what changed in this plugin (a release without that part left the plugin as it was).", "",
+    $"**{plugin}** what changed in this plugin (a release without that part left the plugin as it was).", "",
 ];
 
 // One release's notes for the changelog: without their Downloads part (the release page's files), their headings one
