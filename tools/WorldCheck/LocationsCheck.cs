@@ -12,7 +12,10 @@ internal static class LocationsCheck
     /// <param name="args">locations, the dump, the seed name, then the Valheim folder (else the one the editor finds).</param>
     internal static int Run(string[] args)
     {
-        (args, var drawn) = GameRules.Drawn(args);
+        if (!GameRules.TryDrawn(ref args, out var drawn))
+        {
+            return 2;
+        }
         if (GameRules.Use(args.Length > 3 ? args[3] : null) is null)
         {
             return 1;
