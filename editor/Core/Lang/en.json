@@ -2444,6 +2444,8 @@
   "start.hint.drawWorld": "Paint the world's biomes, rivers, lakes and seas yourself, and see the world they make.",
   "tip.start.drawWorld": "Draw a world on a master map: each biome, the water and the start where you want them.",
   "drawWorld.title": "Draw a world",
+  "drawWorld.ask.leave.title": "Leave the drawing?",
+  "drawWorld.ask.leave.text": "The drawing has changes that are not saved as a picture. Leaving drops them, and their undo steps.",
   "drawWorld.head.tools": "Tools",
   "drawWorld.head.legend": "Legend",
   "drawWorld.head.picture": "Picture",

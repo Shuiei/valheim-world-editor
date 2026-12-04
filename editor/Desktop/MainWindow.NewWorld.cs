@@ -62,7 +62,16 @@ public sealed partial class MainWindow
     internal void ShowDrawWorld()
     {
         var page = DrawWorld = new DrawWorldPage();
-        page.BackRequested += () => { page.Dispose(); DrawWorld = null; ShowStart(); };
+        page.BackRequested += async () =>
+        {
+            if (page.Unsaved && !await Ask(Lang.T("drawWorld.ask.leave.title"), Lang.T("drawWorld.ask.leave.text"), Lang.T("common.leaveAnyway"), Lang.T("common.stay")))
+            {
+                return;
+            }
+            page.Dispose();
+            DrawWorld = null;
+            ShowStart();
+        };
         page.CreateRequested += async (folder, name, seed, rules) => await CreateWorld(folder, name, seed, rules);
         Title = Lang.T("world.title.drawWorld", BuildInfo.Version);
         _pages.Content = page.View;

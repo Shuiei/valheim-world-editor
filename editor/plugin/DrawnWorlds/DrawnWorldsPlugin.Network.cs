@@ -11,13 +11,13 @@ namespace DrawnWorlds;
 /// </summary>
 public sealed partial class DrawnWorldsPlugin
 {
-    /// <summary>What a game with the mod says as it connects.</summary>
+    /// <summary>What a game with the mod says as it connects, with the version of the land it makes.</summary>
     private const string Hello = "DrawnWorlds_Hello";
 
     /// <summary>The map the server sends.</summary>
     private const string MapRpc = "DrawnWorlds_Map";
 
-    /// <summary>The connections whose game said it has the mod (on a server).</summary>
+    /// <summary>The connections whose game said it has the mod, making this land version (on a server).</summary>
     private static readonly HashSet<ZRpc> WithMod = [];
 
     /// <summary>The map the server sent (on a player's game), or null: the world it joins is not drawn.</summary>
@@ -31,7 +31,18 @@ public sealed partial class DrawnWorldsPlugin
         {
             if (__instance.IsServer())
             {
-                peer.m_rpc.Register(Hello, rpc => WithMod.Add(rpc));
+                // The client's land version: only a game that makes the same land from the map plays the world.
+                peer.m_rpc.Register<string>(Hello, (rpc, version) =>
+                {
+                    if (version == LandVersion)
+                    {
+                        WithMod.Add(rpc);
+                    }
+                    else
+                    {
+                        Log.LogWarning($"A player's DrawnWorlds makes land of version {version}, this server's {LandVersion} ({rpc.GetSocket().GetEndPointString()}).");
+                    }
+                });
                 return;
             }
             Received = null;
@@ -40,11 +51,14 @@ public sealed partial class DrawnWorldsPlugin
                 Received = pkg.ReadByteArray();
                 Log.LogInfo($"The server's world is drawn: its map received ({Received.Length / 1024} KB).");
             });
-            peer.m_rpc.Invoke(Hello);
+            peer.m_rpc.Invoke(Hello, LandVersion);
         }
     }
 
-    /// <summary>A player joining a drawn world without the mod is turned away, as the game turns away another version.</summary>
+    /// <summary>
+    /// A player joining a drawn world without the mod, or with one that makes another land, is turned away, as the game
+    /// turns away another version.
+    /// </summary>
     [HarmonyPatch(typeof(ZNet), "RPC_PeerInfo")]
     private static class PeerInfo
     {
@@ -54,7 +68,7 @@ public sealed partial class DrawnWorldsPlugin
             {
                 return true;
             }
-            Log.LogWarning($"A player without DrawnWorlds was turned away ({rpc.GetSocket().GetEndPointString()}): a drawn world needs the mod on every player's game.");
+            Log.LogWarning($"A player without DrawnWorlds {LandVersion}'s land was turned away ({rpc.GetSocket().GetEndPointString()}): a drawn world needs the mod, the same land version, on every player's game.");
             rpc.Invoke("Error", (int)ZNet.ConnectionStatus.ErrorVersion);
             return false;
         }

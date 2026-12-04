@@ -13,8 +13,20 @@ public static partial class SeedLocations
         /// </summary>
         internal (float X, float Z) StartOf(LocationRule rule) =>
             rule.CenterFirst != 0 && _gen.Rules.Generator is { Land: not null } drawn
-                ? (drawn.Start.X * _gen.Rules.Stretch, drawn.Start.Z * _gen.Rules.Stretch)
+                ? Inside((drawn.Start.X * _gen.Rules.Stretch, drawn.Start.Z * _gen.Rules.Stretch), _gen.Rules.Radius)
                 : (0f, 0f);
+
+        /// <summary>
+        /// A drawn start held inside the world: one drawn in a corner of the map, past the rim, is pulled in towards the
+        /// middle to 100 m inside it, so that its own zone lies in the world (the temple's search draws only around it,
+        /// and would look forever). DrawnWorldsPlugin does the same sums.
+        /// </summary>
+        internal static (float X, float Z) Inside((float X, float Z) p, float radius)
+        {
+            float limit = radius - 100f;
+            float d = MathF.Sqrt(p.X * p.X + p.Z * p.Z);
+            return d <= limit ? p : (p.X * limit / d, p.Z * limit / d);
+        }
 
         /// <summary>
         /// From the middle of the world: the kind's ring.
