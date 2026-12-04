@@ -2438,6 +2438,7 @@
   "masterMap.error.preview": "Could not make the world: {0}",
   "masterMap.msg.opened": "Opened {0}.",
   "masterMap.msg.saved": "Saved {0}.",
+  "masterMap.msg.saving": "A save is still being written: try again in a moment.",
   "masterMap.msg.unknownColours": "{0} pixels have a colour that is not in the legend (the first at {1}, {2}): each was taken as the nearest colour of the legend.",
   "masterMap.msg.manyStarts": "The picture has {0} start points: only the first is kept.",
   "start.label.drawWorld": "Draw a world",
