@@ -47,7 +47,7 @@ départ, les autels des boss, les marchands et les donjons.
 | **Nouveau** | Recommence sur une mer vide. |
 | **Ouvrir…** | Ouvre une carte maîtresse enregistrée en image PNG. |
 | **Enregistrer…** | Enregistre le dessin en image PNG. |
-| **Annuler**, **Rétablir** | Annule les dernières modifications, ou les refait. |
+| **Défaire**, **Rétablir** | Annule les dernières modifications, ou les refait. |
 | **Depuis une carte des hauteurs…** | Commence un dessin à partir d'une carte des hauteurs. Voir [Partir d'une carte des hauteurs](#partir-dune-carte-des-hauteurs). |
 | **Niveau de la mer** | Le niveau de gris de la carte des hauteurs à la surface de la mer, en pourcentage (noir 0, blanc 100). Réglez-le avant d'en ouvrir une. |
 | **Graine** | D'où viennent les petits détails du monde : bosses, arbres, rochers, l'emplacement pris par chaque lieu. Le dessin reste le même. |

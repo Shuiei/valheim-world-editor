@@ -2460,7 +2460,7 @@
   "drawWorld.label.new": "Nouveau",
   "drawWorld.label.open": "Ouvrir…",
   "drawWorld.label.save": "Enregistrer…",
-  "drawWorld.label.undo": "Annuler",
+  "drawWorld.label.undo": "Défaire",
   "drawWorld.label.redo": "Rétablir",
   "drawWorld.label.drawing": "Dessin",
   "drawWorld.label.world": "Monde",

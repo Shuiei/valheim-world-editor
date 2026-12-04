@@ -26,7 +26,7 @@ temple, ang mga altar ng boss, ang mga trader at ang mga dungeon.
 2. Sa **Legend**, pumili ng uri (**Meadows** para magsimula), saka mag-drag sa mapa para magpinta ng lupa. Itakda muna
    ang **Laki** ng brush: malaki para sa mga kontinente, maliit para sa mga ilog.
 3. Ipinta ang ibang mga biome sa ibabaw nito, saka ang mga ilog, lawa at ang dagat sa tabi ng mga baybayin.
-4. Opsiyonal: piliin ang **Simula** at mag-click kung saan darating ang mga player, at isang [marker](#mga-marker) para
+4. Opsiyonal: piliin ang **Panimulang punto** at mag-click kung saan darating ang mga player, at isang [marker](#mga-marker) para
    sa altar ng boss o trader na gusto mong ilagay sa isang lugar.
 5. Pindutin ang **Mundo** para makita ang mundong ginagawa ng drawing mo, kasama kung saan ilalagay ng laro ang mga
    lugar nito. Pindutin ang **Drawing** para magpinta ulit.
@@ -40,7 +40,7 @@ temple, ang mga altar ng boss, ang mga trader at ang mga dungeon.
 |---|---|
 | **Brush** | Ipinipinta ang uring pinili sa legend sa dinaraanan ng drag mo. |
 | **Punuin** | Ipinipinta ang buong area na na-click mo (lahat ng magkakadikit na iisa ang uri) ng piniling uri. |
-| **Simula** | Inilalagay ang simula kung saan ka nag-click. Kung wala, nasa gitna ng mundo ang simula. |
+| **Panimulang punto** | Inilalagay ang simula kung saan ka nag-click. Kung wala, nasa gitna ng mundo ang simula. |
 | **Laki** | Ang radius ng brush, mula 10 m hanggang 3 km. |
 | **Mga marker** | Pumili ng altar ng boss o trader, saka mag-click kung saan ito ilalagay. Tingnan ang [Mga marker](#mga-marker). |
 | **Alisin ang marker** | Inaalis sa mapa ang piniling marker: ang laro ulit mismo ang maglalagay ng altar o trader na iyon. |
@@ -128,7 +128,7 @@ paint program at buksan ito rito:
   ang mga kulay na malayo sa lahat ng mga ito kapag binuksan mo ang larawan, at kinukuha ang bawat isa bilang
   pinakamalapit na kulay ng legend.
 - Ilang magkakahiwalay na simula: ang una lang (ang pinakamataas sa larawan) ang pinapanatili, at sinasabi ito ng
-  [Mga pagsusuri](#mga-pagsusuri) hanggang ikaw mismo ang maglagay ng simula gamit ang **Simula**. Ganoon din sa marker
+  [Mga pagsusuri](#mga-pagsusuri) hanggang ikaw mismo ang maglagay ng simula gamit ang **Panimulang punto**. Ganoon din sa marker
   na iginuhit sa ilang lugar.
 
 ## Magsimula mula sa heightmap
