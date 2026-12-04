@@ -3,6 +3,39 @@
 Changes to the Railroads add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
+## v0.8.0 — 2026-11-29
+
+### Added
+- **S bends.** Follows Railroads 0.5.2: the S bend left and right, which step the line 12 m to the side over 24 m, are
+  drawn and offered under Track.
+- **New lamps, upgrades and owners in the inspector.** The iron, green iron and blue iron torches and the Dvergr
+  lantern a vehicle's lamp now takes, a locomotive's upgrade tiers (engine, coal use, coal box, brakes, wagons: 0 to 3),
+  the players allowed to use it and its builder's name, and a station sign's own id.
+
+### Fixed
+- **A pasted station sign gets its own id.** Since Railroads 0.5.1 the players' favourite stations name a sign's id: a
+  pasted sign kept the original's, so two signs had one id. The copy now has none, and the mod gives it its own.
+
+## v0.7.0 — 2026-11-12
+
+### Added
+- **Buffer stop and train workshop.** Follows Railroads 0.5.0: the buffer stop (0.4.15) is drawn and offered under
+  Track, its 0.6 m of track laid as the mod lays it, and the train workshop (0.5.0) under Other.
+- **Torches on vehicles.** The torch at each of a locomotive's or wagon's lamps (0.5.0: a wood torch, none, or a wisp
+  torch) shows in the inspector, where it can be changed.
+
+## v0.6.0 — 2026-11-09
+
+### Added
+- **Crossing lights and barrier.** Follows Railroads 0.4.9, whose crossings (since 0.4.7) are drawn at rest, the lamps
+  unlit and the red-striped arm up, and offered in the Workshop under Other.
+- **Turned wagons stay turned in a pasted train.** Since 0.4.4 a wagon keeps the way it faced when coupled; a pasted
+  train's copy keeps its wagons turned as the original's, and the inspector lists them.
+
+### Changed
+- The feedback post, retired in 0.4.5, is no longer offered in the Workshop; posts in worlds still show. The chains a
+  piece was paid with (0.4.6) show in the inspector, read-only.
+
 ## v0.5.1 — 2026-11-02
 
 ### Fixed

@@ -149,8 +149,12 @@ public sealed partial class ZoneEdit(int zoneX, int zoneZ)
 /// backup); it is written with this position, rotation and scale instead of copying a source.
 /// </param>
 /// <param name="Data">Values set on it however it is made (a copy of a model, blank, or Raw), last; see ObjectField.</param>
+/// <param name="Remakes">
+/// The thing it stands in for, taken away in the same step (a move, an edit): it is that thing again, not an object
+/// made, so mods' creation rules leave it alone. Null: a new object.
+/// </param>
 public sealed record NewObject(int Id, int Prefab, System.Numerics.Vector3 Position, System.Numerics.Vector3 Rotation, float Scale, int? SourceId = null, bool Fresh = true, byte[]? Raw = null,
-    IReadOnlyList<ObjectField>? Data = null);
+    IReadOnlyList<ObjectField>? Data = null, int? Remakes = null);
 
 /// <summary>
 /// A value of an object's data. As text (blueprints, the clipboard): "section;key;value in base64" ("-" for
@@ -178,3 +182,14 @@ public sealed partial record ObjectField(string Section, int Key, string? Value)
 /// <param name="KeepBuildings">Keeps player-built pieces.</param>
 /// <param name="Ground">Also removes the terrain edits.</param>
 public sealed record ZoneReset(int X, int Z, bool KeepBuildings, bool Ground);
+
+/// <summary>
+/// A persistent event started or stopped (Save.PersistentEvents), written with the next save.
+/// </summary>
+/// <param name="Id">A started one: the editor's own id for it, negative; a stopped one: the saved event's id.</param>
+/// <param name="Stop">Whether it stops the event (else it starts one).</param>
+/// <param name="Source">Which event: its place in the game's list of events.</param>
+/// <param name="Position">Its middle.</param>
+/// <param name="Radius">Its radius, in metres.</param>
+/// <param name="Duration">How long it lasts, in seconds (0 or less: until it is stopped).</param>
+public sealed record EventEdit(int Id, bool Stop, int Source, System.Numerics.Vector3 Position, float Radius, double Duration);
