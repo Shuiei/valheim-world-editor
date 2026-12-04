@@ -136,8 +136,9 @@ Then paint over it like any drawing. A kind you paint holds the heights to what 
 above the water, a mountain rises to the mountains' height, a river or a lake sinks under the water.
 
 Land painted over high ground keeps its height: a hill of the heightmap painted Meadows stays a hill, as high as it
-was. Where that is as high as the game's mountains, the [Checks](#checks) say so and the drawing shows it in red:
-paint it Mountain for snow and Mountain creatures, or lower it in the heightmap.
+was. Where that is as high as the game's mountains, the drawing shows it in red, and the [Checks](#checks) say so
+once it covers 100 cells or more (about a hectare): paint it Mountain for snow and Mountain creatures, or lower it in
+the heightmap.
 
 ![Draw a world with a heightmap's hill painted Meadows, in red, and the Checks saying it is as high as mountains](images/draw-world-high-ground.jpg)
 
@@ -165,8 +166,8 @@ as you paint:
 - a biome not drawn, with what the game keeps there (its boss, its trader, its metal, its dungeons);
 - no Black Forest along water: tin grows only on Black Forest shores;
 - a [marker](#markers) on water, or on another biome than its place's;
-- with a heightmap, land outside the Mountain as high as the game's mountains, shown in red on the drawing: there the
-  biome stays the one you painted, without snow or Mountain creatures.
+- with a heightmap, land outside the Mountain as high as the game's mountains, 100 cells of it or more (any of it is
+  shown in red on the drawing): there the biome stays the one you painted, without snow or Mountain creatures.
 
 Those about the world come once **World** has laid it out (a few seconds more):
 
