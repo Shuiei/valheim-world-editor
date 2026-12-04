@@ -181,7 +181,7 @@ public sealed partial class DrawnWorldsPlugin
             {
                 return true;
             }
-            Log.LogInfo($"{location.m_prefab.Name}: not laid out, the drawn world has none of its biome ({location.m_biome}).");
+            Log.LogInfo($"{location.m_prefabName}: not laid out, the drawn world has none of its biome ({location.m_biome}).");
             // As a kind that tried nothing: no tries made (the game reads them back for its progress).
             iterationsPkg.Write(0);
             iterationsPkg.SetPos(0);
