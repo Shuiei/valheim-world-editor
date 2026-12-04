@@ -2464,6 +2464,7 @@
   "drawWorld.hint.start": "The start point is drawn in magenta (#FF00FF) in the picture. Without one, the start is at the middle of the world. The dashed circle is the world's edge: past it, everything sinks into the sea.",
   "drawWorld.hint.world": "World shows the world your drawing makes: the land and biomes you drew, the game's own hills, rivers and lakes on them, and where the game will put the start, the bosses' altars and the traders. The seed only changes the small things.",
   "drawWorld.hint.noGameData": "Where the game will put its places is shown once the editor has read your Valheim's files (Settings).",
+  "drawWorld.hint.expandWorld": "Expand World ({0}): the world follows the mods' settings and files, as the game with them makes it. Your drawing covers the whole world: stretched 2 times, it makes a world twice as wide.",
   "drawWorld.hint.marks": "On the map: red, the start; purple, the bosses' altars; yellow, the traders' spots.",
   "drawWorld.msg.making": "Making the world…",
   "drawWorld.msg.allPlaced": "The start, every boss's altar and every trader have a place.",

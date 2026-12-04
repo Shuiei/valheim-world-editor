@@ -18,6 +18,9 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 - **Create a drawn world, and play it.** Draw a world now makes the world, and the new DrawnWorlds mod plays it in the
   game: the biomes, seas, lakes and rivers you drew, with the game's own rules for everything else. The mod goes on the
   server and on every player's game. See [Draw a world](docs/draw-world.md#play-a-drawn-world).
+- **Drawn worlds with Expand World.** With Expand World Size the drawing covers the whole world, however big (stretched
+  2 times, a world twice as wide), and the World view shows it as the game with your mods makes it. With Expand World
+  Data the drawing still chooses the biomes. See [Draw a world](docs/draw-world.md#with-expand-world).
 
 ## v1.128.0 — unreleased
 

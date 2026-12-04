@@ -121,6 +121,26 @@ one. A server with the mod turns away players who do not have it.
 
 Once made, a drawn world opens in the editor like any other world: shape it, build on it, edit it live.
 
+## With Expand World
+
+A drawn world plays with [Expand World](https://thunderstore.io/c/valheim/p/JereKuusela/Expand_World_Size/) too. The
+editor reads the mods installed in your Valheim or mod manager profile, as on [A new world](new-world.md), and the
+World view shows the world as the game with them makes it, with a line under **World** saying what it follows.
+
+- **Expand World Size**: the drawing covers the whole world, however big. With **Stretch world** at 2 and **World
+  radius** at 20000, it makes a world 40 km wide: each pixel of the drawing is about 20 m of ground instead of 10. The
+  start point is stretched with the rest. A **World radius** larger than the stretch reaches (20000 with no stretch)
+  leaves the drawing in the middle and sea around it.
+- **Expand World Data**: the drawing chooses the biomes, not its world rules; its location, vegetation and other files
+  still apply on the land you drew.
+
+Install the same Expand World mods and settings on the server and in every player's game, as Expand World asks.
+
+![Draw a world's World view of a drawn world under Expand World Size, radius 20000 and stretch 2, with its line under World](images/draw-world-expand-world.jpg)
+
+*Under Expand World Size (radius 20000, stretch 2) the drawing makes a world twice as wide; the line under World says
+what the world follows.*
+
 ## Tips and limits
 
 - The dashed circle is the world's edge. Past it the game sinks everything into the sea, whatever you draw there.

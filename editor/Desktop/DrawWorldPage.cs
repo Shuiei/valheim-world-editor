@@ -309,7 +309,11 @@ public sealed partial class DrawWorldPage : IDisposable
         Pending = Task.Run(async () =>
         {
             await gameRules.ConfigureAwait(false);
-            var rules = MasterMapWorlds.Rules(map);
+            // Over the rules the installed mods give a new world (Expand World: its world size, its locations), as the game
+            // with them makes it.
+            var mods = WorldGenerators.ForDrawnWorld(AppSettings.Load());
+            _modRules = mods;
+            var rules = MasterMapWorlds.Rules(map, mods);
             return SeedPreview.Make(seed, 512, parallel: true, landmarks: ValheimGen.SeedLocations.Available, rules: rules, cancel: cancel.Token);
         }, cancel.Token).ContinueWith(t =>
         {
@@ -335,6 +339,9 @@ public sealed partial class DrawWorldPage : IDisposable
             });
         }, TaskScheduler.Default);
     }
+
+    /// <summary>The rules the installed mods gave the World view last made (the game's own when none change it).</summary>
+    private ValheimGen.WorldRules _modRules = ValheimGen.WorldRules.Vanilla;
 
     /// <summary>Back to the drawing.</summary>
     internal void ShowDrawing()
