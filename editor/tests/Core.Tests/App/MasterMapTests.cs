@@ -107,6 +107,55 @@ public class MasterMapTests
     }
 
     [Fact]
+    public void AMarkerDrawnBigTakesTheGroundRoundAllOfIt()
+    {
+        var swamp = MasterMap.Legend[(int)K.Swamp];
+        var bonemass = MasterMap.Markers[(int)MasterMap.Marker.Bonemass];
+        const int n = MasterMap.SmallestPicture;
+        byte[] rgba = Filled(n, swamp.R, swamp.G, swamp.B);
+        // An 11 × 11 dot: its middle pixel has no ground within 5 pixels.
+        for (int y = 20; y <= 30; y++)
+        {
+            for (int x = 20; x <= 30; x++)
+            {
+                Set(rgba, n, x, y, bonemass.R, bonemass.G, bonemass.B);
+            }
+        }
+
+        var read = MasterMap.Read(Png.WriteRgba8(n, n, rgba));
+
+        var (column, row) = read.Map.Marked[MasterMap.Marker.Bonemass];
+        Assert.Equal(K.Swamp, read.Map.At(column, row));
+        Assert.Equal(K.Swamp, read.Map.At(20 * MasterMap.Size / n, 20 * MasterMap.Size / n));
+        Assert.Empty(read.Twice!);
+    }
+
+    [Fact]
+    public void MarksOnOneCellAreSavedApartAndAllReadBack()
+    {
+        var map = new MasterMap();
+        map.Disc(1000, 1000, 300, K.Meadows);
+        map.Start = (1000, 1000);
+        map.Marked[MasterMap.Marker.Eikthyr] = (1000, 1000);
+        map.Marked[MasterMap.Marker.Hildir] = (1000, 1000);
+
+        var read = MasterMap.Read(map.ToPng());
+
+        Assert.Equal((1000, 1000), read.Map.Start);
+        var eikthyr = read.Map.Marked[MasterMap.Marker.Eikthyr];
+        var hildir = read.Map.Marked[MasterMap.Marker.Hildir];
+        Assert.NotEqual(eikthyr, hildir);
+        Assert.NotEqual((1000, 1000), eikthyr);
+        Assert.NotEqual((1000, 1000), hildir);
+        // Each a cell away at most from where it was.
+        Assert.InRange(Math.Max(Math.Abs(eikthyr.Column - 1000), Math.Abs(eikthyr.Row - 1000)), 1, 1);
+        Assert.InRange(Math.Max(Math.Abs(hildir.Column - 1000), Math.Abs(hildir.Row - 1000)), 1, 1);
+        Assert.Equal(K.Meadows, read.Map.At(1000, 1000));
+        Assert.Equal(K.Meadows, read.Map.At(eikthyr.Column, eikthyr.Row));
+        Assert.Equal(K.Meadows, read.Map.At(hildir.Column, hildir.Row));
+    }
+
+    [Fact]
     public void TheMarkersColoursAreFarFromEveryOtherColour()
     {
         var colours = MasterMap.Legend.Select(e => (e.R, e.G, e.B)).Append(MasterMap.StartColour).ToList();
@@ -140,13 +189,14 @@ public class MasterMapTests
     [Fact]
     public void APictureOfAnotherSizeIsScaledAndItsColoursSnappedToTheLegend()
     {
-        // A 256 × 256 picture: the top half Meadows a little off its colour, the bottom half an orange the legend lacks.
+        // A 256 × 256 picture: the top half Meadows a little off its colour, the bottom half a mauve far from the legend and
+        // the markers.
         var meadows = MasterMap.Legend[(int)K.Meadows];
         const int n = MasterMap.SmallestPicture;
         byte[] rgba = new byte[n * n * 4];
         for (int i = 0; i < n * n; i++)
         {
-            (byte r, byte g, byte b) = i < n * n / 2 ? ((byte)(meadows.R + 6), (byte)(meadows.G - 5), meadows.B) : ((byte)255, (byte)140, (byte)0);
+            (byte r, byte g, byte b) = i < n * n / 2 ? ((byte)(meadows.R + 6), (byte)(meadows.G - 5), meadows.B) : ((byte)200, (byte)100, (byte)200);
             (rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2], rgba[i * 4 + 3]) = (r, g, b, 255);
         }
 
@@ -156,8 +206,8 @@ public class MasterMapTests
         Assert.Equal(K.Meadows, read.Map.At(MasterMap.Size - 1, MasterMap.Size / 2 - 1));
         Assert.Equal(n * n / 2, read.Unknown);
         Assert.Equal((0, n / 2), read.FirstUnknown);
-        // The orange is taken as the nearest colour of the legend all the same.
-        Assert.Equal(MasterMap.Nearest(255, 140, 0).Kind, read.Map.At(0, MasterMap.Size - 1));
+        // The mauve is taken as the nearest colour of the legend all the same.
+        Assert.Equal(MasterMap.Nearest(200, 100, 200).Kind, read.Map.At(0, MasterMap.Size - 1));
     }
 
     [Fact]

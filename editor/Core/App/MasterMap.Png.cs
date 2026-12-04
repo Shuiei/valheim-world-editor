@@ -189,11 +189,14 @@ public sealed partial class MasterMap
         return (groups, first);
     }
 
-    /// <summary>The kind most of the pixels round a start's or a marker's pixel are (the Meadows when all are such pixels).</summary>
+    /// <summary>
+    /// The kind most of the pixels round a start's or a marker's pixel are, in the nearest ring that holds any that are
+    /// not such pixels (so a mark drawn big takes the ground round all of it); the Meadows when all are such pixels.
+    /// </summary>
     private static byte Around(byte[] snapped, int n, int x, int y)
     {
         Span<int> votes = stackalloc int[Legend.Count];
-        for (int r = 1; r <= 4; r++)
+        for (int r = 1; r < n; r++)
         {
             for (int dy = -r; dy <= r; dy++)
             {
@@ -241,7 +244,10 @@ public sealed partial class MasterMap
     /// <summary>The squared straight-line distance between two colours.</summary>
     private static int Distance2(int r, int g, int b, int r2, int g2, int b2) => (r - r2) * (r - r2) + (g - g2) * (g - g2) + (b - b2) * (b - b2);
 
-    /// <summary>The map as an RGBA picture, each cell its kind's colour, the start cell the start colour, each marker's cell its colour.</summary>
+    /// <summary>
+    /// The map as an RGBA picture, each cell its kind's colour, the start's cell the start colour, each marker's cell its
+    /// colour (<see cref="MarkCells"/>: marks sharing a cell apart).
+    /// </summary>
     public byte[] Rgba()
     {
         byte[] rgba = new byte[Size * Size * 4];
@@ -253,14 +259,15 @@ public sealed partial class MasterMap
             rgba[i * 4 + 2] = e.B;
             rgba[i * 4 + 3] = 255;
         }
-        if (Start is { } s)
+        var (start, markers) = MarkCells();
+        if (start is { } s)
         {
             int i = s.Row * Size + s.Column;
             rgba[i * 4] = StartColour.R;
             rgba[i * 4 + 1] = StartColour.G;
             rgba[i * 4 + 2] = StartColour.B;
         }
-        foreach (var (marker, (column, row)) in Marked)
+        foreach (var (marker, (column, row)) in markers)
         {
             var m = Markers[(int)marker];
             int i = row * Size + column;
@@ -269,6 +276,48 @@ public sealed partial class MasterMap
             rgba[i * 4 + 2] = m.B;
         }
         return rgba;
+    }
+
+    /// <summary>
+    /// The cells a picture puts the start and the markers on: their own, but a mark on a cell an earlier one took (the
+    /// start first, then the markers in order) on the nearest free cell round it, a cell away, so that no mark hides
+    /// another in the picture.
+    /// </summary>
+    private ((int Column, int Row)? Start, List<(Marker Marker, (int Column, int Row) Cell)> Markers) MarkCells()
+    {
+        var taken = new HashSet<(int, int)>();
+        if (Start is { } s)
+        {
+            taken.Add(s);
+        }
+        var markers = new List<(Marker, (int, int))>();
+        foreach (var (marker, cell) in Marked)
+        {
+            var at = taken.Contains(cell) ? FreeCellRound(cell, taken) : cell;
+            taken.Add(at);
+            markers.Add((marker, at));
+        }
+        return (Start, markers);
+    }
+
+    /// <summary>The nearest cell round <paramref name="cell"/> that is in the map and not <paramref name="taken"/>.</summary>
+    private static (int Column, int Row) FreeCellRound((int Column, int Row) cell, HashSet<(int, int)> taken)
+    {
+        for (int r = 1; r < Size; r++)
+        {
+            for (int dy = -r; dy <= r; dy++)
+            {
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    var c = (cell.Column + dx, cell.Row + dy);
+                    if ((Math.Abs(dx) == r || Math.Abs(dy) == r) && c.Item1 >= 0 && c.Item2 >= 0 && c.Item1 < Size && c.Item2 < Size && !taken.Contains(c))
+                    {
+                        return c;
+                    }
+                }
+            }
+        }
+        throw new InvalidOperationException("No free cell left in the map for a mark.");
     }
 
     /// <summary>The tEXt note naming the kind under the start (its number in the legend), which its pixel hides.</summary>
@@ -285,13 +334,14 @@ public sealed partial class MasterMap
     {
         var notes = new Dictionary<string, string>();
         var inv = System.Globalization.CultureInfo.InvariantCulture;
-        if (Start is { } s)
+        var (start, markers) = MarkCells();
+        if (start is { } s)
         {
             notes[StartKindNote] = Cells[s.Row * Size + s.Column].ToString(inv);
         }
-        if (Marked.Count > 0)
+        if (markers.Count > 0)
         {
-            notes[MarkerKindsNote] = string.Join(",", Marked.Select(m => ((int)m.Key).ToString(inv) + ":" + Cells[m.Value.Row * Size + m.Value.Column].ToString(inv)));
+            notes[MarkerKindsNote] = string.Join(",", markers.Select(m => ((int)m.Marker).ToString(inv) + ":" + Cells[m.Cell.Row * Size + m.Cell.Column].ToString(inv)));
         }
         return Png.WriteRgba8(Size, Size, Rgba(), notes.Count > 0 ? notes : null);
     }
