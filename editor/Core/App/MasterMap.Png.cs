@@ -82,6 +82,7 @@ public sealed partial class MasterMap
                 firstUnknown ??= (i % n, i / n);
             }
         }
+        byte[] markGround = GroundUnderMarks(snapped, n);
         byte[] cells = new byte[Size * Size];
         for (int row = 0; row < Size; row++)
         {
@@ -90,7 +91,7 @@ public sealed partial class MasterMap
             {
                 int sx = (int)((long)col * n / Size);
                 byte c = snapped[sy * n + sx];
-                cells[row * Size + col] = IsMark(c) ? Around(snapped, n, sx, sy) : c;
+                cells[row * Size + col] = IsMark(c) ? markGround[sy * n + sx] : c;
             }
         }
         // Start pixels that touch are one start (drawn bigger than a pixel); groups apart are several.
@@ -192,22 +193,52 @@ public sealed partial class MasterMap
     }
 
     /// <summary>
-    /// The kind most of the pixels round a start's or a marker's pixel are, in the nearest ring that holds any that are
-    /// not such pixels (so a mark drawn big takes the ground round all of it); the Meadows when all are such pixels.
+    /// The ground under each start's or marker's pixel: for each group of such pixels that touch (across a corner too),
+    /// the kind most of the pixels touching the group are, so a mark drawn big takes the ground round all of it; the
+    /// Meadows for a group nothing else touches. One pass over the picture.
     /// </summary>
-    private static byte Around(byte[] snapped, int n, int x, int y)
+    private static byte[] GroundUnderMarks(byte[] snapped, int n)
     {
-        Span<int> votes = stackalloc int[Legend.Count];
-        for (int r = 1; r < n; r++)
+        byte[] under = new byte[snapped.Length];
+        bool[] seen = new bool[snapped.Length];
+        int[] votes = new int[Legend.Count];
+        var group = new List<int>();
+        var todo = new Stack<int>();
+        for (int i = 0; i < snapped.Length; i++)
         {
-            for (int dy = -r; dy <= r; dy++)
+            if (!IsMark(snapped[i]) || seen[i])
             {
-                for (int dx = -r; dx <= r; dx++)
+                continue;
+            }
+            Array.Clear(votes);
+            group.Clear();
+            seen[i] = true;
+            todo.Push(i);
+            while (todo.Count > 0)
+            {
+                int p = todo.Pop();
+                group.Add(p);
+                int x = p % n, y = p / n;
+                for (int dy = -1; dy <= 1; dy++)
                 {
-                    int px = x + dx, py = y + dy;
-                    if (px >= 0 && py >= 0 && px < n && py < n && snapped[py * n + px] is var c && !IsMark(c))
+                    for (int dx = -1; dx <= 1; dx++)
                     {
-                        votes[c]++;
+                        int nx = x + dx, ny = y + dy;
+                        if ((dx == 0 && dy == 0) || nx < 0 || ny < 0 || nx >= n || ny >= n)
+                        {
+                            continue;
+                        }
+                        int q = ny * n + nx;
+                        if (!IsMark(snapped[q]))
+                        {
+                            // A ground pixel touching the group (counted once per mark pixel it touches).
+                            votes[snapped[q]]++;
+                        }
+                        else if (!seen[q])
+                        {
+                            seen[q] = true;
+                            todo.Push(q);
+                        }
                     }
                 }
             }
@@ -219,12 +250,13 @@ public sealed partial class MasterMap
                     best = k;
                 }
             }
-            if (best >= 0)
+            byte kind = best >= 0 ? (byte)best : (byte)Kind.Meadows;
+            foreach (int p in group)
             {
-                return (byte)best;
+                under[p] = kind;
             }
         }
-        return (byte)Kind.Meadows;
+        return under;
     }
 
     /// <summary>The legend's kind nearest a colour, and how far (squared) it is.</summary>
