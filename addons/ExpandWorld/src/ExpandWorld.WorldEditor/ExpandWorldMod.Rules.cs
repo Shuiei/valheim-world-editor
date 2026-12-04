@@ -31,9 +31,9 @@ public static partial class ExpandWorldMod
         var v = WorldRules.Vanilla;
         bool sizeInstalled = found.Size;
         float radius = Float(S("World radius"), v.Radius), edge = Float(S("World edge size"), v.EdgeSize);
-        // The Ashlands' limits and the gaps: both Size and Data patch them (the mod's docs say to set them in one);
-        // a limit Data sets away from the game's wins, a gap is off when either turns it off.
-        float dataWidth = Float(D("Ashlands width restriction"), v.AshlandsWidthRestriction), dataLength = Float(D("Ashlands length restriction"), v.AshlandsLengthRestriction);
+        // The Ashlands' limits and the gaps: Data's alone when it is installed, as Size (from 1.46) leaves them to it
+        // then; else Size's.
+        string? P(string name) => found.Data ? D(name) : S(name);
         var biomes = data.Biomes is { Count: > 0 } biomeEntries ? BiomesOf(biomeEntries, data.Notes) : null;
         var table = biomes ?? BiomeTable.Vanilla;
         (List<BiomeRule> Rules, bool CheckSectors)? world = data.World == null ? null : WorldOf(data.World.Count > 0 ? data.World : DefaultWorld, table, radius, Wiggles.Of(data.Cfg), data.Notes);
@@ -56,11 +56,11 @@ public static partial class ExpandWorldMod
             OffsetX = Float(S("Offset X")),
             OffsetY = Float(S("Offset Y")),
             HeightSeed = Float(S("Height variation seed")),
-            RestrictAshlands = BothOn(S("Restrict Ashlands position"), D("Restrict Ashlands position"), v.RestrictAshlands),
-            AshlandsWidthRestriction = Overriding(dataWidth, v.AshlandsWidthRestriction, Float(S("Ashlands width restriction"), v.AshlandsWidthRestriction)),
-            AshlandsLengthRestriction = Overriding(dataLength, v.AshlandsLengthRestriction, Float(S("Ashlands length restriction"), v.AshlandsLengthRestriction)),
-            AshlandsGap = BothOn(S("Ashlands gap"), D("Ashlands gap"), v.AshlandsGap),
-            DeepNorthGap = BothOn(S("Deep North gap"), D("Deep North gap"), v.DeepNorthGap),
+            RestrictAshlands = Bool(P("Restrict Ashlands position"), v.RestrictAshlands),
+            AshlandsWidthRestriction = Float(P("Ashlands width restriction"), v.AshlandsWidthRestriction),
+            AshlandsLengthRestriction = Float(P("Ashlands length restriction"), v.AshlandsLengthRestriction),
+            AshlandsGap = Bool(P("Ashlands gap"), v.AshlandsGap),
+            DeepNorthGap = Bool(P("Deep North gap"), v.DeepNorthGap),
             // The world's keys only ("ews_gridwidth"): the settings file has no such setting.
             GridWidth = Int(S("GridWidth"), GridWidthFor(sizeInstalled, Int(S("Save system size"), 0), radius + edge)),
             LegacyGeneration = Bool(D("Legacy generation"), v.LegacyGeneration),
