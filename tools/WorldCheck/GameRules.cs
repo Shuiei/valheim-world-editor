@@ -26,6 +26,25 @@ internal static class GameRules
         WorldGenerator.Create(new World { SeedName = seedName, Seed = WorldCreator.SeedOf(seedName), WorldGenVersion = WorldCreator.WorldGenVersion, Rules = rules ?? WorldRules.Vanilla });
 
     /// <summary>
+    /// <see cref="Drawn"/>, with what stops it (a master map that cannot be read, a size that is not a number) said on
+    /// the error output; false then.
+    /// </summary>
+    internal static bool TryDrawn(ref string[] args, out WorldRules? rules)
+    {
+        try
+        {
+            (args, rules) = Drawn(args);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException or OverflowException)
+        {
+            Console.Error.WriteLine($"--drawn/--size: {ex.Message}");
+            rules = null;
+            return false;
+        }
+    }
+
+    /// <summary>
     /// A check's arguments without <c>--drawn &lt;master map.png&gt;</c> (and <c>--size &lt;radius&gt;[:&lt;stretch&gt;]</c>, Expand World
     /// Size's), and the rules of the drawn world it names (the
     /// DrawnWorlds mod's land, as Draw a world makes it); null rules when there is none.
