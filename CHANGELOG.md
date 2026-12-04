@@ -5,6 +5,16 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.127.2 — unreleased
+
+### Fixed
+- **Mod weapons and armour hung on a stand are new.** A modded item put on an item stand or an armour stand was given
+  100 durability whatever the item, as the editor did not know how much it has when new. It now gets the durability
+  the game reports for it at its quality, once a live world with this WorldEditorBridge has been opened.
+
+### WorldEditorBridge
+- The prefabs it reports to the editor include an item's durability when new and per quality level.
+
 ## v1.127.1 — unreleased
 
 ### Fixed
