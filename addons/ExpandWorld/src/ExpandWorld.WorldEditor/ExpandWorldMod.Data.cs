@@ -73,7 +73,7 @@ public static partial class ExpandWorldMod
         }
         var cfg = CfgOf(found.DataCfg);
         List<string> notes = [];
-        bool[] on = [.. Kinds.Select(k => Bool(cfg.GetValueOrDefault(k.Switch), false))];
+        bool[] on = [.. Kinds.Select(k => DataSwitchOn(cfg.GetValueOrDefault(k.Switch)))];
         if (!on.Any(b => b))
         {
             return new DataFiles(cfg, null, null, null, null, null, null, notes);
