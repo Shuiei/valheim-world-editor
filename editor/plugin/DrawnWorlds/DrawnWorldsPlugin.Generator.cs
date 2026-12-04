@@ -11,9 +11,6 @@ namespace DrawnWorlds;
 /// </summary>
 public sealed partial class DrawnWorldsPlugin
 {
-    /// <summary>The game's world radius and edge (where the ground sinks to the sea floor, then the edge's own).</summary>
-    private const float WorldSize = 10000f, EdgeInner = 10490f, EdgeOfWorld = 10500f;
-
     /// <summary>The world's land before the generator lays its water out: the map of the world being started.</summary>
     [HarmonyPatch(typeof(WorldGenerator), nameof(WorldGenerator.Initialize))]
     private static class Initialize
@@ -29,6 +26,7 @@ public sealed partial class DrawnWorldsPlugin
             byte[] kept = MapOf(world) ?? (ZNet.instance != null && !ZNet.instance.IsServer() ? Received : null);
             try
             {
+                SizeOf(world);
                 Use(kept, world.m_name);
             }
             catch (InvalidDataException e)
@@ -223,7 +221,8 @@ public sealed partial class DrawnWorldsPlugin
             {
                 zone = new Vector2s(start.x + UnityEngine.Random.Range(-n, n), start.y + UnityEngine.Random.Range(-n, n));
             }
-            while (!(ZoneSystem.GetZonePos(zone).magnitude < WorldSize));
+            // Inside the world, as the game measures it (its radius, not stretched).
+            while (!(ZoneSystem.GetZonePos(zone).magnitude < Radius));
             __result = zone;
             return false;
         }
