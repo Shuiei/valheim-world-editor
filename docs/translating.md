@@ -68,7 +68,8 @@ contents); the English folders (`guides/`, `help/`, `concepts/`, `start/`) have 
   written `images/x.webp` (WebP: every language's pictures are carried in the app). One with nothing to translate can stay the English one: `../images/x.jpg`. Until a picture
   of `images/` is added to your folder, the Help window shows the English one of the same name.
 - **Headings.** Translate them; their ids change with them (GitHub makes them from the words: `#search-the-world`
-  becomes `#rechercher-dans-le-monde`), and the translation's own links use the translated ids, as GitHub needs. Keep
+  becomes `#rechercher-dans-le-monde`), and the translation's own links use the translated ids, as GitHub needs. An id
+  keeps every letter and mark of the words, a Thai heading's vowel and tone marks too (`#การตั้งค่า`). Keep
   the English page's headings: as many, of the same levels, in the same order. The editor then also takes the English
   ids to their translated headings, so its help buttons (`F1`, the panels' `?`), which name English headings, land in
   the right place.
