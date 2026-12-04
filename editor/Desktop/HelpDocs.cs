@@ -42,15 +42,21 @@ public static partial class HelpDocs
     private static readonly Assembly Carrier = typeof(HelpDocs).Assembly;
 
     /// <summary>
-    /// How the pages are read: GitHub's tables, alerts ("> [!TIP]") and heading ids, so a link's "#anchor" finds the
-    /// heading it finds on GitHub.
+    /// How the pages are read: GitHub's tables, alerts ("> [!TIP]") and heading ids (HelpAnchors), so a link's
+    /// "#anchor" finds the heading it finds on GitHub.
     /// </summary>
-    public static MarkdownPipeline Pipeline { get; } = new MarkdownPipelineBuilder()
-        .UsePipeTables()
-        .UseAlertBlocks()
-        .UseAutoIdentifiers(Markdig.Extensions.AutoIdentifiers.AutoIdentifierOptions.GitHub)
-        .UseAutoLinks()
-        .Build();
+    public static MarkdownPipeline Pipeline { get; } = BuildPipeline();
+
+    /// <summary>The pipeline <see cref="Pipeline"/> is: each page read given GitHub's heading ids.</summary>
+    private static MarkdownPipeline BuildPipeline()
+    {
+        var builder = new MarkdownPipelineBuilder()
+            .UsePipeTables()
+            .UseAlertBlocks()
+            .UseAutoLinks();
+        builder.DocumentProcessed += HelpAnchors.Give;
+        return builder.Build();
+    }
 
     /// <summary>The resources' names by their path with forward slashes (Windows builds name them with backslashes).</summary>
     private static readonly Dictionary<string, string> Resources = Carrier.GetManifestResourceNames().ToDictionary(Normalise, n => n);

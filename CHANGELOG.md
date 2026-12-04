@@ -36,6 +36,13 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   place does not take. Update the DrawnWorlds mod on the server and on every player's game: an older one refuses a
   drawn world with markers. See [Draw a world](docs/draw-world.md#markers).
 
+## v1.131.1 — unreleased
+
+### Fixed
+- **The Thai help pages' links land on their heading on GitHub.** A Thai heading's link dropped its vowel and tone
+  marks, which the Help window took but GitHub did not, so on GitHub it led to the top of the page. The Help window now
+  names headings as GitHub does, and the Thai pages' links are written that way: they work in both.
+
 ## v1.131.0 — unreleased
 
 ### Added
