@@ -49,6 +49,7 @@ namespace TerrainEditor.Desktop;
 ///    docs search &lt;words&gt;            the Help window's search: {"hits": what it found}
 ///    docs shot &lt;file.png&gt;            a picture of the Help window
 ///    docs close                     the Help window closed
+///    drawing &lt;file.png&gt;             the Draw a world page with that master map opened as its drawing
 ///    state                          what is shown, the objects, what is pending, frames drawn
 ///    quit
 /// </code>
@@ -118,6 +119,7 @@ public static partial class Driver
         ["workshop"] = CmdWorkshop,
         ["bounds"] = CmdBounds,
         ["docs"] = CmdDocs,
+        ["drawing"] = CmdDrawing,
         ["state"] = CmdState,
         ["quit"] = CmdState,
     };

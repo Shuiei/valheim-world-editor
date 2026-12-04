@@ -60,6 +60,7 @@ message in English):
 | `picture <file.png>` / `shot <file.png>` | The view shown (3D or map) once it is drawn / the whole window, panels and view, as Avalonia's compositor draws it (never a capture of the screen). |
 | `bounds <prefab>...` | Each prefab's model box in its own frame (its parts' meshes, the root's scale): the feet and sizes the dungeon generator places props by. Needs an area or the Workshop open. |
 | `docs <page[#heading]>`, `docs search <words>`, `docs shot <file.png>`, `docs close` | The Help window at a place of the documentation (`map.md#controls`), its search, a picture of it, closed. |
+| `drawing <file.png>` | The Draw a world page with that master map opened as its drawing (its Open… without the file dialog). |
 | `note close` | The note on the locations near the area closed, as its × does. |
 | `bench <seconds>` / `state` / `quit` | Frame rates while the camera turns / the state / quit without asking. |
 
@@ -406,7 +407,7 @@ after an update.
 | `look <seed> [metres]` | The biomes and water around a seed's spawn, to choose one. |
 | `objects <world> [prefab]` | The most common kinds of saved objects; with a prefab (name or hash), each of its objects and its saved bytes in hex, to check them byte by byte. |
 | `altbiomes <dump> <seed> [valheim folder]` | The biome areas and the alt biomes the editor lays out for a seed, line by line against those the game made (the AltDump plugin's `AltDump.txt`). |
-| `locations <dump> <seed> [valheim folder]` | Every location the editor lays out for a seed against those the game laid out (`LocDump.txt`). |
+| `locations <dump> <seed> [valheim folder]` | Every location the editor lays out for a seed against those the game laid out (`LocDump.txt`). With `--drawn <master map.png>` (`altbiomes` too), of the world drawn on that master map, against a server running the DrawnWorlds mod; add `--size <radius>[:<stretch>]` for Expand World Size's world radius and stretch. |
 | `contents <world> <BepInEx folder> <name part>` | New world's build of the locations whose contents Expand World Data changes (kinds whose name holds the part) against a world where the game made them: each object's prefab, place on the ground and data. |
 | `regrow <world> <zones> [--no-alts] [--all-kinds]` | Regrow nature on zones the game generated (`Zones.txt`) against what the game put there: in alt biome areas and elsewhere, and per kind an alt biome adds or blocks (every kind with `--all-kinds`; `--no-alts` as if there were no alt biomes). |
 | `vegetation <world> <BepInEx folder> <zones> <rules>` | Regrow nature with the first `rules` rules of Expand World Data's vegetation file on zones the game generated (`Zones.txt`), against what the game put there: each object's prefab and place, then its data. |

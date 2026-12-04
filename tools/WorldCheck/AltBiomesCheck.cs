@@ -10,11 +10,12 @@ internal static class AltBiomesCheck
     /// <param name="args">altbiomes, the dump, the seed name, then the Valheim folder (else the one the editor finds).</param>
     internal static int Run(string[] args)
     {
+        (args, var drawn) = GameRules.Drawn(args);
         if (GameRules.Use(args.Length > 3 ? args[3] : null) is not { } rules)
         {
             return 1;
         }
-        var gen = GameRules.Generator(args[2]);
+        var gen = GameRules.Generator(args[2], drawn);
         var mine = SeedLocations.AltBiomeLayout.DumpLines(new SeedLocations.BiomeMap(gen, parallel: true, CancellationToken.None), gen, rules.AltBiomes);
         // The game's first line also names the seed, which the editor's does not know.
         string[] game = [.. File.ReadAllLines(args[1]).Select(l => System.Text.RegularExpressions.Regex.Replace(l, "^(# seed \\S+) name \\S*", "$1"))];

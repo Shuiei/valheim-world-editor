@@ -163,6 +163,18 @@ public static class WorldGenerators
     }
 
     /// <summary>
+    /// The rules a drawn world is laid over: those the installed mods give a new world (Expand World: its world size, its
+    /// locations), never another generator's (the drawing is the land). The extensions are run first when which run has
+    /// not been decided yet (<see cref="Decide"/>).
+    /// </summary>
+    /// <param name="settings">The editor's settings.</param>
+    public static WorldRules ForDrawnWorld(AppSettings settings)
+    {
+        Decide(settings);
+        return WorldRulesSource.ForNewWorld();
+    }
+
+    /// <summary>
     /// The rules a new world is made and looked at with (the New world page): the world rules providers' for a new world
     /// (WorldRulesSource), with the
     /// first generator in use that makes new worlds (as the game makes every new world with the mod while it is

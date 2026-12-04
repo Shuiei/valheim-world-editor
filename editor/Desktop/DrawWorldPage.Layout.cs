@@ -257,6 +257,11 @@ public sealed partial class DrawWorldPage
     private void ShowWorldFacts(SeedPreview.Preview p)
     {
         Facts.Children.Clear();
+        if (!_modRules.IsVanilla)
+        {
+            // Expand World: what the world follows (its size, its files), the drawing covering the stretched world.
+            Facts.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.expandWorld", ValheimGen.WorldRulesText.Describe(_modRules))));
+        }
         if (p.Landmarks == null)
         {
             Facts.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.noGameData")));
