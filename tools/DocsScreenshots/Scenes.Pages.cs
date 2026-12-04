@@ -495,6 +495,21 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// draw-world-high-ground.jpg: Draw a world with a drawing whose heights (Drawings/high-ground-heights.png, opened
+    /// beside it) raise a hill in the Meadows over the mountains' height: the hill in red, and the Checks saying so.
+    /// </summary>
+    private void DrawWorldHighGround(Editor e)
+    {
+        WaitForLook(e);
+        e.Send("drawing " + System.IO.Path.Combine(Editor.Repo, "tools", "DocsScreenshots", "Drawings", "high-ground.png"));
+        e.Send("wait 3000");
+        // The left column down to the Checks (the wheel over the World card's text).
+        e.Scroll(210, 600, 15);
+        e.Send("wait 1000");
+        e.Shot(Out("draw-world-high-ground.jpg"));
+    }
+
+    /// <summary>
     /// draw-world-markers.jpg (Draw a world with a drawing that marks six bosses' altars and Haldor, Bonemass's on the
     /// Meadows: the markers on the map, the Markers card with Haldor chosen) and draw-world-markers-world.jpg (its World
     /// view: each marked place at its marker, and the Checks saying Bonemass's is off its biome).

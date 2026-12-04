@@ -73,6 +73,12 @@ public sealed class MasterMapCanvas : Control, IDisposable
     /// <summary>The cells as a picture, one pixel a cell.</summary>
     private readonly WriteableBitmap _picture = new(new PixelSize(MasterMap.Size, MasterMap.Size), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
 
+    /// <summary>
+    /// The land outside the Mountain as high as mountains (MasterMapChecks.HighGround), red over the cells; null when
+    /// there is none.
+    /// </summary>
+    private WriteableBitmap? _high;
+
     /// <summary>The legend's colours, as the picture's pixels (blue, green, red, alpha).</summary>
     private static readonly int[] Pixels = [.. MasterMap.Legend.Select(e => unchecked((int)(0xFF000000u | ((uint)e.R << 16) | ((uint)e.G << 8) | e.B)))];
 
@@ -107,8 +113,40 @@ public sealed class MasterMapCanvas : Control, IDisposable
         Show(Map);
     }
 
-    /// <summary>Frees the picture.</summary>
-    public void Dispose() => _picture.Dispose();
+    /// <summary>Frees the pictures.</summary>
+    public void Dispose()
+    {
+        _picture.Dispose();
+        _high?.Dispose();
+    }
+
+    /// <summary>
+    /// Shows the land outside the Mountain as high as mountains in red over the cells (from the drawing's checks); null
+    /// for none.
+    /// </summary>
+    /// <param name="high">Each cell's flag, row by row as the map's cells, or null.</param>
+    public void ShowHigh(bool[]? high)
+    {
+        _high?.Dispose();
+        _high = null;
+        if (high != null)
+        {
+            _high = new WriteableBitmap(new PixelSize(MasterMap.Size, MasterMap.Size), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+            using var fb = _high.Lock();
+            // Red at 55 % (premultiplied), nothing elsewhere.
+            const int Red = unchecked((int)0x8C8C0000);
+            int[] row = new int[MasterMap.Size];
+            for (int r = 0; r < MasterMap.Size; r++)
+            {
+                for (int c = 0; c < MasterMap.Size; c++)
+                {
+                    row[c] = high[r * MasterMap.Size + c] ? Red : 0;
+                }
+                System.Runtime.InteropServices.Marshal.Copy(row, 0, fb.Address + r * fb.RowBytes, MasterMap.Size);
+            }
+        }
+        InvalidateVisual();
+    }
 
     /// <summary>Draws on another map (opened, made new, or an undo).</summary>
     public void Show(MasterMap map)
@@ -219,6 +257,10 @@ public sealed class MasterMapCanvas : Control, IDisposable
         using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = mode }))
         {
             context.DrawImage(_picture, new Rect(0, 0, MasterMap.Size, MasterMap.Size), new Rect(topLeft, bottomRight));
+            if (_high != null)
+            {
+                context.DrawImage(_high, new Rect(0, 0, MasterMap.Size, MasterMap.Size), new Rect(topLeft, bottomRight));
+            }
         }
         // The world's edge: past it the game sinks everything into the sea.
         var middle = ScreenOf(0, 0);

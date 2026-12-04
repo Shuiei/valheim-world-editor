@@ -59,18 +59,20 @@ public sealed partial class DrawWorldPage
                 _checkWait.Stop();
                 var map = Canvas.Map.Copy();
                 int drawing = _drawingCount;
-                CheckPending = Task.Run(() => MasterMapChecks.OfMap(map)).ContinueWith(t => Dispatcher.UIThread.Post(() =>
+                CheckPending = Task.Run(() => (Said: MasterMapChecks.OfMap(map), High: MasterMapChecks.HighGround(map))).ContinueWith(t => Dispatcher.UIThread.Post(() =>
                 {
                     if (t.IsFaulted)
                     {
                         Log.Caught(t.Exception!.GetBaseException(), "checking a master map");
                         return;
                     }
-                    if (drawing != _drawingCount)
+                    // The page left (its canvas disposed) or the drawing changed since: nothing to show.
+                    if (_disposed || drawing != _drawingCount)
                     {
                         return;
                     }
-                    _mapChecks = t.Result;
+                    _mapChecks = t.Result.Said;
+                    Canvas.ShowHigh(t.Result.High);
                     ShowChecks();
                 }), TaskScheduler.Default);
             };

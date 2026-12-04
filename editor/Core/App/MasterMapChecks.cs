@@ -5,9 +5,10 @@ namespace TerrainEditor.App;
 
 /// <summary>
 /// What would not work in the world a master map draws, said before it is made: from the drawing alone (the start on
-/// water or off the Meadows, a biome not drawn and what the game keeps there, no Black Forest coast for the tin), and
-/// from the world the editor makes of it (the places and dungeons the game cannot lay out, or lays out few of: the
-/// game's own rules, as the World view lays them out).
+/// water or off the Meadows, a biome not drawn and what the game keeps there, no Black Forest coast for the tin, land as
+/// high as mountains outside the Mountain, a marker off its ground), and from the world the editor makes of it (the
+/// places and dungeons the game cannot lay out, or lays out few of: the game's own rules, as the World view lays them
+/// out).
 /// </summary>
 public static class MasterMapChecks
 {
@@ -22,6 +23,9 @@ public static class MasterMapChecks
 
     /// <summary>How far (metres) a marked place may be laid out from its marker before the check says so.</summary>
     public const float FarFromMarker = 300f;
+
+    /// <summary>Cells of high ground outside the Mountain (about 1 hectare) under which it is not said.</summary>
+    public const int FewHighCells = 100;
 
     /// <summary>The Fuling villages (the black metal's): the game's location kind.</summary>
     public const string FulingVillage = "GoblinCamp2";
@@ -47,6 +51,25 @@ public static class MasterMapChecks
             if (counts[(int)e.Kind] == 0)
             {
                 said.Add(Said.Of("masterMap.check.missing", Lang.T(e.Key), Lang.T(HoldsKey(e.Kind))));
+            }
+        }
+        if (HighGround(map) is { } high)
+        {
+            int[] byKind = new int[MasterMap.Legend.Count];
+            int cells = 0;
+            for (int i = 0; i < high.Length; i++)
+            {
+                if (high[i])
+                {
+                    byKind[map.Cells[i]]++;
+                    cells++;
+                }
+            }
+            if (cells >= FewHighCells)
+            {
+                int most = Array.IndexOf(byKind, byKind.Max());
+                double km2 = cells * (double)MasterMap.CellMetres * MasterMap.CellMetres / 1e6;
+                said.Add(Said.Of("masterMap.check.highGround", km2.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Lang.T(MasterMap.Legend[most].Key)));
             }
         }
         foreach (var (marker, (mc, mr)) in map.Marked)
@@ -75,6 +98,34 @@ public static class MasterMapChecks
             }
         }
         return said;
+    }
+
+    /// <summary>
+    /// The land outside the Mountain that is as high as the game's mountains (a heightmap's height over
+    /// <see cref="DrawnWorlds.DrawnLand.MountainFoot"/>): there the game makes no snow and no Mountain creatures, the
+    /// biome being the one drawn. Null when there is none, or no heightmap (land drawn without one never rises so high
+    /// outside the Mountain).
+    /// </summary>
+    /// <param name="map">The drawing.</param>
+    /// <returns>Each cell's flag, row by row as <see cref="MasterMap.Cells"/>, or null.</returns>
+    public static bool[]? HighGround(MasterMap map)
+    {
+        if (map.Heights is not { } heights)
+        {
+            return null;
+        }
+        bool[] high = new bool[map.Cells.Length];
+        bool any = false;
+        for (int i = 0; i < high.Length; i++)
+        {
+            var k = (K)map.Cells[i];
+            if (k != K.Mountain && !MasterMap.IsWater(k) && DrawnWorlds.DrawnLand.ContinentOf(heights[i]) > DrawnWorlds.DrawnLand.MountainFoot)
+            {
+                high[i] = true;
+                any = true;
+            }
+        }
+        return any ? high : null;
     }
 
     /// <summary>The text key of what the game keeps in a biome (its boss, trader, metal and dungeons).</summary>
