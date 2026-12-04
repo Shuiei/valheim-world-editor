@@ -41,7 +41,7 @@ public sealed partial class WorldEditorBridgePlugin
         return [.. byName.Values];
     }
     /// <summary>
-    /// A prefab's entry as the editor's prefabs data has it: persistent "p", distant "d", object type "t", creature "c", item "i" and its type "it", container grid "cw"/"ch",
+    /// A prefab's entry as the editor's prefabs data has it: persistent "p", distant "d", object type "t", creature "c", item "i" and its type "it" (with, for an item that wears, its durability when new "dur" and what each quality level adds "durl"), container grid "cw"/"ch",
     /// ward radius "ward", build range "build".
     /// </summary>
     private static string PrefabEntry(GameObject go)
@@ -56,6 +56,14 @@ public sealed partial class WorldEditorBridgePlugin
         if (go.GetComponent<ItemDrop>() is { } drop && drop)
         {
             sb.Append($",\"i\":1,\"it\":{(int)(drop.m_itemData?.m_shared?.m_itemType ?? 0)}");
+            if (drop.m_itemData?.m_shared is { m_useDurability: true } shared)
+            {
+                sb.Append($",\"dur\":{F(shared.m_maxDurability)}");
+                if (shared.m_durabilityPerLevel != 0)
+                {
+                    sb.Append($",\"durl\":{F(shared.m_durabilityPerLevel)}");
+                }
+            }
         }
         if (go.GetComponent<Container>() is { } box && box)
         {

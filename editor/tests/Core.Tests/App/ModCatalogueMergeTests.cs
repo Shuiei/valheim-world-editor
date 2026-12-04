@@ -27,6 +27,21 @@ public sealed class ModCatalogueMergeTests : ModCatalogueTestBase
     }
 
     [Fact]
+    public void AModItemsReportedDurabilityIsItsDurabilityWhenNew()
+    {
+        GameData.UseCopies(Fixtures.Root);
+        GameData.AddMods(Report().Replace(
+            "\"vfx_bfp_hit\": {\"p\":0,\"d\":0,\"t\":0}",
+            "\"vfx_bfp_hit\": {\"p\":0,\"d\":0,\"t\":0}, \"WZ_Staff\": {\"p\":1,\"d\":0,\"t\":0,\"i\":1,\"it\":3,\"dur\":250,\"durl\":50}, "
+            + "\"WZ_Old\": {\"p\":1,\"d\":0,\"t\":0,\"i\":1,\"it\":3}",
+            StringComparison.Ordinal));
+
+        Assert.Equal(350f, PrefabCatalog.ItemKindOf(StableHash.Of("WZ_Staff"))!.NewDurability(3));
+        // Reported by an older bridge: not known, the default as before.
+        Assert.Equal(100f, PrefabCatalog.ItemKindOf(StableHash.Of("WZ_Old"))!.NewDurability(3));
+    }
+
+    [Fact]
     public void WithNoModsMergeReturnsTheGamesData()
     {
         const string Game = """{"wood_fence":{"p":1,"d":0,"t":2}}""";
