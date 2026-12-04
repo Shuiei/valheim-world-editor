@@ -6,7 +6,8 @@ namespace WorldEditor.Tests;
 /// <summary>
 /// The saved server list: read leniently, and remembered servers named after their address.
 /// </summary>
-[Collection("World files")]
+// DataDir: ServerConfigTests sets the same ServerConfig.PathOverride; in another collection they ran at once.
+[Collection("DataDir")]
 public class AppDataServersTests
 {
     private static readonly string[] ConfigLines =
