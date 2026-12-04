@@ -306,6 +306,7 @@ public sealed partial class DrawWorldPage : IDisposable
         Canvas.Fit();
         _file = null;
         Unsaved = true;
+        RefreshWorld();
         Note(Lang.T("masterMap.msg.heightmap", Path.GetFileName(path)));
         FitButtons();
         ShowCounts();
