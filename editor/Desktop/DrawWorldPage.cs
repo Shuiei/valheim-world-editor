@@ -192,6 +192,7 @@ public sealed partial class DrawWorldPage : IDisposable
         Canvas.Fit();
         _file = path;
         Unsaved = false;
+        RefreshWorld();
         var notes = new List<string> { Lang.T("masterMap.msg.opened", Path.GetFileName(path)) };
         if (read.Unknown > 0 && read.FirstUnknown is { } first)
         {
@@ -232,6 +233,7 @@ public sealed partial class DrawWorldPage : IDisposable
     internal async Task SavePicture(string path)
     {
         var map = Canvas.Map.Copy();
+        string saved = map.Stamp();
         try
         {
             // Saved as a pair: a drawing without heights removes the old ones, which would not match its colours.
@@ -244,7 +246,8 @@ public sealed partial class DrawWorldPage : IDisposable
             return;
         }
         _file = path;
-        Unsaved = false;
+        // A change made while the file was written is not in it.
+        Unsaved = Canvas.Map.Stamp() != saved;
         Note(Lang.T("masterMap.msg.saved", Path.GetFileName(path)));
     }
 
@@ -372,6 +375,15 @@ public sealed partial class DrawWorldPage : IDisposable
 
     /// <summary>The rules the installed mods gave the World view last made (the game's own when none change it).</summary>
     private ValheimGen.WorldRules _modRules = ValheimGen.WorldRules.Vanilla;
+
+    /// <summary>The World view made again when it shows (the drawing was replaced under it, a file opened late).</summary>
+    private void RefreshWorld()
+    {
+        if (Preview.IsVisible)
+        {
+            ShowWorld();
+        }
+    }
 
     /// <summary>Back to the drawing.</summary>
     internal void ShowDrawing()
