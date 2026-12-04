@@ -77,7 +77,7 @@ public sealed partial class DrawWorldPage
         Create.IsEnabled = false;
         try
         {
-            var rules = await Task.Run(() => MasterMapWorlds.Rules(map));
+            var rules = await Task.Run(() => MasterMapWorlds.Rules(map, WorldGenerators.ForDrawnWorld(AppSettings.Load())));
             CreateRequested?.Invoke(Path.Combine(root, name), name, seed, rules);
         }
         finally
