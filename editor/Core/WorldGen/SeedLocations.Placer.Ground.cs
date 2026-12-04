@@ -21,7 +21,12 @@ public static partial class SeedLocations
         {
             float limit = radius - 100f;
             float d = MathF.Sqrt(p.X * p.X + p.Z * p.Z);
-            return d <= limit ? p : (p.X * limit / d, p.Z * limit / d);
+            if (d <= limit)
+            {
+                return p;
+            }
+            // A world too small to keep 100 m inside: the middle.
+            return limit <= 0f ? (0f, 0f) : (p.X * limit / d, p.Z * limit / d);
         }
 
         /// <summary>

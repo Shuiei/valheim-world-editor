@@ -182,6 +182,7 @@ public sealed partial class DrawWorldPage : IDisposable
         Canvas.Fit();
         _file = path;
         Unsaved = false;
+        RefreshWorld();
         var notes = new List<string> { Lang.T("masterMap.msg.opened", Path.GetFileName(path)) };
         if (read.Unknown > 0 && read.FirstUnknown is { } first)
         {
@@ -221,6 +222,7 @@ public sealed partial class DrawWorldPage : IDisposable
     internal async Task SavePicture(string path)
     {
         var map = Canvas.Map.Copy();
+        string saved = map.Stamp();
         try
         {
             byte[] png = await Task.Run(map.ToPng);
@@ -233,7 +235,8 @@ public sealed partial class DrawWorldPage : IDisposable
             return;
         }
         _file = path;
-        Unsaved = false;
+        // A change made while the file was written is not in it.
+        Unsaved = Canvas.Map.Stamp() != saved;
         Note(Lang.T("masterMap.msg.saved", Path.GetFileName(path)));
     }
 
@@ -293,6 +296,15 @@ public sealed partial class DrawWorldPage : IDisposable
                 ShowWorldFacts(p);
             });
         }, TaskScheduler.Default);
+    }
+
+    /// <summary>The World view made again when it shows (the drawing was replaced under it, a file opened late).</summary>
+    private void RefreshWorld()
+    {
+        if (Preview.IsVisible)
+        {
+            ShowWorld();
+        }
     }
 
     /// <summary>Back to the drawing.</summary>
