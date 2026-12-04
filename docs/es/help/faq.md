@@ -1,4 +1,4 @@
-<!-- source: 93850bba -->
+<!-- source: 4fe83d1b -->
 # Preguntas
 
 Respuestas breves a lo que más se pregunta, cada una con un enlace a la respuesta completa.
@@ -55,6 +55,14 @@ puede editar en vivo, a través de un túnel que abres tú mismo. Consulta
 En `BepInEx/config/Tie.WorldEditorBridge.cfg` del juego o del servidor, en la línea `Token`. El plugin escribe ese
 archivo la primera vez que el juego arranca con él. Para tu propio juego el editor lo lee solo; para un servidor, lo
 copias del servidor. Consulta [Configuración del plugin](../live-mode.md#configuración-del-plugin).
+
+## Mi mundo está en el formato antiguo (`.db` y `.fwl`). ¿Puedo abrirlo?
+
+No directamente: cárgalo una vez en un Valheim actualizado (juego o servidor dedicado) y el juego lo convierte en una
+carpeta de mundo que el editor abre (consulta [Abrir un mundo que no está en la lista](../guides/open-a-world.md#consejos)).
+El juego deja intacto el par antiguo a su lado, renombrado `<World>_backup_<timestamp>`: esa copia es la única forma de
+volver atrás si la conversión sale mal, así que consérvala hasta que el mundo nuevo haya cargado bien. Cuenta con que el
+guardado crezca alrededor de un 40 % mientras se conservan ambos.
 
 ## ¿Funciona con mods?
 

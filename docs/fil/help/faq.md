@@ -1,4 +1,4 @@
-<!-- source: 93850bba -->
+<!-- source: 4fe83d1b -->
 # Mga tanong
 
 Maiikling sagot sa pinakamadalas itanong, bawat isa may link sa buong sagot.
@@ -56,6 +56,14 @@ puwedeng i-edit nang live, sa pamamagitan ng tunnel na ikaw mismo ang nagbukas. 
 Sa `BepInEx/config/Tie.WorldEditorBridge.cfg` ng laro o server, sa linyang `Token`. Isinusulat ng plugin ang file na
 iyon sa unang pagkakataong magsimula ang laro kasama nito. Para sa sarili mong laro, binabasa ito ng editor nang kusa;
 para sa server, kinokopya mo ito mula sa server. Tingnan ang [Mga setting ng plugin](../live-mode.md#mga-setting-ng-plugin).
+
+## Nasa lumang format (`.db` at `.fwl`) ang mundo ko. Mabubuksan ko ba ito?
+
+Hindi nang direkta: i-load ito nang isang beses sa up-to-date na Valheim (laro o dedicated server) at gagawin ito ng
+laro na folder ng mundo na binubuksan ng editor (tingnan ang [Magbukas ng mundong wala sa listahan](../guides/open-a-world.md#mga-tip)).
+Iniiwan ng laro ang lumang pares nang hindi ginagalaw sa tabi nito, pinalitan ang pangalan bilang
+`<World>_backup_<timestamp>`: ang kopyang iyon lang ang daan pabalik kung magkamali ang conversion, kaya itabi ito
+hanggang maayos na mag-load ang bagong mundo. Asahang lalaki nang mga 40 % ang save habang parehong itinatabi.
 
 ## Gumagana ba ito sa mga mod?
 

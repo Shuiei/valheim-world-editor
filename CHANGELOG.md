@@ -5,6 +5,12 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.134.0 — unreleased
+
+### Added
+- **Draw a world in French, German, Spanish, Brazilian Portuguese, Thai and Filipino.** The page, its master map
+  checks and its markers are now translated, and so is its help page, with pictures in each language.
+
 ## v1.133.2 — unreleased
 
 ### Fixed

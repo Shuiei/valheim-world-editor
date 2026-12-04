@@ -1,4 +1,4 @@
-<!-- source: 93850bba -->
+<!-- source: 4fe83d1b -->
 # Questions
 
 Des réponses courtes aux questions les plus fréquentes, chacune avec un lien vers la réponse complète.
@@ -56,6 +56,14 @@ vous-même. Voir [Modifier un serveur loué ou hébergé par un panneau](../guid
 Dans le `BepInEx/config/Tie.WorldEditorBridge.cfg` du jeu ou du serveur, sur la ligne `Token`. Le plugin écrit ce
 fichier la première fois que le jeu démarre avec lui. Pour votre propre jeu, l'éditeur le lit tout seul ; pour un
 serveur, vous le copiez depuis le serveur. Voir [Réglages du plugin](../live-mode.md#réglages-du-plugin).
+
+## Mon monde est dans l'ancien format (`.db` et `.fwl`). Puis-je l'ouvrir ?
+
+Pas directement : chargez-le une fois dans un Valheim à jour (jeu ou serveur dédié) et le jeu le transforme en un dossier
+de monde que l'éditeur ouvre (voir [Ouvrir un monde qui n'est pas dans la liste](../guides/open-a-world.md#astuces)). Le jeu
+garde l'ancienne paire intacte à côté, renommée `<World>_backup_<timestamp>` : cette copie est le seul moyen de revenir en
+arrière si la conversion échoue, gardez-la donc jusqu'à ce que le nouveau monde se soit bien chargé. Comptez que la
+sauvegarde grossisse d'environ 40 % tant que les deux sont gardés.
 
 ## Est-ce que cela fonctionne avec les mods ?
 

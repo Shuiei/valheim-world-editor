@@ -1,4 +1,4 @@
-<!-- source: d6008f75 -->
+<!-- source: 92f6a1c9 -->
 # Tulong ng Valheim World Editor
 
 Binubuksan ng Valheim World Editor ang isang mundo ng Valheim, naka-save man o tumatakbo, sa isang 3D na window. Hubugin
@@ -77,6 +77,7 @@ panel ang tulong sa tool na iyon.
 - [Ang Gawaan](workshop.md): magtayo sa isang blangkong plot at itago ito bilang blueprint.
 - [Mga dungeon](dungeons.md): bumuo ng dungeon, o i-edit isa-isa ang mga silid ng laro.
 - [Isang bagong mundo](new-world.md): tingnan ang mundo ng isang seed bago pa ito umiral, at gawin ito.
+- [Gumuhit ng mundo](draw-world.md): ipintura ang mga biome, ilog, lawa at dagat ng sarili mong mundo.
 - [Live mode](live-mode.md): I-apply nang live, Auto, I-reload at ang mga player, habang tumatakbo ang laro.
 - [Script](scripting.md): hubugin, pintahan at punuin ang isang area gamit ang mga C# script.
 - [Claude](claude.md): ang kayang gawin ni Claude sa editor, at ang mga hangganan nito.

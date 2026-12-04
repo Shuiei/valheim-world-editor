@@ -1,4 +1,4 @@
-<!-- source: d6008f75 -->
+<!-- source: 92f6a1c9 -->
 # Ajuda do Valheim World Editor
 
 O Valheim World Editor abre um mundo do Valheim, salvo ou em execução, numa janela 3D. Molde o terreno, construa,
@@ -73,6 +73,7 @@ ou comece por uma tarefa abaixo. No editor, `F1` ou o pequeno **?** no alto de u
 - [A Oficina](workshop.md): construa num lote vazio e guarde o resultado como projeto.
 - [Masmorras](dungeons.md): gere uma masmorra ou edite as salas do jogo uma a uma.
 - [Um mundo novo](new-world.md): veja o mundo de uma semente antes que ele exista, e crie-o.
+- [Desenhar um mundo](draw-world.md): pinte os biomas, rios, lagos e mares do seu próprio mundo.
 - [Modo ao vivo](live-mode.md): Aplicar ao vivo, Auto, Recarregar e os jogadores, enquanto o jogo roda.
 - [Script](scripting.md): molde, pinte e preencha uma área com scripts em C#.
 - [Claude](claude.md): o que o Claude pode fazer no editor, e os limites dele.
