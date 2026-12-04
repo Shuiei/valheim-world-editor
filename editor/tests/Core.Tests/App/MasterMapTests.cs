@@ -93,15 +93,15 @@ public class MasterMapTests
     {
         var plains = MasterMap.Legend[(int)K.Plains];
         var yagluth = MasterMap.Markers[(int)MasterMap.Marker.Yagluth];
-        byte[] rgba = Filled(64, plains.R, plains.G, plains.B);
+        byte[] rgba = Filled(256, plains.R, plains.G, plains.B);
         // A little off its colour, as a blurred dot is.
-        Set(rgba, 64, 10, 20, (byte)(yagluth.R - 10), (byte)(yagluth.G + 12), yagluth.B);
-        Set(rgba, 64, 40, 40, yagluth.R, yagluth.G, yagluth.B);
+        Set(rgba, 256, 10, 20, (byte)(yagluth.R - 10), (byte)(yagluth.G + 12), yagluth.B);
+        Set(rgba, 256, 40, 40, yagluth.R, yagluth.G, yagluth.B);
 
-        var read = MasterMap.Read(Png.WriteRgba8(64, 64, rgba));
+        var read = MasterMap.Read(Png.WriteRgba8(256, 256, rgba));
 
-        Assert.Equal((336, 656), read.Map.Marked[MasterMap.Marker.Yagluth]);
-        Assert.Equal(K.Plains, read.Map.At(336, 656));
+        Assert.Equal((84, 164), read.Map.Marked[MasterMap.Marker.Yagluth]);
+        Assert.Equal(K.Plains, read.Map.At(84, 164));
         Assert.Equal([MasterMap.Marker.Yagluth], read.Twice);
         Assert.Equal(0, read.Unknown);
     }
@@ -111,21 +111,22 @@ public class MasterMapTests
     {
         var swamp = MasterMap.Legend[(int)K.Swamp];
         var bonemass = MasterMap.Markers[(int)MasterMap.Marker.Bonemass];
-        byte[] rgba = Filled(64, swamp.R, swamp.G, swamp.B);
+        const int n = MasterMap.SmallestPicture;
+        byte[] rgba = Filled(n, swamp.R, swamp.G, swamp.B);
         // An 11 × 11 dot: its middle pixel has no ground within 5 pixels.
         for (int y = 20; y <= 30; y++)
         {
             for (int x = 20; x <= 30; x++)
             {
-                Set(rgba, 64, x, y, bonemass.R, bonemass.G, bonemass.B);
+                Set(rgba, n, x, y, bonemass.R, bonemass.G, bonemass.B);
             }
         }
 
-        var read = MasterMap.Read(Png.WriteRgba8(64, 64, rgba));
+        var read = MasterMap.Read(Png.WriteRgba8(n, n, rgba));
 
         var (column, row) = read.Map.Marked[MasterMap.Marker.Bonemass];
         Assert.Equal(K.Swamp, read.Map.At(column, row));
-        Assert.Equal(K.Swamp, read.Map.At(20 * 32, 20 * 32));
+        Assert.Equal(K.Swamp, read.Map.At(20 * MasterMap.Size / n, 20 * MasterMap.Size / n));
         Assert.Empty(read.Twice!);
     }
 
@@ -188,21 +189,23 @@ public class MasterMapTests
     [Fact]
     public void APictureOfAnotherSizeIsScaledAndItsColoursSnappedToTheLegend()
     {
-        // A 4 × 4 picture: the top half Meadows a little off its colour, the bottom half a mauve far from the legend and the markers.
+        // A 256 × 256 picture: the top half Meadows a little off its colour, the bottom half a mauve far from the legend and
+        // the markers.
         var meadows = MasterMap.Legend[(int)K.Meadows];
-        byte[] rgba = new byte[4 * 4 * 4];
-        for (int i = 0; i < 16; i++)
+        const int n = MasterMap.SmallestPicture;
+        byte[] rgba = new byte[n * n * 4];
+        for (int i = 0; i < n * n; i++)
         {
-            (byte r, byte g, byte b) = i < 8 ? ((byte)(meadows.R + 6), (byte)(meadows.G - 5), meadows.B) : ((byte)200, (byte)100, (byte)200);
+            (byte r, byte g, byte b) = i < n * n / 2 ? ((byte)(meadows.R + 6), (byte)(meadows.G - 5), meadows.B) : ((byte)200, (byte)100, (byte)200);
             (rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2], rgba[i * 4 + 3]) = (r, g, b, 255);
         }
 
-        var read = MasterMap.Read(Png.WriteRgba8(4, 4, rgba));
+        var read = MasterMap.Read(Png.WriteRgba8(n, n, rgba));
 
         Assert.Equal(K.Meadows, read.Map.At(0, 0));
         Assert.Equal(K.Meadows, read.Map.At(MasterMap.Size - 1, MasterMap.Size / 2 - 1));
-        Assert.Equal(8, read.Unknown);
-        Assert.Equal((0, 2), read.FirstUnknown);
+        Assert.Equal(n * n / 2, read.Unknown);
+        Assert.Equal((0, n / 2), read.FirstUnknown);
         // The mauve is taken as the nearest colour of the legend all the same.
         Assert.Equal(MasterMap.Nearest(200, 100, 200).Kind, read.Map.At(0, MasterMap.Size - 1));
     }
@@ -211,15 +214,15 @@ public class MasterMapTests
     public void TheStartColourIsTheStartAndTheGroundUnderItIsTheKindRoundIt()
     {
         var mountain = MasterMap.Legend[(int)K.Mountain];
-        byte[] rgba = Filled(64, mountain.R, mountain.G, mountain.B);
-        Set(rgba, 64, 10, 20, MasterMap.StartColour.R, MasterMap.StartColour.G, MasterMap.StartColour.B);
+        byte[] rgba = Filled(256, mountain.R, mountain.G, mountain.B);
+        Set(rgba, 256, 10, 20, MasterMap.StartColour.R, MasterMap.StartColour.G, MasterMap.StartColour.B);
 
-        var read = MasterMap.Read(Png.WriteRgba8(64, 64, rgba));
+        var read = MasterMap.Read(Png.WriteRgba8(256, 256, rgba));
 
-        // The picture is 32 times smaller than the map: its pixel (10, 20) covers cells 320..351 and 640..671, one start
-        // at their middle.
-        Assert.Equal((336, 656), read.Map.Start);
-        Assert.Equal(K.Mountain, read.Map.At(336, 656));
+        // The picture is 8 times smaller than the map: its pixel (10, 20) covers cells 80..87 and 160..167, one start at
+        // their middle.
+        Assert.Equal((84, 164), read.Map.Start);
+        Assert.Equal(K.Mountain, read.Map.At(84, 164));
         Assert.Equal(0, read.Starts);
     }
 
@@ -242,7 +245,20 @@ public class MasterMapTests
     [Fact]
     public void APictureThatIsNotSquareIsRefused()
     {
-        Assert.Throws<InvalidDataException>(() => MasterMap.Read(Png.WriteRgba8(4, 2, new byte[4 * 2 * 4])));
+        Assert.Contains("must be square", Assert.Throws<InvalidDataException>(() => MasterMap.Read(Png.WriteRgba8(4, 2, new byte[4 * 2 * 4]))).Message);
+    }
+
+    [Fact]
+    public void APictureTooSmallIsRefusedWithTheSmallestSize()
+    {
+        const int n = MasterMap.SmallestPicture - 1;
+
+        var refused = Assert.Throws<InvalidDataException>(() => MasterMap.Read(Png.WriteRgba8(n, n, Filled(n, 0x92, 0xA7, 0x5C))));
+        var heightmap = Assert.Throws<InvalidDataException>(() => MasterMap.FromHeightmap(Png.WriteGray16(n, n, new ushort[n * n]), 0.1f, "Seed1"));
+
+        Assert.Contains("255 × 255 pixels", refused.Message);
+        Assert.Contains("at least 256 × 256", refused.Message);
+        Assert.Contains("at least 256 × 256", heightmap.Message);
     }
 
     [Fact]

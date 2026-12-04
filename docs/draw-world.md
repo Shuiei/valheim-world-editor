@@ -115,7 +115,8 @@ altar on the only Swamp, at the island's edge, and the Checks say how far.*
 A master map is a square PNG picture with the legend's colours. You can paint one in any paint program and open it
 here:
 
-- Any square size works: it is scaled to 2048 × 2048 pixels for the whole world, 20 km across.
+- Any square size from 256 × 256 pixels works: it is scaled to 2048 × 2048 for the whole world, 20 km across. A
+  smaller picture is refused (each of its pixels would be more than 78 m of the world); the same for a heightmap.
 - Colours close to the legend's count as them, so soft or blurred edges are fine. Colours far from all of them are
   counted when you open the picture, and each is taken as the nearest colour of the legend.
 - Several separate start points: only the first (the highest on the picture) is kept, and you are told. The same for

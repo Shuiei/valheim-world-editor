@@ -2430,6 +2430,7 @@
   "masterMap.kind.sea": "Sea",
   "masterMap.kind.deepSea": "Deep sea",
   "masterMap.error.notSquare": "The picture is {0} × {1} pixels: a master map must be square.",
+  "masterMap.error.tooSmall": "The picture is {0} × {0} pixels: a master map or a heightmap must be at least {1} × {1}, about 78 m of the world a pixel. Scale it up in your paint program first.",
   "masterMap.title.open": "Open a master map",
   "masterMap.title.save": "Save the master map",
   "masterMap.fileType": "PNG picture",

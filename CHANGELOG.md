@@ -5,6 +5,13 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.133.1 — unreleased
+
+### Fixed
+- **Draw a world refuses a picture too small to make a world from.** A master map or a heightmap under 256 × 256
+  pixels was opened and scaled up into blocks hundreds of metres wide; it is now refused, with the smallest size it
+  takes. See [Draw a world](docs/draw-world.md#draw-in-another-program).
+
 ## v1.133.0 — unreleased
 
 ### Added
