@@ -2521,6 +2521,7 @@
   "masterMap.check.fewDungeons": "Few {0}: {1} of the {2} the game lays out in a world. Draw more of their biome.",
   "masterMap.check.noIron": "No Sunken Crypts: no iron (it comes from their muddy scrap piles).",
   "masterMap.check.noBlackMetal": "No Fuling villages: no black metal (Fulings carry it).",
+  "masterMap.check.highGround": "{0} km² of land outside the Mountain is as high as mountains (most of it {1}), shown in red on the drawing: it gets no snow and no Mountain creatures there. Paint it Mountain, or lower it in the heightmap and open it again.",
   "masterMap.check.markerWater": "{0}'s marker is on water: put it on {1} ground.",
   "masterMap.check.markerBiome": "{0}'s marker is on {1} ground: the game lays it out on {2} ground only. Move it, or paint {2} under it.",
   "masterMap.check.markerNone": "{0} has nowhere to go, near its marker or anywhere else: draw more of its ground.",

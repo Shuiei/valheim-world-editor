@@ -135,6 +135,7 @@ public sealed partial class Scenes
             ("new-world", NewWorld),
             ("draw-world-checks", DrawWorldChecks),
             ("draw-world-markers", DrawWorldMarkers),
+            ("draw-world-high-ground", DrawWorldHighGround),
             // With $RIVERHEIM_BEPINEX and $RIVERHEIM_ADDON (new-world.md).
             ("new-world-riverheim", NewWorldRiverheim),
         ];

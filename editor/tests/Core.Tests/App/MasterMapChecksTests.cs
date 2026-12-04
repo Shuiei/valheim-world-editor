@@ -106,4 +106,47 @@ public class MasterMapChecksTests
         Assert.Contains("The Elder is 800 m from its marker", said);
         Assert.Contains("Bonemass has nowhere to go", said);
     }
+
+    [Fact]
+    public void LandAsHighAsMountainsOutsideTheMountainIsSaidAndShown()
+    {
+        var map = new MasterMap();
+        map.Disc(1024, 1024, 100, K.Meadows);
+        map.Disc(1100, 1024, 10, K.Mountain);
+        ushort high = DrawnWorlds.DrawnLand.HeightOf(DrawnWorlds.DrawnLand.MountainFoot + 0.1);
+        ushort low = DrawnWorlds.DrawnLand.HeightOf(0.25);
+        map.Heights = new ushort[map.Cells.Length];
+        Array.Fill(map.Heights, low);
+        // High in the Meadows (a square of 20 × 20 cells), on the Mountain, and in the sea: only the Meadows' counts.
+        for (int row = 1000; row < 1020; row++)
+        {
+            for (int col = 1000; col < 1020; col++)
+            {
+                map.Heights[row * MasterMap.Size + col] = high;
+            }
+        }
+        map.Heights[1024 * MasterMap.Size + 1100] = high;
+        map.Heights[10] = high;
+
+        bool[] shown = MasterMapChecks.HighGround(map)!;
+
+        Assert.Equal(400, shown.Count(h => h));
+        Assert.True(shown[1010 * MasterMap.Size + 1010]);
+        Assert.False(shown[1024 * MasterMap.Size + 1100]);
+        Assert.Contains("km² of land outside the Mountain is as high as mountains (most of it Meadows)", Keys(MasterMapChecks.OfMap(map)));
+    }
+
+    [Fact]
+    public void LittleHighGroundOrNoHeightmapIsNotSaid()
+    {
+        var map = new MasterMap();
+        map.Disc(1024, 1024, 100, K.Meadows);
+        Assert.Null(MasterMapChecks.HighGround(map));
+
+        map.Heights = new ushort[map.Cells.Length];
+        map.Heights[1024 * MasterMap.Size + 1024] = DrawnWorlds.DrawnLand.HeightOf(DrawnWorlds.DrawnLand.MountainFoot + 0.1);
+
+        Assert.NotNull(MasterMapChecks.HighGround(map));
+        Assert.DoesNotContain("as high as mountains", Keys(MasterMapChecks.OfMap(map)));
+    }
 }

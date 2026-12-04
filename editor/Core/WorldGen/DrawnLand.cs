@@ -40,8 +40,11 @@ public sealed class DrawnLand
     /// </summary>
     private const double PaintedLand = 0.21;
 
-    /// <summary>The continents' height where the mountains begin (the game's Mountain threshold).</summary>
-    private const double MountainFoot = 0.4;
+    /// <summary>
+    /// The continents' height where the mountains begin (the game's Mountain threshold): land drawn of another kind
+    /// over it, from a heightmap, is as high as the game's mountains without being Mountain.
+    /// </summary>
+    public const double MountainFoot = 0.4;
 
     /// <summary>Metres a cell.</summary>
     private const double Cell = 2.0 * Half / Size;

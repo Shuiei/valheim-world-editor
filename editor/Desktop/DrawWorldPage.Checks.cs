@@ -59,7 +59,7 @@ public sealed partial class DrawWorldPage
                 _checkWait.Stop();
                 var map = Canvas.Map.Copy();
                 int drawing = _drawingCount;
-                CheckPending = Task.Run(() => MasterMapChecks.OfMap(map)).ContinueWith(t => Dispatcher.UIThread.Post(() =>
+                CheckPending = Task.Run(() => (Said: MasterMapChecks.OfMap(map), High: MasterMapChecks.HighGround(map))).ContinueWith(t => Dispatcher.UIThread.Post(() =>
                 {
                     if (t.IsFaulted)
                     {
@@ -70,7 +70,8 @@ public sealed partial class DrawWorldPage
                     {
                         return;
                     }
-                    _mapChecks = t.Result;
+                    _mapChecks = t.Result.Said;
+                    Canvas.ShowHigh(t.Result.High);
                     ShowChecks();
                 }), TaskScheduler.Default);
             };
