@@ -77,17 +77,13 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
             StartZone = null;
             return;
         }
-        if (ReferenceEquals(kept, _landOf) && Land != null)
-        {
-            return;
-        }
         byte[] cells = DrawnLand.Decode(kept, out int column, out int row, out ushort[] heights);
-        var started = DateTime.UtcNow;
-        Land = new DrawnLand(cells, heights, UnityEngine.Mathf.PerlinNoise);
-        _landOf = kept;
         if (column >= 0)
         {
+            // The drawing covers the stretched world (Expand World Size): the start drawn is that far out in the world.
             DrawnLand.CenterOf(column, row, out float x, out float z);
+            x *= Stretch;
+            z *= Stretch;
             // The zone a point is in, as the game counts zones (64 m, centred on their middle).
             StartZone = new Vector2s((int)Math.Floor((x + 32.0) / 64.0), (int)Math.Floor((z + 32.0) / 64.0));
         }
@@ -95,6 +91,13 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
         {
             StartZone = null;
         }
+        if (ReferenceEquals(kept, _landOf) && Land != null)
+        {
+            return;
+        }
+        var started = DateTime.UtcNow;
+        Land = new DrawnLand(cells, heights, UnityEngine.Mathf.PerlinNoise);
+        _landOf = kept;
         Log.LogInfo($"{what}: a drawn world, its land laid out in {(DateTime.UtcNow - started).TotalMilliseconds:0} ms" + (StartZone is { } s ? $", the start drawn in zone {s.x}, {s.y}." : ", the start at the middle."));
     }
 }
