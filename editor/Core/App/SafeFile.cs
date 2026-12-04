@@ -110,7 +110,10 @@ public static class SafeFile
             }
             catch
             {
-                keepBackups = !PutBack(path, backup) | !PutBack(companionPath, companionBackup);
+                // Both put back, whichever fails: a backup is kept while either could not be.
+                bool main = PutBack(path, backup);
+                bool companion = PutBack(companionPath, companionBackup);
+                keepBackups = !main || !companion;
                 throw;
             }
         }

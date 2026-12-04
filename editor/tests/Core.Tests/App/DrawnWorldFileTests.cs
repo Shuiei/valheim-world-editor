@@ -57,6 +57,9 @@ public class DrawnWorldFileTests
         Assert.Contains("more cells", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(Kept(new byte[cells + 1], -1, -1), out _, out _)).Message);
         Assert.Contains("off the map", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(Kept(new byte[cells], DrawnLand.Size, 0), out _, out _)).Message);
         Assert.Contains("off the map", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(Kept(new byte[cells], -1, 0), out _, out _)).Message);
+        // A header cut short after its version and size.
+        byte[] header = Kept(new byte[cells], -1, -1)[..8];
+        Assert.Contains("cut short", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(header, out _, out _)).Message);
     }
 
     /// <summary>A map as Encode keeps one, of any number of cells and any start.</summary>

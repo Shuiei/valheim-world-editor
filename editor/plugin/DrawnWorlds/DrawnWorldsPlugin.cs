@@ -95,7 +95,8 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
                 z = limit <= 0f ? 0f : z * limit / d;
             }
             // The zone a point is in, as the game counts zones (64 m, centred on their middle).
-            StartZone = new Vector2s((int)Math.Floor((x + 32.0) / 64.0), (int)Math.Floor((z + 32.0) / 64.0));
+            // The quotient rounded to a float before the floor, as the editor's ZoneOf does.
+            StartZone = new Vector2s((int)Math.Floor((float)((x + 32.0) / 64.0)), (int)Math.Floor((float)((z + 32.0) / 64.0)));
         }
         else
         {
