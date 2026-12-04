@@ -14,7 +14,14 @@ namespace TerrainEditor.Desktop;
 internal static class ToolCommit
 {
     /// <summary>What an edit comes to: things and hidden objects to take away, and new ones of each.</summary>
-    internal sealed record Plan(List<int> RemoveThings, List<(NewObject, bool)> AddThings, List<int> RemoveHidden, List<NewObject> AddHidden, List<string> Skipped);
+    internal sealed record Plan(List<int> RemoveThings, List<(NewObject, bool)> AddThings, List<int> RemoveHidden, List<NewObject> AddHidden, List<string> Skipped)
+    {
+        /// <summary>Persistent events started or stopped, as a step's entries.</summary>
+        public List<(EventEdit Edit, bool Before, bool After)> Events { get; } = [];
+
+        /// <summary>How many event starts and stops were left out (live mode, a world without events, an event not found).</summary>
+        public int EventsSkipped { get; set; }
+    }
 
     /// <summary>Makes an edit one step of the session's history; what it could not do is listed (an object not from the area).</summary>
     /// <param name="s">The area's session.</param>
@@ -23,7 +30,7 @@ internal static class ToolCommit
     public static Plan Apply(EditSession s, string label, ToolEdit edit)
     {
         var plan = PlanOf(s, edit);
-        s.CommitObjects(label, plan.RemoveThings, plan.AddThings, plan.RemoveHidden, plan.AddHidden);
+        s.CommitObjects(label, plan.RemoveThings, plan.AddThings, plan.RemoveHidden, plan.AddHidden, [.. plan.Events]);
         return plan;
     }
 
@@ -41,9 +48,10 @@ internal static class ToolCommit
             var z = new ZdoData { Prefab = StableHash.Of(prefab) };
             var copy = new DataCopy(prefab, position, rotation, z);
             data?.Invoke(copy);
-            // From its prefab as made, once the tool's values are set (and its turn, should the tool turn it).
+            // From its prefab as made, once the tool's values are set (and its turn, should the tool turn it); a size
+            // the tool set is kept as it set it, on each axis.
             z.BaseFlags = SavedFlags(z.Prefab);
-            AddNew(plan, new NewObject(0, z.Prefab, position, copy.Rotation, 1, Fresh: false, Raw: z.Serialize()));
+            AddNew(plan, new NewObject(0, z.Prefab, position, copy.Rotation, ScaleOf(z) == null ? 1 : 0, Fresh: false, Raw: z.Serialize()));
         }
         foreach (var (obj, change) in edit.Changed)
         {
@@ -53,14 +61,60 @@ internal static class ToolCommit
             }
             var z = ZdoData.Parse(view.Data.Serialize());
             var copy = new DataCopy(view.Prefab, view.Position, view.Rotation, z, view.Scale);
+            var size = ScaleOf(z);
             change(copy);
-            AddNew(plan, new NewObject(0, z.Prefab, view.Position, copy.Rotation, view.Scale, SourceOf(s, view.Id!.Value), Fresh: false, Raw: z.Serialize()));
+            // A size the tool set, or one that differs by axis, is kept as the data has it; else the object's own.
+            AddNew(plan, new NewObject(0, z.Prefab, view.Position, copy.Rotation, ScaleOf(z) is { } set && (!Same(set, size) || !Same(set, new System.Numerics.Vector3(set.X))) ? 0 : view.Scale, SourceOf(s, view.Id!.Value), Fresh: false, Raw: z.Serialize(), Remakes: view.Id));
         }
         foreach (var obj in edit.Removed)
         {
             Remove(s, plan, obj);
         }
+        AddEvents(plan, s, edit);
         return plan;
+    }
+
+    /// <summary>
+    /// Whether a session's world holds persistent events the editor can start and stop: a saved world (not a game
+    /// connected live, not the Workshop) whose file has their list.
+    /// </summary>
+    internal static bool CanEditEvents(EditSession s) => s.Scene.Owner is { IsLive: false } && s.Scene.World.Zones?.Events != null;
+
+    /// <summary>
+    /// The edit's event starts and stops as a step's entries: a start gets an id of the editor's; stopping an event
+    /// started here and not saved drops its start, stopping a saved one asks for the stop.
+    /// </summary>
+    private static void AddEvents(Plan plan, EditSession s, ToolEdit edit)
+    {
+        if (edit.StartedEvents.Count + edit.StoppedEvents.Count == 0)
+        {
+            return;
+        }
+        if (!CanEditEvents(s))
+        {
+            plan.EventsSkipped += edit.StartedEvents.Count + edit.StoppedEvents.Count;
+            return;
+        }
+        foreach (var (source, position, radius, duration) in edit.StartedEvents)
+        {
+            plan.Events.Add((new EventEdit(s.Edits.NewEventId(), false, source, position, radius, duration), false, true));
+        }
+        var asked = s.Edits.Events;
+        foreach (int id in edit.StoppedEvents.Distinct())
+        {
+            if (asked.FirstOrDefault(e => e.Id == id && !e.Stop) is { } start && id < 0)
+            {
+                plan.Events.Add((start, true, false));
+            }
+            else if (id >= 0 && s.Scene.World.Zones!.Events!.FirstOrDefault(e => e.Id == id) is { } saved && !asked.Any(e => e.Id == id && e.Stop))
+            {
+                plan.Events.Add((new EventEdit(id, true, saved.Source, saved.Position, saved.Radius, saved.Duration), false, true));
+            }
+            else
+            {
+                plan.EventsSkipped++;
+            }
+        }
     }
 
     /// <summary>
@@ -73,6 +127,20 @@ internal static class ToolCommit
     /// <param name="id">The changed object's id.</param>
     internal static int SourceOf(EditSession s, int id) =>
         id >= 0 || s.Scene.Owner?.LiveSync.IsLive(id) == true || s.Edits.FindAdded(id)?.SourceId is not int source ? id : source;
+
+    /// <summary>
+    /// The size an object's data gives it on each axis (the game's "scale" vector), which a tool may set (a mod's data
+    /// entry flattening a piece): null for none. An object made with one is written with it (a NewObject of scale 0
+    /// keeps its data's), not with the one size on every axis the editor gives.
+    /// </summary>
+    private static System.Numerics.Vector3? ScaleOf(ZdoData z)
+    {
+        int i = z.Vec3List.FindIndex(v => v.Key == ZdoData.ScaleKey);
+        return i < 0 ? null : z.Vec3List[i].Value;
+    }
+
+    /// <summary>Whether two sizes are the same on each axis, to what a size is told apart by (none is the same as none).</summary>
+    private static bool Same(System.Numerics.Vector3 a, System.Numerics.Vector3? b) => b is { } other && System.Numerics.Vector3.DistanceSquared(a, other) < 1e-10f;
 
     /// <summary>The persistent flag of an object's save (the game keeps such objects, and saves them).</summary>
     private const ushort Persistent = 0x100;

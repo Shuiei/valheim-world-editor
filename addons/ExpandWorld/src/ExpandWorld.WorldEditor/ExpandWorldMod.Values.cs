@@ -24,4 +24,16 @@ public static partial class ExpandWorldMod
 
     /// <summary>A setting's true or false; the default when missing or neither.</summary>
     internal static bool Bool(string? value, bool fallback) => bool.TryParse(value, out bool b) ? b : fallback;
+
+    /// <summary>
+    /// Whether one of Expand World Data's data switches ("Location data", ...) is on, so that the mod reads that kind's
+    /// files. Data 1.84 made them On, Automatic or Off (any case), reading the files only when On: Automatic turns
+    /// itself On once the game runs and a data file is edited, which the editor cannot know. A file from before 1.84
+    /// still says true or false until the mod migrates it (true to On, false to Automatic).
+    /// </summary>
+    internal static bool DataSwitchOn(string? value)
+    {
+        string text = value?.Trim() ?? "";
+        return text.Equals("On", StringComparison.OrdinalIgnoreCase) || (bool.TryParse(text, out bool b) && b);
+    }
 }

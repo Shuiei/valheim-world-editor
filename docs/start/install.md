@@ -129,7 +129,9 @@ Then follow [Edit the world you are playing](../guides/edit-your-game-live.md).
 For a **dedicated server**, install BepInEx (following BepInExPack's instructions for dedicated servers) and copy
 `WorldEditorBridge.dll` into the server's `BepInEx/plugins` (or install the plugin in a mod manager's server
 profile), then start the server once so it writes its token. The editor connects to it over SSH, through its own
-encrypted tunnel: see [Edit a dedicated server while people play](../guides/edit-a-server-live.md).
+encrypted tunnel, so the server must give you SSH access to its machine: see
+[Edit a dedicated server while people play](../guides/edit-a-server-live.md). A game server rented from a host often
+has no SSH access: see [Edit a rented or panel-hosted server](../guides/edit-a-rented-server.md).
 
 ## Add-ons for mods
 
@@ -146,6 +148,8 @@ its own download on the [releases page](https://github.com/Shuiei/valheim-world-
 | [Expand World](../../addons/ExpandWorld/README.md) | Worlds made with the Expand World mods (Size, Rivers, Data). |
 | [Riverheim](../../addons/Riverheim/README.md) | Worlds made with Riverheim. |
 | [Tunnelheim](../../addons/Tunnelheim/README.md) | The tunnels Tunnelheim digs, and a Tunnel tool. |
+| [Railroads](../../addons/Railroads/README.md) | Railroads' track, stations and trains. |
+| [ValheimRAFT](../../addons/ValheimRAFT/README.md) | ValheimRAFT's ships and land vehicles, each moved, copied and deleted as one. |
 
 An add-on is code that runs inside the editor: install only those you trust. See
 [Edit a world made with Expand World, Riverheim or Tunnelheim](../guides/use-mods-worlds.md).
