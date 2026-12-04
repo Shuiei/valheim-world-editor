@@ -5,12 +5,327 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
-## v1.120.0 — unreleased
+## v1.128.0 — unreleased
 
 ### Added
 - **Draw a world.** Under A new world, paint your own world's biomes, rivers, lakes, seas and start point on a map
   (or open a picture drawn elsewhere), and see the world the game will make from it, with where its altars and traders
   go. See [Draw a world](docs/draw-world.md).
+
+## v1.127.2 — unreleased
+
+### Fixed
+- **Mod weapons and armour hung on a stand are new.** A modded item put on an item stand or an armour stand was given
+  100 durability whatever the item, as the editor did not know how much it has when new. It now gets the durability
+  the game reports for it at its quality, once a live world with this WorldEditorBridge has been opened.
+
+### WorldEditorBridge
+- The prefabs it reports to the editor include an item's durability when new and per quality level.
+
+## v1.127.1 — unreleased
+
+### Fixed
+- **Mod items keep the stack you give them.** A modded item put in a chest (a Wizardry mushroom, say) went back to 1
+  whatever count you set, once applied: the editor did not know how far the item stacks and took it as one that does
+  not. It now uses the largest stack the game reports for it, and lets any stack through for a mod item an older
+  WorldEditorBridge did not report it for.
+
+### WorldEditorBridge
+- The prefabs it reports to the editor include each item's largest stack.
+
+## v1.127.0 — 2026-11-29
+
+### Added
+- **Add-ons can change objects as they are made.** An add-on can now do what its mod does when the game creates an
+  object: swap it, remove it, add others beside it or set its values. The editor hands it the objects you place, paste
+  or regrow, which the game never creates itself. Moving or editing an object in place does not count as making it. The Expand World
+  add-on uses this to apply Expand World Prefabs' "create" rules. See `ICreationRules` in the
+  [modding guide](docs/modding.md#hooks).
+- **What happens to a world in the old format.** The [FAQ](docs/help/faq.md) says how to open a world still in the
+  old `.db` and `.fwl` pair: load it once in an up-to-date Valheim, which turns it into a world folder the editor
+  opens and keeps the old pair as a backup.
+
+### Fixed
+- **Works with Valheim 1.0.30.** The game's update changed how it hands out an object's values, and the
+  WorldEditorBridge plugin of 1.126.0 failed on it. Containers the editor saves now use the game's new item format,
+  so an item's cheated mark is kept in game.
+- **Blueprint groups and clear radii for add-ons.** A blueprint's parts can belong to a group, of which one is made,
+  and a location kind can clear a radius of its own: what the Expand World add-on needs to follow Expand World Data
+  1.82.
+
+### WorldEditorBridge
+- Built against Valheim 1.0.30 (dedicated server build 26870897): reads and writes the object values the game now
+  keeps in its new lists. It needs Valheim 1.0.30 or later.
+
+### Mods
+- **Railroads 0.5.2 and 0.5.3** (Railroads add-on 0.8.0): the S bends are drawn and offered in the Workshop under
+  Track. The new vehicle lamps (iron, green iron and blue iron torches, Dvergr lantern), a locomotive's upgrade tiers,
+  its allowed players and builder, and a station sign's id show in the inspector. A pasted station sign gets its own
+  id. Railroads 0.5.3 changes nothing the add-on reads.
+- **Expand World Data 1.82 and 1.83.0** (Expand World add-on 0.4.0): a location's `clearArea` given as a radius and
+  a blueprint's grouped chances are read as the mod reads them. Data 1.83.0 changes nothing the add-on reads.
+- **Expand World Prefabs** (Expand World add-on 0.4.0): the new **Prefab rules** tool lists its rules and marks the
+  objects of the open area each acts on, and its "create" rules are applied to the objects you place, paste or
+  regrow.
+
+## v1.126.0 — 2026-11-17
+
+### Added
+- **Custom objects of the Expand World mods can be placed and edited.** With the Expand World add-on, the new
+  **Custom object** tool (under **Mods** on the 3D editor's rail) lists the mods' data entries and gives the one
+  chosen to an object: a new object placed where you click, or the object you click. The game and Expand World
+  Prefabs' rules then find it as if the mod had made it: a renamed, unbreakable, flattened block a rule looks for, a
+  boss with more health.
+
+### Fixed
+- **A mod tool's size by axis is kept.** An object a mod's tool gives a size that differs by axis (a flattened
+  piece) was saved with one size on every axis.
+
+### Mods
+- **Expand World add-on 0.3.0**: the data entries of Expand World Data, Expand World Prefabs and World Edit Commands,
+  through the Custom object tool.
+
+## v1.125.1 — 2026-11-17
+
+### Fixed
+- **Releases reach Nexus Mods again.** The editor's downloads, now over 100 MiB, stopped part way through their
+  upload to Nexus Mods, so v1.124.1 has only the plugin there.
+
+## v1.125.0 — 2026-11-17
+
+### Added
+- **Persistent events can be started and stopped in a saved world.** With the Expand World add-on, the new
+  **Persistent event** tool (under **Mods** on the 3D editor's rail) starts one of Expand World Data's persistent
+  events where you click, and places the objects the event makes round it; a click inside an active event can stop
+  it instead. The active events are ringed while the tool is chosen. Undo, redo and the history take them like any
+  other edit, and they are written with the world when you save. Not in live mode: the running game keeps its own
+  list.
+- **For mod authors:** a tool's edit can start and stop the game's persistent events (`ToolEdit.StartEvent`,
+  `StopEvent`), and the area a tool is handed lists the active ones (`IWorldEvents`).
+
+### Mods
+- **Expand World add-on 0.2.0**: Expand World Data's persistent events (`expand_persistent_events.yaml`), through
+  the Persistent event tool.
+
+## v1.124.1 — 2026-11-17
+
+### Fixed
+- **A smaller download.** The help pages' pictures in the six translations are now WebP files, a third lighter, so
+  the packages that carry them are back under their size limit and v1.124.0's release can go out.
+
+## v1.124.0 — 2026-11-17
+
+### Added
+- **The editor and its documentation in Filipino.** Choose it under **Settings → Language**; a computer set to
+  Filipino or Tagalog shows it from the start. The help pages are translated too, with their pictures taken in Filipino.
+
+## v1.123.0 — 2026-11-17
+
+### Added
+- **The documentation in French, German, Spanish, Brazilian Portuguese and Thai.** Every page of the Help window is
+  translated, with its pictures taken in the editor in that language, so the help names each button as you see it.
+  Messages the editor still shows in English are quoted in English, with a translation beside them.
+
+## v1.122.0 — 2026-11-17
+
+### Added
+- **The help in your language.** The Help window shows each page of the documentation in the editor's language where
+  it has a translation, with its pictures, its contents and its search, and in English where it has none yet. A page
+  whose English has changed since it was translated says so, with a button to read the English page. Translators: see
+  [Translating the documentation](docs/translating.md#translating-the-documentation).
+
+## v1.121.0 — 2026-11-17
+
+### Added
+- **The editor in French, German, Spanish, Brazilian Portuguese and Thai.** Choose one under **Settings → Language**;
+  a computer set to one of them shows it from the start. Every text that comes from the catalogue is translated (the
+  windows not moved to it yet stay in English). Corrections are welcome: see [Translating](docs/translating.md).
+
+## v1.120.0 — 2026-11-16
+
+### Added
+- **Build in a world.** A new **Build** tool on the rail (`U`), under Place, opens the Workshop's Build dock over a
+  world's open ground: the pieces in the game's tabs with their pictures, the search, your mods' pieces, **Recent**,
+  the cost, **Auto**, **Manual** and **Free** snapping, the grid, rows by dragging, `Shift` + right click to take a
+  piece away and a middle click to build with a piece's kind. See [Build](docs/build.md).
+- **Lay pieces along a line or in a grid.** At the Build dock's foot, **Lay** puts the picked piece end to end along
+  a line of points, round a circle or a rectangle (**Layers** high, **Closed**), or in a grid (a floor): in a world
+  and in the Workshop. What Place did with building pieces, with the dock's pictures and the hammer's snapping.
+- **One building bar for Build, Select and Paste.** The bar beside the rail (**Snap**, **Grid**, **Turn by**,
+  **Lift**, **Built by**) now shows with Select and while pasting too, with one setting for the three: moved pieces
+  snap or go by the grid, a paste goes by the grid, and `,` `.` and the lift go by the same steps. The steps and the
+  grid are kept for the next time.
+- **A Rate for the Place brush**: how fast a drag plants is the Place tool's own setting, no longer the sculpt
+  brushes' Strength.
+- **The Path tool has Naturalize, Erode and Restore**, the brushes' and the Region tool's actions along a line: put
+  natural bumps back on a flattened road, weather a ditch or a dyke, or take a road back to the ground the game
+  generated long after the undo history is gone.
+- **Every action shows the settings it uses.** The Region tool's **Naturalize** shows **Bumps**, **Bump size** and
+  **New pattern**, and its **Erode** shows **Rest angle**; so do the Path tool's. Before, they silently used what
+  was last set in the Naturalize and Erode brushes. They are still the same values: set in any panel, they change in
+  all of them.
+- **Save the clipboard as a blueprint from the Blueprints panel.** A **Clipboard** row above the blueprints shows what
+  was copied last (with the Region tool, or `Ctrl+C` in Select), with **Paste** and **Save as blueprint…**: a copy
+  made with Select no longer needs the Region tool to become a blueprint. **Save blueprint…** in the Region panel is
+  still there.
+
+### Changed
+- **The editor looks like the game's own menus**: near-black panels with a bronze line round them, squared corners,
+  warm white text in the game's serif (Averia Serif Libre, carried in the program, so the editor looks the same on
+  every computer), orange panel titles and accent. Every page follows: the start page, the map, the 3D editor, the
+  Workshop, Settings and Help.
+- **Place is for nature**: trees, rocks, bushes, crops, pickables, creatures and spawn points (and parts of ruins).
+  The pieces of the hammer and the serving tray left its list for Build; the cultivator's saplings and crops are in
+  both. Picking a building piece in the world with Place says to use Build.
+- **The same keys lift and turn everywhere.** `PgUp`, `PgDn` and `Ctrl` + wheel all lift in Build, Select, Paste and
+  Place; `,` `.` and `Alt` + wheel turn. **`Shift` now always makes the step finer**: in Select it used to make it
+  coarser (15° and 1 m). Select and Paste turn by the bar's **Turn by** (22.5° at first, `Shift`: 1°) and lift by its
+  **Lift** (0.5 m at first, `Shift`: a fifth). Place turns trees and the like by 15° a press, and by 1° with `Shift`
+  (it was 1°, and 15° with `Shift`).
+- **Built by moved** from the View panel to the building bar, where the pieces it signs are built, pasted and
+  replaced.
+- Select's **Snap to other pieces when moving** switch is the building bar's **Snap** (**Auto** or **Free**).
+- The tool rail ends above the Build dock while it is open, and scrolls.
+- **One Landform tool** in place of Shape, Mountain and the brushes' Stamp once, which all put a whole landform into
+  the ground with one click. Its panel starts with **Kind**: **Formula** (the Shape tool's mounds, craters and your
+  own formulas), **Mountain** (the Mountain tool's peaks, ridges and volcanoes) or **Picture** (a greyscale picture
+  pressed in, built in or loaded from a file). Preset, Radius, Height and Turn are in the same place and under the
+  same names for the three. The rail's CREATE section has one **Landform** button (`G`) instead of Shape and
+  Mountain. See [Landform](docs/landform.md).
+- **Every kind shows what a click will add** before you click: the white outline and the orange lines the Mountain
+  tool had are now drawn for formulas and pictures too, hollows included.
+- **The panel says whether the landform obeys the game's ±8 m limit**: Formula and Picture stop at it unless No limit
+  is on, a mountain always goes past it. The line follows the No limit switch.
+- **A picture has its own size, height and turn**, apart from the brush: a radius up to 80 m (the brush stopped at
+  30 m), and a negative height presses it down, where Stamp once needed the Lower brush. **Load picture…** in the
+  panel adds your own; pictures loaded there or as brush stamps are offered in both places.
+- **No landform name is used twice.** The formula's flat-topped hill is now **Plateau** (the mountain keeps **Mesa**),
+  and the stamp that was called Mountain is **Rough hill**, in the brush's Shape list too. The **Mesa (flat top)** and
+  **Crater rim** stamps stay brush shapes but are not offered as pictures: the formulas already make them (Plateau,
+  and Moat with a negative height).
+- History names these steps "Landform: …", whatever the kind.
+- **The Area tool is now the Region tool** (`B`), and its sixteen actions are sorted into four groups, chosen with
+  buttons above the **Action** list: **Ground** (Flatten, Raise, Lower, Smooth, Naturalize, Erode, Paint, Heightmap),
+  **Objects**, **Recover** and **Clipboard** (Copy, Cut, Paste, blueprints). Each group comes back on the action it
+  was last on. "The area" now only means the block of zones open in 3D. History names its steps "Region: …".
+- **Objects of a region go to the Select tool.** **Objects** has one action, **Select the objects**: it takes the
+  objects of the kinds switched on inside the box or polygon, where the Mask lets the ground through, and opens the
+  Select tool with them selected. There, `Del` removes them and **Replace the selection** turns them into another
+  kind, so the Region tool's own **Remove objects** and **Replace objects** are gone (they did the same, with a second
+  "replace with" list and a second eyedropper). The new **Only** list narrows the choice to one kind of object among
+  those inside ("Beech1 (42)"), which is how to replace only the beeches of a wood. Press `B` to come back: the
+  selection is still there.
+- **Recover** gathers what brings a place back, lightest first: **Back to generated ground** (was "Restore the
+  ground"), **Regrow nature**, **Back to a backup** (was "Restore from a backup") and **Reset zones**. With the
+  **Restore** brush, three things were called Restore.
+- **Reset zones has the same choices in the Region tool and on the map**, under the same words: **Keep my buildings**,
+  **Also undo their ground edits**, and **Unmark all** in both. The Region tool's **Cancel reset** is now **Unmark
+  these zones**, and it gains **Unmark all** (those marked on the map too, as one undo step). The map gains **Unmark
+  matching** and **Keep my buildings**: on, as it is at first, nothing changes and a zone holding buildings never
+  matches; off, with **No buildings…** off too, such zones match and their buildings go with the rest (the question
+  before marking says so).
+- **Heightmap's Export writes the selection.** It wrote the whole open area whatever was selected; it now writes the
+  box of the selection, the one **Import…** fits a picture to, and the whole area only when nothing is selected.
+- The Select tool's **Replace with** list follows the world: kinds a live game or a mod brings are offered without
+  opening the area again, and the kind chosen stays chosen.
+- **One Paint brush in place of four.** The tool rail's PAINT section and its four buttons (Dirt, Cultivate, Paved,
+  Clear) are now one **Paint** button, last of the SCULPT section. Its panel shows the four paints as swatches: click
+  one to paint with it. The keys are the same: `6` Dirt, `7` Cultivate, `8` Paved, `9` Clear paint, each picking the
+  Paint brush with that paint. The rail button shows the colour of the paint in use and comes back with the one you
+  used last.
+- **One action, one result, whichever tool applies it.** Raise, Lower, Flatten, Smooth, Naturalize, Restore and Paint
+  are now worked out in one place for the brushes, the Region tool and the Path tool, which only say where: under a
+  stroke, inside a selection, along a line.
+  - **Smooth** in one go (Region and Path) moves each point towards the average of the ground within 3 m. The Path
+    tool's reached 2 m, so one **Smooth** along a line now evens out a little more. The Smooth brush is unchanged:
+    held on a spot for a second or two at the default strength, it does what one Apply does.
+  - **Naturalize** aims at the same ground under the brush, in a selection and along a line: the brush read the
+    ground's broad shape a little more coarsely, so its bumps may sit very slightly differently than before.
+- **The same names in the three tools.** The Path tool's **Flatten to height**, **Raise by** and **Lower by** are
+  **Flatten**, **Raise** and **Lower**, as the brushes and the Region tool call them.
+- **One blueprint library.** The **Blueprints** panel of a world and the **Library** tab of the Workshop now show the
+  same list: each blueprint with its picture, pieces, maker, cost, description and tags, and the same buttons. In the
+  Workshop that adds **Details**, **.vbuild** and **Delete** on every blueprint, **New blueprint** for a blank plot,
+  and the older editor blueprints with **To Homestead**; in a world, a blueprint without a picture gets one drawn.
+  Only putting a blueprint down differs: **Paste** in a world, **Add** (or dragging it) onto the Workshop's plot.
+- **Edit is now Open**, as in the Workshop: the button that opens a blueprint in the Workshop has one name in both
+  places. **New in Workshop** is **New blueprint**.
+- Changing the **Details** of the blueprint on the Workshop's plot renames the building there too, so **Save
+  blueprint** writes the renamed file; deleting it leaves the building on the plot, marked not saved.
+- **No limit is one switch, on the Mask card.** It was a tick box at the bottom of the brush settings and a second one
+  under three of the Area tool's actions, while Shape, Path and Stamp once followed it without showing it. It is now
+  under the Mask, on the card next to the panel of every tool it governs (the sculpt brushes and their stamps,
+  Landform, Path and Region), and nowhere else. It works as before: off each time the editor starts, then on for
+  every tool until you switch it off. A Landform mountain and pasting always go past the game's 8 m.
+- **One Cut slider, for worlds too.** The Workshop's **Cut** slider and the Dungeon panel's own are now one slider in
+  the status bar, under every 3D view. It hides everything above a height, and the cursor goes through what is hidden,
+  so you can look, select and build inside. New in a world: the height counts from the ground in the middle of the
+  view and follows the view as it moves. In the Workshop it counts from the plot, in a dungeon from its floor, as
+  before. It starts off; a world and a dungeon each keep their own cut. See
+  [Cut](docs/editor-basics.md#cut).
+- **Go to a player is beside LIVE.** In a live world, the player list and **Go** moved from the View panel to the top
+  bar, next to the **LIVE** badge, with the other live controls. They show while a player is connected.
+- **Claude**: the cut is the control `view.cut` (it was `workshop.cut`), usable in a world, the Workshop and a dungeon.
+- **Claude's `dig_path`** takes `naturalize`, `erode` and `restore` too, as the Path tool now does.
+- **The status bar gives its room to the message.** Its reminder of the mouse ("Right drag turns · Wheel zooms…")
+  shows in a window 1500 px wide or more; in a narrower one the message has its place, beside the Cut slider.
+- **One key, one meaning.** A few keys did one thing in one tool and another in the next. Was → now:
+  - **`R` turns a quarter turn wherever something turns.** It already turned the paste; it now also turns the Place
+    preview, a drawn grid or polygon, the piece in Build and the selection in Select. In the Dungeon tool it still
+    turns the room to add.
+  - **Place, New layout:** `R` → `N`.
+  - **Pasting, Mirror:** `F` → `X`. `F` is Walk and Fly in every tool, while pasting too.
+  - **Path, a ramp's end height:** `Alt+Shift`+click → `Ctrl+Alt`+click. `Alt+Shift`+click now sets the Mask's
+    height range with the Path tool, as it does with a brush.
+- **One word, one meaning.** Was → now:
+  - **"Zone" is only the game's 64 m zone.** Place's **Zone** mode → **Polygon** (its **ZONE FILL** rows → **POLYGON
+    FILL**). Select's **A zone on the ground** → **An outline on the ground**; a choice of it is remembered as before.
+  - **Clear (Esc)** says what it clears: **Clear selection (Esc)** in Region, **Clear line (Esc)** in Path, **Clear
+    shape (Esc)** in Place, **Clear measurement (Esc)** in Measure.
+  - **The rail's Natural** → **Naturalize**, as its panel is titled.
+  - **The brushes' Smooth falloff** → **Soft**: Smooth is the brush.
+  - **Select's Pick list** (Everything shown, Built pieces only, Nature only) → **Selects**: "pick" is taking a kind
+    from the world.
+
+### Removed
+- **Stamp once** and its Height in the Raise and Lower brush panels: choose **Landform**, Kind **Picture**. A stamp
+  as a brush shape still paints as before.
+- **The Path tool's Cave** (the **Cave** button of the rail, the **Cave (dig and roof)** action and Claude's
+  `dig_path` cave) is gone. It could only dig a trench and lay boulders over it, since the game's ground cannot
+  overhang. Real tunnels, rooms, shafts and stairs under the ground are dug with the **Tunnel** tool of the
+  [Tunnelheim add-on](addons/Tunnelheim/README.md), in worlds played with Tunnelheim. Caves already made stay as they
+  are: they are ordinary ground and boulders.
+
+## v1.119.4 — 2026-11-12
+
+### Changed
+- **A Discord channel** for questions and chat:
+  [join it](https://discord.com/channels/1167153871546744842/1563001733813243914), linked from the README and the mod
+  pages.
+
+### Mods
+- **Railroads 0.5.0** (Railroads add-on 0.7.0): the buffer stop is drawn and offered in the Workshop under Track, its
+  short track laid as the mod lays it, and the train workshop under Other. The torch at each of a locomotive's or
+  wagon's lamps (a wood torch, none, or a wisp torch) shows in the inspector, where it can be changed.
+- **Expand World Data 1.80.0** (Expand World add-on, unchanged): followed. Its new persistent events run while the game
+  is played and change no ground, location or vegetation, so worlds are drawn and made as with 1.79.
+
+## v1.119.3 — 2026-11-09
+
+### Fixed
+- **Riverheim worlds saved by Riverheim 1.3 open.** Riverheim 1.3 plugs into Worldhalla, which keeps a world's settings
+  in a header of its own: every world Riverheim 1.3 makes, and an older one from its first save. The editor misread
+  that header, so such a world did not open, and live it was drawn with the game's own ground instead of Riverheim's.
+  It now reads Worldhalla's header (as Worldhalla 1.0 writes it) and refuses a newer one with why. Mods plugging into
+  Worldhalla can draw their worlds the same way: see [Mods and the editor](docs/modding.md#world-generators).
+
+### Mods
+- **Riverheim 1.3.1** with **Worldhalla 1.0.0** (Riverheim add-on 0.2.1): checked on a server running them, saved and
+  live. The ground, biomes and paint are 1.2's; the forests follow Worldhalla's forest factor to the bit. Riverheim 1.3
+  needs Worldhalla in its BepInEx folder, and live, the game's very version, as for players who join.
+- **Railroads 0.4.9** (Railroads add-on 0.6.0): its crossing lights and barrier are drawn at rest, lamps unlit and arm
+  up, and offered in the Workshop under Other. A pasted train keeps its wagons turned as the original's, and the
+  retired feedback post is no longer offered (posts already in worlds still show).
 
 ## v1.119.2 — 2026-11-03
 
@@ -772,7 +1087,7 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   than the object itself (a roof, a wall) does not count: it goes under. A building still moves as one block that
   keeps its shape, its bottom layer put on the floor or platform under it, else on the ground. Before, every moved
   object was set onto the ground, through the floor it was moved onto.
-  
+
 ## v1.59.0 — 2026-10-19
 
 ### Added
@@ -967,6 +1282,7 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   world file (Expand World Size keeps its settings in it) and the mods' settings files in the BepInEx folder.
   With the switch off, as before, every world is generated as the game itself does. Not yet: Expand World Data's
   biomes, locations and vegetation, worlds wider than the game's save grid, and the map's size.
+
 ## v1.48.2 — 2026-10-19
 
 ### Fixed

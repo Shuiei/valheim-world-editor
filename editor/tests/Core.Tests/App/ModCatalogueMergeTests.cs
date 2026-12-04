@@ -26,6 +26,45 @@ public sealed class ModCatalogueMergeTests : ModCatalogueTestBase
         Assert.Equal(2, merged["bfp_finewall"]!["t"]!.GetValue<int>());
     }
 
+    /// <summary>
+    /// A report with three mod items: one an older bridge sent without its largest stack, one that stacks to 50 and
+    /// one that does not stack.
+    /// </summary>
+    private static string ItemsReport() => Report().Replace(
+        "\"vfx_bfp_hit\": {\"p\":0,\"d\":0,\"t\":0}",
+        "\"vfx_bfp_hit\": {\"p\":0,\"d\":0,\"t\":0}, \"WZ_OldMushroom\": {\"p\":1,\"d\":0,\"t\":0,\"i\":1,\"it\":1}, "
+        + "\"WZ_Mushroom\": {\"p\":1,\"d\":0,\"t\":0,\"i\":1,\"it\":1,\"ms\":50}, \"WZ_Staff\": {\"p\":1,\"d\":0,\"t\":0,\"i\":1,\"it\":3,\"ms\":1}",
+        StringComparison.Ordinal);
+
+    [Fact]
+    public void AModItemsStackIsCutToWhatTheGameReportsAndKeptWhenNotReported()
+    {
+        GameData.UseCopies(Fixtures.Root);
+        GameData.AddMods(ItemsReport());
+        List<string> notes = [];
+
+        var inv = ObjectData.BuildInventory(
+            [new ItemUpload("WZ_OldMushroom", null, 30), new ItemUpload("WZ_Mushroom", null, 70, X: 1), new ItemUpload("WZ_Staff", null, 5, X: 2)], notes);
+
+        Assert.Equal([30, 50, 1], inv.Items.Select(i => i.Stack));
+        Assert.Equal(2, notes.Count);
+    }
+
+    [Fact]
+    public void AModItemsReportedDurabilityIsItsDurabilityWhenNew()
+    {
+        GameData.UseCopies(Fixtures.Root);
+        GameData.AddMods(Report().Replace(
+            "\"vfx_bfp_hit\": {\"p\":0,\"d\":0,\"t\":0}",
+            "\"vfx_bfp_hit\": {\"p\":0,\"d\":0,\"t\":0}, \"WZ_Staff\": {\"p\":1,\"d\":0,\"t\":0,\"i\":1,\"it\":3,\"dur\":250,\"durl\":50}, "
+            + "\"WZ_Old\": {\"p\":1,\"d\":0,\"t\":0,\"i\":1,\"it\":3}",
+            StringComparison.Ordinal));
+
+        Assert.Equal(350f, PrefabCatalog.ItemKindOf(StableHash.Of("WZ_Staff"))!.NewDurability(3));
+        // Reported by an older bridge: not known, the default as before.
+        Assert.Equal(100f, PrefabCatalog.ItemKindOf(StableHash.Of("WZ_Old"))!.NewDurability(3));
+    }
+
     [Fact]
     public void WithNoModsMergeReturnsTheGamesData()
     {

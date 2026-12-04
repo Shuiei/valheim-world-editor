@@ -16,7 +16,7 @@ keeps).
 
 ## Install
 
-1. The Valheim World Editor 1.106.0 or later.
+1. The Valheim World Editor 1.127.0 or later.
 2. From the editor's [Releases](https://github.com/Shuiei/valheim-world-editor/releases) page,
    `ValheimWorldEditor-addon-ExpandWorld-<version>.zip`: unpack it into the `addons` folder next to the editor (on
    macOS, next to `ValheimWorldEditor.app`), so that you have `addons/ExpandWorld/worldeditor.json`.
@@ -139,8 +139,172 @@ A world made with Expand World Size shows "Expand World" on its card on the star
 - **The mods' quirks** are mirrored as they are (a few are listed in the architecture notes), so that
   what the editor predicts is what the mod does.
 
-Followed: Expand World Size 1.45, Expand World Rivers 1.11, Expand World Data 1.79. A later version that
-adds a setting or a field is read with its defaults until the editor follows it.
+Followed: Expand World Size 1.45, Expand World Rivers 1.11, Expand World Data 1.84. A later version that
+adds a setting or a field is read with its defaults until the editor follows it. Data 1.81 lets a blueprint's
+chance name a group (`0.5_a`: one of the group is made, by their chances as weights), and 1.82 lets a location's
+`clearArea` be a radius in metres instead of its exterior radius; both are followed. Data 1.80 adds persistent events
+(`expand_persistent_events.yaml`, with its "Persistent event data" switch), which the game runs while it is played and
+which change no ground, location or vegetation: the world's rules do not read them, the
+[Persistent event tool](#the-persistent-event-tool) does. Data 1.83 adds the game's own alt biomes an alt biome file
+leaves out back to that file when a server starts with "Automatic data migration" on; the editor reads the file as it
+is, so it sees them once the server has written them. Data 1.84 makes each data switch On, Automatic or Off; the
+editor reads a kind's files when its switch is On (or `true`, in a settings file the mod has not migrated yet), as
+the mod does. Automatic, the new default, turns itself On when a data file is edited while the game runs: open the
+world again after it has.
+
+## The Persistent event tool
+
+Expand World Data's persistent events are long lasting events over a part of the world (the game's own Jotun invasion,
+and those the file adds): inside one the game forces an environment, lets the spawns that need the event run, and
+shows it on the map. The game starts them by itself, somewhere its rules allow. The tool starts one **where you want
+it**:
+
+1. Open a saved world's area in the 3D editor and choose **Persistent event** on the rail, under **Mods**.
+2. Choose the **Event** (the file's, in its order) and its **Size**, from the event's smallest radius (0 %) to its
+   largest (100 %). The card says what the event comes to; the ring under the pointer is where it will reach.
+3. Click the ground. The event is started there, and with **Place its objects** on, the objects it makes when it
+   starts are placed round it.
+4. Save the world. The game then finds the event active, as if it had started it there.
+
+To stop one, set **A click** to "stops the event there" and click inside its ring: the event leaves the world's save,
+its objects stay. Active events are ringed in blue, those started and not saved yet in green. Every start and stop is
+one step of the history, undone and redone like any other.
+
+How it works, and what it leaves out:
+
+- **The save holds the event, the editor places its objects.** The game makes an event's objects only when it starts
+  the event itself, so the tool places them as the file says: for each group a number between "minCount" and
+  "maxCount", each of a prefab picked among "prefabs", within "maxDistance" of the middle (0: the event's radius),
+  no nearer the event's other objects than "minDistanceFromOtherObjects", no steeper than "maxSlope", in or out of
+  the water as "water" says (those that must be in the water float at its surface), turned at random unless
+  "randomRotation" is off. A few places are tried for each, a hundred for an "important" group. Only inside the area
+  open: open an area wide enough for the event, or the status bar says part of it reached past.
+- **A saved world only.** In live mode the running game keeps the list of active events and writes it over the
+  file's: start the event in the game there (`pevents start`). The Workshop has no world.
+- **"Persistent event data" must be on** in Expand World Data's settings, and the file must be there (the game writes
+  it the first time it runs with the switch on). The world's save names an event by its place in the file, as the mod
+  warns: do not remove or reorder the file's entries once a world has active events.
+- **Left out:** the event's "location", an object group's "data", and a prefab that is no object of the game (a
+  blueprint, a location) are not placed (the status bar names them); "startMessage", "startCommands" and their end
+  counterparts do not run; "enabled", "maxConcurrent", the biome, distance, altitude, slope and global key
+  conditions are the game's rules for starting an event by itself, and do not hold the tool back.
+- **The file is read when the tool is chosen**, but the card's list is made once: after adding or renaming events,
+  restart the editor.
+- An event with a duration starts counting when the world is saved, and lasts a time drawn between "minDuration" and
+  "maxDuration"; without one it stays until stopped.
+
+## The Custom object tool
+
+The Expand World mods have no prefabs of their own: a "custom object" is an object of the game with a **data entry**,
+a named set of values (a name, a health, a size, a value of the rule's own) that Expand World Data gives to a
+location's objects and Expand World Prefabs' rules set, spawn with, or look for. An object the editor places is not
+"created" in the game, so no rule gives it its data: the tool does.
+
+```yaml
+# expand_prefabs.yaml: a player saying "check" near such a block gets an effect.
+- prefab: Player
+  type: say, check
+  objects:
+  - prefab: blackmarble_1x1
+    filter: int, sandichchuyen, 1
+    maxDistance: 10
+  spawn:
+  - prefab: vfx_spawn
+# The block: renamed, unbreakable, flattened.
+- name: dichchuyen
+  ints:
+  - sandichchuyen, 1
+  strings:
+  - Piece.m_name, Dịch Chuyển
+  floats:
+  - WearNTear.m_health, -1
+  - health, -1
+  vecs:
+  - scale, 0.01,1,1
+```
+
+1. Open an area in the 3D editor and choose **Custom object** on the rail, under **Mods**.
+2. Choose the **Data** entry. The card says how many values it sets and which objects the rules use it on.
+3. With **A click** on "places a new object", choose the **New object** and click the ground: here a
+   `blackmarble_1x1` with `dichchuyen`. The list holds the objects the rules use an entry on: the rule's own objects
+   with the "data" it sets or the "filter" it asks, those it spawns or swaps in with data, and the nearby "objects"
+   it looks for (as above, by a value the entry sets).
+4. For any other object, place it with Place or Build first, then, with **A click** on "changes the object clicked",
+   click it. An object that already has data keeps its other values.
+
+How it works, and what it leaves out:
+
+- **The entries are read** from `BepInEx/config/data/*.yaml`, `expand_world/expand_data*.yaml` and the entries
+  written among the rules of `expand_world/expand_prefabs*.yaml`, in the first BepInEx folder with Expand World Data
+  or Expand World Prefabs installed; a later entry of a name wins.
+- **Values are written as the game reads them**: "ints", "floats", "strings", "longs", "bools", "hashes", "vecs"
+  (x, z, y), "quats" (y, x, z) and "bytes". A component's field ("Piece.m_name", "WearNTear.m_health") also marks the
+  object as having fields, and fields of that component, as the game asks. A "scale" is the object's size on each
+  axis; the editor draws the object unscaled when the axes differ.
+- **Left out**, and named on the card: a value with a parameter or a function (`<level>`), a list or a range the mod
+  draws from, a key that is a number or an animation's, and what is no plain value ("items", "containerSize",
+  "position", "rotation"…).
+- **The tool gives the data only**: the rules that act on an object later (when it is destroyed, poked, near a
+  player…) run in the game. The "create" rules the editor can check run [as objects are made](#applied-as-objects-are-made),
+  and the [Prefab rules tool](#the-prefab-rules-tool) shows which objects the rules act on.
+- **The files are read when the tool is chosen**, but the card's lists are made once: after adding entries or rules,
+  restart the editor.
+
+## The Prefab rules tool
+
+Expand World Prefabs' rules (`expand_world/expand_prefabs*.yaml`) act on objects when something happens to them: one
+is made, destroyed, hit, poked, a player says a word nearby… The tool shows what the rules would do to the objects of
+the open area. The tool itself changes nothing; the rules the editor can run are [applied as objects are made](#applied-as-objects-are-made).
+
+1. Open an area in the 3D editor and choose **Prefab rules** on the rail, under **Mods**.
+2. Choose a **Rule**, or "All rules on object creation". The card says what starts the rule, the objects it is for,
+   what it does (removes, swaps, spawns, sets data, drops, runs commands…) and which of its conditions only the game
+   checks.
+3. The objects it acts on are marked: **green** when every condition holds, **amber** when the rule also has
+   conditions only the game knows (an environment, a chance, nearby objects, a key…).
+4. Click an object: the status line lists the rules on it, and whether each surely or maybe acts.
+
+What the editor checks, and what it leaves to the game:
+
+- **Checked**: the object's name ("prefab", "excludePrefab"), its biome ("biomes", "bannedBiomes"), its distance from
+  the world's middle ("minDistance", "maxDistance"; below 1 a fraction of 10 000 m, as the mod reads it), its height
+  above the sea ("minAltitude", "maxAltitude"), its place ("minX"… "maxZ") and plain data filters (`int, key, 1`).
+  A value the object does not hold is read as the game reads it: 0, false or empty.
+- **Left to the game**: environments, global and player keys, events and their distance, nearby objects and
+  locations, groups, day and night, paint and terrain height, chance and weight, conditions, filters with a weight,
+  range or parameter or a "filterLimit", and a bound or biome that is no plain value or a name the editor does not
+  know (an alt biome, a biome a mod adds).
+- **Rules drawn together are amber**: the game draws one of the plain rules an object meets on the same trigger, and
+  a "fallback" rule acts only when no other does, so such a rule is amber while another may act instead. A
+  "separate" rule acts beside the others.
+- **Not marked**: a rule's objects named by wildcard (`Troll*`), value group or a name the game does not have, and
+  rules for the player. The card names them.
+- **Which trigger**: only "create" rules run while a world is made; the others (destroy, state, say, poke, time…) run
+  while it is played. Choosing one still marks the objects it is for, and the card says it is the game's.
+- **The file is read when the tool is chosen**, but the card's list is made once: after adding or reordering rules,
+  restart the editor.
+
+### Applied as objects are made
+
+The game runs the "create" rules each time it makes an object, as it generates a zone too. The objects you place,
+paste or regrow in the editor never pass through the game, so the editor runs the rules it can itself:
+
+- **When**: on the objects a step adds, by any tool, a script or Claude. Moving an object or changing it where it
+  stands does not make it, as in the game. A new world's zones are generated by the game, which runs the rules then.
+- **Which rules**: "create" rules whose every condition the editor checks (above), and whose data entries it can set
+  whole. Any other rule is **not applied** to the objects you place: the game makes no object the editor saved, so
+  it never runs the rule on them later either. The card says "The editor does not apply it", and why.
+- **Choosing**: as the mod does, the rules an object meets are drawn by "weight", one of them; every "separate" one
+  acts too, and a "fallback" one only when none other does. A rule's "chance" is drawn, and so is a spawn's.
+- **What it does**: "remove", "swap" (the object removed, the other made in its place, turned with it, at its
+  "pos" from it), "spawn" (made beside it the same way; one of the weighted ones), and "data" (the entry's values, as
+  the [Custom object tool](#the-custom-object-tool) gives them, to the object or to what is spawned or swapped in).
+- **The draws come from the world's seed** and the object's place: making the same step again gives the same objects.
+  They are not the game's own draws, which differ each time it runs.
+- **Left out**: what is spawned or swapped in does not go through the rules again; a swapped-in object does not carry
+  the first one's values; drops, items, commands, pokes, terrain, RPCs and owners are not done for these objects
+  (delays are: the object comes later, the same); a rule with a spawn that has a repeat, a condition or a parameter
+  is not applied.
 
 ## With Riverheim
 

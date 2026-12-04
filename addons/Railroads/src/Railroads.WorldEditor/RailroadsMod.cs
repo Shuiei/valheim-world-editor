@@ -6,7 +6,7 @@ namespace Railroads.WorldEditor;
 /// Railroads, the mod of stone track, trains and stations (by VladasZ), as the editor knows it: its plugin file, its
 /// pieces and the models it builds them from, and the data keys it keeps on them.
 /// </summary>
-/// <remarks>Followed: Railroads 0.4.0.</remarks>
+/// <remarks>Followed: Railroads 0.5.4.</remarks>
 public static class RailroadsMod
 {
     /// <summary>The mod's plugin file, under a BepInEx plugins folder; its models are in <see cref="MeshFolder"/> beside it.</summary>
@@ -40,10 +40,28 @@ public static class RailroadsMod
     public const string FittedTrack = "bf_track_fit";
 
     /// <summary>
+    /// The prefab of the buffer stop (0.4.15): a beam at the end of a line, snapped onto a free track end, with 0.6 m of
+    /// track up to its beam, where a train stops with its front against it.
+    /// </summary>
+    public const string BufferStop = "bf_track_buffer";
+
+    /// <summary>
     /// The prefab of the object the server keeps the count of numbered trains on (<see cref="Keys.TrainCount"/>): one
     /// in a world, at its centre, with nothing to see. No piece: the mod makes it when it first numbers a train.
     /// </summary>
     public const string Register = "bf_rail_world";
+
+    /// <summary>The prefab of the crossing lights (0.4.7): a post with 2 lamps (<see cref="CrossingLamp"/>) and a bell.</summary>
+    public const string CrossingLights = "bf_crossing_lights";
+
+    /// <summary>The prefab of the crossing barrier (0.4.7): a post with its arm (<see cref="CrossingArm"/>).</summary>
+    public const string CrossingBarrier = "bf_crossing_barrier";
+
+    /// <summary>
+    /// The prefab of the train workshop (0.5.0): a shed whose window changes the torches of a locomotive or wagon near it
+    /// (<see cref="Keys.Light0"/>); it keeps nothing of its own.
+    /// </summary>
+    public const string TrainWorkshop = "bf_train_workshop";
 
     /// <summary>
     /// Every piece the mod adds, with the model it is built from (meshes/&lt;model&gt;.bfm beside the plugin) and what it
@@ -63,6 +81,8 @@ public static class RailroadsMod
         Track("bf_track_curve_r16_22", "track_curve_r16_22"),
         Track("bf_track_curve_r16_45", "track_curve_r16_45"),
         Track("bf_track_curve_r32_22", "track_curve_r32_22"),
+        Track("bf_track_s_left", "track_s_left"),
+        Track("bf_track_s_right", "track_s_right"),
         Track("bf_track_slope_gentle", "track_slope_gentle"),
         Track("bf_track_slope_steep", "track_slope_steep"),
         Track("bf_track_slope_bottom_gentle", "track_slope_bottom_gentle"),
@@ -79,6 +99,7 @@ public static class RailroadsMod
         Track("bf_track_junction_x", "track_junction_x"),
         Track(Drawbridge, "track_drawbridge"),
         Track(FittedTrack, "track_fit"),
+        Track(BufferStop, "track_buffer"),
         new(OldStation, "station", RailKind.Station),
         new(Sign, "station_sign", RailKind.Station),
         new("bf_train_console", "train_console", RailKind.Station),
@@ -88,7 +109,10 @@ public static class RailroadsMod
         new("bf_wagon_portal", "portal", RailKind.Vehicle),
         new("bf_wagon_flat", "flatbed", RailKind.Vehicle),
         new(Handcart, "handcart", RailKind.Vehicle),
-        new("bf_feedback_post", "feedback_post", RailKind.Other),
+        new("bf_feedback_post", "feedback_post", RailKind.Other, Retired: true),
+        new(CrossingLights, "crossing_lights", RailKind.Other),
+        new(CrossingBarrier, "crossing_barrier", RailKind.Other),
+        new(TrainWorkshop, "train_workshop", RailKind.Other),
     ];
 
     /// <summary>The old station's legs (unless it keeps <see cref="Keys.Bare"/>), drawn from their own model.</summary>
@@ -123,6 +147,33 @@ public static class RailroadsMod
 
     /// <summary>How far the pump handle leans per unit of <see cref="Keys.Beam"/>, in degrees about its axis.</summary>
     public const float BeamDegrees = 12;
+
+    /// <summary>
+    /// The crossing barrier's arm, turning about <see cref="ArmAt"/>: the mod raises it (<see cref="ArmRaised"/>) and
+    /// lowers it across the road only while a train comes, which it keeps nowhere.
+    /// </summary>
+    public const string CrossingArm = "crossing_arm";
+
+    /// <summary>The red stripes on the crossing barrier's arm, turning with it, in <see cref="StripesColour"/>.</summary>
+    public const string CrossingStripes = "crossing_stripes";
+
+    /// <summary>One of the crossing lights' 2 lamps, at <see cref="LampsAt"/>, in <see cref="LampColour"/> while unlit.</summary>
+    public const string CrossingLamp = "crossing_lamp";
+
+    /// <summary>Where the crossing barrier's arm turns, in its frame.</summary>
+    public static readonly Vector3 ArmAt = new(0, 1.45f, 0);
+
+    /// <summary>The crossing barrier's arm raised, as it stands with no train coming: a quarter turn back about x, upright.</summary>
+    public static readonly Quaternion ArmRaised = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -(float)Math.PI / 2);
+
+    /// <summary>Where the crossing lights' 2 lamps are, in their frame.</summary>
+    public static readonly IReadOnlyList<Vector3> LampsAt = [new(0, 1.9f, -0.55f), new(0, 1.9f, 0.55f)];
+
+    /// <summary>The red the mod paints the stripes of the crossing barrier's arm.</summary>
+    public static readonly Vector4 StripesColour = new(0.62f, 0.06f, 0.03f, 1);
+
+    /// <summary>The colour of an unlit lamp of the crossing lights, as the mod paints it.</summary>
+    public static readonly Vector4 LampColour = new(0.22f, 0.14f, 0.08f, 1);
 
     /// <summary>A piece of track: its prefab, its model, and whether it is retired.</summary>
     private static RailPiece Track(string prefab, string model, bool retired = false) => new(prefab, model, RailKind.Track, retired);
@@ -235,6 +286,49 @@ public static class RailroadsMod
         /// <summary>When the second lamp's fuel was last counted (long, the game's ticks).</summary>
         public const string Torch1Time = "bf_torch1_time";
 
+        /// <summary>
+        /// What stands at a vehicle's first lamp (int, 0.5.0, changed at the train workshop): 0 a wood torch (also when
+        /// the key is missing), 1 none, 2 a wisp torch, which burns no fuel; since 0.5.2 also 3 an iron torch (resin),
+        /// 4 a green iron torch (guck), 5 a blue iron torch (greydwarf eyes), 6 a Dvergr lantern (no fuel).
+        /// </summary>
+        public const string Light0 = "bf_light0";
+
+        /// <summary>What stands at a vehicle's second lamp (int, as <see cref="Light0"/>).</summary>
+        public const string Light1 = "bf_light1";
+
+        /// <summary>
+        /// A locomotive's engine upgrade tier (int, 0.5.2, bought at the train workshop): top speed and how fast it speeds
+        /// up. Each upgrade key holds 0 none (also when missing) to 3.
+        /// </summary>
+        public const string UpgradeEngine = "bf_up_engine";
+
+        /// <summary>A locomotive's coal use upgrade tier (int, as <see cref="UpgradeEngine"/>): how little coal it burns.</summary>
+        public const string UpgradeCoal = "bf_up_coal";
+
+        /// <summary>A locomotive's coal box upgrade tier (int, as <see cref="UpgradeEngine"/>): how much coal it holds.</summary>
+        public const string UpgradeBox = "bf_up_box";
+
+        /// <summary>A locomotive's brakes upgrade tier (int, as <see cref="UpgradeEngine"/>): how hard it brakes.</summary>
+        public const string UpgradeBrake = "bf_up_brake";
+
+        /// <summary>A locomotive's wagons upgrade tier (int, as <see cref="UpgradeEngine"/>): how many wagons it pulls.</summary>
+        public const string UpgradeWagons = "bf_up_wagons";
+
+        /// <summary>
+        /// The players besides its builder who may use a locomotive when the server's TrainOwners setting is on (string,
+        /// 0.5.2): one a line, the player's id then a space and their name.
+        /// </summary>
+        public const string Allowed = "bf_allowed";
+
+        /// <summary>The name of a locomotive's builder, as its train console and workshop show it (string, 0.5.2).</summary>
+        public const string OwnerName = "bf_owner_name";
+
+        /// <summary>
+        /// A station sign's own id (long, 0.5.1), random, which the players' favourite stations name. The mod gives one to a
+        /// sign without it.
+        /// </summary>
+        public const string StationId = "bf_sid";
+
         /// <summary>A wagon's sign (string).</summary>
         public const string Sign = "bf_sign";
 
@@ -277,6 +371,9 @@ public static class RailroadsMod
         /// </summary>
         public const string PaidItems = "bf_paid_items";
 
+        /// <summary>The chains a piece was paid with (int, since 0.4.6): what removing it gives back.</summary>
+        public const string PaidChains = "bf_paid_chains";
+
         /// <summary>A drawbridge's leaves are up, or swinging up (bool).</summary>
         public const string BridgeUp = "bf_bridge_up";
 
@@ -306,6 +403,12 @@ public static class RailroadsMod
 
         /// <summary>How fast a sent train burns coal on its trip, set as it is sent (float, 1 for an empty train; Railroads 0.4.1).</summary>
         public const string TripCoal = "bf_trip_coal";
+
+        /// <summary>
+        /// The wagons of a train turned to face its back (bytes, <see cref="ObjectIds"/>), on its locomotive: the mod lays
+        /// them out turned (Railroads 0.4.4).
+        /// </summary>
+        public const string Flips = "bf_flips";
     }
 }
 
@@ -321,7 +424,7 @@ public enum RailKind
     /// <summary>A locomotive, a wagon or the hand cart: it runs on the track.</summary>
     Vehicle,
 
-    /// <summary>A piece of the mod of none of those kinds: the feedback post.</summary>
+    /// <summary>A piece of the mod of none of those kinds: the crossing lights and barrier, the feedback post.</summary>
     Other,
 }
 
