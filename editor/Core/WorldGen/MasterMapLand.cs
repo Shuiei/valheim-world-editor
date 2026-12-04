@@ -93,7 +93,9 @@ internal sealed class MasterMapLand : IDrawnLand
                 v = 0.03f;
             }
             raw[i] = v;
-            _biome[i] = Water(k) && biomes[k] == Heightmap.Biome.None ? biomes[cells[nearestLand[i]]] : biomes[k];
+            // A river or lake takes the biome of the land round it; with no land drawn at all, the ocean's.
+            byte shore = cells[nearestLand[i]];
+            _biome[i] = Water(k) && biomes[k] == Heightmap.Biome.None ? (Water(shore) ? Heightmap.Biome.Ocean : biomes[shore]) : biomes[k];
         }
         // Softened (two passes of a 5-cell box, about 50 m), the rivers and lakes kept as deep as drawn.
         _land = Blur(Blur(raw, n, 2), n, 2);

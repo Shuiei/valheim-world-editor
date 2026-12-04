@@ -111,7 +111,12 @@ public static partial class SeedLocations
                 (int X, int Y) zone;
                 if (rule.CenterFirst != 0)
                 {
-                    zone = ZoneNearMiddle(reach++, ZoneOf(StartOf(rule)));
+                    if (ZoneNearMiddle(reach++, ZoneOf(StartOf(rule))) is not { } near)
+                    {
+                        // No zone within reach lies inside the world yet: the reach grows on the next try.
+                        continue;
+                    }
+                    zone = near;
                 }
                 else if (_map().RandomPoint(biomes, rule.MinAltitude >= 0f) is { } point)
                 {

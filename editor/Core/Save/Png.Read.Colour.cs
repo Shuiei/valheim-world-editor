@@ -6,7 +6,8 @@ public static partial class Png
     /// <param name="Width">Width in pixels.</param>
     /// <param name="Height">Height in pixels.</param>
     /// <param name="Rgb">Three bytes (red, green, blue) per pixel, row by row from the top; alpha is dropped.</param>
-    public sealed record ColourImage(int Width, int Height, byte[] Rgb);
+    /// <param name="Text">The picture's tEXt notes, keyword to text (none: null).</param>
+    public sealed record ColourImage(int Width, int Height, byte[] Rgb, IReadOnlyDictionary<string, string>? Text = null);
 
     /// <summary>
     /// Reads a PNG picture as 8-bit red, green and blue per pixel: gray, gray with alpha, RGB and RGBA at 8 or 16 bits
@@ -23,7 +24,7 @@ public static partial class Png
         {
             throw new InvalidDataException("not a PNG picture");
         }
-        var (header, _, idat) = ScanChunks(bytes);
+        var (header, text, idat) = ScanChunks(bytes);
         if (header is not { } h)
         {
             throw new InvalidDataException("the PNG picture has no header (IHDR)");
@@ -82,7 +83,7 @@ public static partial class Png
             }
             (prev, row) = (row, prev);
         }
-        return new ColourImage(h.Width, h.Height, rgb);
+        return new ColourImage(h.Width, h.Height, rgb, text);
     }
 
     /// <summary>One channel of a pixel as 8 bits (a 16-bit one rounded to its high byte's nearest).</summary>

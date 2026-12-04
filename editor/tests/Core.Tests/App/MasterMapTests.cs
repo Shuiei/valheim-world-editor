@@ -70,6 +70,20 @@ public class MasterMapTests
     }
 
     [Fact]
+    public void AStartOnACellUnlikeItsNeighboursKeepsThatCellsKind()
+    {
+        var map = new MasterMap();
+        map.Disc(1000, 1000, 300, K.Meadows);
+        map.Disc(1000, 1010, 0, K.River);
+        map.Start = (1000, 1010);
+
+        var read = MasterMap.Read(map.ToPng());
+
+        Assert.Equal(K.River, read.Map.At(1000, 1010));
+        Assert.Equal(map.Stamp(), read.Map.Stamp());
+    }
+
+    [Fact]
     public void APictureOfAnotherSizeIsScaledAndItsColoursSnappedToTheLegend()
     {
         // A 4 × 4 picture: the top half Meadows a little off its colour, the bottom half an orange the legend lacks.

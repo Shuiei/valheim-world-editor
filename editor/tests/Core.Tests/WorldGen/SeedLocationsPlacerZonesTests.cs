@@ -29,7 +29,7 @@ public class SeedLocationsPlacerZonesTests
     [Fact]
     public void ANoReachDrawsTheMiddleZone()
     {
-        Assert.Equal((0, 0), Placer().ZoneNearMiddle(0f));
+        Assert.Equal((0, 0), Placer().ZoneNearMiddle(0f)!.Value);
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class SeedLocationsPlacerZonesTests
         var placer = Placer();
         for (int i = 0; i < 20; i++)
         {
-            var (x, z) = placer.ZoneNearMiddle(640f);
+            var (x, z) = placer.ZoneNearMiddle(640f)!.Value;
 
             Assert.InRange(x, -10, 10);
             Assert.InRange(z, -10, 10);
@@ -55,9 +55,22 @@ public class SeedLocationsPlacerZonesTests
         var plain = Placer();
         var wide = Placer(new WorldRules { Radius = 20000f });
         static float Metres((int X, int Y) zone) => MathF.Sqrt(MathF.Pow(zone.X * 64f, 2) + MathF.Pow(zone.Y * 64f, 2));
-        Assert.All(Enumerable.Range(0, 50).Select(_ => plain.ZoneNearMiddle(15000f)), zone => Assert.True(Metres(zone) < 10000f));
-        var far = Enumerable.Range(0, 200).Select(_ => wide.ZoneNearMiddle(15000f)).ToList();
+        Assert.All(Enumerable.Range(0, 50).Select(_ => plain.ZoneNearMiddle(15000f)!.Value), zone => Assert.True(Metres(zone) < 10000f));
+        var far = Enumerable.Range(0, 200).Select(_ => wide.ZoneNearMiddle(15000f)!.Value).ToList();
         Assert.All(far, zone => Assert.True(Metres(zone) < 20000f));
         Assert.Contains(far, zone => Metres(zone) >= 10000f);
+    }
+
+    [Fact]
+    public void AStartPastTheEdgeWithASmallReachFindsNoZone()
+    {
+        // A start drawn in a corner of the map lies past the 10 km rim: a reach that cannot get back inside gives no zone
+        // (the search used to draw forever), and a reach that can gives one inside the world.
+        var placer = Placer();
+        var corner = SeedLocations.Placer.ZoneOf((9000f, 9000f));
+
+        Assert.Null(placer.ZoneNearMiddle(64f, corner));
+        var (x, z) = placer.ZoneNearMiddle(6400f, corner)!.Value;
+        Assert.True(MathF.Sqrt(MathF.Pow(x * 64f, 2) + MathF.Pow(z * 64f, 2)) < 10000f);
     }
 }
