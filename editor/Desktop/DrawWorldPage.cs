@@ -239,8 +239,12 @@ public sealed partial class DrawWorldPage : IDisposable
         var cancel = _making = new CancellationTokenSource();
         Loading.IsVisible = true;
         string seed = SeedName;
-        Pending = Task.Run(() =>
+        // The game's own location rules first (read once, the first time in a few seconds): without them the World
+        // view would lay out no places, whenever the New world page has not read them yet.
+        var gameRules = GameLocations.UseGameRules(GameLook.Bundles);
+        Pending = Task.Run(async () =>
         {
+            await gameRules.ConfigureAwait(false);
             var rules = MasterMapWorlds.Rules(map);
             return SeedPreview.Make(seed, 512, parallel: true, landmarks: ValheimGen.SeedLocations.Available, rules: rules, cancel: cancel.Token);
         }, cancel.Token).ContinueWith(t =>
