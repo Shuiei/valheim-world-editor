@@ -6,6 +6,30 @@ public static partial class SeedLocations
     internal sealed partial class Placer
     {
         /// <summary>
+        /// Where a kind's distances are measured from: the start the player drew for the start temple of a drawn world
+        /// (GeneratorRules.Start), else the middle of the world.
+        /// </summary>
+        internal (float X, float Z) StartOf(LocationRule rule) =>
+            rule.Prefab == StartPrefab && _gen.Rules.Generator is { Land: not null } drawn ? Inside(drawn.Start, _gen.Rules.Radius) : (0f, 0f);
+
+        /// <summary>
+        /// A drawn start held inside the world: one drawn in a corner of the map, past the rim, is pulled in towards the
+        /// middle to 100 m inside it, so that its own zone lies in the world (the temple's search draws only around it,
+        /// and would look forever). DrawnWorldsPlugin does the same sums.
+        /// </summary>
+        internal static (float X, float Z) Inside((float X, float Z) p, float radius)
+        {
+            float limit = radius - 100f;
+            float d = MathF.Sqrt(p.X * p.X + p.Z * p.Z);
+            if (d <= limit)
+            {
+                return p;
+            }
+            // A world too small to keep 100 m inside: the middle.
+            return limit <= 0f ? (0f, 0f) : (p.X * limit / d, p.Z * limit / d);
+        }
+
+        /// <summary>
         /// From the middle of the world: the kind's ring.
         /// </summary>
         internal static bool AtRightDistance(LocationRule rule, Vector3 spot)

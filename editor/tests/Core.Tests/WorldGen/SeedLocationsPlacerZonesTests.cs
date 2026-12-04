@@ -60,4 +60,17 @@ public class SeedLocationsPlacerZonesTests
         Assert.All(far, zone => Assert.True(Metres(zone) < 20000f));
         Assert.Contains(far, zone => Metres(zone) >= 10000f);
     }
+
+    [Fact]
+    public void AStartDrawnPastTheRimIsPulledInsideTheWorld()
+    {
+        // A corner of the map lies 12.7 km out: the temple's search, drawing only around the start, would never end.
+        var (x, z) = SeedLocations.Placer.Inside((9000f, 9000f), 10000f);
+        Assert.InRange(MathF.Sqrt(x * x + z * z), 9899f, 9900.01f);
+        Assert.Equal(x, z);
+        var (zx, zz) = SeedLocations.Placer.ZoneOf((x, z));
+        Assert.True(MathF.Sqrt(MathF.Pow(zx * 64f, 2) + MathF.Pow(zz * 64f, 2)) < 10000f);
+        Assert.Equal((1413f, 2937f), SeedLocations.Placer.Inside((1413f, 2937f), 10000f));
+        Assert.Equal((0f, 0f), SeedLocations.Placer.Inside((10f, 0f), 50f));
+    }
 }
