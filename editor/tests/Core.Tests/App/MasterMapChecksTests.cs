@@ -99,8 +99,10 @@ public class MasterMapChecksTests
         map.Marked[MasterMap.Marker.Elder] = MasterMap.CellOf(-1000f, 0f);
         map.Marked[MasterMap.Marker.Bonemass] = MasterMap.CellOf(0f, 2000f);
 
-        // Eikthyr's at its marker; the Elder's 800 m away; no Bonemass. The world twice as big (stretched 2).
-        string said = Keys(MasterMapChecks.OfMarkers(map, [("Eikthyrnir", 2000f, 50f), ("GDKing", -2000f, 800f)], 2f, 20000f));
+        // Eikthyr's at its marker; the Elder's 800 m from its marker's cell centre; no Bonemass. The world twice as big
+        // (stretched 2).
+        var (ex, ez) = MasterMap.CenterOf(map.Marked[MasterMap.Marker.Elder].Column, map.Marked[MasterMap.Marker.Elder].Row);
+        string said = Keys(MasterMapChecks.OfMarkers(map, [("Eikthyrnir", 2000f, 50f), ("GDKing", ex * 2f, ez * 2f + 800f)], 2f, 20000f));
 
         Assert.DoesNotContain("Eikthyr", said);
         Assert.Contains("The Elder is 800 m from its marker", said);

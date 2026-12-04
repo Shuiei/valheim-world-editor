@@ -10,7 +10,10 @@ internal static class CreateCheck
     internal static int Run(string[] args)
     {
         // A drawn world: the master map's land, as Draw a world makes it.
-        (args, var drawn) = GameRules.Drawn(args);
+        if (!GameRules.TryDrawn(ref args, out var drawn))
+        {
+            return 2;
+        }
         if (args.Length < 4)
         {
             Console.Error.WriteLine("create needs <folder> <name> <seed> [radius] [--flat] [--drawn <master map.png>]");
