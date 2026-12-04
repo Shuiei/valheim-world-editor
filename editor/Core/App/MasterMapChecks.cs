@@ -35,6 +35,14 @@ public static class MasterMapChecks
     public static List<Said> OfMap(MasterMap map)
     {
         var said = new List<Said>();
+        if (map.StartsDrawn > 1)
+        {
+            said.Add(Said.Of("masterMap.check.manyStarts", map.StartsDrawn));
+        }
+        foreach (var marker in map.MarkedTwice.Order())
+        {
+            said.Add(Said.Of("masterMap.check.markerTwice", Lang.T(MasterMap.Markers[(int)marker].Key)));
+        }
         var (column, row) = map.Start ?? MasterMap.CellOf(0f, 0f);
         K start = map.At(column, row);
         if (MasterMap.IsWater(start))

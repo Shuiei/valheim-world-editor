@@ -95,6 +95,18 @@ public sealed partial class MasterMap
     /// <summary>The start point's cell (column, row), or null: the middle of the world.</summary>
     public (int Column, int Row)? Start { get; set; }
 
+    /// <summary>
+    /// How many start points the picture opened had far apart (only the first kept as <see cref="Start"/>), when more
+    /// than one; 0 once the player puts the start, or when the picture had one or none.
+    /// </summary>
+    public int StartsDrawn { get; set; }
+
+    /// <summary>
+    /// The markers the picture opened had in several places (only the first of each kept); each left out once the player
+    /// puts it.
+    /// </summary>
+    public HashSet<Marker> MarkedTwice { get; private init; } = [];
+
     /// <summary>A map of one kind everywhere (a blank sea to draw land on).</summary>
     /// <param name="fill">The kind.</param>
     public MasterMap(Kind fill = Kind.DeepSea)
@@ -120,7 +132,7 @@ public sealed partial class MasterMap
     }
 
     /// <summary>A copy (for the painter's undo).</summary>
-    public MasterMap Copy() => new((byte[])Cells.Clone(), Start) { Heights = Heights, Marked = new(Marked) };
+    public MasterMap Copy() => new((byte[])Cells.Clone(), Start) { Heights = Heights, Marked = new(Marked), StartsDrawn = StartsDrawn, MarkedTwice = [.. MarkedTwice] };
 
     /// <summary>
     /// The land's height at each cell from a heightmap (<see cref="DrawnWorlds.DrawnLand.HeightOf"/>: the game's

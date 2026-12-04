@@ -103,6 +103,7 @@ public class MasterMapTests
         Assert.Equal((84, 164), read.Map.Marked[MasterMap.Marker.Yagluth]);
         Assert.Equal(K.Plains, read.Map.At(84, 164));
         Assert.Equal([MasterMap.Marker.Yagluth], read.Twice);
+        Assert.Equal([MasterMap.Marker.Yagluth], read.Map.Copy().MarkedTwice);
         Assert.Equal(0, read.Unknown);
     }
 
@@ -190,6 +191,9 @@ public class MasterMapTests
         // The two touching pixels are one start, at their middle.
         Assert.Equal((101, 100), read.Map.Start);
         Assert.Equal(3, read.Starts);
+        // Kept with the map (and its copies), for the Checks to say until the start is put again.
+        Assert.Equal(3, read.Map.StartsDrawn);
+        Assert.Equal(3, read.Map.Copy().StartsDrawn);
     }
 
     [Fact]

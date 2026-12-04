@@ -208,14 +208,6 @@ public sealed partial class DrawWorldPage : IDisposable
         {
             notes.Add(Lang.T("masterMap.msg.unknownColours", read.Unknown, first.Column, first.Row));
         }
-        if (read.Starts > 1)
-        {
-            notes.Add(Lang.T("masterMap.msg.manyStarts", read.Starts));
-        }
-        if (read.Twice is { Count: > 0 } twice)
-        {
-            notes.Add(Lang.T("masterMap.msg.markerTwice", string.Join(", ", twice.Select(m => Lang.T(MasterMap.Markers[(int)m].Key)))));
-        }
         Note(string.Join(" ", notes), warn: notes.Count > 1);
         FitButtons();
         ShowCounts();
