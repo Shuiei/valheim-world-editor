@@ -44,6 +44,12 @@ public sealed partial class DrawWorldPage : IDisposable
     /// <summary>Cancels the world being made for the World view.</summary>
     private CancellationTokenSource? _making;
 
+    /// <summary>Counts the drawings started (New, Open): a save that ends after another is started leaves it alone.</summary>
+    private int _session;
+
+    /// <summary>Whether a save is being written: another waits for it (one file, one write at a time).</summary>
+    private bool _saving;
+
     /// <summary>Whether the page was left (Dispose): a file read that ends after it touches nothing.</summary>
     private bool _disposed;
 
@@ -133,6 +139,7 @@ public sealed partial class DrawWorldPage : IDisposable
     {
         KeepForUndo();
         Canvas.Show(new MasterMap());
+        _session++;
         _file = null;
         Unsaved = false;
         Note(null);
@@ -180,6 +187,7 @@ public sealed partial class DrawWorldPage : IDisposable
         KeepForUndo();
         Canvas.Show(read.Map);
         Canvas.Fit();
+        _session++;
         _file = path;
         Unsaved = false;
         RefreshWorld();
@@ -221,8 +229,15 @@ public sealed partial class DrawWorldPage : IDisposable
     /// <summary>Saves the drawing as a PNG picture at a path (tests, the Save button).</summary>
     internal async Task SavePicture(string path)
     {
+        if (_saving)
+        {
+            Note(Lang.T("masterMap.msg.saving"), warn: true);
+            return;
+        }
         var map = Canvas.Map.Copy();
         string saved = map.Stamp();
+        int session = _session;
+        _saving = true;
         try
         {
             byte[] png = await Task.Run(map.ToPng);
@@ -232,6 +247,15 @@ public sealed partial class DrawWorldPage : IDisposable
         {
             Log.Caught(ex, "saving a master map");
             Note(Lang.T("masterMap.error.save", Path.GetFileName(path), ex.Message), warn: true);
+            return;
+        }
+        finally
+        {
+            _saving = false;
+        }
+        if (_disposed || session != _session)
+        {
+            // Another drawing was started meanwhile: this save is of the one before, and says nothing of it.
             return;
         }
         _file = path;
