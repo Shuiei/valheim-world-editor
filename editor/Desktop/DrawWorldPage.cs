@@ -210,12 +210,8 @@ public sealed partial class DrawWorldPage : IDisposable
         var map = Canvas.Map.Copy();
         try
         {
-            byte[] png = await Task.Run(map.ToPng);
-            await File.WriteAllBytesAsync(path, png);
-            if (map.Heights != null)
-            {
-                await File.WriteAllBytesAsync(HeightsPath(path), await Task.Run(map.HeightsPng));
-            }
+            // Saved as a pair: a drawing without heights removes the old ones, which would not match its colours.
+            await Task.Run(() => SafeFile.WritePair(path, map.ToPng(), HeightsPath(path), map.Heights != null ? map.HeightsPng() : null));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
