@@ -71,5 +71,6 @@ public class SeedLocationsPlacerZonesTests
         var (zx, zz) = SeedLocations.Placer.ZoneOf((x, z));
         Assert.True(MathF.Sqrt(MathF.Pow(zx * 64f, 2) + MathF.Pow(zz * 64f, 2)) < 10000f);
         Assert.Equal((1413f, 2937f), SeedLocations.Placer.Inside((1413f, 2937f), 10000f));
+        Assert.Equal((0f, 0f), SeedLocations.Placer.Inside((10f, 0f), 50f));
     }
 }
