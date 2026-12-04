@@ -80,6 +80,6 @@ public static class HelpTopics
 
     /// <summary>Every place above, each tool's included (HelpTopicsTests).</summary>
     public static IEnumerable<HelpTarget> All =>
-        [StartPage, Map, NewWorld, Editor, History, ViewPanel, Controls, Inspector, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings,
+        [StartPage, Map, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings,
             .. Enum.GetValues<ToolMode>().Select(m => Tool(m)), .. Enum.GetValues<BrushTool>().Select(b => Tool(ToolMode.Brush, b))];
 }

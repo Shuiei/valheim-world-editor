@@ -63,6 +63,101 @@ public static class SafeFile
         }
     }
 
+    /// <summary>
+    /// Writes a file and its companion as one pair: both written to temporary files first, then moved over the old
+    /// pair. When either move fails, the old pair is put back, so the two never come from different saves. A null
+    /// companion removes the old one.
+    /// </summary>
+    /// <param name="path">The file to write.</param>
+    /// <param name="bytes">Its new contents.</param>
+    /// <param name="companionPath">The file kept beside it.</param>
+    /// <param name="companionBytes">The companion's new contents, or null for none.</param>
+    public static void WritePair(string path, byte[] bytes, string companionPath, byte[]? companionBytes)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        string id = Guid.NewGuid().ToString("N");
+        string temp = $"{path}.{id}.tmp";
+        string companionTemp = $"{companionPath}.{id}.tmp";
+        string backup = $"{path}.{id}.bak";
+        string companionBackup = $"{companionPath}.{id}.bak";
+        bool keepBackups = false;
+        try
+        {
+            WriteFlushed(temp, bytes);
+            if (companionBytes != null)
+            {
+                WriteFlushed(companionTemp, companionBytes);
+            }
+            if (File.Exists(path))
+            {
+                File.Copy(path, backup);
+            }
+            if (File.Exists(companionPath))
+            {
+                File.Copy(companionPath, companionBackup);
+            }
+            try
+            {
+                Move(temp, path, overwrite: true);
+                if (companionBytes != null)
+                {
+                    Move(companionTemp, companionPath, overwrite: true);
+                }
+                else
+                {
+                    File.Delete(companionPath);
+                }
+            }
+            catch
+            {
+                keepBackups = !PutBack(path, backup) | !PutBack(companionPath, companionBackup);
+                throw;
+            }
+        }
+        finally
+        {
+            File.Delete(temp);
+            File.Delete(companionTemp);
+            if (!keepBackups)
+            {
+                File.Delete(backup);
+                File.Delete(companionBackup);
+            }
+        }
+    }
+
+    private static void WriteFlushed(string path, byte[] bytes)
+    {
+        using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+        stream.Write(bytes);
+        stream.Flush(flushToDisk: true);
+    }
+
+    /// <summary>
+    /// Puts a file back as it was before a failed pair write: its copy over it, or removed when it was not there.
+    /// False, and said in the log, when that fails too; the copy is then left beside it.
+    /// </summary>
+    private static bool PutBack(string path, string backup)
+    {
+        try
+        {
+            if (File.Exists(backup))
+            {
+                File.Copy(backup, path, overwrite: true);
+            }
+            else if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Caught(ex, $"putting {Path.GetFileName(path)} back after a failed save");
+            return false;
+        }
+    }
+
     /// <summary>Windows' "the process cannot access the file because it is being used by another process".</summary>
     private const int SharingViolation = unchecked((int)0x80070020);
 

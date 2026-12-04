@@ -25,7 +25,10 @@ public static partial class Driver
             call.W.ShowDrawWorld();
         }
         var page = call.W.DrawWorld ?? throw new InvalidOperationException("the Draw a world page did not open");
-        await page.OpenPicture(path);
+        if (!await page.OpenPicture(path))
+        {
+            throw new InvalidOperationException("the picture did not open: " + page.NoteText.Text);
+        }
         return State(call.W);
     }
 }

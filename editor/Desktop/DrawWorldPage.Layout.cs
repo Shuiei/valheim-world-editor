@@ -26,6 +26,9 @@ public sealed partial class DrawWorldPage
     internal NumericUpDown SeaLevel { get; } = new NumericUpDown { Minimum = 1, Maximum = 99, Value = 10, Increment = 1, FormatString = "0", Width = 110, FontSize = 12 }.Tip("drawWorld.seaLevel");
 
     internal Button UndoButton { get; } = new Button { Content = Lang.T("drawWorld.label.undo"), FontSize = 12 }.Tip("drawWorld.undo");
+    /// <summary>New, Open, Save, Undo and Redo: off while the World view shows (it would not show their change).</summary>
+    internal StackPanel PictureButtons { get; } = new() { Spacing = 8 };
+
     internal Button RedoButton { get; } = new Button { Content = Lang.T("drawWorld.label.redo"), FontSize = 12 }.Tip("drawWorld.redo");
 
     /// <summary>The tools and the legend: off while the World view shows (nothing to paint on).</summary>
@@ -147,20 +150,21 @@ public sealed partial class DrawWorldPage
         save.Click += async (_, _) => await SavePicture();
         UndoButton.Click += (_, _) => Undo();
         RedoButton.Click += (_, _) => Redo();
+        PictureButtons.Children.Add(new WrapPanel { Children = { newButton, open, save }, ItemSpacing = 6, LineSpacing = 6 });
+        PictureButtons.Children.Add(new WrapPanel { Children = { UndoButton, RedoButton }, ItemSpacing = 6 });
+        PictureButtons.Children.Add(new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Children = { heightmap, new TextBlock { Text = Lang.T("drawWorld.label.seaLevel"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, SeaLevel, new TextBlock { Text = "%", FontSize = 12, VerticalAlignment = VerticalAlignment.Center } },
+        });
         var picture = Ui.Card(new StackPanel
         {
             Spacing = 8,
             Children =
             {
                 Head("drawWorld.head.picture"),
-                new WrapPanel { Children = { newButton, open, save }, ItemSpacing = 6, LineSpacing = 6 },
-                new WrapPanel { Children = { UndoButton, RedoButton }, ItemSpacing = 6 },
-                new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 8,
-                    Children = { heightmap, new TextBlock { Text = Lang.T("drawWorld.label.seaLevel"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, SeaLevel, new TextBlock { Text = "%", FontSize = 12, VerticalAlignment = VerticalAlignment.Center } },
-                },
+                PictureButtons,
                 NoteText,
             },
         });

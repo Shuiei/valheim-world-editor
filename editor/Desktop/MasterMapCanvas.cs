@@ -321,13 +321,27 @@ public sealed class MasterMapCanvas : Control, IDisposable
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
+        EndStroke();
+        e.Pointer.Capture(null);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        // No release comes after a lost capture: the stroke or the pan ends here.
+        base.OnPointerCaptureLost(e);
+        EndStroke();
+    }
+
+    /// <summary>Ends a pan, and a stroke (Changed).</summary>
+    private void EndStroke()
+    {
         _drag = null;
         if (_stroke != null)
         {
             _stroke = null;
             Changed?.Invoke();
         }
-        e.Pointer.Capture(null);
     }
 
     /// <inheritdoc/>
