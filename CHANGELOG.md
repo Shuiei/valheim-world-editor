@@ -5,81 +5,47 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
-## v1.134.0 — unreleased
+## v1.134.0 — 2026-12-04
 
 ### Added
-- **Draw a world in French, German, Spanish, Brazilian Portuguese, Thai and Filipino.** The page, its master map
-  checks and its markers are now translated, and so is its help page, with pictures in each language.
-
-## v1.133.2 — unreleased
-
-### Fixed
-- **Draw a world keeps saying when a picture has several start points.** Only the first is kept, which a note said
-  once, when the picture opened. The Checks now say it until you put the start yourself, and the same for a marker
-  drawn in several places. See [Draw a world](docs/draw-world.md#checks).
-
-## v1.133.1 — unreleased
-
-### Fixed
-- **Draw a world refuses a picture too small to make a world from.** A master map or a heightmap under 256 × 256
-  pixels was opened and scaled up into blocks hundreds of metres wide; it is now refused, with the smallest size it
-  takes. See [Draw a world](docs/draw-world.md#draw-in-another-program).
-
-## v1.133.0 — unreleased
-
-### Added
-- **Draw a world says where a heightmap leaves land as high as mountains outside the Mountain.** The game gives that
-  ground no snow and no Mountain creatures, since its biome is the one painted: the drawing shows it in red, and the
-  Checks say how much there is once it covers 100 cells or more (about a hectare). See [Draw a world](docs/draw-world.md#checks).
-
-## v1.132.0 — unreleased
-
-### Added
+- **Draw a world.** Under A new world, paint your own world's biomes, rivers, lakes, seas and start point on a map
+  (or open a picture drawn elsewhere), and see the world the game will make from it, with where its altars and traders
+  go. See [Draw a world](docs/draw-world.md).
+- **Drawn worlds with Expand World.** With Expand World Size the drawing covers the whole world, however big (stretched
+  2 times, a world twice as wide), and the World view shows it as the game with your mods makes it. With Expand World
+  Data the drawing still chooses the biomes. See [Draw a world](docs/draw-world.md#with-expand-world).
+- **Create a drawn world, and play it.** Draw a world now makes the world, and the new DrawnWorlds mod plays it in the
+  game: the biomes, seas, lakes and rivers you drew, with the game's own rules for everything else. The mod goes on the
+  server and on every player's game. See [Draw a world](docs/draw-world.md#play-a-drawn-world).
+- **Draw a world from a heightmap.** Open a gray heightmap of the whole world: its heights become the world's land, and
+  each place gets the biome the game would give it there. Paint over it like any drawing; the heights are saved beside
+  the picture. See [Draw a world](docs/draw-world.md#start-from-a-heightmap).
+- **Draw a world checks your world before you make it.** It says when the start is on water or out of the Meadows,
+  when a biome is missing (and what that costs: its boss, trader, metal and dungeons), when no Black Forest touches
+  water (no tin), and, once the world is laid out, which dungeons the game places none or few of, and whether there
+  will be iron and black metal. See [Draw a world](docs/draw-world.md#checks).
 - **Place a boss's altar or a trader yourself on a drawn world.** Draw a world has **Markers**: choose Eikthyr, the
   Elder, Bonemass, Moder, Yagluth, the Queen, Fader, Haldor, Hildir or the Bog Witch, and click where it goes (or paint a
   dot of its colour in a picture). The game lays that one out there, and only that one, then places everything else
   itself. The World view shows it, and the Checks say when a marker is on water, on the wrong biome, or on ground the
   place does not take. Update the DrawnWorlds mod on the server and on every player's game: an older one refuses a
   drawn world with markers. See [Draw a world](docs/draw-world.md#markers).
-
-## v1.131.1 — unreleased
+- **Draw a world says where a heightmap leaves land as high as mountains outside the Mountain.** The game gives that
+  ground no snow and no Mountain creatures, since its biome is the one painted: the drawing shows it in red, and the
+  Checks say how much there is once it covers 100 cells or more (about a hectare). See [Draw a world](docs/draw-world.md#checks).
+- **Draw a world in French, German, Spanish, Brazilian Portuguese, Thai and Filipino.** The page, its master map
+  checks and its markers are now translated, and so is its help page, with pictures in each language.
 
 ### Fixed
 - **The Thai help pages' links land on their heading on GitHub.** A Thai heading's link dropped its vowel and tone
   marks, which the Help window took but GitHub did not, so on GitHub it led to the top of the page. The Help window now
   names headings as GitHub does, and the Thai pages' links are written that way: they work in both.
-
-## v1.131.0 — unreleased
-
-### Added
-- **Draw a world checks your world before you make it.** It says when the start is on water or out of the Meadows,
-  when a biome is missing (and what that costs: its boss, trader, metal and dungeons), when no Black Forest touches
-  water (no tin), and, once the world is laid out, which dungeons the game places none or few of, and whether there
-  will be iron and black metal. See [Draw a world](docs/draw-world.md#checks).
-
-## v1.130.0 — unreleased
-
-### Added
-- **Draw a world from a heightmap.** Open a gray heightmap of the whole world: its heights become the world's land, and
-  each place gets the biome the game would give it there. Paint over it like any drawing; the heights are saved beside
-  the picture. See [Draw a world](docs/draw-world.md#start-from-a-heightmap).
-
-## v1.129.0 — unreleased
-
-### Added
-- **Create a drawn world, and play it.** Draw a world now makes the world, and the new DrawnWorlds mod plays it in the
-  game: the biomes, seas, lakes and rivers you drew, with the game's own rules for everything else. The mod goes on the
-  server and on every player's game. See [Draw a world](docs/draw-world.md#play-a-drawn-world).
-- **Drawn worlds with Expand World.** With Expand World Size the drawing covers the whole world, however big (stretched
-  2 times, a world twice as wide), and the World view shows it as the game with your mods makes it. With Expand World
-  Data the drawing still chooses the biomes. See [Draw a world](docs/draw-world.md#with-expand-world).
-
-## v1.128.0 — unreleased
-
-### Added
-- **Draw a world.** Under A new world, paint your own world's biomes, rivers, lakes, seas and start point on a map
-  (or open a picture drawn elsewhere), and see the world the game will make from it, with where its altars and traders
-  go. See [Draw a world](docs/draw-world.md).
+- **Draw a world refuses a picture too small to make a world from.** A master map or a heightmap under 256 × 256
+  pixels was opened and scaled up into blocks hundreds of metres wide; it is now refused, with the smallest size it
+  takes. See [Draw a world](docs/draw-world.md#draw-in-another-program).
+- **Draw a world keeps saying when a picture has several start points.** Only the first is kept, which a note said
+  once, when the picture opened. The Checks now say it until you put the start yourself, and the same for a marker
+  drawn in several places. See [Draw a world](docs/draw-world.md#checks).
 
 ## v1.127.2 — 2026-12-04
 
