@@ -27,8 +27,17 @@ public sealed partial class DrawWorldPage
     /// <summary>Counts the drawing's changes: a check of an older drawing that ends late is not shown.</summary>
     private int _drawingCount;
 
-    /// <summary>Whether the world's dungeons are being laid out (its checks still to come).</summary>
-    private bool _checkingWorld;
+    /// <summary>Where the world's checks are: not run for this drawing, running, done, or failed.</summary>
+    private enum WorldCheck
+    {
+        NotRun,
+        Running,
+        Done,
+        Failed,
+    }
+
+    /// <summary>Where the world's checks are for the drawing (NotRun until the World view makes its world).</summary>
+    private WorldCheck _world;
 
     /// <summary>The latest checks worked out, for tests to wait on.</summary>
     internal Task CheckPending { get; private set; } = Task.CompletedTask;
@@ -39,7 +48,7 @@ public sealed partial class DrawWorldPage
         // The World view's world is out of date with its checks: it is made again, with them, when next shown.
         _worldChecks = null;
         _shownStamp = null;
-        _checkingWorld = false;
+        _world = WorldCheck.NotRun;
         _dungeons?.Cancel();
         _drawingCount++;
         if (_checkWait == null)
@@ -77,14 +86,17 @@ public sealed partial class DrawWorldPage
     private void CheckWorld(SeedPreview.Preview p)
     {
         _dungeons?.Cancel();
-        _checkingWorld = false;
+        _worldChecks = null;
         if (p.Layout is not { } layout || !ValheimGen.SeedLocations.Available)
         {
+            // No places laid out (the game's files not read): the world's checks cannot run.
+            _world = WorldCheck.NotRun;
+            ShowChecks();
             return;
         }
         var cancel = _dungeons = new CancellationTokenSource();
         var prefabs = SeedPreview.Dungeons.SelectMany(d => d.Prefabs).Append(MasterMapChecks.FulingVillage).ToHashSet();
-        _checkingWorld = true;
+        _world = WorldCheck.Running;
         ShowChecks();
         CheckPending = Task.Run(() =>
         {
@@ -98,19 +110,23 @@ public sealed partial class DrawWorldPage
             {
                 return;
             }
-            _checkingWorld = false;
             if (t.IsFaulted)
             {
                 Log.Caught(t.Exception!.GetBaseException(), "laying out a drawn world's dungeons");
+                _world = WorldCheck.Failed;
                 ShowChecks();
                 return;
             }
+            _world = WorldCheck.Done;
             _worldChecks = t.Result;
             ShowChecks();
         }), TaskScheduler.Default);
     }
 
-    /// <summary>The checks' lines: each warning, or that nothing is missing.</summary>
+    /// <summary>
+    /// The checks' lines: each warning, then where the world's checks are; that nothing is missing only once they are
+    /// done and found nothing either.
+    /// </summary>
     private void ShowChecks()
     {
         Checks.Children.Clear();
@@ -119,10 +135,16 @@ public sealed partial class DrawWorldPage
         {
             Checks.Children.Add(new TextBlock { Text = "• " + s.Shown, FontSize = 12, Foreground = Ui.Warn, TextWrapping = TextWrapping.Wrap });
         }
-        if (_checkingWorld)
+        string? state = _world switch
         {
-            // The world's checks still to come: not "nothing missing" yet.
-            Checks.Children.Add(Ui.Hint(Lang.T("drawWorld.msg.checkingDungeons")));
+            WorldCheck.Running => "drawWorld.msg.checkingDungeons",
+            WorldCheck.NotRun => "drawWorld.msg.worldNotChecked",
+            WorldCheck.Failed => "drawWorld.msg.worldCheckFailed",
+            _ => null,
+        };
+        if (state != null)
+        {
+            Checks.Children.Add(Ui.Hint(Lang.T(state)));
             return;
         }
         if (all.Count == 0)

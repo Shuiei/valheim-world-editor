@@ -2517,5 +2517,7 @@
   "masterMap.check.noBlackMetal": "No Fuling villages: no black metal (Fulings carry it).",
   "drawWorld.head.checks": "Checks",
   "drawWorld.msg.checksOk": "Nothing missing.",
-  "drawWorld.msg.checkingDungeons": "Looking where the dungeons will be…"
+  "drawWorld.msg.checkingDungeons": "Looking where the dungeons will be…",
+  "drawWorld.msg.worldNotChecked": "The dungeons, iron and black metal are checked when the World view shows this drawing's world.",
+  "drawWorld.msg.worldCheckFailed": "The dungeons could not be checked: see the log."
 }
