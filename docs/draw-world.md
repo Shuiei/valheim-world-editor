@@ -119,8 +119,8 @@ here:
   smaller picture is refused (each of its pixels would be more than 78 m of the world); the same for a heightmap.
 - Colours close to the legend's count as them, so soft or blurred edges are fine. Colours far from all of them are
   counted when you open the picture, and each is taken as the nearest colour of the legend.
-- Several separate start points: only the first (the highest on the picture) is kept, and you are told. The same for
-  a marker drawn in several places.
+- Several separate start points: only the first (the highest on the picture) is kept, and the [Checks](#checks) say
+  so until you put the start yourself with **Start point**. The same for a marker drawn in several places.
 
 ## Start from a heightmap
 
@@ -163,6 +163,7 @@ card names it: draw more of its biome, or bigger areas of it. The places are sho
 The **Checks** under the World card say what would not work, before you make the world. Those about the drawing update
 as you paint:
 
+- a picture with several start points, or a marker in several places (only the first of each is kept);
 - the start point on water, or not in the Meadows (the game puts the start temple in the Meadows only);
 - a biome not drawn, with what the game keeps there (its boss, its trader, its metal, its dungeons);
 - no Black Forest along water: tin grows only on Black Forest shores;

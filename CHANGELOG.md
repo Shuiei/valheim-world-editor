@@ -5,6 +5,13 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.133.2 — unreleased
+
+### Fixed
+- **Draw a world keeps saying when a picture has several start points.** Only the first is kept, which a note said
+  once, when the picture opened. The Checks now say it until you put the start yourself, and the same for a marker
+  drawn in several places. See [Draw a world](docs/draw-world.md#checks).
+
 ## v1.133.1 — unreleased
 
 ### Fixed

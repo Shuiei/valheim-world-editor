@@ -347,12 +347,15 @@ public sealed class MasterMapCanvas : Control, IDisposable
             case Tool.Start:
                 Changing?.Invoke();
                 Map.Start = cell;
+                // The player's start: the picture's others are gone with it.
+                Map.StartsDrawn = 0;
                 InvalidateVisual();
                 Changed?.Invoke();
                 break;
             case Tool.Marker:
                 Changing?.Invoke();
                 Map.Marked[Marking] = cell;
+                Map.MarkedTwice.Remove(Marking);
                 InvalidateVisual();
                 Changed?.Invoke();
                 break;

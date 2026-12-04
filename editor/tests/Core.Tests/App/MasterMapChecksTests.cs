@@ -151,4 +151,22 @@ public class MasterMapChecksTests
         Assert.NotNull(MasterMapChecks.HighGround(map));
         Assert.DoesNotContain("as high as mountains", Keys(MasterMapChecks.OfMap(map)));
     }
+
+    [Fact]
+    public void StartsOrAMarkerDrawnInSeveralPlacesAreSaid()
+    {
+        var map = new MasterMap { Start = (1024, 1024), StartsDrawn = 3 };
+        map.Disc(1024, 1024, 100, K.Meadows);
+        map.Marked[MasterMap.Marker.Eikthyr] = (1000, 1000);
+        map.MarkedTwice.Add(MasterMap.Marker.Eikthyr);
+
+        string said = Keys(MasterMapChecks.OfMap(map));
+
+        Assert.Contains("The picture has 3 start points", said);
+        Assert.Contains("The picture has Eikthyr's marker in several places", said);
+
+        map.StartsDrawn = 0;
+        map.MarkedTwice.Clear();
+        Assert.DoesNotContain("The picture has", Keys(MasterMapChecks.OfMap(map)));
+    }
 }

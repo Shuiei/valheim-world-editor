@@ -123,6 +123,8 @@ public sealed partial class MasterMap
                 cells[cell.Row * Size + cell.Column] = kind;
             }
         }
+        map.StartsDrawn = groups > 1 ? groups : 0;
+        map.MarkedTwice.UnionWith(twice);
         return new Reading(map, unknown, firstUnknown, groups > 1 ? groups : 0, twice);
     }
 
