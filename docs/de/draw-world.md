@@ -1,4 +1,4 @@
-<!-- source: 953cc4d1 -->
+<!-- source: 0898a15c -->
 # Welt zeichnen
 
 Male deine eigene Welt auf eine Karte, jedes Biom, jeden Fluss, See und jedes Meer, wo du es willst, und sieh dir die
@@ -145,8 +145,9 @@ gemaltes Land hebt sich über das Wasser, Berge steigen auf die Höhe der Berge,
 Wasser.
 
 Land, das über hohen Boden gemalt wird, behält seine Höhe: ein Hügel der Höhenkarte, als Wiesen gemalt, bleibt ein Hügel,
-so hoch wie vorher. Wo er so hoch ist wie die Berge des Spiels, sagen es die [Prüfungen](#prüfungen), und die Zeichnung
-zeigt ihn rot: male ihn als Berge für Schnee und Kreaturen der Berge oder senke ihn in der Höhenkarte ab.
+so hoch wie vorher. Wo er so hoch ist wie die Berge des Spiels, zeigt die Zeichnung ihn rot, und die
+[Prüfungen](#prüfungen) sagen es, sobald er 100 Zellen oder mehr bedeckt (etwa ein Hektar): male ihn als Berge für
+Schnee und Kreaturen der Berge oder senke ihn in der Höhenkarte ab.
 
 ![Welt zeichnen mit einem als Wiesen gemalten Hügel der Höhenkarte, in Rot, und den Prüfungen, die sagen, dass er so hoch wie Berge ist](images/draw-world-high-ground.webp)
 
@@ -177,8 +178,8 @@ Zeichnung aktualisieren sich beim Malen:
   Dungeons);
 - kein Schwarzwald am Wasser: Zinn wächst nur an Ufern des Schwarzwalds;
 - ein [Marker](#marker) auf Wasser oder auf einem anderen Biom als dem seines Ortes;
-- mit einer Höhenkarte: Land außerhalb der Berge, so hoch wie die Berge des Spiels, rot auf der Zeichnung: dort bleibt
-  das Biom das gemalte, ohne Schnee und ohne Kreaturen der Berge.
+- mit einer Höhenkarte: Land außerhalb der Berge, so hoch wie die Berge des Spiels, ab 100 Zellen (jedes Stück davon
+  ist rot auf der Zeichnung): dort bleibt das Biom das gemalte, ohne Schnee und ohne Kreaturen der Berge.
 
 Die zur Welt kommen, sobald **Welt** sie angelegt hat (ein paar Sekunden mehr):
 

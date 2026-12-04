@@ -1,4 +1,4 @@
-<!-- source: 953cc4d1 -->
+<!-- source: 0898a15c -->
 # Dibujar un mundo
 
 Pinta tu propio mundo en un mapa, cada bioma, río, lago y mar donde lo quieras, y mira el mundo que el juego creará a
@@ -143,9 +143,9 @@ Luego pinta encima como en cualquier dibujo. Un tipo que pintas ajusta las altur
 en el mar se eleva sobre el agua, una montaña sube a la altura de las montañas, un río o un lago se hunde bajo el agua.
 
 La tierra pintada sobre terreno alto conserva su altura: una colina del mapa de alturas pintada de Praderas sigue siendo
-una colina, tan alta como era. Donde es tan alta como las montañas del juego, las [Comprobaciones](#comprobaciones) lo
-dicen y el dibujo la muestra en rojo: píntala de Montaña para tener nieve y criaturas de la Montaña, o bájala en el mapa
-de alturas.
+una colina, tan alta como era. Donde es tan alta como las montañas del juego, el dibujo la muestra en rojo, y las
+[Comprobaciones](#comprobaciones) lo dicen cuando cubre 100 celdas o más (alrededor de una hectárea): píntala de
+Montaña para tener nieve y criaturas de la Montaña, o bájala en el mapa de alturas.
 
 ![Dibujar un mundo con una colina del mapa de alturas pintada de Praderas, en rojo, y las Comprobaciones diciendo que es tan alta como las montañas](images/draw-world-high-ground.webp)
 
@@ -175,8 +175,8 @@ actualizan mientras pintas:
 - un bioma sin dibujar, con lo que el juego guarda allí (su jefe, su comerciante, su metal, sus mazmorras);
 - ninguna Selva Negra junto al agua: el estaño solo crece en las orillas de la Selva Negra;
 - un [marcador](#marcadores) en el agua, o en otro bioma que el de su lugar;
-- con un mapa de alturas, tierra fuera de la Montaña tan alta como las montañas del juego, en rojo en el dibujo: allí el
-  bioma sigue siendo el que pintaste, sin nieve ni criaturas de la Montaña.
+- con un mapa de alturas, tierra fuera de la Montaña tan alta como las montañas del juego, de 100 celdas o más (toda
+  ella en rojo en el dibujo): allí el bioma sigue siendo el que pintaste, sin nieve ni criaturas de la Montaña.
 
 Las del mundo llegan cuando **Mundo** lo ha trazado (unos segundos más):
 

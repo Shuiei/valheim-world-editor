@@ -1,4 +1,4 @@
-<!-- source: 953cc4d1 -->
+<!-- source: 0898a15c -->
 # Desenhar um mundo
 
 Pinte o seu próprio mundo num mapa, cada bioma, rio, lago e mar onde você quiser, e veja o mundo que o jogo vai gerar
@@ -142,9 +142,9 @@ Depois pinte por cima como em qualquer desenho. Um tipo que você pinta ajusta a
 pintada no mar sobe acima da água, uma montanha sobe até a altura das montanhas, um rio ou lago afunda debaixo d'água.
 
 Terra pintada sobre terreno alto mantém a altura: uma colina do mapa de altura pintada de Prados continua uma colina,
-tão alta quanto era. Onde ela é tão alta quanto as montanhas do jogo, as [Verificações](#verificações) avisam e o
-desenho a mostra em vermelho: pinte-a de Montanha para ter neve e criaturas da Montanha, ou rebaixe-a no mapa de
-altura.
+tão alta quanto era. Onde ela é tão alta quanto as montanhas do jogo, o desenho a mostra em vermelho, e as
+[Verificações](#verificações) avisam quando ela cobre 100 células ou mais (cerca de um hectare): pinte-a de Montanha
+para ter neve e criaturas da Montanha, ou rebaixe-a no mapa de altura.
 
 ![Desenhar um mundo com uma colina do mapa de altura pintada de Prados, em vermelho, e as Verificações dizendo que é alta como montanhas](images/draw-world-high-ground.webp)
 
@@ -174,8 +174,8 @@ desenho se atualizam enquanto você pinta:
 - um bioma não desenhado, com o que o jogo guarda nele (o chefe, o comerciante, o metal, as masmorras dele);
 - nenhuma Floresta Negra junto à água: o estanho só aparece nas margens da Floresta Negra;
 - um [marcador](#marcadores) na água, ou num bioma diferente do bioma do lugar dele;
-- com um mapa de altura, terra fora da Montanha tão alta quanto as montanhas do jogo, mostrada em vermelho no desenho:
-  ali o bioma continua o que você pintou, sem neve nem criaturas da Montanha.
+- com um mapa de altura, terra fora da Montanha tão alta quanto as montanhas do jogo, de 100 células ou mais (toda ela
+  mostrada em vermelho no desenho): ali o bioma continua o que você pintou, sem neve nem criaturas da Montanha.
 
 As que tratam do mundo vêm depois que **Mundo** o montou (alguns segundos a mais):
 

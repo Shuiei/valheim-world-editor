@@ -1,4 +1,4 @@
-<!-- source: 953cc4d1 -->
+<!-- source: 0898a15c -->
 # Dessiner un monde
 
 Peignez votre propre monde sur une carte, chaque biome, rivière, lac et mer là où vous le voulez, et voyez le monde que
@@ -146,9 +146,10 @@ besoin : des terres peintes dans la mer s'élèvent au-dessus de l'eau, une mon
 une rivière ou un lac s'enfonce sous l'eau.
 
 Des terres peintes sur un terrain élevé gardent leur hauteur : une colline de la carte des hauteurs peinte en Prairies
-reste une colline, aussi haute qu'avant. Là où elle est aussi haute que les montagnes du jeu, les
-[Vérifications](#vérifications) le signalent et le dessin l'affiche en rouge : peignez-la en Montagnes pour avoir la
-neige et les créatures des Montagnes, ou abaissez-la dans la carte des hauteurs.
+reste une colline, aussi haute qu'avant. Là où elle est aussi haute que les montagnes du jeu, le dessin l'affiche en
+rouge, et les [Vérifications](#vérifications) le signalent dès qu'elle couvre 100 cellules ou plus (environ un
+hectare) : peignez-la en Montagnes pour avoir la neige et les créatures des Montagnes, ou abaissez-la dans la carte des
+hauteurs.
 
 ![Dessiner un monde avec une colline de carte des hauteurs peinte en Prairies, en rouge, et les Vérifications la disant aussi haute que des montagnes](images/draw-world-high-ground.webp)
 
@@ -178,8 +179,9 @@ qui portent sur le dessin se mettent à jour pendant que vous peignez :
 - un biome non dessiné, avec ce que le jeu y garde (son boss, son marchand, son métal, ses donjons) ;
 - aucune Forêt noire au bord de l'eau : l'étain ne pousse que sur les rives de la Forêt noire ;
 - un [repère](#repères) sur l'eau, ou sur un autre biome que celui de son lieu ;
-- avec une carte des hauteurs, des terres hors des Montagnes aussi hautes que les montagnes du jeu, en rouge sur le
-  dessin : le biome y reste celui que vous avez peint, sans neige ni créatures des Montagnes.
+- avec une carte des hauteurs, des terres hors des Montagnes aussi hautes que les montagnes du jeu, sur 100 cellules ou
+  plus (toutes sont en rouge sur le dessin) : le biome y reste celui que vous avez peint, sans neige ni créatures des
+  Montagnes.
 
 Celles qui portent sur le monde viennent une fois que **Monde** l'a agencé (quelques secondes de plus) :
 

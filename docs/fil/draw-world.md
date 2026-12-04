@@ -1,4 +1,4 @@
-<!-- source: 953cc4d1 -->
+<!-- source: 0898a15c -->
 # Gumuhit ng mundo
 
 Ipintura ang sarili mong mundo sa isang mapa, bawat biome, ilog, lawa at dagat kung saan mo gusto, at tingnan ang
@@ -148,9 +148,9 @@ ibabaw ng tubig ang lupang ipininta sa dagat, tumataas sa taas ng mga bundok ang
 ang ilog o lawa.
 
 Napapanatili ang taas ng lupang ipininta sa ibabaw ng mataas na lupa: nananatiling burol ang burol ng heightmap na
-pininturahan ng Meadows, kasintaas ng dati. Kung kasintaas iyon ng mga bundok ng laro, sinasabi ito ng
-[Mga pagsusuri](#mga-pagsusuri) at ipinapakita ito ng drawing nang pula: pintahan ito ng Mountain para sa snow at mga
-nilalang ng Mountain, o ibaba ito sa heightmap.
+pininturahan ng Meadows, kasintaas ng dati. Kung kasintaas iyon ng mga bundok ng laro, ipinapakita ito ng drawing nang
+pula, at sinasabi ito ng [Mga pagsusuri](#mga-pagsusuri) kapag sumasaklaw ito ng 100 cell o higit pa (mga isang
+ektarya): pintahan ito ng Mountain para sa snow at mga nilalang ng Mountain, o ibaba ito sa heightmap.
 
 ![Gumuhit ng mundo na may burol ng heightmap na pininturahan ng Meadows, pula, at sinasabi ng Mga pagsusuri na kasintaas ito ng bundok](images/draw-world-high-ground.webp)
 
@@ -181,8 +181,8 @@ habang nagpipinta ka ang mga tungkol sa drawing:
   dungeon nito);
 - walang Black Forest sa tabi ng tubig: sa mga pampang lang ng Black Forest tumutubo ang tin;
 - [marker](#mga-marker) sa tubig, o sa ibang biome kaysa sa biome ng lugar nito;
-- kapag may heightmap, lupa sa labas ng Mountain na kasintaas ng mga bundok ng laro, pula sa drawing: doon, nananatili
-  ang biome na ipininta mo, walang snow o mga nilalang ng Mountain.
+- kapag may heightmap, lupa sa labas ng Mountain na kasintaas ng mga bundok ng laro, 100 cell o higit pa (pula sa
+  drawing ang lahat nito): doon, nananatili ang biome na ipininta mo, walang snow o mga nilalang ng Mountain.
 
 Dumarating ang mga tungkol sa mundo kapag nailatag na ito ng **Mundo** (ilang segundo pa):
 
