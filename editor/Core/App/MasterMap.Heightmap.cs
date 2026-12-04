@@ -8,7 +8,7 @@ public sealed partial class MasterMap
 {
     /// <summary>
     /// A master map made from a heightmap (a grayscale picture of the whole world, black lowest, white highest, north
-    /// up, square, any size): the heights kept (<see cref="Heights"/>), and each cell given the kind the game would give
+    /// up, square, <see cref="SmallestPicture"/> pixels across or more): the heights kept (<see cref="Heights"/>), and each cell given the kind the game would give
     /// it at that height: under the sea level, the sea (the deep sea far under it); above, the game's own biome layout
     /// for the seed with that land (the mountains where it is high, the swamps, plains, mists and forests by the seed's
     /// noise and their distances from the middle, the Ashlands and the Deep North past their edges). No start, no
@@ -17,14 +17,11 @@ public sealed partial class MasterMap
     /// <param name="png">The heightmap's PNG file (gray or colour, 8 or 16 bits).</param>
     /// <param name="seaLevel">The gray (0 black to 1 white) at the sea's surface.</param>
     /// <param name="seed">The seed whose biome layout the land gets.</param>
-    /// <exception cref="InvalidDataException">Not a PNG the reader takes, or not square.</exception>
+    /// <exception cref="InvalidDataException">Not a PNG the reader takes, not square, or too small.</exception>
     public static MasterMap FromHeightmap(byte[] png, float seaLevel, string seed)
     {
         var img = Png.Read(png);
-        if (img.Width != img.Height)
-        {
-            throw new InvalidDataException(Lang.T("masterMap.error.notSquare", img.Width, img.Height));
-        }
+        CheckPicture(img.Width, img.Height);
         seaLevel = Math.Clamp(seaLevel, 0.001f, 0.999f);
         var game = SeedPreview.Generator(seed);
         byte[] cells = new byte[Size * Size];

@@ -4,6 +4,26 @@ namespace TerrainEditor.App;
 
 public sealed partial class MasterMap
 {
+    /// <summary>
+    /// The fewest pixels across a picture opened as a master map or a heightmap may have: each is then about 78 m of the
+    /// world (8 cells); a smaller one would turn into blocks too coarse for a coast or a river.
+    /// </summary>
+    public const int SmallestPicture = 256;
+
+    /// <summary>Refuses a picture that is not square, or has fewer than <see cref="SmallestPicture"/> pixels across.</summary>
+    /// <exception cref="InvalidDataException">Not square, or too small, with why for the player.</exception>
+    internal static void CheckPicture(int width, int height)
+    {
+        if (width != height)
+        {
+            throw new InvalidDataException(Lang.T("masterMap.error.notSquare", width, height));
+        }
+        if (width < SmallestPicture)
+        {
+            throw new InvalidDataException(Lang.T("masterMap.error.tooSmall", width, SmallestPicture));
+        }
+    }
+
     /// <summary>How far (in RGB, straight-line) a pixel's colour may be from the legend's to count as it.</summary>
     public const int Tolerance = 48;
 
@@ -25,19 +45,17 @@ public sealed partial class MasterMap
     public sealed record Reading(MasterMap Map, int Unknown, (int Column, int Row)? FirstUnknown, int Starts, IReadOnlyList<Marker>? Twice = null);
 
     /// <summary>
-    /// The master map a PNG picture draws: square, any size (scaled to <see cref="Size"/> by the nearest pixel), each
+    /// The master map a PNG picture draws: square, <see cref="SmallestPicture"/> pixels across or more (scaled to
+    /// <see cref="Size"/> by the nearest pixel), each
     /// pixel the legend's kind nearest its colour, the start colour's pixels the start point (the ground under it the
     /// kind most of the pixels round it are).
     /// </summary>
     /// <param name="png">The PNG file's bytes.</param>
-    /// <exception cref="InvalidDataException">Not a PNG the reader takes (see <see cref="Png.ReadRgb"/>), or not square.</exception>
+    /// <exception cref="InvalidDataException">Not a PNG the reader takes (see <see cref="Png.ReadRgb"/>), not square, or too small.</exception>
     public static Reading Read(byte[] png)
     {
         var img = Png.ReadRgb(png);
-        if (img.Width != img.Height)
-        {
-            throw new InvalidDataException(Lang.T("masterMap.error.notSquare", img.Width, img.Height));
-        }
+        CheckPicture(img.Width, img.Height);
         // Each pixel of the picture snapped once (the start's pixels StartMark).
         int n = img.Width;
         byte[] snapped = new byte[n * n];
