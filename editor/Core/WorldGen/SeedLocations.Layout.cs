@@ -58,6 +58,9 @@ public static partial class SeedLocations
             _placer = NewPlacer();
         }
 
+        /// <summary>The location rules this layout lays out by: the world's own when it has them, else the game's.</summary>
+        public LocationRuleSet Rules => _state.Rules;
+
         /// <summary>
         /// A placer with no instances, sharing this layout's biome map.
         /// </summary>
