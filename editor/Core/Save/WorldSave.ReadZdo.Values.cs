@@ -44,7 +44,7 @@ public sealed partial class WorldSave
         }
     }
 
-    /// <summary>Takes an int entry: a location proxy's location, the tamed flag, or a mod link's int.</summary>
+    /// <summary>Takes an int entry: a location proxy's location and seed, the tamed flag, or a mod link's int.</summary>
     /// <param name="site">The object.</param>
     /// <param name="f">The fields being filled.</param>
     /// <param name="zdo">The reader positioned at the entry.</param>
@@ -55,6 +55,10 @@ public sealed partial class WorldSave
         {
             Locations.Add((site.Position, zdo.IntValue));
             f.Location = zdo.IntValue;
+        }
+        else if (site.Prefab == LocationProxyPrefab && key == ProxySeedKey)
+        {
+            f.Seed = zdo.IntValue;
         }
         else if (key == TamedKey && zdo.IntValue != 0)
         {

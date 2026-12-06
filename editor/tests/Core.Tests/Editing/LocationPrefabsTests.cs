@@ -65,6 +65,42 @@ public class LocationPrefabsTests
     }
 
     [Fact]
+    public void ALocationsModifierUnderAPartRolledAwayIsNotMade()
+    {
+        string json = File.ReadAllText(Path.Combine(Fixtures.Root, "dungeon-rooms.json"));
+        try
+        {
+            // One modifier on the root, one under a part there half the time; an older scan says nothing of them.
+            LocationPrefabs.Use("""
+                {"dungeons":{},"rooms":{},"locations":{
+                "Yard":{"clearArea":0,"randomDamage":0,"interior":0,"contents":[],"spawns":[[0,50.0,0,-1,-10000,10000]],"picks":[],"nodes":[-1],"modifiers":[-1,0]},
+                "Old":{"clearArea":0,"randomDamage":0,"interior":0,"contents":[],"spawns":[[0,50.0,0,-1,-10000,10000]],"picks":[],"nodes":[-1]}}}
+                """);
+            var state = ValheimGen.UnityEngine.Random.State;
+            var seen = new HashSet<bool>();
+            for (int seed = 0; seed < 20; seed++)
+            {
+                ValheimGen.UnityEngine.Random.InitState(seed);
+                bool there = ValheimGen.UnityEngine.Random.Range(0f, 100f) <= 50f;
+                ValheimGen.UnityEngine.Random.State = state;
+                Assert.Equal([true, there], LocationPrefabs.ModifiersKept("Yard", 2, 40f, seed)!);
+                seen.Add(there);
+            }
+            // Both ways among the seeds tried; the Unity random is left as it was.
+            Assert.Equal(2, seen.Count);
+            Assert.Equal(state, ValheimGen.UnityEngine.Random.State);
+            // Another count than the catalogue's, an older scan, an unknown location: every modifier counts.
+            Assert.Null(LocationPrefabs.ModifiersKept("Yard", 3, 40f, 1));
+            Assert.Null(LocationPrefabs.ModifiersKept("Old", 2, 40f, 1));
+            Assert.Null(LocationPrefabs.ModifiersKept("NoSuchPlace", 2, 40f, 1));
+        }
+        finally
+        {
+            LocationPrefabs.Use(json);
+        }
+    }
+
+    [Fact]
     public void NothingIsKnownWithoutALocationsPart()
     {
         string json = File.ReadAllText(Path.Combine(Fixtures.Root, "dungeon-rooms.json"));

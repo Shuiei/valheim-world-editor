@@ -26,14 +26,16 @@ public static partial class GameCatalogues
             private readonly Dictionary<long, long> _node = [];
             /// <summary>
             /// The JSON lists: each node's parent node, the openings, contents, spawns and picks, and (a location's)
-            /// teleport doors.
+            /// teleport doors and the node of each of its enabled TerrainModifiers.
             /// </summary>
-            private readonly List<object?> _nodes = [], _openings = [], _contents = [], _spawns = [], _picks = [], _teleports = [];
+            private readonly List<object?> _nodes = [], _openings = [], _contents = [], _spawns = [], _picks = [], _teleports = [], _modifiers = [];
             /// <summary>
             /// A location's interior transform (Location.m_interiorTransform, by path id; 0: none), and where it is in the
             /// prefab once met.
             /// </summary>
             private long _interiorTr;
+            /// <summary>Whether a location is read (its TerrainModifiers count: a room's do not).</summary>
+            private bool _location;
             private List<object?>? _interior;
 
             /// <summary>
@@ -88,6 +90,7 @@ public static partial class GameCatalogues
             /// </summary>
             public Dict ReadLocation(AssetTypeValueField location)
             {
+                _location = true;
                 _interiorTr = Has(location, "m_interiorTransform") ? location["m_interiorTransform.m_PathID"].AsLong : 0;
                 var info = new Dict
                 {
@@ -100,6 +103,7 @@ public static partial class GameCatalogues
                     ["picks"] = _picks,
                     ["nodes"] = _nodes,
                     ["teleports"] = _teleports,
+                    ["modifiers"] = _modifiers,
                 };
                 Walk(_root, default, Quat.Root, true);
                 // Where the interior transform stands in the prefab (the game moves it to the zone's middle when the

@@ -11,8 +11,8 @@ public static partial class GameCatalogues
         {
             /// <summary>
             /// Adds one MonoBehaviour of a walked object: a ZNetView when enabled (with the object's snap-to-ground offset
-            /// when it has one), a RandomSpawn, or what the other kinds say of their fields (only the room's openings count
-            /// on its root).
+            /// when it has one), a RandomSpawn, a location's TerrainModifier's node when enabled (the root's too), or what the other
+            /// kinds say of their fields (only the room's openings count on its root).
             /// </summary>
             /// <param name="gid">The GameObject.</param>
             /// <param name="name">Its name.</param>
@@ -23,6 +23,16 @@ public static partial class GameCatalogues
             /// <param name="root">Whether the object is the room's root.</param>
             private void AddBehaviour(long gid, string name, string kind, long pid, V3 pos, Quat rot, bool root)
             {
+                // A TerrainModifier: only its node, in the walk's order (the terrain-modifiers scan's own order), so that a
+                // location's modifiers come and go with the random parts above them.
+                if (kind == "modifier")
+                {
+                    if (_location && _open.B.Field(pid) is { } m && Truthy(Get(m, "m_Enabled", 1L)))
+                    {
+                        _modifiers.Add(root ? -1L : Node(gid));
+                    }
+                    return;
+                }
                 if (root && kind != "connection")
                 {
                     return;

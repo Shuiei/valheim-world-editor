@@ -39,7 +39,31 @@ public static partial class Dungeons
     internal static List<Made> Replay(Content[] contents, Spawn[] spawns, Pick[] picks, int[] nodes, int themes, float y, int seed, Vector3 position, Quaternion rotation, out Rnd.RandomState rolled)
     {
         var made = new List<Made>();
-        bool[] off = new bool[nodes.Length];
+        bool[] off = Rolled(spawns, picks, nodes.Length, themes, y, seed, out rolled);
+        foreach (var c in contents)
+        {
+            if (IsShown(c.Node, nodes, off))
+            {
+                made.Add(new Made(c.Prefab, position + Vector3.Transform(c.Position, rotation), Quaternion.Normalize(rotation * c.Rotation), c.Snap));
+            }
+        }
+        return made;
+    }
+
+    /// <summary>
+    /// Which nodes the random parts hide, rolled the game's way from the seed (each RandomSpawn's chance, then each
+    /// RandomObject's pick, in order). The shared Unity random state is put back after.
+    /// </summary>
+    /// <param name="spawns">The RandomSpawn parts, in the order the game rolls them.</param>
+    /// <param name="picks">The RandomObject parts, rolled after the spawns.</param>
+    /// <param name="count">How many nodes there are.</param>
+    /// <param name="themes">The dungeon's themes a part may require (every bit set: none is checked).</param>
+    /// <param name="y">The elevation the parts' limits are checked against.</param>
+    /// <param name="seed">What the rolls start from.</param>
+    /// <param name="rolled">The random state after the rolls.</param>
+    internal static bool[] Rolled(Spawn[] spawns, Pick[] picks, int count, int themes, float y, int seed, out Rnd.RandomState rolled)
+    {
+        bool[] off = new bool[count];
         var was = Rnd.State;
         try
         {
@@ -52,14 +76,7 @@ public static partial class Dungeons
         {
             Rnd.State = was;
         }
-        foreach (var c in contents)
-        {
-            if (IsShown(c.Node, nodes, off))
-            {
-                made.Add(new Made(c.Prefab, position + Vector3.Transform(c.Position, rotation), Quaternion.Normalize(rotation * c.Rotation), c.Snap));
-            }
-        }
-        return made;
+        return off;
     }
 
     /// <summary>

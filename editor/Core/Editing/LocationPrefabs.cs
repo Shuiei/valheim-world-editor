@@ -34,9 +34,13 @@ public static class LocationPrefabs
     /// Each faces the way a player stands on arriving through it.
     /// </param>
     /// <param name="InteriorAt">Where its interior transform stands in its own frame; null when it has none.</param>
+    /// <param name="Modifiers">
+    /// The node of each of its TerrainModifiers, in the terrain-modifiers catalogue's order; null when the game's files
+    /// do not say (a scan before v1.134.10).
+    /// </param>
     public sealed record Prefab(string Name, int Hash, bool ClearArea, bool RandomDamage, bool Interior,
         Dungeons.Content[] Contents, Dungeons.Spawn[] Spawns, Dungeons.Pick[] Picks, int[] Nodes,
-        bool CustomInterior = false, IReadOnlyList<Frame>? Teleports = null, Frame? InteriorAt = null)
+        bool CustomInterior = false, IReadOnlyList<Frame>? Teleports = null, Frame? InteriorAt = null, int[]? Modifiers = null)
     {
         /// <summary>Its teleport doors (none when the game's files do not describe them).</summary>
         public IReadOnlyList<Frame> Doors => Teleports ?? [];
@@ -99,6 +103,25 @@ public static class LocationPrefabs
     public static List<Dungeons.Made> Made(Prefab prefab, Vector3 position, Quaternion rotation, int seed, out ValheimGen.UnityEngine.Random.RandomState rolled) =>
         Dungeons.Replay(prefab.Contents, prefab.Spawns, prefab.Picks, prefab.Nodes, -1, position.Y, seed, position, rotation, out rolled);
 
+    /// <summary>
+    /// Which of a location's TerrainModifiers the game keeps when it spawns it here (its random parts rolled from the
+    /// proxy's seed, as for its objects: a modifier under a part rolled away is not made); null when the game's files do
+    /// not say which part each modifier is under, or name another count of them: then every modifier counts.
+    /// </summary>
+    /// <param name="name">The location's prefab name.</param>
+    /// <param name="count">How many modifiers the terrain-modifiers catalogue gives it.</param>
+    /// <param name="y">The location's elevation, which the parts' limits are checked against.</param>
+    /// <param name="seed">The proxy's seed.</param>
+    public static bool[]? ModifiersKept(string name, int count, float y, int seed)
+    {
+        if (Get(name) is not { Modifiers: { } nodes } p || nodes.Length != count)
+        {
+            return null;
+        }
+        bool[] off = Dungeons.Rolled(p.Spawns, p.Picks, p.Nodes.Length, -1, y, seed, out _);
+        return [.. nodes.Select(n => Dungeons.IsShown(n, p.Nodes, off))];
+    }
+
     /// <summary>Reads the "locations" of the scan's JSON (by prefab name); none when the JSON has no such part.</summary>
     private static Dictionary<string, Prefab> Load(string json)
     {
@@ -117,7 +140,9 @@ public static class LocationPrefabs
             var teleports = l.TryGetProperty("teleports", out var ts) && ts.ValueKind == JsonValueKind.Array ? ts.EnumerateArray().Select(t => new Frame(Dungeons.V(t, 0), Dungeons.Q(t, 3))).ToList() : [];
             Frame? interiorAt = l.TryGetProperty("interiorAt", out var at) && at.ValueKind == JsonValueKind.Array ? new Frame(Dungeons.V(at, 0), Dungeons.Q(at, 3)) : null;
             bool custom = l.TryGetProperty("customInterior", out var c) && c.GetInt32() != 0;
-            all[p.Name] = new Prefab(p.Name, StableHash.Of(p.Name), B("clearArea"), B("randomDamage"), B("interior"), contents, spawns, picks, nodes, custom, teleports, interiorAt);
+            // The modifiers' nodes: of scans since v1.134.10.
+            int[]? modifiers = l.TryGetProperty("modifiers", out var ms) && ms.ValueKind == JsonValueKind.Array ? [.. ms.EnumerateArray().Select(n => n.GetInt32())] : null;
+            all[p.Name] = new Prefab(p.Name, StableHash.Of(p.Name), B("clearArea"), B("randomDamage"), B("interior"), contents, spawns, picks, nodes, custom, teleports, interiorAt, modifiers);
         }
         return all;
     }
