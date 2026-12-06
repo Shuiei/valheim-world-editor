@@ -64,8 +64,9 @@ public sealed partial class AreaPanel
         g.Smooth[p] = bk.Smooth[p];
         g.PMod[p] = bk.PMod[p];
         Array.Copy(bk.Paint, p * 4, g.Paint, p * 4, 4);
-        // The backup's original ground (its own ground discs) as a lift on this one's.
-        g.Lift[p] = bk.Original(p) - g.Base[p];
+        // The backup's height (its own ground discs, its change held to its own window) as a lift on this ground,
+        // less the same change as held to this ground's window: the point shows at the backup's height.
+        g.Lift[p] = EditStore.KeepLift(bk.HeightOf(p) - g.Base[p] - (g.Mod[p] != 0 ? EditStore.Held(g.Level[p] + g.Smooth[p], g.HoldOf(p)) : 0f));
     }
 
     /// <summary>Moves a point part of the way to the backup's height and paint, by its weight (the soft edge).</summary>
@@ -75,8 +76,11 @@ public sealed partial class AreaPanel
     /// <param name="w">The weight: how far towards the backup.</param>
     internal static void BlendGroundPoint(Ground g, Ground bk, int p, float w)
     {
-        float h = g.HeightOf(p);
-        g.SetHeight(p, h + (bk.HeightOf(p) - h) * w);
+        float h = g.HeightOf(p), height = h + (bk.HeightOf(p) - h) * w;
+        // The original ground goes the same share of the way to the backup's (its own ground discs, which No limit
+        // ground saved since may have raised far above), so the edit's ±8 m can reach the height.
+        g.Lift[p] = EditStore.KeepLift(g.Lift[p] + (bk.Original(p) - g.Base[p] - g.Lift[p]) * w);
+        g.SetHeight(p, height);
         if (bk.PMod[p] != 0 || g.PMod[p] != 0)
         {
             if (g.PMod[p] == 0)

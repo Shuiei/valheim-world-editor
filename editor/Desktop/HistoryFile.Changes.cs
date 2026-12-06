@@ -39,6 +39,8 @@ public static partial class HistoryFile
             }
             // Version 3: the generated ground the values are on.
             float[]? bases = version >= 3 ? ReadFloats(i, np) : null;
+            // Version 4: the game's window shift they are held to.
+            float[]? holds = version >= 4 ? ReadFloats(i, np) : null;
             var before = ReadState(i, np);
             var after = ReadState(i, np);
             int nz = ReadCount(i);
@@ -88,7 +90,7 @@ public static partial class HistoryFile
             {
                 if (bases != null)
                 {
-                    fit.Rebase(pts, bases, before, after);
+                    fit.Rebase(pts, bases, holds, before, after);
                 }
                 (pts, before, after, zones) = fit.LeaveOutReset(pts, before, after, zones);
             }
