@@ -3,7 +3,7 @@
 Changes to the Expand World add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
-## v0.4.1 — unreleased
+## v0.4.1 — 2026-12-06
 
 ### Fixed
 - **Follows Expand World Data 1.85.** A prefab rule's spawn or swap with a chance of 0 is never made, as Data 1.85
