@@ -24,8 +24,9 @@ public static partial class HistoryFile
         using var gz = new GZipStream(from, CompressionMode.Decompress, leaveOpen: true);
         using var i = new BinaryReader(gz, Encoding.UTF8);
         int magic = i.ReadInt32(), version = i.ReadInt32();
-        // Formats 1 (before mods' hidden objects) and 2 (before the generated ground) are read too.
-        if (magic != Magic || version is not (1 or 2 or 3 or Version) || i.ReadString() != KeyOf(w))
+        // Formats 1 (before mods' hidden objects), 2 (before the generated ground), 3 (before the window shift) and 4
+        // (before the kept zones' disc ground) are read too.
+        if (magic != Magic || version is not (1 or 2 or 3 or 4 or Version) || i.ReadString() != KeyOf(w))
         {
             return null;
         }
