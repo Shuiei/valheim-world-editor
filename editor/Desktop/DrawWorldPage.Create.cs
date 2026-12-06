@@ -7,7 +7,7 @@ namespace TerrainEditor.Desktop;
 
 /// <summary>
 /// Create world: the drawn world made in one of the game's world folders (its file carrying the map, which the game
-/// reads with the DrawnWorlds mod), checked as New world checks its worlds.
+/// reads with the WorldEditorDrawnWorlds mod), checked as New world checks its worlds.
 /// </summary>
 public sealed partial class DrawWorldPage
 {

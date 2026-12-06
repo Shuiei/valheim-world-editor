@@ -7,7 +7,7 @@ using K = TerrainEditor.App.MasterMap.Kind;
 namespace WorldEditor.Tests;
 
 /// <summary>
-/// A drawn world's file: the map kept in it (DrawnLand.Encode, as the game's DrawnWorlds mod reads it) comes back the
+/// A drawn world's file: the map kept in it (DrawnLand.Encode, as the game's WorldEditorDrawnWorlds mod reads it) comes back the
 /// same, a world made from a map is marked with the editor's own generator and opens as that map, and a map kept by a
 /// newer format or damaged is refused with why.
 /// </summary>

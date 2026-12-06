@@ -86,8 +86,8 @@ static string Changelog(string text, string notesDir, string version, string plu
 static List<string> ChangelogHeader(string version, string plugin) =>
 [
     "# Changelog", "",
-    plugin == "DrawnWorlds"
-        ? "DrawnWorlds is the game mod of **Valheim World Editor**'s drawn worlds: the two share one version."
+    plugin == "WorldEditorDrawnWorlds"
+        ? "WorldEditorDrawnWorlds is the game mod of **Valheim World Editor**'s drawn worlds: the two share one version."
         : $"{plugin} is the live-editing plugin of **Valheim World Editor**: the two share one version.",
     "**Download the editor that goes with this plugin from GitHub:**",
     $"[Valheim World Editor v{version}]({Repo}/releases/tag/v{version}) (every version: the",

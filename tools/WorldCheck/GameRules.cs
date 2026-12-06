@@ -47,7 +47,7 @@ internal static class GameRules
     /// <summary>
     /// A check's arguments without <c>--drawn &lt;master map.png&gt;</c> (and <c>--size &lt;radius&gt;[:&lt;stretch&gt;]</c>, Expand World
     /// Size's), and the rules of the drawn world it names (the
-    /// DrawnWorlds mod's land, as Draw a world makes it); null rules when there is none.
+    /// WorldEditorDrawnWorlds mod's land, as Draw a world makes it); null rules when there is none.
     /// </summary>
     internal static (string[] Args, WorldRules? Rules) Drawn(string[] args)
     {

@@ -13,7 +13,7 @@ namespace DrawnWorlds;
 /// every player as they join; a player without the mod is turned away (their game would make another world). Worlds the
 /// editor did not draw are left alone.
 /// </summary>
-[BepInPlugin(PluginGuid, "DrawnWorlds", Version)]
+[BepInPlugin(PluginGuid, "WorldEditorDrawnWorlds", Version)]
 public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
 {
     /// <summary>The plugin's GUID (the editor names it as the mod a drawn world needs).</summary>
@@ -54,7 +54,7 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
     {
         Log = Logger;
         new Harmony(PluginGuid).PatchAll(typeof(DrawnWorldsPlugin).Assembly);
-        Logger.LogInfo($"DrawnWorlds {Version}: drawn worlds are read, played and saved as the editor drew them.");
+        Logger.LogInfo($"WorldEditorDrawnWorlds {Version}: drawn worlds are read, played and saved as the editor drew them.");
     }
 
     /// <summary>The map kept with a world read from its file, or null when the world is not drawn.</summary>

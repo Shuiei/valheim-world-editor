@@ -2494,7 +2494,7 @@
   "world.title.drawWorld": "Valheim World Editor {0} · Welt zeichnen",
   "masterMap.error.landVersion": "Diese gezeichnete Welt wurde von einem Editor mit Land der Version {0} erstellt; dieser erstellt Version {1}. Aktualisiere den Editor.",
   "masterMap.error.damaged": "Die Karte der gezeichneten Welt in ihrer Datei ist beschädigt.",
-  "drawWorld.hint.mod": "Eine gezeichnete Welt läuft nur mit der Mod DrawnWorlds, auf dem Server und im Spiel jedes Spielers (sie liegt im Download des Editors). Ohne sie lehnt das Spiel die Welt ab, und ein Server mit ihr weist Spieler ohne sie ab.",
+  "drawWorld.hint.mod": "Eine gezeichnete Welt läuft nur mit der Mod WorldEditorDrawnWorlds, auf dem Server und im Spiel jedes Spielers (sie liegt im Download des Editors). Ohne sie lehnt das Spiel die Welt ab, und ein Server mit ihr weist Spieler ohne sie ab.",
   "tip.drawWorld.create": "Die gezeichnete Welt im Weltordner des Spiels erstellen und öffnen.",
   "masterMap.title.heightmap": "Höhenkarte öffnen",
   "masterMap.msg.heightmap": "Aus der Höhenkarte {0} erstellt: ihre Höhen bleiben, und jeder Ort hat das Biom, das das Spiel ihm geben würde. Male darüber und speichere: die Höhen werden neben dem Bild gespeichert.",

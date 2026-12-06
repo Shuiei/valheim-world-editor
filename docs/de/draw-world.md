@@ -15,7 +15,7 @@ Bioms, die Flüsse und Seen, die es hinzufügt, und wo es den Starttempel, die A
 Dungeons hinsetzt.
 
 > [!IMPORTANT]
-> Eine gezeichnete Welt läuft nur mit der Mod **DrawnWorlds**, auf dem Server und im Spiel jedes Spielers: jedes Spiel
+> Eine gezeichnete Welt läuft nur mit der Mod **WorldEditorDrawnWorlds**, auf dem Server und im Spiel jedes Spielers: jedes Spiel
 > erzeugt seinen eigenen Boden aus der Zeichnung. Siehe [Eine gezeichnete Welt spielen](#eine-gezeichnete-welt-spielen).
 
 ## Benutzen
@@ -199,9 +199,9 @@ von denen das Spiel wenige anlegt (1 von 175, also wenig Eisen), und die Charred
 
 Die Zeichnung steckt in der Datei der Welt: kopiere den Ordner der Welt, und die Zeichnung kommt mit.
 
-1. Installiere **DrawnWorlds** (`DrawnWorlds-<version>.zip` auf der Seite
+1. Installiere **WorldEditorDrawnWorlds** (den Ordner `WorldEditorDrawnWorlds` im Download des Editors (auf dem Mac neben `ValheimWorldEditor.app` im entpackten Download), oder `WorldEditorDrawnWorlds-<version>.zip` auf der Seite
    [Releases](https://github.com/Shuiei/valheim-world-editor/releases) des Editors) auf dem Server oder in deinem
-   eigenen Spiel, wenn du hostest, wie jede BepInEx-Mod: `DrawnWorlds.dll` nach `BepInEx/plugins`.
+   eigenen Spiel, wenn du hostest, wie jede BepInEx-Mod: `WorldEditorDrawnWorlds.dll` nach `BepInEx/plugins`.
 2. Jeder Spieler, der beitritt, installiert sie ebenfalls. Der Server schickt ihnen die Zeichnung beim Beitreten.
 3. Starte die Welt. Der erste Start dauert etwas länger: das Spiel legt seine Orte an, wie bei jeder neuen Welt.
 

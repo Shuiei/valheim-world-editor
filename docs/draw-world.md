@@ -13,7 +13,7 @@ land's shape and where each biome is. Everything else stays the game's: the hill
 rivers and lakes it adds, and where it puts the start temple, the bosses' altars, the traders and the dungeons.
 
 > [!IMPORTANT]
-> A drawn world plays only with the **DrawnWorlds** mod, on the server and on every player's game: each game makes its
+> A drawn world plays only with the **WorldEditorDrawnWorlds** mod, on the server and on every player's game: each game makes its
 > own ground from the drawing. See [Play a drawn world](#play-a-drawn-world).
 
 ## Use it
@@ -128,8 +128,8 @@ its borders are.
 A map keeps up to 100 zones; a zone with nothing painted is left out of the world. The name is written in the zone's
 middle (on its own ground when the middle is outside it).
 
-Zones change no land: the world is the same with or without them. They need the [DrawnWorlds](#play-a-drawn-world)
-mod: each player finds the zones for themselves, and their character keeps what it has found, per world. Players
+Zones change no land: the world is the same with or without them. They need the
+[WorldEditorDrawnWorlds](#play-a-drawn-world) mod: each player finds the zones for themselves, and their character keeps what it has found, per world. Players
 cannot remove or move a zone in the game. The minimap in the corner shows the outlines and icons; the game writes names
 on the large map only. Zones work the same with Expand World Size (a bigger or stretched world) and after Upgrade
 World resets zones of the world.
@@ -228,15 +228,15 @@ lays out few of (1 of 175, so little iron) and the Charred fortresses it lays ou
 
 The drawing is kept inside the world's file: copy the world's folder and the drawing comes with it.
 
-1. Install **DrawnWorlds** (`DrawnWorlds-<version>.zip` on the editor's
-   [Releases](https://github.com/Shuiei/valheim-world-editor/releases) page) on the server, or in your own game if you
-   host, the same way as any BepInEx mod: `DrawnWorlds.dll` into `BepInEx/plugins`.
+1. Install **WorldEditorDrawnWorlds** (the `WorldEditorDrawnWorlds` folder in the editor's download (on a Mac, the folder beside `ValheimWorldEditor.app` in the unzipped download), or `WorldEditorDrawnWorlds-<version>.zip` on
+   the editor's [Releases](https://github.com/Shuiei/valheim-world-editor/releases) page) on the server, or in your own
+   game if you host, the same way as any BepInEx mod: `WorldEditorDrawnWorlds.dll` into `BepInEx/plugins`.
 2. Every player who joins installs it too. The server sends them the drawing as they join.
 3. Start the world. The first start takes a little longer: the game lays out its places, as for any new world.
 
 Without the mod, the game refuses the world (it says its version is not supported) rather than making a different
-one. A world with [markers](#markers) or [zones](#zones) needs DrawnWorlds 1.132.0 or later for markers, 1.135.0 or
-later for zones: an older one refuses it. A server with the mod turns away players who do not have it.
+one. A world with [markers](#markers) or [zones](#zones) needs the mod of 1.132.0 or later for markers, 1.135.0 or
+later for zones (named DrawnWorlds before 1.135.1): an older one refuses it. A server with the mod turns away players who do not have it.
 
 Once made, a drawn world opens in the editor like any other world: shape it, build on it, edit it live.
 

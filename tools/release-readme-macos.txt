@@ -80,4 +80,6 @@ Good to know
     ~/Library/Application Support/ValheimWorldEditor ("Open log" at the bottom of the start page's menu).
   - Add-ons (editor support for a mod, each its own download) go in the addons folder next to
     ValheimWorldEditor.app: see addons/README.txt.
+  - WorldEditorDrawnWorlds, the mod a world made with Draw a world needs in the game (on the server and every player's
+    game), is in the WorldEditorDrawnWorlds folder: see WorldEditorDrawnWorlds/README.txt.
   - Keep your own backups of worlds you care about.

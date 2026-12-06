@@ -154,7 +154,9 @@ picked up by the next build. `tools/release.sh <folder>` builds the complete rel
 program (with its DLLs on Windows) and the readmes;
 `tools/check-package.sh <package>` checks one has what it needs and no source code, debug files,
 game files or plugin. The plugin is its own package: `tools/thunderstore.sh <folder>` builds
-`WorldEditorBridge-<version>.zip` (for the release page, Thunderstore and Hexium).
+`WorldEditorBridge-<version>.zip` (for the release page, Thunderstore and Hexium), then
+`WorldEditorDrawnWorlds-<version>.zip`; `tools/bundle-drawn.sh <folder>` puts that mod into the editor's packages, in a
+`WorldEditorDrawnWorlds` folder next to the program (it stays on the release page too, for a server).
 
 The plugin: build `editor/plugin/WorldEditorBridge/WorldEditorBridge.csproj` with `ValheimDir` set to a
 Valheim dedicated server's folder (it reads `valheim_server_Data/Managed`) and `BepInExDir` to a
@@ -247,7 +249,7 @@ To check the publishing without publishing:
 packages in the folder and the site's token in the environment. It checks the token, that the version
 is not on the site yet, the categories and the files.
 
-By hand, without CI: `tools/release.sh <folder>`, `tools/thunderstore.sh <folder>`, `tools/sdk.sh <folder>`,
+By hand, without CI: `tools/release.sh <folder>`, `tools/thunderstore.sh <folder>`, `tools/bundle-drawn.sh <folder>`, `tools/sdk.sh <folder>`,
 `tools/addons.sh <folder>`, then `tools/sign-windows.sh` with the win-x64 zip and those zips (with
 [ssign](https://github.com/Le-Syl21/ssign) installed, `CERTUM_EMAIL` and `CERTUM_TOKEN`, the current
 six-digit code from the SimplySign app, in the environment),
@@ -404,11 +406,11 @@ after an update.
 | `verify-ingame <world> <file>` | The editor's ground against heightmaps recorded in the game by the TerrainCheck plugin. |
 | `selftest-save <world copy>` | Edits, saves and reads back a copy of a world (only under `/tmp`). |
 | `inspect <world>` / `summary <world>` | The chunk mapping and terrain objects / the overview map and the most edited zones. |
-| `create <folder> <name> <seed> [radius] [--flat]` | A new world from a seed, in the game's save format; its middle (`radius` zones around spawn) generated with the game's vegetation rules and its locations, as the New world page makes it. With `--flat` (a radius of 2 or more), the most even zone of dry Meadows without a location is left bare, and named. It refuses a folder that already holds a world. With `--drawn <master map.png>`, a world drawn on that map (Draw a world's, for the DrawnWorlds mod). |
+| `create <folder> <name> <seed> [radius] [--flat]` | A new world from a seed, in the game's save format; its middle (`radius` zones around spawn) generated with the game's vegetation rules and its locations, as the New world page makes it. With `--flat` (a radius of 2 or more), the most even zone of dry Meadows without a location is left bare, and named. It refuses a folder that already holds a world. With `--drawn <master map.png>`, a world drawn on that map (Draw a world's, for the WorldEditorDrawnWorlds mod). |
 | `look <seed> [metres]` | The biomes and water around a seed's spawn, to choose one. |
 | `objects <world> [prefab]` | The most common kinds of saved objects; with a prefab (name or hash), each of its objects and its saved bytes in hex, to check them byte by byte. |
 | `altbiomes <dump> <seed> [valheim folder]` | The biome areas and the alt biomes the editor lays out for a seed, line by line against those the game made (the AltDump plugin's `AltDump.txt`). |
-| `locations <dump> <seed> [valheim folder]` | Every location the editor lays out for a seed against those the game laid out (`LocDump.txt`). With `--drawn <master map.png>` (`altbiomes` too), of the world drawn on that master map, against a server running the DrawnWorlds mod; add `--size <radius>[:<stretch>]` for Expand World Size's world radius and stretch. |
+| `locations <dump> <seed> [valheim folder]` | Every location the editor lays out for a seed against those the game laid out (`LocDump.txt`). With `--drawn <master map.png>` (`altbiomes` too), of the world drawn on that master map, against a server running the WorldEditorDrawnWorlds mod; add `--size <radius>[:<stretch>]` for Expand World Size's world radius and stretch. |
 | `contents <world> <BepInEx folder> <name part>` | New world's build of the locations whose contents Expand World Data changes (kinds whose name holds the part) against a world where the game made them: each object's prefab, place on the ground and data. |
 | `regrow <world> <zones> [--no-alts] [--all-kinds]` | Regrow nature on zones the game generated (`Zones.txt`) against what the game put there: in alt biome areas and elsewhere, and per kind an alt biome adds or blocks (every kind with `--all-kinds`; `--no-alts` as if there were no alt biomes). |
 | `vegetation <world> <BepInEx folder> <zones> <rules>` | Regrow nature with the first `rules` rules of Expand World Data's vegetation file on zones the game generated (`Zones.txt`), against what the game put there: each object's prefab and place, then its data. |

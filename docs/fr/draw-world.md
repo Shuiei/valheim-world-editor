@@ -15,7 +15,7 @@ collines, rochers et arbres de chaque biome, les rivières et lacs qu'il ajoute,
 départ, les autels des boss, les marchands et les donjons.
 
 > [!IMPORTANT]
-> Un monde dessiné ne se joue qu'avec le mod **DrawnWorlds**, sur le serveur et dans le jeu de chaque joueur : chaque
+> Un monde dessiné ne se joue qu'avec le mod **WorldEditorDrawnWorlds**, sur le serveur et dans le jeu de chaque joueur : chaque
 > jeu crée son propre terrain à partir du dessin. Voir [Jouer un monde dessiné](#jouer-un-monde-dessiné).
 
 ## L'utiliser
@@ -201,9 +201,9 @@ aucune.*
 
 Le dessin est gardé dans le fichier du monde : copiez le dossier du monde et le dessin vient avec.
 
-1. Installez **DrawnWorlds** (`DrawnWorlds-<version>.zip` sur la page
+1. Installez **WorldEditorDrawnWorlds** (le dossier `WorldEditorDrawnWorlds` du téléchargement de l'éditeur (sur Mac, à côté de `ValheimWorldEditor.app` dans le téléchargement décompressé), ou `WorldEditorDrawnWorlds-<version>.zip` sur la page
    [Releases](https://github.com/Shuiei/valheim-world-editor/releases) de l'éditeur) sur le serveur, ou dans votre
-   propre jeu si vous hébergez, comme n'importe quel mod BepInEx : `DrawnWorlds.dll` dans `BepInEx/plugins`.
+   propre jeu si vous hébergez, comme n'importe quel mod BepInEx : `WorldEditorDrawnWorlds.dll` dans `BepInEx/plugins`.
 2. Chaque joueur qui rejoint l'installe aussi. Le serveur leur envoie le dessin quand ils rejoignent.
 3. Lancez le monde. Le premier lancement prend un peu plus de temps : le jeu agence ses lieux, comme pour tout nouveau
    monde.

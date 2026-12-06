@@ -8,7 +8,7 @@ public static partial class SeedLocations
         /// <summary>
         /// Where a kind laid out from the middle out (the start temple) is looked for from: its marker when the player
         /// marked the kind on a drawn world (GeneratorRules.Markers), else the start the player drew (GeneratorRules.Start;
-        /// the DrawnWorlds mod moves the game's search there), else the middle. Its distances are still the middle's, as
+        /// the WorldEditorDrawnWorlds mod moves the game's search there), else the middle. Its distances are still the middle's, as
         /// the game measures them. The drawing covers the stretched world (Expand World Size): what is drawn is that far
         /// out in the world.
         /// </summary>

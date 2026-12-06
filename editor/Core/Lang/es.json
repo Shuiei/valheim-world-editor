@@ -2494,7 +2494,7 @@
   "world.title.drawWorld": "Valheim World Editor {0} · Dibujar un mundo",
   "masterMap.error.landVersion": "Este mundo dibujado lo creó un editor cuya tierra es de la versión {0}; este crea la versión {1}. Actualiza el editor.",
   "masterMap.error.damaged": "El mapa del mundo dibujado está dañado en su archivo.",
-  "drawWorld.hint.mod": "Un mundo dibujado solo se juega con el mod DrawnWorlds, en el servidor y en el juego de cada jugador (viene en la descarga del editor). El juego sin él rechaza el mundo, y un servidor con él rechaza a los jugadores que no lo tienen.",
+  "drawWorld.hint.mod": "Un mundo dibujado solo se juega con el mod WorldEditorDrawnWorlds, en el servidor y en el juego de cada jugador (viene en la descarga del editor). El juego sin él rechaza el mundo, y un servidor con él rechaza a los jugadores que no lo tienen.",
   "tip.drawWorld.create": "Crear el mundo dibujado en la carpeta de mundos del juego y abrirlo.",
   "masterMap.title.heightmap": "Abrir un mapa de alturas",
   "masterMap.msg.heightmap": "Creado a partir del mapa de alturas {0}: se conservan sus alturas, y cada lugar tiene el bioma que le daría el juego. Pinta encima y luego guarda: las alturas se guardan junto a la imagen.",

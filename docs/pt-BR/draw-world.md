@@ -15,7 +15,7 @@ rochas e árvores de cada bioma, os rios e lagos que ele acrescenta e onde ele p
 chefes, os comerciantes e as masmorras.
 
 > [!IMPORTANT]
-> Um mundo desenhado só funciona com o mod **DrawnWorlds**, no servidor e no jogo de cada jogador: cada jogo gera o
+> Um mundo desenhado só funciona com o mod **WorldEditorDrawnWorlds**, no servidor e no jogo de cada jogador: cada jogo gera o
 > próprio terreno a partir do desenho. Veja [Jogar um mundo desenhado](#jogar-um-mundo-desenhado).
 
 ## Como usar
@@ -195,9 +195,9 @@ nenhuma vez.*
 
 O desenho é guardado dentro do arquivo do mundo: copie a pasta do mundo e o desenho vem junto.
 
-1. Instale o **DrawnWorlds** (`DrawnWorlds-<version>.zip` na página
+1. Instale o **WorldEditorDrawnWorlds** (a pasta `WorldEditorDrawnWorlds` do download do editor (no Mac, ao lado de `ValheimWorldEditor.app` no download descompactado), ou `WorldEditorDrawnWorlds-<version>.zip` na página
    [Releases](https://github.com/Shuiei/valheim-world-editor/releases) do editor) no servidor, ou no seu próprio jogo
-   se você hospeda, do mesmo jeito que qualquer mod do BepInEx: `DrawnWorlds.dll` em `BepInEx/plugins`.
+   se você hospeda, do mesmo jeito que qualquer mod do BepInEx: `WorldEditorDrawnWorlds.dll` em `BepInEx/plugins`.
 2. Todo jogador que entra também o instala. O servidor envia o desenho a eles quando entram.
 3. Inicie o mundo. A primeira inicialização demora um pouco mais: o jogo monta os lugares dele, como em qualquer mundo
    novo.

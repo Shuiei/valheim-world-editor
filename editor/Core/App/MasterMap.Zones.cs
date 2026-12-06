@@ -6,7 +6,7 @@ public sealed partial class MasterMap
 {
     /// <summary>
     /// A zone: an area painted over the map, with its name, an icon and the colour of its outline. A player sees it on
-    /// the game's map (with the DrawnWorlds mod) once they have been in it: its name, and its outline where they explored.
+    /// the game's map (with the WorldEditorDrawnWorlds mod) once they have been in it: its name, and its outline where they explored.
     /// </summary>
     /// <param name="Text">The name (<see cref="DrawnLand.IsName"/>).</param>
     /// <param name="Icon">The icon beside the name on the game's map.</param>

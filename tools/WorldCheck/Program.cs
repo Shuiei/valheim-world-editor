@@ -21,7 +21,7 @@ using TerrainEditor.Save;
 //   locations <dump> <seed> [valheim folder] [--drawn <master map.png> [--size <radius>[:<stretch>]]]
 //                                 every location against those the game laid out (the
 //                                 AltDump test plugin's location file) (LocationsCheck); with
-//                                 --drawn, of the world drawn on that master map (DrawnWorlds)
+//                                 --drawn, of the world drawn on that master map (WorldEditorDrawnWorlds)
 //   regrow <world> <zones> [--no-alts] [--all-kinds]
 //                                 Regrow nature on zones the game generated against what it
 //                                 put there (the AltDump test plugin's zone file) (RegrowCheck)

@@ -5,14 +5,28 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.135.1 — unreleased
+
+### Fixed
+- **The editor's download has the mod drawn worlds need.** A world made with Draw a world plays only with that mod,
+  which was a separate download on the release page. The editor's packages (Windows, Linux, Mac) now have it in a
+  `WorldEditorDrawnWorlds` folder next to the program, with its README. It is still on the release page on its own,
+  for a server. See [Draw a world](docs/draw-world.md#play-a-drawn-world).
+
+### Changed
+- **DrawnWorlds is now WorldEditorDrawnWorlds**, named like the editor's other mod, WorldEditorBridge: the DLL, its
+  zip on the release page and its name on the mod sites. Delete the old `BepInEx/plugins/DrawnWorlds.dll` when you
+  put in `WorldEditorDrawnWorlds.dll`, on the server and on every player's game: the two are the same mod, and
+  BepInEx loads only one of them, maybe the old one. Drawn worlds made before open as they did.
+
 ## v1.135.0 — unreleased
 
 ### Added
 - **Zones on a drawn world, found by each player in the game.** Draw a world has **Zones**: name an area, choose its
   icon (fire, house, hammer, dot, portal or none) and its outline's colour, and paint it or fill an island with it.
-  With the DrawnWorlds mod a player sees a zone's name on their map only once they walk into it, and its outline only
+  With the WorldEditorDrawnWorlds mod a player sees a zone's name on their map only once they walk into it, and its outline only
   where they have explored, so nothing gives away a border they have not reached. Each character keeps the zones it
-  found. Update the DrawnWorlds mod on the server and on every player's game: an older one refuses a drawn world with
+  found. Update the WorldEditorDrawnWorlds mod on the server and on every player's game: an older one refuses a drawn world with
   zones. See [Draw a world](docs/draw-world.md#zones).
 
 ## v1.134.10 — 2026-12-06
