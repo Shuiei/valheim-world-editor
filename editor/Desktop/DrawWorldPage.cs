@@ -59,45 +59,64 @@ public sealed partial class DrawWorldPage : IDisposable
     /// <summary>The latest world made for the World view, for tests to wait on.</summary>
     internal Task Pending { get; private set; } = Task.CompletedTask;
 
-    /// <summary>A stamp of all a drawing keeps: its land (<see cref="MasterMap.Stamp"/>) and its names.</summary>
-    private static string Drawing(MasterMap map) => map.Stamp() + "/" + map.NamesStamp();
+    /// <summary>A stamp of all a drawing keeps: its land (<see cref="MasterMap.Stamp"/>) and its zones.</summary>
+    private static string Drawing(MasterMap map) => map.Stamp() + "/" + map.ZonesStamp();
 
-    /// <summary>The Name tool clicked: asks for the name (new, or the one clicked), then puts it on the map.</summary>
-    private async Task NamePlace((int Column, int Row) cell, int? index)
+    /// <summary>Asks for a new zone's name, icon and colour, adds it and chooses it to paint.</summary>
+    internal async Task NewZone()
     {
         if (TopLevel.GetTopLevel(Canvas) is not Window owner)
         {
             return;
         }
-        var names = Canvas.Map.Names;
-        var start = index is int i ? names[i] : null;
-        if (start == null && names.Count >= DrawnWorlds.DrawnLand.MaxNames)
+        if (Canvas.Map.Zones.Count >= DrawnWorlds.DrawnLand.MaxZones)
         {
-            Note(Lang.T("drawWorld.name.tooMany", DrawnWorlds.DrawnLand.MaxNames), warn: true);
+            Note(Lang.T("drawWorld.zone.tooMany", DrawnWorlds.DrawnLand.MaxZones), warn: true);
             return;
         }
-        if (await Dialogs.AskPlaceName(owner, start) is not var (text, icon) || _disposed || !ReferenceEquals(names, Canvas.Map.Names))
+        int colour = MasterMap.ZoneColours[Canvas.Map.Zones.Count % MasterMap.ZoneColours.Count].Colour;
+        var map = Canvas.Map;
+        if (await Dialogs.AskZone(owner, null, colour) is not { Text: { } text } answer || _disposed || !ReferenceEquals(map, Canvas.Map))
         {
-            // Cancelled, or the drawing changed meanwhile (an undo, another picture): nothing is put.
             return;
         }
-        var changed = names.ToList();
-        if (index is int at)
+        ChangeZones(m => m.Zones = [.. m.Zones, new MasterMap.Zone(text, answer.Icon, answer.Colour)]);
+        ChooseZone(Canvas.Map.Zones.Count, MasterMapCanvas.Tool.ZoneBrush);
+    }
+
+    /// <summary>Asks for the chosen zone's name, icon and colour again, or takes it away.</summary>
+    internal async Task EditZone()
+    {
+        int index = Canvas.Zoning - 1;
+        var map = Canvas.Map;
+        if (TopLevel.GetTopLevel(Canvas) is not Window owner || index < 0 || index >= map.Zones.Count)
         {
-            if (text == null)
-            {
-                changed.RemoveAt(at);
-            }
-            else
-            {
-                changed[at] = changed[at] with { Text = text, Icon = icon };
-            }
+            return;
         }
-        else if (text != null)
+        var zone = map.Zones[index];
+        if (await Dialogs.AskZone(owner, zone, zone.Colour) is not { } answer || _disposed || !ReferenceEquals(map, Canvas.Map) || index >= Canvas.Map.Zones.Count)
         {
-            changed.Add(new MasterMap.PlaceName(cell.Column, cell.Row, text, icon));
+            return;
         }
-        Canvas.SetNames(changed);
+        if (answer.Text is not { } text)
+        {
+            ChangeZones(m => m.RemoveZone(index));
+            ChooseZone(Math.Min(index + 1, Canvas.Map.Zones.Count), Canvas.Using);
+            return;
+        }
+        ChangeZones(m => m.Zones = [.. m.Zones.Select((z, i) => i == index ? new MasterMap.Zone(text, answer.Icon, answer.Colour) : z)]);
+    }
+
+    /// <summary>Changes the zones' list as one undoable step, and shows it.</summary>
+    private void ChangeZones(Action<MasterMap> change)
+    {
+        var before = Canvas.Map.Copy();
+        change(Canvas.Map);
+        KeepForUndo(before);
+        Unsaved = true;
+        FitButtons();
+        Canvas.ShowZones();
+        ShowZoneList();
     }
 
     /// <summary>Builds the page, with a blank sea to draw on.</summary>
@@ -106,7 +125,6 @@ public sealed partial class DrawWorldPage : IDisposable
     {
         WireCreate(roots);
         Canvas.Changing += () => _before = Canvas.Map.Copy();
-        Canvas.NameClicked += async (cell, index) => await NamePlace(cell, index);
         Canvas.Changed += () =>
         {
             // A press that changed nothing (a cell painted its own kind, the start put where it was) keeps no step.

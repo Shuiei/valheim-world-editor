@@ -8,11 +8,12 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 ## v1.135.0 — unreleased
 
 ### Added
-- **Name places on a drawn world, and see the names on the game's map.** Draw a world has **Name a place**: click
-  where a name goes and type it, with one of the game's map pins beside it (fire, house, hammer, dot, portal) or none.
-  With the DrawnWorlds mod the names show on every player's map (M) in the game, where you put them, and they come back
-  each time the world starts. Update the DrawnWorlds mod on the server and on every player's game: an older one refuses
-  a drawn world with names. See [Draw a world](docs/draw-world.md#names).
+- **Zones on a drawn world, found by each player in the game.** Draw a world has **Zones**: name an area, choose its
+  icon (fire, house, hammer, dot, portal or none) and its outline's colour, and paint it or fill an island with it.
+  With the DrawnWorlds mod a player sees a zone's name on their map only once they walk into it, and its outline only
+  where they have explored, so nothing gives away a border they have not reached. Each character keeps the zones it
+  found. Update the DrawnWorlds mod on the server and on every player's game: an older one refuses a drawn world with
+  zones. See [Draw a world](docs/draw-world.md#zones).
 
 ## v1.134.10 — 2026-12-06
 

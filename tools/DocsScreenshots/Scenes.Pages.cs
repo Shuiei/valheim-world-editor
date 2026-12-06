@@ -531,18 +531,18 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// draw-world-names.jpg (Draw a world with a drawing that names four places, three with an icon: the names on the
-    /// map, the Names card with Name a place chosen).
+    /// draw-world-zones.jpg (Draw a world with a convoluted drawing and five zones: two that touch, every Swamp patch of
+    /// the east as one, a ring round a lake, two islands far apart as one; the Zones card with Ravensholm chosen).
     /// </summary>
-    private void DrawWorldNames(Editor e)
+    private void DrawWorldZones(Editor e)
     {
         WaitForLook(e);
-        e.Send("drawing " + System.IO.Path.Combine(Editor.Repo, "tools", "DocsScreenshots", "Drawings", "names.png"));
-        e.Send("click Name a place");
-        // The left column down to the Names card (the wheel over the legend's heading).
+        e.Send("drawing " + System.IO.Path.Combine(Editor.Repo, "tools", "DocsScreenshots", "Drawings", "zones.png"));
+        e.Send("click Ravensholm");
+        // The left column down to the Zones card (the wheel over the legend's heading).
         e.Scroll(210, 600, 12);
         e.Send("wait 1500");
-        e.Shot(Out("draw-world-names.jpg"));
+        e.Shot(Out("draw-world-zones.jpg"));
     }
 
     /// <summary>

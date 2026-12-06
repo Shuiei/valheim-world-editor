@@ -89,22 +89,48 @@ public class MasterMapTests
     }
 
     [Fact]
-    public void NamesAreSavedAndReadBackWithTheirIconsAndChangeNoLand()
+    public void ZonesAreSavedAndReadBackAndChangeNoLand()
     {
         var map = new MasterMap();
         map.Disc(1000, 1000, 300, K.Meadows);
-        string land = map.Stamp(), unnamed = map.NamesStamp();
-        map.Names = [new(950, 1000, "Ravensholm", MasterMap.NameIcon.House), new(1100, 990, "Ő Bàng — ท่าเรือ 🐺")];
+        map.Disc(1400, 1000, 40, K.Swamp);
+        string land = map.Stamp(), none = map.ZonesStamp();
+        map.Zones = [new("Ravensholm", MasterMap.NameIcon.House, 0xE53935), new("Ő Bàng — ท่าเรือ 🐺", MasterMap.NameIcon.None, 0x1E88E5)];
+        map.ZoneDisc(950, 1000, 30, 1);
+        map.ZoneFill(1400, 1000, 2);
 
         var read = MasterMap.Read(map.ToPng());
         var copy = map.Copy();
+        map.ZoneDisc(950, 1000, 5, 0);
 
-        Assert.Equal(map.Names, read.Map.Names);
-        Assert.Equal(map.Names, copy.Names);
-        // A name makes no other world: the land's stamp is the same, the drawing's names stamp is not.
+        Assert.Equal(map.Zones, read.Map.Zones);
+        Assert.Equal(2, read.Map.ZoneAt(1400, 1000));
+        Assert.Equal(1, copy.ZoneAt(950, 1000));
+        // The copy has its own cells: a later stroke on the map leaves it as it was.
+        Assert.Equal(0, map.ZoneAt(950, 1000));
+        // The fill took the Swamp patch, not the Meadows round it.
+        Assert.Equal(0, read.Map.ZoneAt(1350, 1000));
         Assert.Equal(land, map.Stamp());
-        Assert.NotEqual(unnamed, map.NamesStamp());
-        Assert.Equal(map.NamesStamp(), read.Map.NamesStamp());
+        Assert.NotEqual(none, copy.ZonesStamp());
+        Assert.Equal(copy.ZonesStamp(), read.Map.ZonesStamp());
+    }
+
+    [Fact]
+    public void AZonesNameIsInItAndAZoneTakenAwayFreesItsCells()
+    {
+        var map = new MasterMap(K.Meadows) { Zones = [new("Ring", MasterMap.NameIcon.None, 0xE53935), new("Middle", MasterMap.NameIcon.Dot, 0x43A047)] };
+        // A ring: its middle is not in it, so its name goes on the ring.
+        map.ZoneDisc(1000, 1000, 100, 1);
+        map.ZoneDisc(1000, 1000, 60, 2);
+
+        var labels = map.ZoneLabels();
+        Assert.Equal(1, map.ZoneAt(labels[0]!.Value.Column, labels[0]!.Value.Row));
+        Assert.Equal((1000, 1000), labels[1]);
+
+        map.RemoveZone(0);
+        Assert.Single(map.Zones);
+        Assert.Equal(0, map.ZoneAt(1000, 1095));
+        Assert.Equal(1, map.ZoneAt(1000, 1000));
     }
 
     [Fact]

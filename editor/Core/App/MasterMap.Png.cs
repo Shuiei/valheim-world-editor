@@ -126,7 +126,7 @@ public sealed partial class MasterMap
         }
         map.StartsDrawn = groups > 1 ? groups : 0;
         map.MarkedTwice.UnionWith(twice);
-        map.Names = NamesIn(img.Text?.GetValueOrDefault(NamesNote));
+        ZonesIn(map, img.Text?.GetValueOrDefault(ZonesNote), img.Text?.GetValueOrDefault(ZoneCellsNote));
         return new Reading(map, unknown, firstUnknown, groups > 1 ? groups : 0, twice);
     }
 
@@ -375,10 +375,11 @@ public sealed partial class MasterMap
         {
             notes[StartKindNote] = Cells[s.Row * Size + s.Column].ToString(inv);
         }
-        if (Names.Count > 0)
+        if (Zones.Count > 0)
         {
-            notes[NamesNote] = string.Join(",", Names.Select(m => m.Column.ToString(inv) + ":" + m.Row.ToString(inv) + ":" + ((int)m.Icon).ToString(inv) + ":"
-                + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(m.Text))));
+            notes[ZonesNote] = string.Join(",", Zones.Select(z => ((int)z.Icon).ToString(inv) + ":" + z.Colour.ToString("X6", inv) + ":"
+                + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(z.Text))));
+            notes[ZoneCellsNote] = Convert.ToBase64String(DrawnLand.Pack(ZoneCells ?? new byte[Size * Size]));
         }
         if (markers.Count > 0)
         {
@@ -388,34 +389,58 @@ public sealed partial class MasterMap
     }
 
     /// <summary>
-    /// The tEXt note keeping the names, which a picture's colours cannot: "column:row:icon:text" for each, apart by commas,
-    /// the text's UTF-8 bytes in base64 (a tEXt note is Latin-1).
+    /// The tEXt note keeping the zones, which a picture's colours cannot: "icon:RRGGBB:name" for each, apart by commas,
+    /// the name's UTF-8 bytes in base64 (a tEXt note is Latin-1).
     /// </summary>
-    internal const string NamesNote = "vwe-names";
+    internal const string ZonesNote = "vwe-zones";
 
-    /// <summary>The names a note keeps (<see cref="NamesNote"/>); one it cannot read is left out.</summary>
-    private static List<PlaceName> NamesIn(string? note)
+    /// <summary>The tEXt note keeping each cell's zone: the bytes of <see cref="ZoneCells"/> deflated, in base64.</summary>
+    internal const string ZoneCellsNote = "vwe-zone-cells";
+
+    /// <summary>
+    /// Gives a map the zones its picture's notes keep (<see cref="ZonesNote"/>, <see cref="ZoneCellsNote"/>). Notes it
+    /// cannot read, whole, leave it without zones: a zone's cells mean nothing without the zones' list.
+    /// </summary>
+    private static void ZonesIn(MasterMap map, string? note, string? cellsNote)
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
-        var none = System.Globalization.NumberStyles.None;
-        var names = new List<PlaceName>();
+        var zones = new List<(int Icon, int Colour, int Column, int Row, string Text)>();
         foreach (string entry in (note ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
             string[] parts = entry.Split(':');
-            if (names.Count >= DrawnLand.MaxNames || parts.Length != 4
-                || !int.TryParse(parts[0], none, inv, out int column) || !int.TryParse(parts[1], none, inv, out int row)
-                || !int.TryParse(parts[2], none, inv, out int icon) || column >= Size || row >= Size || icon >= DrawnLand.NameIconPins.Length)
+            byte[] bytes = new byte[parts.Length == 3 ? parts[2].Length : 0];
+            if (parts.Length != 3 || zones.Count >= DrawnLand.MaxZones
+                || !int.TryParse(parts[0], System.Globalization.NumberStyles.None, inv, out int icon) || icon >= DrawnLand.NameIconPins.Length
+                || !int.TryParse(parts[1], System.Globalization.NumberStyles.AllowHexSpecifier, inv, out int colour) || colour > 0xFFFFFF
+                || !Convert.TryFromBase64String(parts[2], bytes, out int length))
             {
-                continue;
+                return;
             }
-            byte[] bytes = new byte[parts[3].Length];
-            if (Convert.TryFromBase64String(parts[3], bytes, out int length)
-                && System.Text.Encoding.UTF8.GetString(bytes, 0, length) is var text && DrawnLand.IsName(text))
+            string text = System.Text.Encoding.UTF8.GetString(bytes, 0, length);
+            if (!DrawnLand.IsName(text))
             {
-                names.Add(new PlaceName(column, row, text, (NameIcon)icon));
+                return;
             }
+            zones.Add((icon, colour, 0, 0, text));
         }
-        return names;
+        if (zones.Count == 0 || cellsNote == null)
+        {
+            return;
+        }
+        byte[] cells;
+        try
+        {
+            cells = DrawnLand.Unpack(Convert.FromBase64String(cellsNote), Size * Size);
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidDataException)
+        {
+            Log.Caught(ex, "reading a master map's zone cells");
+            return;
+        }
+        if (Array.FindIndex(cells, c => c > zones.Count) < 0)
+        {
+            map.ZonesFromFile([.. zones], cells);
+        }
     }
 
     /// <summary>The kinds under the markers a note names (<see cref="MarkerKindsNote"/>); a pair it cannot read is left out.</summary>

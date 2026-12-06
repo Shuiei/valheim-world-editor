@@ -132,7 +132,7 @@ public sealed partial class MasterMap
     }
 
     /// <summary>A copy (for the painter's undo).</summary>
-    public MasterMap Copy() => new((byte[])Cells.Clone(), Start) { Heights = Heights, Marked = new(Marked), Names = Names, StartsDrawn = StartsDrawn, MarkedTwice = [.. MarkedTwice] };
+    public MasterMap Copy() => new((byte[])Cells.Clone(), Start) { Heights = Heights, Marked = new(Marked), Zones = Zones, ZoneCells = (byte[]?)ZoneCells?.Clone(), StartsDrawn = StartsDrawn, MarkedTwice = [.. MarkedTwice] };
 
     /// <summary>
     /// The land's height at each cell from a heightmap (<see cref="DrawnWorlds.DrawnLand.HeightOf"/>: the game's

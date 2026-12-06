@@ -43,6 +43,12 @@ public sealed partial class DrawWorldPage
     /// <summary>The markers' buttons, to show which is chosen.</summary>
     private readonly Dictionary<MasterMap.Marker, ToggleButton> _markers = [];
 
+    /// <summary>The zones, one button each (its colour and name), to choose the one the zone tools paint.</summary>
+    private readonly StackPanel _zoneList = new() { Spacing = 4 };
+
+    /// <summary>Edits the chosen zone (off while there is none).</summary>
+    private readonly Button _editZone = new Button { Content = Lang.T("drawWorld.zone.edit"), FontSize = 12 }.Tip("drawWorld.zone.edit");
+
     /// <summary>The tools' buttons, to show which is chosen.</summary>
     private readonly Dictionary<MasterMapCanvas.Tool, ToggleButton> _tools = [];
 
@@ -179,13 +185,25 @@ public sealed partial class DrawWorldPage
         ToolsCard.Children.Add(unmark);
         ToolsCard.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.markers")));
 
-        // The names: written where clicked, shown on the game's map.
-        ToolsCard.Children.Add(Head("drawWorld.head.names"));
-        var name = new ToggleButton { Content = Lang.T("drawWorld.tool.name"), FontSize = 12, IsChecked = Canvas.Using == MasterMapCanvas.Tool.Name }.Tip("drawWorld.tool.name");
-        name.Click += (_, _) => Choose(MasterMapCanvas.Tool.Name);
-        _tools[MasterMapCanvas.Tool.Name] = name;
-        ToolsCard.Children.Add(name);
-        ToolsCard.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.names")));
+        // The zones: areas painted over the map, each named, found by players in the game.
+        ToolsCard.Children.Add(Head("drawWorld.head.zones"));
+        ToolsCard.Children.Add(_zoneList);
+        var newZone = new Button { Content = Lang.T("drawWorld.zone.new"), FontSize = 12 }.Tip("drawWorld.zone.new");
+        newZone.Click += async (_, _) => await NewZone();
+        _editZone.Click += async (_, _) => await EditZone();
+        ToolsCard.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { newZone, _editZone } });
+        var zoneTools = new WrapPanel();
+        foreach (var (tool, key) in new[] { (MasterMapCanvas.Tool.ZoneBrush, "drawWorld.zone.paint"), (MasterMapCanvas.Tool.ZoneFill, "drawWorld.zone.fill"), (MasterMapCanvas.Tool.ZoneErase, "drawWorld.zone.erase") })
+        {
+            var b = new ToggleButton { Content = Lang.T(key), FontSize = 12, Margin = new Thickness(0, 0, 6, 0) }.Tip(key);
+            b.Click += (_, _) => Choose(tool);
+            _tools[tool] = b;
+            zoneTools.Children.Add(b);
+        }
+        ToolsCard.Children.Add(zoneTools);
+        ToolsCard.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.zones")));
+        Canvas.Shown += ShowZoneList;
+        ShowZoneList();
 
         // The picture: new, open, save, undo, redo.
         var newButton = new Button { Content = Lang.T("drawWorld.label.new"), FontSize = 12 }.Tip("drawWorld.new");
@@ -285,6 +303,59 @@ public sealed partial class DrawWorldPage
         }
     }
 
+    /// <summary>The zones' buttons made again from the map's zones, the chosen one checked.</summary>
+    private void ShowZoneList()
+    {
+        _zoneList.Children.Clear();
+        var zones = Canvas.Map.Zones;
+        if (Canvas.Zoning > zones.Count)
+        {
+            Canvas.Zoning = Math.Max(1, zones.Count);
+        }
+        for (int i = 0; i < zones.Count; i++)
+        {
+            var zone = zones[i];
+            int number = i + 1;
+            var button = new ToggleButton
+            {
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Padding = new Thickness(6, 3),
+                IsChecked = number == Canvas.Zoning,
+                Content = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 6,
+                    Children =
+                    {
+                        new Border { Width = 12, Height = 12, BorderBrush = Brushes.Black, BorderThickness = new Thickness(1.5), Background = new SolidColorBrush(Color.FromRgb((byte)(zone.Colour >> 16), (byte)(zone.Colour >> 8), (byte)zone.Colour)) },
+                        new TextBlock { Text = zone.Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
+                    },
+                },
+            };
+            ToolTip.SetTip(button, Lang.T("drawWorld.zoneTip", zone.Text));
+            button.Click += (_, _) => ChooseZone(number, Canvas.Using is MasterMapCanvas.Tool.ZoneFill ? MasterMapCanvas.Tool.ZoneFill : MasterMapCanvas.Tool.ZoneBrush);
+            _zoneList.Children.Add(button);
+        }
+        _editZone.IsEnabled = zones.Count > 0;
+        foreach (var tool in new[] { MasterMapCanvas.Tool.ZoneBrush, MasterMapCanvas.Tool.ZoneFill })
+        {
+            _tools[tool].IsEnabled = zones.Count > 0;
+        }
+        if (zones.Count == 0 && Canvas.Using is MasterMapCanvas.Tool.ZoneBrush or MasterMapCanvas.Tool.ZoneFill)
+        {
+            Choose(MasterMapCanvas.Tool.Brush);
+        }
+    }
+
+    /// <summary>Chooses the zone the zone tools paint, and a zone tool.</summary>
+    internal void ChooseZone(int zone, MasterMapCanvas.Tool tool)
+    {
+        Canvas.Zoning = zone;
+        Choose(tool is MasterMapCanvas.Tool.ZoneBrush or MasterMapCanvas.Tool.ZoneFill or MasterMapCanvas.Tool.ZoneErase ? tool : MasterMapCanvas.Tool.ZoneBrush);
+        ShowZoneList();
+    }
+
     /// <summary>Chooses the marker the left button puts (and the Marker tool).</summary>
     internal void ChooseMarker(MasterMap.Marker marker)
     {
@@ -300,7 +371,7 @@ public sealed partial class DrawWorldPage
         {
             b.IsChecked = k == kind;
         }
-        if (Canvas.Using is MasterMapCanvas.Tool.Start or MasterMapCanvas.Tool.Marker or MasterMapCanvas.Tool.Name)
+        if (Canvas.Using is MasterMapCanvas.Tool.Start or MasterMapCanvas.Tool.Marker or MasterMapCanvas.Tool.ZoneBrush or MasterMapCanvas.Tool.ZoneFill or MasterMapCanvas.Tool.ZoneErase)
         {
             Choose(MasterMapCanvas.Tool.Brush);
         }

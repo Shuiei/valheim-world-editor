@@ -27,8 +27,12 @@ public sealed class MasterMapCanvas : Control, IDisposable
         Start,
         /// <summary>Puts the marker chosen (<see cref="Marking"/>) where clicked.</summary>
         Marker,
-        /// <summary>Names the place clicked, or renames the name clicked (<see cref="NameClicked"/>).</summary>
-        Name,
+        /// <summary>Paints the zone chosen (<see cref="Zoning"/>) along the drag, with the brush's size.</summary>
+        ZoneBrush,
+        /// <summary>Puts the connected area of the ground kind clicked into the zone chosen.</summary>
+        ZoneFill,
+        /// <summary>Takes the cells along the drag out of any zone.</summary>
+        ZoneErase,
     }
 
     /// <summary>The map drawn on.</summary>
@@ -69,11 +73,11 @@ public sealed class MasterMapCanvas : Control, IDisposable
     /// <summary>A stroke, a fill or the start's move is done.</summary>
     public event Action? Changed;
 
-    /// <summary>
-    /// The Name tool clicked: the cell, and the name under the pointer (its place in the map's names) or null for a new
-    /// one. The page asks for the name, then <see cref="SetNames"/>.
-    /// </summary>
-    public event Action<(int Column, int Row), int?>? NameClicked;
+    /// <summary>The zone the zone tools paint (1 up in the map's zones).</summary>
+    public int Zoning { get; set; } = 1;
+
+    /// <summary>Another map is shown (opened, made new, or an undo or redo).</summary>
+    public event Action? Shown;
 
     /// <summary>The pointer is over this world point (x, z).</summary>
     public event Action<float, float>? Hovered;
@@ -113,6 +117,12 @@ public sealed class MasterMapCanvas : Control, IDisposable
     private static readonly IBrush NameText = Brushes.White;
     private static readonly IBrush NameShadow = new SolidColorBrush(Color.FromArgb(200, 0, 0, 0));
     private static readonly Pen NameDot = new(Brushes.Black, 1.5);
+
+    /// <summary>The zones over the cells: each a light wash of its colour, its outline full.</summary>
+    private readonly WriteableBitmap _zones = new(new PixelSize(MasterMap.Size, MasterMap.Size), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+
+    /// <summary>Where each zone's name is written (MasterMap.ZoneLabels), worked out after each change.</summary>
+    private (int Column, int Row)?[] _labels = [];
     private static readonly Typeface NameFace = new(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
     private static readonly Pen MiddleRing = new(new SolidColorBrush(Color.FromArgb(200, 255, 0, 255)), 2, new DashStyle([3, 3], 0));
 
@@ -129,6 +139,7 @@ public sealed class MasterMapCanvas : Control, IDisposable
     public void Dispose()
     {
         _picture.Dispose();
+        _zones.Dispose();
         _high?.Dispose();
     }
 
@@ -165,6 +176,8 @@ public sealed class MasterMapCanvas : Control, IDisposable
     {
         Map = map;
         Repaint(0, 0, MasterMap.Size, MasterMap.Size);
+        ShowZones();
+        Shown?.Invoke();
     }
 
     /// <summary>Takes a marker off the map (an undoable change); nothing when it is not on it.</summary>
@@ -180,36 +193,50 @@ public sealed class MasterMapCanvas : Control, IDisposable
         Changed?.Invoke();
     }
 
-    /// <summary>Puts other names on the map (an undoable change).</summary>
-    public void SetNames(IReadOnlyList<MasterMap.PlaceName> names)
-    {
-        Changing?.Invoke();
-        Map.Names = names;
-        InvalidateVisual();
-        Changed?.Invoke();
-    }
-
-    /// <summary>The name drawn under a point of the canvas (its place in the map's names), or null.</summary>
-    private int? NameAt(Point at)
-    {
-        // The last drawn is on top.
-        for (int i = Map.Names.Count - 1; i >= 0; i--)
-        {
-            var n = Map.Names[i];
-            var (x, z) = MasterMap.CenterOf(n.Column, n.Row);
-            var p = ScreenOf(x, z);
-            var text = NameLabel(n.Text);
-            if (at.X >= p.X - 8 && at.X <= p.X + 10 + text.Width && Math.Abs(at.Y - p.Y) <= Math.Max(8, text.Height / 2 + 2))
-            {
-                return i;
-            }
-        }
-        return null;
-    }
-
     /// <summary>A name as the canvas writes it.</summary>
     private static FormattedText NameLabel(string text) =>
         new(text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, NameFace, 13, NameText);
+
+    /// <summary>
+    /// Draws the zones again, all of them, and where their names go: after the zones' list changed (a zone added,
+    /// renamed, recoloured or taken away), an undo, or another map.
+    /// </summary>
+    public void ShowZones()
+    {
+        RepaintZones(0, 0, MasterMap.Size, MasterMap.Size);
+        _labels = Map.ZoneLabels();
+        InvalidateVisual();
+    }
+
+    /// <summary>Copies a rectangle of the zones (and the cells round it, whose outline it may change) into their picture.</summary>
+    private void RepaintZones(int x, int y, int w, int h)
+    {
+        int x0 = Math.Max(0, x - 1), y0 = Math.Max(0, y - 1);
+        int x1 = Math.Min(MasterMap.Size - 1, x + w), y1 = Math.Min(MasterMap.Size - 1, y + h);
+        byte[]? zones = Map.ZoneCells;
+        int[] colours = [0, .. Map.Zones.Select(z => z.Colour)];
+        using var fb = _zones.Lock();
+        int[] line = new int[x1 - x0 + 1];
+        for (int r = y0; r <= y1; r++)
+        {
+            for (int c = x0; c <= x1; c++)
+            {
+                int z = zones?[r * MasterMap.Size + c] ?? 0;
+                if (z == 0 || z >= colours.Length)
+                {
+                    line[c - x0] = 0;
+                    continue;
+                }
+                bool edge = (c > 0 && zones![r * MasterMap.Size + c - 1] != z) || (c < MasterMap.Size - 1 && zones![r * MasterMap.Size + c + 1] != z)
+                    || (r > 0 && zones![(r - 1) * MasterMap.Size + c] != z) || (r < MasterMap.Size - 1 && zones![(r + 1) * MasterMap.Size + c] != z);
+                // Premultiplied: the outline full, the inside at a fifth.
+                uint a = edge ? 255u : 51u;
+                uint red = (uint)(colours[z] >> 16 & 0xFF) * a / 255, green = (uint)(colours[z] >> 8 & 0xFF) * a / 255, blue = (uint)(colours[z] & 0xFF) * a / 255;
+                line[c - x0] = unchecked((int)(a << 24 | red << 16 | green << 8 | blue));
+            }
+            System.Runtime.InteropServices.Marshal.Copy(line, 0, fb.Address + r * fb.RowBytes + x0 * 4, line.Length);
+        }
+    }
 
     /// <summary>Copies a rectangle of cells into the picture and redraws.</summary>
     private void Repaint(int x, int y, int w, int h)
@@ -304,6 +331,10 @@ public sealed class MasterMapCanvas : Control, IDisposable
             {
                 context.DrawImage(_high, new Rect(0, 0, MasterMap.Size, MasterMap.Size), new Rect(topLeft, bottomRight));
             }
+            if (Map.Zones.Count > 0)
+            {
+                context.DrawImage(_zones, new Rect(0, 0, MasterMap.Size, MasterMap.Size), new Rect(topLeft, bottomRight));
+            }
         }
         // The world's edge: past it the game sinks everything into the sea.
         var middle = ScreenOf(0, 0);
@@ -326,18 +357,23 @@ public sealed class MasterMapCanvas : Control, IDisposable
             var at = ScreenOf(x, z);
             context.DrawRectangle(MarkerFills[(int)marker], MarkerLine, new Rect(at.X - 5, at.Y - 5, 10, 10));
         }
-        // The names: a dot where each is (filled when it has an icon on the game's map), the name to its right.
-        foreach (var n in Map.Names)
+        // The zones' names: a dot where each is written (filled when it has an icon on the game's map), the name beside.
+        for (int i = 0; i < Map.Zones.Count && i < _labels.Length; i++)
         {
-            var (x, z) = MasterMap.CenterOf(n.Column, n.Row);
+            if (_labels[i] is not var (column, row))
+            {
+                continue;
+            }
+            var zone = Map.Zones[i];
+            var (x, z) = MasterMap.CenterOf(column, row);
             var at = ScreenOf(x, z);
-            context.DrawEllipse(n.Icon == MasterMap.NameIcon.None ? null : Brushes.White, NameDot, at, 4, 4);
-            var label = NameLabel(n.Text);
+            context.DrawEllipse(zone.Icon == MasterMap.NameIcon.None ? null : Brushes.White, NameDot, at, 4, 4);
+            var label = NameLabel(zone.Text);
             var top = new Point(at.X + 8, at.Y - label.Height / 2);
             context.DrawRectangle(NameShadow, null, new Rect(top.X - 2, top.Y, label.Width + 4, label.Height), 3, 3);
             context.DrawText(label, top);
         }
-        if (_pointer is { } p && Using == Tool.Brush)
+        if (_pointer is { } p && Using is Tool.Brush or Tool.ZoneBrush or Tool.ZoneErase)
         {
             double r = Math.Max(2, BrushMetres / MetersPerPixel);
             context.DrawEllipse(null, BrushShadow, p, r, r);
@@ -413,8 +449,29 @@ public sealed class MasterMapCanvas : Control, IDisposable
                 InvalidateVisual();
                 Changed?.Invoke();
                 break;
-            case Tool.Name:
-                NameClicked?.Invoke(cell, NameAt(at));
+            case Tool.ZoneBrush:
+            case Tool.ZoneErase:
+                if (Using == Tool.ZoneBrush && (Zoning < 1 || Zoning > Map.Zones.Count))
+                {
+                    break;
+                }
+                Changing?.Invoke();
+                _stroke = cell;
+                PaintDisc(cell);
+                e.Pointer.Capture(this);
+                break;
+            case Tool.ZoneFill:
+                if (Zoning >= 1 && Zoning <= Map.Zones.Count)
+                {
+                    Changing?.Invoke();
+                    if (Map.ZoneFill(cell.Column, cell.Row, Zoning) is { } zoned)
+                    {
+                        RepaintZones(zoned.X, zoned.Y, zoned.W, zoned.H);
+                        _labels = Map.ZoneLabels();
+                        InvalidateVisual();
+                    }
+                    Changed?.Invoke();
+                }
                 break;
             default:
                 throw new InvalidOperationException($"No such tool: {Using}.");
@@ -476,6 +533,11 @@ public sealed class MasterMapCanvas : Control, IDisposable
         if (_stroke != null)
         {
             _stroke = null;
+            if (Using is Tool.ZoneBrush or Tool.ZoneErase)
+            {
+                _labels = Map.ZoneLabels();
+                InvalidateVisual();
+            }
             Changed?.Invoke();
         }
     }
@@ -491,6 +553,15 @@ public sealed class MasterMapCanvas : Control, IDisposable
     /// <summary>Paints one disc of the brush at a cell.</summary>
     private void PaintDisc((int Column, int Row) cell)
     {
+        if (Using is Tool.ZoneBrush or Tool.ZoneErase)
+        {
+            if (Map.ZoneDisc(cell.Column, cell.Row, BrushMetres / MasterMap.CellMetres, Using == Tool.ZoneBrush ? Zoning : 0) is { } zoned)
+            {
+                RepaintZones(zoned.X, zoned.Y, zoned.W, zoned.H);
+                InvalidateVisual();
+            }
+            return;
+        }
         if (Map.Disc(cell.Column, cell.Row, BrushMetres / MasterMap.CellMetres, Paint) is { } box)
         {
             Repaint(box.X, box.Y, box.W, box.H);

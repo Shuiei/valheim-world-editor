@@ -74,40 +74,49 @@ public class DrawnWorldFileTests
     }
 
     [Fact]
-    public void NamesComeBackWithTheirIconsAndAMapWithoutNamesKeepsItsOlderFormat()
+    public void ZonesComeBackWithTheirCellsAndAMapWithoutZonesKeepsItsOlderFormat()
     {
         var map = Map();
         (int, int, int)[] markers = [(7, 900, 1100)];
-        (int, int, int, string)[] names = [(1000, 1000, 0, "Ravensholm"), (5, 2040, 2, "Ő Bàng — ท่าเรือ 🐺")];
+        (int, int, int, int, string)[] zones = [(2, 0xE53935, 1000, 1000, "Ravensholm"), (0, 0x1E88E5, 5, 2040, "Ő Bàng — ท่าเรือ 🐺")];
+        byte[] zoneCells = new byte[DrawnLand.Size * DrawnLand.Size];
+        zoneCells[1000 * DrawnLand.Size + 1000] = 1;
+        zoneCells[2040 * DrawnLand.Size + 5] = 2;
 
-        byte[] named = DrawnLand.Encode(map.Cells, 1030, 1020, null, markers, names);
-        byte[] onlyNames = DrawnLand.Encode(map.Cells, -1, -1, null, null, names);
-        DrawnLand.Decode(named, out _, out _, out ushort[]? heights, out var readMarkers, out var readNames);
-        DrawnLand.Decode(onlyNames, out _, out _, out _, out var noMarkers, out var namesAlone);
+        byte[] zoned = DrawnLand.Encode(map.Cells, 1030, 1020, null, markers, zones, zoneCells);
+        DrawnLand.Decode(zoned, out _, out _, out ushort[]? heights, out var readMarkers, out var readZones, out byte[]? readCells);
 
-        Assert.Equal(4, BitConverter.ToInt32(named, 0));
+        Assert.Equal(4, BitConverter.ToInt32(zoned, 0));
         Assert.Null(heights);
         Assert.Equal(markers, readMarkers);
-        Assert.Equal(names, readNames);
-        Assert.Empty(noMarkers);
-        Assert.Equal(names, namesAlone);
-        // Without names, the format a mod of before them reads.
+        Assert.Equal(zones, readZones);
+        Assert.Equal(zoneCells, readCells);
+        // Without zones, the format a mod of before them reads.
         Assert.Equal(3, BitConverter.ToInt32(DrawnLand.Encode(map.Cells, -1, -1, null, markers, []), 0));
         Assert.Equal(1, BitConverter.ToInt32(DrawnLand.Encode(map.Cells, -1, -1, null, null, []), 0));
+        DrawnLand.Decode(DrawnLand.Encode(map.Cells, -1, -1), out _, out _, out _, out _, out var none, out byte[]? noCells);
+        Assert.Empty(none);
+        Assert.Null(noCells);
     }
 
     [Fact]
-    public void ANameThatIsNoneOffTheMapOfNoIconOrTooManyIsRefused()
+    public void AZoneOfNoNameIconOrColourOffTheMapOrCellsOfNoZoneIsRefused()
     {
         byte[] cells = new MasterMap().Cells;
+        byte[] one = new byte[DrawnLand.Size * DrawnLand.Size];
+        one[5] = 1;
 
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(1, 1, 0, "")]));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(1, 1, 0, " padded")]));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(1, 1, 0, new string('a', DrawnLand.MaxNameLength + 1))]));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(DrawnLand.Size, 1, 0, "Off")]));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(1, 1, DrawnLand.NameIconPins.Length, "No icon")]));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [.. Enumerable.Range(0, DrawnLand.MaxNames + 1).Select(i => (i, 1, 0, "N"))]));
-        Assert.Contains("cut short", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(DrawnLand.Encode(cells, -1, -1, null, null, [(1, 1, 0, "Cut")])[..^5], out _, out _)).Message);
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, "")], one));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, " padded")], one));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, new string('a', DrawnLand.MaxNameLength + 1))], one));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, DrawnLand.Size, 1, "Off")], one));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(DrawnLand.NameIconPins.Length, 0, 1, 1, "No icon")], one));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0x1000000, 1, 1, "No colour")], one));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, "No cells")]));
+        one[6] = 2;
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, "Zone 2 is none")], one));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [.. Enumerable.Range(0, DrawnLand.MaxZones + 1).Select(i => (0, 0, 1, 1, "N"))], one));
+        Assert.Contains("cut short", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, "Cut")], [.. one.Select(c => c == 2 ? (byte)1 : c)])[..^5], out _, out _)).Message);
     }
 
     [Fact]
@@ -163,7 +172,8 @@ public class DrawnWorldFileTests
         try
         {
             var map = Map();
-            map.Names = [new MasterMap.PlaceName(1000, 1000, "Ravensholm", MasterMap.NameIcon.House)];
+            map.Zones = [new MasterMap.Zone("Ravensholm", MasterMap.NameIcon.House, 0xE53935)];
+            map.ZoneDisc(1000, 1000, 20, 1);
             WorldCreator.Create(dir, "Drawn", "Seed1", rules: MasterMapWorlds.Rules(map));
 
             var save = WorldSave.Load(dir);
@@ -177,7 +187,8 @@ public class DrawnWorldFileTests
             Assert.NotNull(rules.Land);
             Assert.Equal(map.StartPoint, rules.Start);
             Assert.Equal(map.Marked, read.Marked);
-            Assert.Equal(map.Names, read.Names);
+            Assert.Equal(map.Zones, read.Zones);
+            Assert.Equal(map.ZoneCells, read.ZoneCells);
             Assert.Equal(MasterMap.CenterOf(900, 1100), rules.Markers["Vendor_BlackForest"]);
         }
         finally

@@ -113,22 +113,39 @@ public static class Dialogs
     }
 
     /// <summary>
-    /// A place's name on a drawn world, and the icon beside it on the game's map. Null when cancelled; a name of null
-    /// when Remove is chosen (offered only for a name already on the map).
+    /// A zone of a drawn world: its name, the icon beside it on the game's map and its outline's colour. Null when
+    /// cancelled; a name of null when Remove is chosen (offered only for a zone already there).
     /// </summary>
     /// <param name="owner">The window it is modal to.</param>
-    /// <param name="start">The name to start from, or null for a new one.</param>
-    public static async Task<(string? Text, MasterMap.NameIcon Icon)?> AskPlaceName(Window owner, MasterMap.PlaceName? start)
+    /// <param name="start">The zone to start from, or null for a new one.</param>
+    /// <param name="colour">The colour to start from (0xRRGGBB).</param>
+    public static async Task<(string? Text, MasterMap.NameIcon Icon, int Colour)?> AskZone(Window owner, MasterMap.Zone? start, int colour)
     {
-        (string? Text, MasterMap.NameIcon Icon)? result = null;
-        var dialog = Modal(Lang.T(start == null ? "drawWorld.name.titleNew" : "drawWorld.name.titleEdit"), 420);
-        var box = new TextBox { Text = start?.Text ?? "", MaxLength = DrawnWorlds.DrawnLand.MaxNameLength }.Tip("drawWorld.name.text");
-        var icons = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }.Tip("drawWorld.name.icon");
+        (string? Text, MasterMap.NameIcon Icon, int Colour)? result = null;
+        var dialog = Modal(Lang.T(start == null ? "drawWorld.zone.titleNew" : "drawWorld.zone.titleEdit"), 420);
+        var box = new TextBox { Text = start?.Text ?? "", MaxLength = DrawnWorlds.DrawnLand.MaxNameLength }.Tip("drawWorld.zone.name");
+        var icons = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }.Tip("drawWorld.zone.icon");
         foreach (var icon in Enum.GetValues<MasterMap.NameIcon>())
         {
-            icons.Items.Add(Lang.T("drawWorld.name.icon." + icon.ToString().ToLowerInvariant()));
+            icons.Items.Add(Lang.T("drawWorld.zone.icon." + icon.ToString().ToLowerInvariant()));
         }
         icons.SelectedIndex = (int)(start?.Icon ?? MasterMap.NameIcon.None);
+        var colours = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }.Tip("drawWorld.zone.colour");
+        foreach (var (key, rgb) in MasterMap.ZoneColours)
+        {
+            colours.Items.Add(new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+                Children =
+                {
+                    new Border { Width = 12, Height = 12, BorderBrush = Brushes.Black, BorderThickness = new Thickness(1), Background = new SolidColorBrush(Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb)) },
+                    new TextBlock { Text = Lang.T(key), VerticalAlignment = VerticalAlignment.Center },
+                },
+            });
+        }
+        int chosen = MasterMap.ZoneColours.Select(c => c.Colour).ToList().IndexOf(colour);
+        colours.SelectedIndex = chosen < 0 ? 0 : chosen;
         var ok = new Button { Content = Lang.T("common.ok"), IsDefault = true };
         ToolTip.SetTip(ok, Lang.T("dialog.useAnswer"));
         ok.Click += (_, _) =>
@@ -138,7 +155,7 @@ public static class Dialogs
                 box.Focus();
                 return;
             }
-            result = (text, (MasterMap.NameIcon)Math.Max(0, icons.SelectedIndex));
+            result = (text, (MasterMap.NameIcon)Math.Max(0, icons.SelectedIndex), MasterMap.ZoneColours[Math.Max(0, colours.SelectedIndex)].Colour);
             dialog.Close();
         };
         var cancel = new Button { Content = Lang.T("common.cancel"), IsCancel = true }.Tip("dialog.cancel");
@@ -146,8 +163,8 @@ public static class Dialogs
         var buttons = ButtonRow(ok, cancel);
         if (start != null)
         {
-            var remove = new Button { Content = Lang.T("drawWorld.name.remove") }.Tip("drawWorld.name.remove");
-            remove.Click += (_, _) => { result = (null, start.Icon); dialog.Close(); };
+            var remove = new Button { Content = Lang.T("drawWorld.zone.remove") }.Tip("drawWorld.zone.remove");
+            remove.Click += (_, _) => { result = (null, start.Icon, start.Colour); dialog.Close(); };
             buttons.Children.Insert(0, remove);
         }
         dialog.Content = new StackPanel
@@ -156,10 +173,12 @@ public static class Dialogs
             Spacing = 10,
             Children =
             {
-                new TextBlock { Text = Lang.T("drawWorld.name.text"), TextWrapping = TextWrapping.Wrap, FontSize = 13 },
+                new TextBlock { Text = Lang.T("drawWorld.zone.name"), TextWrapping = TextWrapping.Wrap, FontSize = 13 },
                 box,
-                new TextBlock { Text = Lang.T("drawWorld.name.icon"), TextWrapping = TextWrapping.Wrap, FontSize = 13 },
+                new TextBlock { Text = Lang.T("drawWorld.zone.icon"), TextWrapping = TextWrapping.Wrap, FontSize = 13 },
                 icons,
+                new TextBlock { Text = Lang.T("drawWorld.zone.colour"), TextWrapping = TextWrapping.Wrap, FontSize = 13 },
+                colours,
                 buttons,
             },
         };

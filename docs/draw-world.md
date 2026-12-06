@@ -40,7 +40,7 @@ rivers and lakes it adds, and where it puts the start temple, the bosses' altars
 | **Size** | The brush's radius, from 10 m to 3 km. |
 | **Markers** | Choose a boss's altar or a trader, then click where it goes. See [Markers](#markers). |
 | **Remove marker** | Takes the chosen marker off the map: the game places that altar or trader itself again. |
-| **Name a place** | Click where a name goes, or click a name to rename it, change its icon or remove it. See [Names](#names). |
+| **Zones** | Name areas of the map, paint them, and choose their icon and outline colour. See [Zones](#zones). |
 | **Legend** | The only colours a master map has: one per biome, and four for water. The number beside each is its share of the land (of the whole map for water). |
 | **New** | Starts again on an empty sea. |
 | **Open…** | Opens a master map saved as a PNG picture. |
@@ -111,32 +111,44 @@ the biome's edge. Where the ground under the marker is not right, it looks furth
 *Its World view: each altar and Haldor where their markers are. Bonemass's marker is off its biome, so the game put its
 altar on the only Swamp, at the island's edge, and the Checks say how far.*
 
-## Names
+## Zones
 
-Names write a place's name on the game's map, the large one that opens with M: a region, a town to build, a meeting
-point. Choose **Name a place**, click where the name goes, type it (up to 40 characters) and choose its icon:
+A zone is an area of the map with a name: a region, a kingdom, a town to build. Each has an icon and an outline's
+colour. In the game a player sees nothing of a zone until they walk into it; then its name shows on their map, and
+its outline in its colour wherever they have explored. A zone nobody has found gives away neither its name nor where
+its borders are.
 
-- **None** writes the name alone, as the game writes a pin's name.
-- **Fire**, **House**, **Hammer**, **Dot** or **Portal** puts that pin of the game's beside it.
+1. Press **New zone…**, type its name (up to 40 characters), choose its icon and its colour:
+   - **None** writes the name alone, as the game writes a pin's name.
+   - **Fire**, **House**, **Hammer**, **Dot** or **Portal** puts that pin of the game's beside it.
+2. Paint it on the map with **Paint zone** (the brush's size), or **Fill area** to put a whole island or patch of one
+   biome into it. **Erase zone** takes cells out of any zone.
+3. Choose a zone in the list to paint it; **Edit zone…** renames it, changes its icon or colour, or **Remove**s it.
 
-Click a name with **Name a place** to rename it, change its icon or **Remove** it. A map keeps up to 100 names.
+A map keeps up to 100 zones; a zone with nothing painted is left out of the world. The name is written in the zone's
+middle (on its own ground when the middle is outside it).
 
-Names change no land: the world is the same with or without them. With the [DrawnWorlds](#play-a-drawn-world) mod they
-show on every player's map where you put them, from the first time the world is played, even where nobody has been
-yet. They are not saved with the players' characters, and players cannot remove or move them in the game: they come
-back from the drawing each time the world starts. The minimap in the corner shows the icons; the game writes names on
-the large map only.
+Zones change no land: the world is the same with or without them. They need the [DrawnWorlds](#play-a-drawn-world)
+mod: each player finds the zones for themselves, and their character keeps what it has found, per world. Players
+cannot remove or move a zone in the game. The minimap in the corner shows the outlines and icons; the game writes names
+on the large map only. Zones work the same with Expand World Size (a bigger or stretched world) and after Upgrade
+World resets zones of the world.
 
-The names are kept in the saved picture (a note in the PNG file, not its colours), so a picture painted in another
-program has none until you put them here.
+The zones are kept in the saved picture (notes in the PNG file, not its colours), so a picture painted in another
+program has none until you paint them here.
 
-![Draw a world with four names on an island: Ravensholm, The Grey Marsh, Ironwood, Southwatch](images/draw-world-names.jpg)
+![Draw a world with five zones on an island: Ravensholm, Southwatch, The Grey Marsh, Ironwood, Twin Isles](images/draw-world-zones.jpg)
 
-*Four names on an island. A filled dot is a name with an icon on the game's map; The Grey Marsh has none.*
+*Five zones, each tinted in its colour with its name in its middle.*
 
-![The same names on the game's map (M): Ravensholm with a house, The Grey Marsh alone, Ironwood with a hammer, Southwatch with a fire](images/draw-world-names-game.jpg)
+![The game's map (M) after walking into Ravensholm and Southwatch: their names and icons, and their outlines where the player has been](images/draw-world-zones-game.jpg)
 
-*The same names in the game, on a world made from that drawing, before anything is explored.*
+*In the game, after walking into Ravensholm and Southwatch: their names with their icons, and their red and orange
+outlines only where the player has explored. The Grey Marsh and Ironwood are not found yet: nothing of them shows.*
+
+![The minimap: where the two zones meet, each outline in its own colour](images/draw-world-zones-minimap.jpg)
+
+*The minimap where the two zones meet.*
 
 ## Draw in another program
 
@@ -223,8 +235,8 @@ The drawing is kept inside the world's file: copy the world's folder and the dra
 3. Start the world. The first start takes a little longer: the game lays out its places, as for any new world.
 
 Without the mod, the game refuses the world (it says its version is not supported) rather than making a different
-one. A world with [markers](#markers) or [names](#names) needs DrawnWorlds 1.132.0 or later for markers, 1.135.0 or
-later for names: an older one refuses it. A server with the mod turns away players who do not have it.
+one. A world with [markers](#markers) or [zones](#zones) needs DrawnWorlds 1.132.0 or later for markers, 1.135.0 or
+later for zones: an older one refuses it. A server with the mod turns away players who do not have it.
 
 Once made, a drawn world opens in the editor like any other world: shape it, build on it, edit it live.
 
