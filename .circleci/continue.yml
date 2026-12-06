@@ -528,6 +528,11 @@ jobs:
             BepInExDir: /tmp/bepinex/BepInExPack_Valheim/BepInEx
           command: tools/thunderstore.sh /tmp/dist
       - run:
+          name: DrawnWorlds in the editor's packages
+          command: |
+            tools/bundle-drawn.sh /tmp/dist
+            for p in /tmp/dist/ValheimWorldEditor-v*; do tools/check-package.sh "$p"; done
+      - run:
           name: The SDK's sample plugin builds (never shipped)
           environment:
             ValheimDir: /tmp/valheim

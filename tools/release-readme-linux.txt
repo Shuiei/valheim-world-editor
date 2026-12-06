@@ -68,4 +68,6 @@ Good to know
     ./ValheimWorldEditor --live http://127.0.0.1:5182 --token <token> connects to a game.
   - Add-ons (editor support for a mod, each its own download) go in the addons folder next to the program:
     see addons/README.txt.
+  - DrawnWorlds, the mod a world made with Draw a world needs in the game (on the server and every player's
+    game), is in the DrawnWorlds folder: see DrawnWorlds/README.txt.
   - Keep your own backups of worlds you care about.

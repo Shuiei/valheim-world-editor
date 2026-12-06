@@ -188,9 +188,9 @@ lays out few of (1 of 175, so little iron) and the Charred fortresses it lays ou
 
 The drawing is kept inside the world's file: copy the world's folder and the drawing comes with it.
 
-1. Install **DrawnWorlds** (`DrawnWorlds-<version>.zip` on the editor's
-   [Releases](https://github.com/Shuiei/valheim-world-editor/releases) page) on the server, or in your own game if you
-   host, the same way as any BepInEx mod: `DrawnWorlds.dll` into `BepInEx/plugins`.
+1. Install **DrawnWorlds** (the `DrawnWorlds` folder next to the editor's program, or `DrawnWorlds-<version>.zip` on
+   the editor's [Releases](https://github.com/Shuiei/valheim-world-editor/releases) page) on the server, or in your own
+   game if you host, the same way as any BepInEx mod: `DrawnWorlds.dll` into `BepInEx/plugins`.
 2. Every player who joins installs it too. The server sends them the drawing as they join.
 3. Start the world. The first start takes a little longer: the game lays out its places, as for any new world.
 

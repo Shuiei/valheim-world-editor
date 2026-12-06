@@ -154,7 +154,9 @@ picked up by the next build. `tools/release.sh <folder>` builds the complete rel
 program (with its DLLs on Windows) and the readmes;
 `tools/check-package.sh <package>` checks one has what it needs and no source code, debug files,
 game files or plugin. The plugin is its own package: `tools/thunderstore.sh <folder>` builds
-`WorldEditorBridge-<version>.zip` (for the release page, Thunderstore and Hexium).
+`WorldEditorBridge-<version>.zip` (for the release page, Thunderstore and Hexium), then
+`DrawnWorlds-<version>.zip`; `tools/bundle-drawn.sh <folder>` puts that mod into the editor's packages, in a
+`DrawnWorlds` folder next to the program (it stays on the release page too, for a server).
 
 The plugin: build `editor/plugin/WorldEditorBridge/WorldEditorBridge.csproj` with `ValheimDir` set to a
 Valheim dedicated server's folder (it reads `valheim_server_Data/Managed`) and `BepInExDir` to a
@@ -247,7 +249,7 @@ To check the publishing without publishing:
 packages in the folder and the site's token in the environment. It checks the token, that the version
 is not on the site yet, the categories and the files.
 
-By hand, without CI: `tools/release.sh <folder>`, `tools/thunderstore.sh <folder>`, `tools/sdk.sh <folder>`,
+By hand, without CI: `tools/release.sh <folder>`, `tools/thunderstore.sh <folder>`, `tools/bundle-drawn.sh <folder>`, `tools/sdk.sh <folder>`,
 `tools/addons.sh <folder>`, then `tools/sign-windows.sh` with the win-x64 zip and those zips (with
 [ssign](https://github.com/Le-Syl21/ssign) installed, `CERTUM_EMAIL` and `CERTUM_TOKEN`, the current
 six-digit code from the SimplySign app, in the environment),

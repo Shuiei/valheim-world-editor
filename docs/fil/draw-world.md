@@ -202,7 +202,7 @@ na wala itong inilalatag.*
 
 Nakatago ang drawing sa loob ng file ng mundo: kopyahin ang folder ng mundo at kasama na ang drawing.
 
-1. I-install ang **DrawnWorlds** (`DrawnWorlds-<version>.zip` sa pahinang
+1. I-install ang **DrawnWorlds** (ang folder na `DrawnWorlds` katabi ng programa ng editor, o `DrawnWorlds-<version>.zip` sa pahinang
    [Releases](https://github.com/Shuiei/valheim-world-editor/releases) ng editor) sa server, o sa sarili mong laro kung
    ikaw ang host, gaya ng anumang BepInEx mod: `DrawnWorlds.dll` sa `BepInEx/plugins`.
 2. I-install din ito ng bawat player na sumasali. Ipinapadala sa kanila ng server ang drawing habang sumasali sila.

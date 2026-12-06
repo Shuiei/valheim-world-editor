@@ -12,7 +12,8 @@
 #   leaves the Mac packages out)
 # The version is the VERSION file's (the editor's and the plugin's); the packages are named v<version>.
 # The WorldEditorBridge plugin is released on its own (tools/thunderstore.sh: WorldEditorBridge-<version>.zip,
-# on the release page, Thunderstore and Hexium), not inside the editor's packages.
+# on the release page, Thunderstore and Hexium), not inside the editor's packages. The DrawnWorlds mod is put into
+# them afterwards, in a DrawnWorlds folder (tools/bundle-drawn.sh, once it is built), and is on the release page too.
 set -euo pipefail
 dist=$(realpath -m "${1:?output folder}")
 repo=$(cd "$(dirname "$0")/.." && pwd)

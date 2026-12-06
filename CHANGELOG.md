@@ -5,6 +5,14 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.134.11 — unreleased
+
+### Fixed
+- **The editor's download has the DrawnWorlds mod.** A world made with Draw a world plays only with DrawnWorlds, which
+  was a separate download on the release page. The editor's packages (Windows, Linux, Mac) now have it in a
+  `DrawnWorlds` folder next to the program, with its README. It is still on the release page on its own, for a
+  server. See [Draw a world](docs/draw-world.md#play-a-drawn-world).
+
 ## v1.134.10 — 2026-12-06
 
 ### Fixed
