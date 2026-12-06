@@ -308,10 +308,7 @@ public sealed partial class DrawWorldPage
     {
         _zoneList.Children.Clear();
         var zones = Canvas.Map.Zones;
-        if (Canvas.Zoning > zones.Count)
-        {
-            Canvas.Zoning = Math.Max(1, zones.Count);
-        }
+        Canvas.Zoning = Math.Clamp(Canvas.Zoning, 1, Math.Max(1, zones.Count));
         for (int i = 0; i < zones.Count; i++)
         {
             var zone = zones[i];

@@ -146,6 +146,9 @@ public static class Dialogs
         }
         int chosen = MasterMap.ZoneColours.Select(c => c.Colour).ToList().IndexOf(colour);
         colours.SelectedIndex = chosen < 0 ? 0 : chosen;
+        // A colour off the palette (from a picture made elsewhere) is kept unless another is chosen.
+        bool recoloured = false;
+        colours.SelectionChanged += (_, _) => recoloured = true;
         var ok = new Button { Content = Lang.T("common.ok"), IsDefault = true };
         ToolTip.SetTip(ok, Lang.T("dialog.useAnswer"));
         ok.Click += (_, _) =>
@@ -155,7 +158,7 @@ public static class Dialogs
                 box.Focus();
                 return;
             }
-            result = (text, (MasterMap.NameIcon)Math.Max(0, icons.SelectedIndex), MasterMap.ZoneColours[Math.Max(0, colours.SelectedIndex)].Colour);
+            result = (text, (MasterMap.NameIcon)Math.Max(0, icons.SelectedIndex), recoloured ? MasterMap.ZoneColours[Math.Max(0, colours.SelectedIndex)].Colour : colour);
             dialog.Close();
         };
         var cancel = new Button { Content = Lang.T("common.cancel"), IsCancel = true }.Tip("dialog.cancel");

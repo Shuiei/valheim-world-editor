@@ -411,7 +411,7 @@ public sealed partial class MasterMap
             byte[] bytes = new byte[parts.Length == 3 ? parts[2].Length : 0];
             if (parts.Length != 3 || zones.Count >= DrawnLand.MaxZones
                 || !int.TryParse(parts[0], System.Globalization.NumberStyles.None, inv, out int icon) || icon >= DrawnLand.NameIconPins.Length
-                || !int.TryParse(parts[1], System.Globalization.NumberStyles.AllowHexSpecifier, inv, out int colour) || colour > 0xFFFFFF
+                || !int.TryParse(parts[1], System.Globalization.NumberStyles.AllowHexSpecifier, inv, out int colour) || colour < 0 || colour > 0xFFFFFF
                 || !Convert.TryFromBase64String(parts[2], bytes, out int length))
             {
                 return;
