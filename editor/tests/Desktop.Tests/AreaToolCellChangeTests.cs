@@ -68,10 +68,12 @@ public class AreaToolCellChangeTests
         var change = new AreaTool.CellChange(g, null!, AreaTool.GroundAction.Paint, 0f, 0f, paint, HeightsBefore.None(g));
 
         change.Change(Inside, 1f);
-        for (int c = 0; c < 4; c++)
+        for (int c = 0; c < 3; c++)
         {
             Assert.Equal(paint[c], g.Paint[Inside * 4 + c], 4);
         }
+        // The vegetation weight stays as the ground had it.
+        Assert.Equal(0f, g.Paint[Inside * 4 + 3], 4);
     }
 
     [Fact]

@@ -70,7 +70,9 @@ public class AreaPanelTests
         await r.P.Apply();
         Assert.StartsWith("Paint paved applied to", r.Said);
         int p = 32 * r.S.Ground.W + 32;
-        Assert.Equal(Brush.PaintOf(BrushTool.PaintPaved), r.S.Ground.Paint[(p * 4)..(p * 4 + 4)]);
+        // The colour channels as the kind's; the vegetation weight as the ground had it.
+        float[] paved = Brush.PaintOf(BrushTool.PaintPaved)!;
+        Assert.Equal([paved[0], paved[1], paved[2], r.S.Ground.BaseMask[p * 4 + 3]], r.S.Ground.Paint[(p * 4)..(p * 4 + 4)]);
     }
 
     [AvaloniaFact]
