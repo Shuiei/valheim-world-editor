@@ -20,7 +20,9 @@ public static partial class WorldWriter
         using (BinaryWriter w = new(raw, System.Text.Encoding.UTF8, leaveOpen: true))
         {
             w.Write(1);
-            w.Write(1);                 // operations; the game only compares it to its previous value
+            // Operations: the game compares it to its previous value, and across two copies of one zone to keep one; the
+            // writer writes the same ground and count into every copy, so whichever the game keeps is the edit.
+            w.Write(1);
             w.Write(e.ZoneX * 64f);     // last operation point and radius: used to refresh grass
             w.Write(0f);
             w.Write(e.ZoneZ * 64f);
