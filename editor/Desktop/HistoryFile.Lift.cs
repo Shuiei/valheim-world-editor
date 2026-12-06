@@ -15,7 +15,8 @@ public static partial class HistoryFile
     /// <param name="Edit">The zone's edits, with their lift.</param>
     /// <param name="Bases">The generated ground at each of its points then.</param>
     /// <param name="Written">What the files hold there (<see cref="Written"/>).</param>
-    private sealed record KeptLift(ZoneEdit Edit, float[] Bases, long Written);
+    /// <param name="Holds">The game's window shift at each of its points then (version 4; null: none, or an older file).</param>
+    private sealed record KeptLift(ZoneEdit Edit, float[] Bases, long Written, float[]? Holds);
 
     /// <summary>
     /// What a zone's edits make of the ground, in short: the height change and the paint at each point (to the
@@ -28,7 +29,8 @@ public static partial class HistoryFile
         {
             for (int i = 0; i < EditStore.Cells; i++)
             {
-                w.Write(e.Modified[i] ? (int)MathF.Round(Math.Clamp(e.Level[i] + e.Smooth[i], -EditStore.MaxLevel, EditStore.MaxLevel) * 1000) : int.MinValue);
+                // The change as saved, not held: where old hoe marks move the game's window, values past ±8 m show.
+                w.Write(e.Modified[i] ? (int)MathF.Round((e.Level[i] + e.Smooth[i]) * 1000) : int.MinValue);
                 w.Write(e.PaintModified[i]);
                 for (int c = 0; e.PaintModified[i] && c < 4; c++)
                 {
@@ -45,7 +47,7 @@ public static partial class HistoryFile
     /// </summary>
     private static List<KeptLift> TakeLifted(WorldSession w) =>
         [.. w.DiscZones.Select(z => new KeptLift(w.Edits.PlannedOf(z.Key.X, z.Key.Z) ?? w.Edits.Get(z.Key.X, z.Key.Z) ?? new ZoneEdit(z.Key.X, z.Key.Z),
-            [.. w.Terrain.BaseZone(z.Key.X, z.Key.Z)], z.Value))];
+            [.. w.Terrain.BaseZone(z.Key.X, z.Key.Z)], z.Value, w.Terrain.HoldZone(z.Key.X, z.Key.Z) is { } h ? [.. h] : null))];
 
     /// <summary>Writes the kept zones after the steps.</summary>
     private static void WriteLifted(BinaryWriter o, List<KeptLift> lifted)
@@ -64,6 +66,8 @@ public static partial class HistoryFile
             WriteFloats(o, e.Paint);
             WriteFloats(o, e.Lift);
             WriteFloats(o, l.Bases);
+            // Version 4: the game's window shift there (all 0 for none).
+            WriteFloats(o, l.Holds ?? new float[EditStore.Cells]);
         }
     }
 
@@ -77,7 +81,7 @@ public static partial class HistoryFile
     }
 
     /// <summary>Reads the kept zones written by <see cref="WriteLifted"/>.</summary>
-    private static List<KeptLift> ReadLifted(BinaryReader i)
+    private static List<KeptLift> ReadLifted(BinaryReader i, int version)
     {
         int count = ReadCount(i);
         var lifted = new List<KeptLift>(Capacity(count));
@@ -94,7 +98,8 @@ public static partial class HistoryFile
                 Paint = ReadFloats(i, EditStore.Cells * 4),
                 Lift = ReadFloats(i, EditStore.Cells),
             };
-            lifted.Add(new KeptLift(e, ReadFloats(i, EditStore.Cells), written));
+            float[] bases = ReadFloats(i, EditStore.Cells);
+            lifted.Add(new KeptLift(e, bases, written, version >= 4 ? ReadFloats(i, EditStore.Cells) : null));
         }
         return lifted;
     }
@@ -113,7 +118,8 @@ public static partial class HistoryFile
             {
                 continue;
             }
-            e.Rebase(l.Bases, w.Terrain.BaseZone(e.ZoneX, e.ZoneZ));
+            float[]? holdNow = w.Terrain.HoldZone(e.ZoneX, e.ZoneZ);
+            e.Rebase(l.Bases, w.Terrain.BaseZone(e.ZoneX, e.ZoneZ), l.Holds ?? holdNow, holdNow);
             w.Edits.PutPlanned(e);
             w.KeepDiscZone((e.ZoneX, e.ZoneZ), l.Written);
         }

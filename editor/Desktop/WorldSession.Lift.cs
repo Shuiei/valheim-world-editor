@@ -86,4 +86,7 @@ public sealed partial class WorldSession
     /// plan's zones as they were, the others as they are (the discs reach no further).
     /// </summary>
     private Func<int, int, float> BasesBefore(Lifting lift) => HistoryFile.BaseHeights(this, lift.Bases);
+
+    /// <summary>The game's window shift at a ground point as it was before No limit ground became discs (see <see cref="BasesBefore"/>).</summary>
+    private Func<int, int, float> HoldsBefore(Lifting lift) => HistoryFile.HoldHeights(this, lift.Holds);
 }
