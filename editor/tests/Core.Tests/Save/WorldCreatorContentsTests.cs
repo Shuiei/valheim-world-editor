@@ -123,13 +123,13 @@ public class WorldCreatorContentsTests
         using var w = new TempWorld();
         // No damage: the first at full health (none in its data), the second as its data says.
         Assert.Equal([null, 50f], FenceHealths(w, WorldCreator.Damage.None));
-        // Damage: the first between 10% and 60% of its 400; the second keeps its data's.
+        // Damage: the first between 10% and 60% of its 200; the second keeps its data's.
         float?[] damaged = FenceHealths(w, WorldCreator.Damage.Random);
-        Assert.InRange(damaged[0]!.Value, 40f, 240f);
+        Assert.InRange(damaged[0]!.Value, 20f, 120f);
         Assert.Equal(50f, damaged[1]);
         // Damage over data ("all"): both drawn, the same draws every time.
         float?[] all = FenceHealths(w, WorldCreator.Damage.RandomOverData);
-        Assert.All(all, h => Assert.InRange(h!.Value, 40f, 240f));
+        Assert.All(all, h => Assert.InRange(h!.Value, 20f, 120f));
         Assert.Equal(all, FenceHealths(w, WorldCreator.Damage.RandomOverData));
     }
 
@@ -137,9 +137,9 @@ public class WorldCreatorContentsTests
     public void APieceAtFullHealthInItsDataIsDamagedToo()
     {
         using var w = new TempWorld();
-        var full = Fences with { Objects = [Fences.Objects[0] with { Data = [new ContentField("floats", StableHash.Of("health"), "400")] }] };
+        var full = Fences with { Objects = [Fences.Objects[0] with { Data = [new ContentField("floats", StableHash.Of("health"), "200")] }] };
         var (_, _, zdo) = Assert.Single(Built(w, full, WorldCreator.Damage.Random), o => o.Prefab == "wood_fence");
-        Assert.InRange(ZdoData.Parse(zdo).FloatList.Single(v => v.Key == StableHash.Of("health")).Value, 40f, 240f);
+        Assert.InRange(ZdoData.Parse(zdo).FloatList.Single(v => v.Key == StableHash.Of("health")).Value, 20f, 120f);
     }
 
     [Fact]
