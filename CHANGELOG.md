@@ -5,6 +5,12 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.134.4 — unreleased
+
+### Fixed
+- **The dirt and cleared ground around locations is where the game paints it.** It was a metre east or north of the
+  game's around locations whose middle is more than half a metre past a whole metre.
+
 ## v1.134.0 — 2026-12-04
 
 ### Added

@@ -5,8 +5,8 @@ public sealed partial class TerrainModifiers
 {
     /// <summary>
     /// A modifier's cleared paint, as the game was seen to paint it (a probe of Heightmap's paint mask on a dedicated
-    /// server, every paint type over several biomes): each vertex within the paint radius of the vertex nearest the
-    /// modifier blends towards the paint by (1 - distance / radius)^0.1 times the strength, after the modifier's
+    /// server, every paint type over several biomes): each vertex within the paint radius of the vertex at or before
+    /// the modifier (floor on both axes) blends towards the paint by (1 - distance / radius)^0.1 times the strength, after the modifier's
     /// levelling and smoothing. ClearVegetation blends all four channels towards 0; the others blend red, green and
     /// blue and keep the vegetation (alpha). With the height check, vertices above the modifier are left.
     /// </summary>
@@ -28,8 +28,10 @@ public sealed partial class TerrainModifiers
             _ => throw new InvalidDataException($"Unknown terrain paint type {(int)m.PaintType}"),
         };
         bool alpha = m.PaintType == Paint.ClearVegetation;
-        int x = (int)MathF.Floor(m.Position.X - zx * 64f + 0.5f) + Width / 2;
-        int y = (int)MathF.Floor(m.Position.Z - zz * 64f + 0.5f) + Width / 2;
+        // Heightmap.PaintCleared moves the point half a metre back before taking its vertex (rounding to the nearest):
+        // the vertex at or before the modifier, not the nearest one.
+        int x = (int)MathF.Floor(m.Position.X - zx * 64f) + Width / 2;
+        int y = (int)MathF.Floor(m.Position.Z - zz * 64f) + Width / 2;
         int reach = (int)MathF.Ceiling(radius);
         int n = Width + 1;
         for (int i = Math.Max(0, y - reach); i <= Math.Min(n - 1, y + reach); i++)
