@@ -1,7 +1,7 @@
 using System.Numerics;
-using TerrainEditor.Save;
 using TerrainEditor.App;
 using TerrainEditor.Editing;
+using TerrainEditor.Save;
 
 namespace TerrainEditor.Desktop;
 
@@ -17,7 +17,7 @@ public sealed partial class AreaPanel
             return t.Terrain;
         }
         bw.Rules = current.Rules;
-        var terrain = new ValheimGen.TerrainService(bw, new TerrainEditor.Terrain.TerrainModifiers(bw));
+        var terrain = new ValheimGen.TerrainService(bw, new Terrain.TerrainModifiers(bw));
         _backupTerrain = (bw, terrain);
         return terrain;
     }
