@@ -29,6 +29,9 @@ public sealed partial class ValheimReader
     /// <summary>A little-endian 32-bit float.</summary>
     public float ReadSingle() => _reader.ReadSingle();
 
+    /// <summary>A double (8 bytes, little-endian).</summary>
+    public double ReadDouble() => _reader.ReadDouble();
+
     /// <summary>A string with a 7-bit encoded length prefix, as ZPackage and BinaryWriter write it; its length checked.</summary>
     public string ReadString() => _reader.ReadCheckedString();
 

@@ -13,13 +13,19 @@ public static partial class WorldWriter
         !WorldVersion.Writable(world.SaveVersion) ? world.SaveVersion
         : world.Chunks.FirstOrDefault(c => !WorldVersion.Writable(c.WorldVersion))?.WorldVersion;
 
-    /// <summary>Mirrors TerrainComp.Save: a GZip-compressed ZPackage.</summary>
-    public static byte[] EncodeTerrain(ZoneEdit e)
+    /// <summary>
+    /// Mirrors TerrainComp.Save (data version 2): a GZip-compressed ZPackage. Games before version 2 read it too: they
+    /// stop before the snow timer at its end.
+    /// </summary>
+    /// <param name="e">The zone's ground.</param>
+    /// <param name="snowTimer">The zone's snow timer as the world has it (<see cref="TerrainZone.SnowTimer"/>); 0 for
+    /// new ground, as the game starts it.</param>
+    public static byte[] EncodeTerrain(ZoneEdit e, double snowTimer = 0)
     {
         using MemoryStream raw = new();
         using (BinaryWriter w = new(raw, System.Text.Encoding.UTF8, leaveOpen: true))
         {
-            w.Write(1);
+            w.Write(2);
             w.Write(1);                 // operations; the game only compares it to its previous value
             w.Write(e.ZoneX * 64f);     // last operation point and radius: used to refresh grass
             w.Write(0f);
@@ -47,6 +53,7 @@ public static partial class WorldWriter
                     }
                 }
             }
+            w.Write(snowTimer);
         }
         using MemoryStream compressed = new();
         using (GZipStream gz = new(compressed, CompressionLevel.Fastest, leaveOpen: true))

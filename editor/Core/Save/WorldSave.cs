@@ -193,6 +193,12 @@ public sealed class TerrainZone
     /// <summary>The prefab hash of the terrain compiler object.</summary>
     public int Prefab { get; init; }
 
+    /// <summary>
+    /// TerrainComp's snow timer (m_lastSnowTimerIncrement, data version 2 and later: when the zone's snow last grew
+    /// back); 0 in older data, as the game takes it.
+    /// </summary>
+    public double SnowTimer { get; init; }
+
     /// <summary>TerrainComp's count of operations applied to the zone.</summary>
     public int Operations { get; init; }
 
@@ -231,7 +237,7 @@ public sealed class TerrainZone
     public static TerrainZone Decode(Vector3 center, int prefab, byte[] compressed)
     {
         using ValheimReader pkg = new(new MemoryStream(CheckedReads.Gunzip(compressed, MaxData)));
-        pkg.ReadInt();
+        int version = pkg.ReadInt();
         int operations = pkg.ReadInt();
         pkg.ReadVector3();
         pkg.ReadSingle();
@@ -259,6 +265,7 @@ public sealed class TerrainZone
                 paint[i] = new Vector4(pkg.ReadSingle(), pkg.ReadSingle(), pkg.ReadSingle(), pkg.ReadSingle());
             }
         }
+        double snow = version >= 2 ? pkg.ReadDouble() : 0;
         int side = (int)Math.Sqrt(heights);
         if (side > 1 && side * side == heights && paints == (side - 1) * (side - 1))
         {
@@ -269,6 +276,7 @@ public sealed class TerrainZone
             Center = center,
             Prefab = prefab,
             Operations = operations,
+            SnowTimer = snow,
             ModifiedHeight = modified,
             LevelDelta = level,
             SmoothDelta = smooth,
