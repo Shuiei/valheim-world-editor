@@ -164,6 +164,13 @@ public sealed partial class MasterMap
     /// <returns>The cells changed, as a rectangle (column, row, width, height), or null when none was.</returns>
     public (int X, int Y, int W, int H)? Disc(int column, int row, float radius, Kind kind)
     {
+        return PaintDisc(Cells, column, row, radius, (byte)kind);
+    }
+
+    /// <summary>Sets a disc of cells of a map-sized grid (the kinds, the zones) to a value.</summary>
+    /// <returns>The cells changed, as a rectangle (column, row, width, height), or null when none was.</returns>
+    private static (int X, int Y, int W, int H)? PaintDisc(byte[] grid, int column, int row, float radius, byte value)
+    {
         int r = (int)Math.Ceiling(radius);
         int x0 = Math.Max(0, column - r), x1 = Math.Min(Size - 1, column + r);
         int y0 = Math.Max(0, row - r), y1 = Math.Min(Size - 1, row + r);
@@ -174,9 +181,9 @@ public sealed partial class MasterMap
             for (int x = x0; x <= x1; x++)
             {
                 int dx = x - column, dy = y - row;
-                if (dx * dx + dy * dy <= r2 && Cells[y * Size + x] != (byte)kind)
+                if (dx * dx + dy * dy <= r2 && grid[y * Size + x] != value)
                 {
-                    Cells[y * Size + x] = (byte)kind;
+                    grid[y * Size + x] = value;
                     changed = true;
                 }
             }

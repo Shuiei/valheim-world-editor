@@ -32,12 +32,7 @@ public sealed partial class SeedMap : Control, IDisposable
     /// <summary>Closer (factor &lt; 1) or farther around a screen point (the middle when null).</summary>
     public void Zoom(double factor, Point? at = null)
     {
-        var p = at ?? new Point(Bounds.Width / 2, Bounds.Height / 2);
-        var (bx, bz) = WorldAt(p);
-        MetersPerPixel = Math.Clamp((float)(MetersPerPixel * factor), MinMpp, MaxMpp);
-        var (ax, az) = WorldAt(p);
-        CenterX += bx - ax;
-        CenterZ += bz - az;
+        (MetersPerPixel, CenterX, CenterZ) = PlanView.Zoom(Bounds.Size, CenterX, CenterZ, MetersPerPixel, factor, at, MinMpp, MaxMpp);
         _fit = false;
         Changed();
     }
@@ -49,10 +44,10 @@ public sealed partial class SeedMap : Control, IDisposable
     private float MaxMpp => (float)(2.5 * Radius / Math.Max(1, Math.Min(Bounds.Width, Bounds.Height)));
 
     /// <summary>Where a world point (x, z) is on the map, in pixels.</summary>
-    public Point ScreenOf(float x, float z) => new(Bounds.Width / 2 + (x - CenterX) / MetersPerPixel, Bounds.Height / 2 - (z - CenterZ) / MetersPerPixel);
+    public Point ScreenOf(float x, float z) => PlanView.ScreenOf(Bounds.Size, CenterX, CenterZ, MetersPerPixel, x, z);
 
     /// <summary>The world point under a point of the map.</summary>
-    public (float X, float Z) WorldAt(Point p) => (CenterX + (float)(p.X - Bounds.Width / 2) * MetersPerPixel, CenterZ - (float)(p.Y - Bounds.Height / 2) * MetersPerPixel);
+    public (float X, float Z) WorldAt(Point p) => PlanView.WorldAt(Bounds.Size, CenterX, CenterZ, MetersPerPixel, p);
 
     /// <summary>The view changed: keeps the world in view, redraws, tells, and waits to sample a close look.</summary>
     private void Changed()

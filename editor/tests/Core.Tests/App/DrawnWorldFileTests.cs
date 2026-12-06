@@ -106,16 +106,18 @@ public class DrawnWorldFileTests
         byte[] one = new byte[DrawnLand.Size * DrawnLand.Size];
         one[5] = 1;
 
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, "")], one));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, " padded")], one));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, new string('a', DrawnLand.MaxNameLength + 1))], one));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, DrawnLand.Size, 1, "Off")], one));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(DrawnLand.NameIconPins.Length, 0, 1, 1, "No icon")], one));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0x1000000, 1, 1, "No colour")], one));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, "No cells")]));
+        void Refused((int, int, int, int, string)[] zones, byte[]? zoneCells) =>
+            Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, zones, zoneCells));
+        Refused([(0, 0, 1, 1, "")], one);
+        Refused([(0, 0, 1, 1, " padded")], one);
+        Refused([(0, 0, 1, 1, new string('a', DrawnLand.MaxNameLength + 1))], one);
+        Refused([(0, 0, DrawnLand.Size, 1, "Off")], one);
+        Refused([(DrawnLand.NameIconPins.Length, 0, 1, 1, "No icon")], one);
+        Refused([(0, 0x1000000, 1, 1, "No colour")], one);
+        Refused([(0, 0, 1, 1, "No cells")], null);
         one[6] = 2;
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, "Zone 2 is none")], one));
-        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [.. Enumerable.Range(0, DrawnLand.MaxZones + 1).Select(i => (0, 0, 1, 1, "N"))], one));
+        Refused([(0, 0, 1, 1, "Zone 2 is none")], one);
+        Refused([.. Enumerable.Range(0, DrawnLand.MaxZones + 1).Select(i => (0, 0, 1, 1, "N"))], one);
         Assert.Contains("cut short", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, "Cut")], [.. one.Select(c => c == 2 ? (byte)1 : c)])[..^5], out _, out _)).Message);
     }
 

@@ -98,14 +98,12 @@ public static class Dialogs
         var ok = new Button { Content = Lang.T("common.ok"), IsDefault = true };
         ToolTip.SetTip(ok, Lang.T("dialog.useAnswer"));
         ok.Click += (_, _) => { result = box.Text; dialog.Close(); };
-        var cancel = new Button { Content = Lang.T("common.cancel"), IsCancel = true }.Tip("dialog.cancel");
-        cancel.Click += (_, _) => dialog.Close();
         dialog.Content = new StackPanel
         {
             Margin = new Thickness(18),
             Spacing = 12,
             Children = { new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 13 }, box,
-                ButtonRow(ok, cancel) },
+                OkCancel(dialog, ok) },
         };
         dialog.Opened += (_, _) => box.Focus();
         await dialog.ShowDialog(owner);
@@ -161,9 +159,7 @@ public static class Dialogs
             result = (text, (MasterMap.NameIcon)Math.Max(0, icons.SelectedIndex), recoloured ? MasterMap.ZoneColours[Math.Max(0, colours.SelectedIndex)].Colour : colour);
             dialog.Close();
         };
-        var cancel = new Button { Content = Lang.T("common.cancel"), IsCancel = true }.Tip("dialog.cancel");
-        cancel.Click += (_, _) => dialog.Close();
-        var buttons = ButtonRow(ok, cancel);
+        var buttons = OkCancel(dialog, ok);
         if (start != null)
         {
             var remove = new Button { Content = Lang.T("drawWorld.zone.remove") }.Tip("drawWorld.zone.remove");
@@ -213,9 +209,7 @@ public static class Dialogs
                 .WithDungeon(dungeon.IsChecked == true);
             dialog.Close();
         };
-        var cancel = new Button { Content = Lang.T("common.cancel"), IsCancel = true }.Tip("dialog.cancel");
-        cancel.Click += (_, _) => dialog.Close();
-        var row = ButtonRow(ok, cancel);
+        var row = OkCancel(dialog, ok);
         row.Margin = new Thickness(0, 8, 0, 0);
         static TextBlock Label(string t) => new() { Text = t, FontSize = 12, Foreground = Brushes.Gray };
         dialog.Content = new StackPanel
@@ -249,6 +243,16 @@ public static class Dialogs
         WindowStartupLocation = WindowStartupLocation.CenterOwner,
         Background = Ui.Side,
     };
+
+    /// <summary>A dialog's OK button and a Cancel button that closes it, in a row on the right.</summary>
+    /// <param name="dialog">The dialog Cancel closes.</param>
+    /// <param name="ok">Its OK button.</param>
+    private static StackPanel OkCancel(Window dialog, Button ok)
+    {
+        var cancel = new Button { Content = Lang.T("common.cancel"), IsCancel = true }.Tip("dialog.cancel");
+        cancel.Click += (_, _) => dialog.Close();
+        return ButtonRow(ok, cancel);
+    }
 
     /// <summary>A dialog's buttons in a row on the right.</summary>
     /// <param name="buttons">The buttons, in order.</param>

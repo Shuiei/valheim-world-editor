@@ -155,22 +155,7 @@ public sealed partial class DrawWorldPage
         {
             var m = MasterMap.Markers[i];
             markers.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            var button = new ToggleButton
-            {
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Left,
-                Padding = new Thickness(6, 3),
-                Content = new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 6,
-                    Children =
-                    {
-                        new Border { Width = 12, Height = 12, BorderBrush = Brushes.Black, BorderThickness = new Thickness(1.5), Background = new SolidColorBrush(Color.FromRgb(m.R, m.G, m.B)) },
-                        new TextBlock { Text = Lang.T(m.Key), FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
-                    },
-                },
-            };
+            var button = SwatchButton(Color.FromRgb(m.R, m.G, m.B), Lang.T(m.Key));
             ToolTip.SetTip(button, Lang.T("drawWorld.markerTip", Lang.T(m.Key), m.Hex, Lang.T(MasterMap.Legend[(int)m.Biome].Key)));
             var marker = m.Marker;
             button.Click += (_, _) => ChooseMarker(marker);
@@ -303,6 +288,24 @@ public sealed partial class DrawWorldPage
         }
     }
 
+    /// <summary>A toggle button of a list: a square of a colour, then a text.</summary>
+    private static ToggleButton SwatchButton(Color colour, string text) => new()
+    {
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+        HorizontalContentAlignment = HorizontalAlignment.Left,
+        Padding = new Thickness(6, 3),
+        Content = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            Children =
+            {
+                new Border { Width = 12, Height = 12, BorderBrush = Brushes.Black, BorderThickness = new Thickness(1.5), Background = new SolidColorBrush(colour) },
+                new TextBlock { Text = text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
+            },
+        },
+    };
+
     /// <summary>The zones' buttons made again from the map's zones, the chosen one checked.</summary>
     private void ShowZoneList()
     {
@@ -313,23 +316,8 @@ public sealed partial class DrawWorldPage
         {
             var zone = zones[i];
             int number = i + 1;
-            var button = new ToggleButton
-            {
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Left,
-                Padding = new Thickness(6, 3),
-                IsChecked = number == Canvas.Zoning,
-                Content = new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 6,
-                    Children =
-                    {
-                        new Border { Width = 12, Height = 12, BorderBrush = Brushes.Black, BorderThickness = new Thickness(1.5), Background = new SolidColorBrush(Color.FromRgb((byte)(zone.Colour >> 16), (byte)(zone.Colour >> 8), (byte)zone.Colour)) },
-                        new TextBlock { Text = zone.Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
-                    },
-                },
-            };
+            var button = SwatchButton(Color.FromRgb((byte)(zone.Colour >> 16), (byte)(zone.Colour >> 8), (byte)zone.Colour), zone.Text);
+            button.IsChecked = number == Canvas.Zoning;
             ToolTip.SetTip(button, Lang.T("drawWorld.zoneTip", zone.Text));
             button.Click += (_, _) => ChooseZone(number, Canvas.Using is MasterMapCanvas.Tool.ZoneFill ? MasterMapCanvas.Tool.ZoneFill : MasterMapCanvas.Tool.ZoneBrush);
             _zoneList.Children.Add(button);

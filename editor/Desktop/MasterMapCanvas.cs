@@ -287,22 +287,20 @@ public sealed class MasterMapCanvas : Control, IDisposable
     /// <summary>Closer (factor &lt; 1) or farther around a screen point (the middle when null).</summary>
     public void Zoom(double factor, Point? at = null)
     {
-        var p = at ?? new Point(Bounds.Width / 2, Bounds.Height / 2);
-        var (bx, bz) = WorldAt(p);
         float most = (float)(2.5 * MasterMap.Half / Math.Max(1, Math.Min(Bounds.Width, Bounds.Height)));
-        MetersPerPixel = Math.Clamp((float)(MetersPerPixel * factor), 0.5f, most);
-        var (ax, az) = WorldAt(p);
-        CenterX = Math.Clamp(CenterX + bx - ax, -MasterMap.Half, MasterMap.Half);
-        CenterZ = Math.Clamp(CenterZ + bz - az, -MasterMap.Half, MasterMap.Half);
+        var (zoom, x, z) = PlanView.Zoom(Bounds.Size, CenterX, CenterZ, MetersPerPixel, factor, at, 0.5f, most);
+        MetersPerPixel = zoom;
+        CenterX = Math.Clamp(x, -MasterMap.Half, MasterMap.Half);
+        CenterZ = Math.Clamp(z, -MasterMap.Half, MasterMap.Half);
         _fit = false;
         InvalidateVisual();
     }
 
     /// <summary>Where a world point (x, z) is on the canvas, in pixels.</summary>
-    public Point ScreenOf(float x, float z) => new(Bounds.Width / 2 + (x - CenterX) / MetersPerPixel, Bounds.Height / 2 - (z - CenterZ) / MetersPerPixel);
+    public Point ScreenOf(float x, float z) => PlanView.ScreenOf(Bounds.Size, CenterX, CenterZ, MetersPerPixel, x, z);
 
     /// <summary>The world point under a point of the canvas.</summary>
-    public (float X, float Z) WorldAt(Point p) => (CenterX + (float)(p.X - Bounds.Width / 2) * MetersPerPixel, CenterZ - (float)(p.Y - Bounds.Height / 2) * MetersPerPixel);
+    public (float X, float Z) WorldAt(Point p) => PlanView.WorldAt(Bounds.Size, CenterX, CenterZ, MetersPerPixel, p);
 
     /// <inheritdoc/>
     protected override void OnSizeChanged(SizeChangedEventArgs e)

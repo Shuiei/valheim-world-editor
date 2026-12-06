@@ -84,25 +84,7 @@ public sealed partial class MasterMap
         {
             return null;
         }
-        byte[] zones = ZoneCells ??= new byte[Size * Size];
-        int r = (int)Math.Ceiling(radius);
-        int x0 = Math.Max(0, column - r), x1 = Math.Min(Size - 1, column + r);
-        int y0 = Math.Max(0, row - r), y1 = Math.Min(Size - 1, row + r);
-        float r2 = (radius + 0.5f) * (radius + 0.5f);
-        bool changed = false;
-        for (int y = y0; y <= y1; y++)
-        {
-            for (int x = x0; x <= x1; x++)
-            {
-                int dx = x - column, dy = y - row;
-                if (dx * dx + dy * dy <= r2 && zones[y * Size + x] != zone)
-                {
-                    zones[y * Size + x] = (byte)zone;
-                    changed = true;
-                }
-            }
-        }
-        return changed ? (x0, y0, x1 - x0 + 1, y1 - y0 + 1) : null;
+        return PaintDisc(ZoneCells ??= new byte[Size * Size], column, row, radius, (byte)zone);
     }
 
     /// <summary>
