@@ -85,7 +85,7 @@ public sealed partial class WorldSession
         // As for the history file (KeepHistory): the save or apply itself goes on, the history starting over.
         try
         {
-            return HistoryFile.Carry(this, history, lift == null ? null : BasesBefore(lift)) is { } data ? new(data, Restored) : null;
+            return HistoryFile.Carry(this, history, lift == null ? null : BasesBefore(lift), lift == null ? null : HoldsBefore(lift)) is { } data ? new(data, Restored) : null;
         }
         catch (Exception ex)
         {
