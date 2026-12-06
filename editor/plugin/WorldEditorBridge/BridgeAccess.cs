@@ -1,6 +1,9 @@
 #pragma warning disable IDE0240 // The plugin builds without nullable annotations; the editor's tests, which compile this file too, with them.
 #nullable enable
 #pragma warning restore IDE0240
+#pragma warning disable IDE0005 // The plugin has no implicit usings; the editor's tests, which compile this file too, have them.
+using System;
+#pragma warning restore IDE0005
 using System.Collections.Specialized;
 using System.Net;
 using System.Net.Sockets;
