@@ -51,6 +51,19 @@ public class TerrainModifiersPaintTests
     }
 
     [Fact]
+    public void ThePaintCentresOnTheVertexAtOrBeforeTheModifierAsTheGameDoes()
+    {
+        float[] mask = new float[N * N * 4];
+        // 0.7 m east and 0.6 m north of vertex (32, 32): the game paints around (32, 32), not the nearest vertex (33, 33).
+        TerrainModifiers.Modifier m = TerrainModifierSupport.Make(new Vector3(0.7f, 0, 0.6f), paintCleared: true, paintRadius: 0.5f, paint: TerrainModifiers.Paint.Dirt);
+
+        TerrainModifiers.PaintCleared(0, 0, new float[N * N], mask, m);
+
+        Assert.Equal(1f, mask[Centre]);
+        Assert.Equal(0f, mask[(33 * N + 33) * 4]);
+    }
+
+    [Fact]
     public void AnUnknownPaintIsRefused()
     {
         float[] mask = new float[N * N * 4];
