@@ -2494,7 +2494,7 @@
   "world.title.drawWorld": "Valheim World Editor {0} · Gumuhit ng mundo",
   "masterMap.error.landVersion": "Ginawa ang iginuhit na mundong ito ng editor na bersiyon {0} ang lupa; bersiyon {1} ang ginagawa ng isang ito. I-update ang editor.",
   "masterMap.error.damaged": "Sira ang mapa ng iginuhit na mundo sa file nito.",
-  "drawWorld.hint.mod": "Nalalaro lang ang iginuhit na mundo gamit ang mod na DrawnWorlds, sa server at sa laro ng bawat player (nasa download ito ng editor). Tinatanggihan ng laro ang mundo kung wala ito, at hindi tinatanggap ng server na mayroon nito ang mga player na wala nito.",
+  "drawWorld.hint.mod": "Nalalaro lang ang iginuhit na mundo gamit ang mod na WorldEditorDrawnWorlds, sa server at sa laro ng bawat player (nasa download ito ng editor). Tinatanggihan ng laro ang mundo kung wala ito, at hindi tinatanggap ng server na mayroon nito ang mga player na wala nito.",
   "tip.drawWorld.create": "Gawin ang iginuhit na mundo sa folder ng mga mundo ng laro at buksan ito.",
   "masterMap.title.heightmap": "Magbukas ng heightmap",
   "masterMap.msg.heightmap": "Ginawa mula sa heightmap na {0}: pinanatili ang mga taas nito, at may biome ang bawat lugar na ibibigay ng laro. Pintahan ito, saka i-save: sine-save ang mga taas sa tabi ng larawan.",

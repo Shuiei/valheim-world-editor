@@ -13,7 +13,7 @@ land's shape and where each biome is. Everything else stays the game's: the hill
 rivers and lakes it adds, and where it puts the start temple, the bosses' altars, the traders and the dungeons.
 
 > [!IMPORTANT]
-> A drawn world plays only with the **DrawnWorlds** mod, on the server and on every player's game: each game makes its
+> A drawn world plays only with the **WorldEditorDrawnWorlds** mod, on the server and on every player's game: each game makes its
 > own ground from the drawing. See [Play a drawn world](#play-a-drawn-world).
 
 ## Use it
@@ -188,9 +188,9 @@ lays out few of (1 of 175, so little iron) and the Charred fortresses it lays ou
 
 The drawing is kept inside the world's file: copy the world's folder and the drawing comes with it.
 
-1. Install **DrawnWorlds** (the `DrawnWorlds` folder next to the editor's program, or `DrawnWorlds-<version>.zip` on
+1. Install **WorldEditorDrawnWorlds** (the `WorldEditorDrawnWorlds` folder next to the editor's program, or `WorldEditorDrawnWorlds-<version>.zip` on
    the editor's [Releases](https://github.com/Shuiei/valheim-world-editor/releases) page) on the server, or in your own
-   game if you host, the same way as any BepInEx mod: `DrawnWorlds.dll` into `BepInEx/plugins`.
+   game if you host, the same way as any BepInEx mod: `WorldEditorDrawnWorlds.dll` into `BepInEx/plugins`.
 2. Every player who joins installs it too. The server sends them the drawing as they join.
 3. Start the world. The first start takes a little longer: the game lays out its places, as for any new world.
 

@@ -4,7 +4,7 @@
 # private key never leaves Certum, ssign (https://github.com/Le-Syl21/ssign) logs in with the account's e-mail and a
 # one-time code and gets the signatures over HTTPS, with Certum's RFC 3161 timestamp (they outlive the certificate).
 # In the Windows package: the program, spirv-cross.dll, the one native library beside it that comes unsigned (the
-# others come signed by Microsoft and AvaloniaUI), and the DrawnWorlds mod tools/bundle-drawn.sh put in it. In every other zip given (the plugin's, the add-ons', the SDK's):
+# others come signed by Microsoft and AvaloniaUI), and the WorldEditorDrawnWorlds mod tools/bundle-drawn.sh put in it. In every other zip given (the plugin's, the add-ons', the SDK's):
 # every DLL, all built here.
 # Each zip is rewritten in place with its files signed; nothing else in it changes.
 # Usage: tools/sign-windows.sh <ValheimWorldEditor-v<version>-win-x64.zip | another zip>...
@@ -27,7 +27,7 @@ for arg in "$@"; do
   case "$(basename "$zip")" in
     ValheimWorldEditor-*-win-x64.zip)
       found=("$dir/ValheimWorldEditor/ValheimWorldEditor.exe" "$dir/ValheimWorldEditor/spirv-cross.dll"
-             "$dir/ValheimWorldEditor/DrawnWorlds/plugins/DrawnWorlds.dll")
+             "$dir/ValheimWorldEditor/WorldEditorDrawnWorlds/plugins/WorldEditorDrawnWorlds.dll")
       for f in "${found[@]}"; do
         [ -f "$f" ] || { echo "No ValheimWorldEditor/$(basename "$f") in $zip" >&2; exit 1; }
       done ;;

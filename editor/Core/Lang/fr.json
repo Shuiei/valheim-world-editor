@@ -2494,7 +2494,7 @@
   "world.title.drawWorld": "Valheim World Editor {0} · Dessiner un monde",
   "masterMap.error.landVersion": "Ce monde dessiné a été créé par un éditeur dont les terres sont en version {0} ; celui-ci crée la version {1}. Mettez l'éditeur à jour.",
   "masterMap.error.damaged": "La carte du monde dessiné est endommagée dans son fichier.",
-  "drawWorld.hint.mod": "Un monde dessiné ne se joue qu'avec le mod DrawnWorlds, sur le serveur et dans le jeu de chaque joueur (il est dans le téléchargement de l'éditeur). Le jeu sans lui refuse le monde, et un serveur qui l'a refuse les joueurs qui ne l'ont pas.",
+  "drawWorld.hint.mod": "Un monde dessiné ne se joue qu'avec le mod WorldEditorDrawnWorlds, sur le serveur et dans le jeu de chaque joueur (il est dans le téléchargement de l'éditeur). Le jeu sans lui refuse le monde, et un serveur qui l'a refuse les joueurs qui ne l'ont pas.",
   "tip.drawWorld.create": "Créer le monde dessiné dans le dossier de mondes du jeu et l'ouvrir.",
   "masterMap.title.heightmap": "Ouvrir une carte des hauteurs",
   "masterMap.msg.heightmap": "Créé à partir de la carte des hauteurs {0} : ses hauteurs sont gardées, et chaque endroit a le biome que le jeu lui donnerait. Peignez par-dessus, puis enregistrez : les hauteurs sont enregistrées à côté de l'image.",

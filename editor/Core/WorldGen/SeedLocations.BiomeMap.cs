@@ -208,7 +208,7 @@ public static partial class SeedLocations
 
         /// <summary>
         /// Whether one of these biomes has no point at all on the map (a drawn world can lack a biome; the game's own
-        /// worlds have them all). The game would fail picking a point of it: the DrawnWorlds mod skips such a kind.
+        /// worlds have them all). The game would fail picking a point of it: the WorldEditorDrawnWorlds mod skips such a kind.
         /// </summary>
         /// <param name="biomes">A kind's biomes (flags).</param>
         public bool LacksAny(Heightmap.Biome biomes)

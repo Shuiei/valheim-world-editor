@@ -90,7 +90,7 @@ public sealed partial class DrawnWorldsPlugin
             if (land != LandVersion)
             {
                 // Read as the game would read an unknown version: the world is refused, not drawn otherwise.
-                Log.LogError($"A drawn world's land is of version {land}; this DrawnWorlds makes version {LandVersion}. Update DrawnWorlds.");
+                Log.LogError($"A drawn world's land is of version {land}; this WorldEditorDrawnWorlds makes version {LandVersion}. Update WorldEditorDrawnWorlds.");
                 __result = Marker;
                 return false;
             }

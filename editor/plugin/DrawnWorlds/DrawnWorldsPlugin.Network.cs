@@ -40,7 +40,7 @@ public sealed partial class DrawnWorldsPlugin
                     }
                     else
                     {
-                        Log.LogWarning($"A player's DrawnWorlds makes land of version {version}, this server's {LandVersion} ({rpc.GetSocket().GetEndPointString()}).");
+                        Log.LogWarning($"A player's WorldEditorDrawnWorlds makes land of version {version}, this server's {LandVersion} ({rpc.GetSocket().GetEndPointString()}).");
                     }
                 });
                 return;
@@ -68,7 +68,7 @@ public sealed partial class DrawnWorldsPlugin
             {
                 return true;
             }
-            Log.LogWarning($"A player without DrawnWorlds {LandVersion}'s land was turned away ({rpc.GetSocket().GetEndPointString()}): a drawn world needs the mod, the same land version, on every player's game.");
+            Log.LogWarning($"A player without WorldEditorDrawnWorlds {LandVersion}'s land was turned away ({rpc.GetSocket().GetEndPointString()}): a drawn world needs the mod, the same land version, on every player's game.");
             rpc.Invoke("Error", (int)ZNet.ConnectionStatus.ErrorVersion);
             return false;
         }

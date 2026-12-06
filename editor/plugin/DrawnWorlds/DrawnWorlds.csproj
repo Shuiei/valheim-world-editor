@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The game's side of drawn worlds (the editor's Draw a world): on the server and on every player's game. -->
   <PropertyGroup>
-    <AssemblyName>DrawnWorlds</AssemblyName>
+    <AssemblyName>WorldEditorDrawnWorlds</AssemblyName>
     <TargetFramework>net472</TargetFramework>
     <LangVersion>12.0</LangVersion>
     <!-- Annotations only: the shared DrawnLand.cs marks what may be null, as the editor does. -->

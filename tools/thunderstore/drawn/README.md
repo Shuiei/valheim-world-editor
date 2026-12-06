@@ -1,4 +1,4 @@
-# DrawnWorlds
+# WorldEditorDrawnWorlds
 
 Play the worlds you draw with [Valheim World Editor](https://github.com/Shuiei/valheim-world-editor)'s **Draw a
 world**: paint each biome, the seas, lakes and rivers and the start point on a map, and the game makes that world.
@@ -14,7 +14,7 @@ world**: paint each biome, the seas, lakes and rivers and the start point on a m
 On the server **and on every player's game** (each game makes its own ground):
 
 1. Install [BepInExPack for Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/).
-2. Install DrawnWorlds with a mod manager, or copy `DrawnWorlds.dll` into `BepInEx/plugins`.
+2. Install WorldEditorDrawnWorlds with a mod manager, or copy `WorldEditorDrawnWorlds.dll` into `BepInEx/plugins`.
 
 The game without the mod refuses a drawn world rather than making another one, and a server with it turns away players
 without it. Worlds that were not drawn are not changed.

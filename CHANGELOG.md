@@ -8,10 +8,16 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 ## v1.134.11 — unreleased
 
 ### Fixed
-- **The editor's download has the DrawnWorlds mod.** A world made with Draw a world plays only with DrawnWorlds, which
-  was a separate download on the release page. The editor's packages (Windows, Linux, Mac) now have it in a
-  `DrawnWorlds` folder next to the program, with its README. It is still on the release page on its own, for a
-  server. See [Draw a world](docs/draw-world.md#play-a-drawn-world).
+- **The editor's download has the mod drawn worlds need.** A world made with Draw a world plays only with that mod,
+  which was a separate download on the release page. The editor's packages (Windows, Linux, Mac) now have it in a
+  `WorldEditorDrawnWorlds` folder next to the program, with its README. It is still on the release page on its own,
+  for a server. See [Draw a world](docs/draw-world.md#play-a-drawn-world).
+
+### Changed
+- **DrawnWorlds is now WorldEditorDrawnWorlds**, named like the editor's other mod, WorldEditorBridge: the DLL, its
+  zip on the release page and its name on the mod sites. Delete the old `BepInEx/plugins/DrawnWorlds.dll` when you
+  put in `WorldEditorDrawnWorlds.dll`, on the server and on every player's game: the two are the same mod, and
+  BepInEx loads only one of them, maybe the old one. Drawn worlds made before open as they did.
 
 ## v1.134.10 — 2026-12-06
 

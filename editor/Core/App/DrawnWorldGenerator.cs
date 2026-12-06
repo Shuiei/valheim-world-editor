@@ -6,13 +6,13 @@ namespace TerrainEditor.App;
 /// <summary>
 /// The editor's own world generator: worlds drawn on a master map (Draw a world). Their world file starts with the
 /// generator's marker and id, then the game's file version, the version of how a map becomes land, and the map
-/// (<see cref="DrawnLand.Encode"/>), as the game's DrawnWorlds mod reads and writes it. Unlike an extension's generator,
+/// (<see cref="DrawnLand.Encode"/>), as the game's WorldEditorDrawnWorlds mod reads and writes it. Unlike an extension's generator,
 /// it lays no ground out itself: the generator takes the map's continents and biomes and keeps the rest the game's
 /// (<see cref="MasterMapWorlds.Rules(MasterMap, ValheimGen.WorldRules?)"/>).
 /// </summary>
 public sealed class DrawnWorldGenerator : IWorldGenerator
 {
-    /// <summary>The DrawnWorlds mod's plugin id (its BepInEx GUID).</summary>
+    /// <summary>The WorldEditorDrawnWorlds mod's plugin id (its BepInEx GUID).</summary>
     public const string ModId = "Tie.DrawnWorlds";
 
     /// <inheritdoc/>
