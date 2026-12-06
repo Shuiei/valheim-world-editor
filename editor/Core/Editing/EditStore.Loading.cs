@@ -31,17 +31,13 @@ public sealed partial class EditStore
 
     /// <summary>
     /// Takes the world's terrain zones as the working copy and the baseline; damaged zones are skipped, and of two
-    /// terrain objects in one zone only the first is taken.
+    /// terrain objects in one zone the one the game keeps is taken (<see cref="WorldSave.GroundZones"/>).
     /// </summary>
     private void Load(WorldSave world)
     {
-        foreach (TerrainZone z in world.TerrainZones)
+        // Two terrain objects in one zone: the game's is shown, and the writer saves the zone into both.
+        foreach (TerrainZone z in world.GroundZones().Values)
         {
-            // Two terrain objects in one zone: the first is shown (the writer saves the zone into both).
-            if (z.ModifiedHeight.Length != Cells || z.ModifiedPaint.Length != Cells || _zones.ContainsKey((z.ZoneX, z.ZoneZ)))
-            {
-                continue;
-            }
             ZoneEdit edit = FromTerrain(z);
             _zones[(z.ZoneX, z.ZoneZ)] = edit;
             _baseline[(z.ZoneX, z.ZoneZ)] = edit.Clone();
