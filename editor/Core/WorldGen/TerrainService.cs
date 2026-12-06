@@ -89,9 +89,11 @@ public sealed partial class TerrainService
     /// locations (TerrainModifier), exactly as Heightmap.ApplyModifiers does before TerrainComp.
     /// 65x65 vertex heights, row = z, cached; callers must not change the array.
     /// </summary>
-    public float[] BaseZone(int zx, int zz)
+    public float[] BaseZone(int zx, int zz) => BaseOf(_ground, zx, zz);
+
+    /// <summary><see cref="BaseZone"/> from one generation of the modifiers' caches.</summary>
+    private float[] BaseOf(Modified ground, int zx, int zz)
     {
-        Modified ground = _ground;
         return ground.Zones.GetOrAdd((zx, zz), k =>
         {
             float[] h = Build(k.Item1, k.Item2, null);
@@ -111,8 +113,9 @@ public sealed partial class TerrainService
     /// <param name="zz">Zone z.</param>
     public float[]? HoldZone(int zx, int zz)
     {
+        // One generation for both steps: modifiers swapped meanwhile must not leave the zone's hold in the other cache.
         Modified ground = _ground;
-        BaseZone(zx, zz);
+        BaseOf(ground, zx, zz);
         return ground.Holds.TryGetValue((zx, zz), out float[]? hold) ? hold : null;
     }
 
@@ -128,7 +131,7 @@ public sealed partial class TerrainService
         for (int i = 0; i < hold.Length; i++)
         {
             hold[i] = before[i] - after[i];
-            any |= hold[i] != 0f;
+            any |= MathF.Abs(hold[i]) > 0f;
         }
         return any ? hold : null;
     }

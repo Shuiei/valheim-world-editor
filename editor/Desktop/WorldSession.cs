@@ -265,7 +265,8 @@ public sealed partial class WorldSession : IDisposable
     /// <param name="Modifiers">The flattening modifiers as they were.</param>
     /// <param name="Version">The edits' version just after: changed since, they are not put back.</param>
     /// <param name="Bases">The generated ground of the plan's zones as it was, before the discs.</param>
-    private sealed record Lifting(Uplift.Plan Plan, EditStore.Checkpoint Before, TerrainModifiers Modifiers, int Version, Dictionary<(int X, int Z), float[]> Bases);
+    /// <param name="Holds">The game's window shift of the plan's zones as it was, before the discs (null: none).</param>
+    private sealed record Lifting(Uplift.Plan Plan, EditStore.Checkpoint Before, TerrainModifiers Modifiers, int Version, Dictionary<(int X, int Z), float[]> Bases, Dictionary<(int X, int Z), float[]?> Holds);
 
     /// <summary>The No limit ground the Apply live under way made into discs (ApplyLiveOnce), for ApplyLive to take the history on.</summary>
     private Lifting? _applyLift;
