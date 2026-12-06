@@ -142,6 +142,7 @@ public sealed partial class WorldSession
         _digests.Clear();
         History = null;
         _discZones = [];
+        _discGround = [];
         Area = null;
         // The world is as it was last saved: so is the history kept then.
         _nextId = -1;
