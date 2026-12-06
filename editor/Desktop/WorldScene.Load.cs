@@ -59,6 +59,7 @@ public sealed partial class WorldScene
         {
             int[] b = terrain.VertexBiomes(x, z);
             float[] baseMask = terrain.BaseMask(x, z);
+            float[]? hold = terrain.HoldZone(x, z);
             byte[][] corners = [.. terrain.CornerLooks(x, z).Select(c => BiomeRgba(c, table))];
             var e = edits.Get(x, z);
             int ox = (x - x0) * 64, oz = (z - z0) * 64;
@@ -78,7 +79,8 @@ public sealed partial class WorldScene
                         float m = e != null && e.PaintModified[i] ? e.Paint[i * 4 + c] : baseMask[i * 4 + c];
                         mask[g * 4 + c] = (byte)Math.Clamp((int)MathF.Round(m * 255f), 0, 255);
                     }
-                    limit[g] = e != null && e.Modified[i] && MathF.Abs(e.Level[i] + e.Smooth[i]) >= EditStore.MaxLevel - 0.05f ? 1 : 0;
+                    // As Ground.AtLimit: the game's window sits the zone's hold away from the ground.
+                    limit[g] = e != null && e.Modified[i] && MathF.Abs(e.Level[i] + e.Smooth[i] - (hold?[i] ?? 0f)) >= EditStore.MaxLevel - 0.05f ? 1 : 0;
                 }
             }
         }
