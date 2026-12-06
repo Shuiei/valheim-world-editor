@@ -21,7 +21,8 @@ public class TerrainModifiersRulesTests
         var m = new TerrainModifiers(World(Net("rock4_coast", 0, 30, 0)));
         float[] mask = Mask(0f, 0f, 0f, 1f);
         m.Apply(0, 0, Flat(), mask);
-        Assert.Equal([1f, 0f, 0f, 1f], PaintAt(mask, -1, 0));
+        // Each patch is centred on the vertex at or before it: (-2, 0) for the first at x -1.45, (10, -1) for the second.
+        Assert.Equal([1f, 0f, 0f, 1f], PaintAt(mask, -2, 0));
         Assert.Equal([0f, 0f, 0f, 1f], PaintAt(mask, 10, -1));
         // Sunk a metre, neither paints.
         float[] sunk = Mask(0f, 0f, 0f, 1f);
