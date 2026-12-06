@@ -99,7 +99,11 @@ as the add-on pastes it (its wagons with new ids, the last one turned), the mod 
 too, where a copy still naming the original's turned wagon was turned back to face the train's way. The crossings were
 not built in a game: that needs a player.
 
-Railroads 0.5.4 is the version the add-on follows. 0.5.4 only makes the crossing lights and barriers lighter to run:
+Railroads 0.5.5 is the version the add-on follows. 0.5.5 adds no data and changes no model: its new server settings
+(`WagonColumns` and `WagonRows`, the size of a wagon's storage, and `SupportCost`, the price of supports, in place of
+`FreeSupports`) act while the game runs. A support built at `SupportCost` 0 still carries the free flag the add-on
+shows (checked by comparing the versions' files and their data keys). Before, 0.5.4 was the version the add-on
+followed. 0.5.4 only makes the crossing lights and barriers lighter to run:
 it adds no data and changes no model (checked by comparing the versions' files and their data keys). Before, 0.5.3 was
 the version the add-on followed. 0.5.3 adds no data and changes no model: its new server settings
 (`FarTrack`, `BackUpShare`) and fixes act while the game runs. `FarTrack` sets the distant flag on track pieces and
@@ -187,7 +191,7 @@ dotnet test --project addons/Railroads/tests/Railroads.WorldEditor.Tests
 tools/addons.sh dist                    # dist/ValheimWorldEditor-addon-Railroads-<version>.zip
 ```
 
-Building the tests downloads Railroads 0.5.4, the version the add-on follows, from Thunderstore (never kept in the
+Building the tests downloads Railroads 0.5.5, the version the add-on follows, from Thunderstore (never kept in the
 repository): every model of it is read and drawn. The tests also replay objects the real mod made on a local server
 (`tests/Railroads.WorldEditor.Tests/fixtures/railroads-reference.txt`: track, a station sign, a train sent to it with
 a wagon and a flatbed carrying a floor, a hand cart), and track and an old station a player built, with their prices
