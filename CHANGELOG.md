@@ -5,6 +5,12 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.134.5 — unreleased
+
+### Fixed
+- **The dirt the game paints around big rocks is where the game puts it.** Rocks smaller or bigger than their model
+  had their dirt painted as if they were full size, up to a few metres off.
+
 ## v1.134.0 — 2026-12-04
 
 ### Added

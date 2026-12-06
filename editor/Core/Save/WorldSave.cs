@@ -114,7 +114,12 @@ public sealed partial class WorldSave
 /// <param name="Position">World position in metres.</param>
 /// <param name="Rotation">Euler degrees, as stored.</param>
 /// <param name="TimeCreated">Its terrainModifierTimeCreated value, 0 when not stored.</param>
-public sealed record PlacedObject(int Prefab, int Location, Vector3 Position, Vector3 Rotation, long TimeCreated);
+/// <param name="Scale">Its scale as saved; zero when not stored (the prefab's own size, 1).</param>
+public sealed record PlacedObject(int Prefab, int Location, Vector3 Position, Vector3 Rotation, long TimeCreated, Vector3 Scale = default)
+{
+    /// <summary>The scale its parts are placed with: 1 on each axis when none is stored.</summary>
+    public Vector3 Size => Scale == Vector3.Zero ? Vector3.One : Scale;
+}
 
 /// <summary>One chunk file of a save, as its index lists it and as read.</summary>
 public sealed class ChunkFile

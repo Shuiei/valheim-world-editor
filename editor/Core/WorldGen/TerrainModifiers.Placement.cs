@@ -33,7 +33,8 @@ public sealed partial class TerrainModifiers
             var rot = Quaternion.CreateFromYawPitchRoll(Deg(p.Rotation.Y), Deg(p.Rotation.X), Deg(p.Rotation.Z));
             foreach (Template t in prefab.Mods)
             {
-                Vector3 pos = p.Position + Vector3.Transform(t.Offset, rot);
+                // A child of the object: its offset grows with the object's scale, then turns with it (the radii do not).
+                Vector3 pos = p.Position + Vector3.Transform(t.Offset * p.Size, rot);
                 all.Add(new Modifier(pos, t.Level, t.LevelOffset, t.LevelRadius, t.Square, t.Smooth, t.SmoothRadius, t.SmoothPower, t.PaintCleared, t.PaintRadius, t.PaintType, t.PaintStrength, t.PaintHeightCheck, t.SortOrder, t.Player, prefab.Location ? 0 : p.TimeCreated,
                     prefab.Location && Editing.Uplift.IsDisc(p.Location)));
             }
