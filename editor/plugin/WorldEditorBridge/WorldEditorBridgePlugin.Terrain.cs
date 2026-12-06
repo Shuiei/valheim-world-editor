@@ -12,7 +12,9 @@ public sealed partial class WorldEditorBridgePlugin
 
     /// <summary>
     /// POST /terrain: sets the terrain data of each zone's terrain compiler object (creating it when the zone has
-    /// none). The game syncs the object to everyone, and TerrainComp reloads when its data changes.
+    /// none). The game syncs the object to everyone, and TerrainComp reloads when its data changes. A zone with two or
+    /// more compilers (a game bug) gets the data in every one: the game keeps whichever has the most operations and
+    /// removes the others when the zone loads, so a copy left with its old data could win and throw the ground away.
     /// </summary>
     /// <returns>JSON: how many zones were applied and how many compilers were made; and what the mods are told.</returns>
     private (byte[] Json, AppliedChanges Changes) ApplyTerrain(byte[] body)
@@ -20,17 +22,17 @@ public sealed partial class WorldEditorBridgePlugin
         ZPackage pkg = new(body);
         int count = pkg.ReadInt();
         var dict = AllZdos();
-        Dictionary<Vector2s, ZDO> compilers = [];
+        Dictionary<Vector2s, List<ZDO>> compilers = [];
         foreach (ZDO zdo in dict.Values)
         {
             if (zdo.GetPrefab() == TerrainCompilerPrefab)
             {
                 Vector2s zone = ZoneSystem.GetZone(zdo.GetPosition());
-                // With duplicates (the game cleans them up itself), keep the one with data.
-                if (!compilers.TryGetValue(zone, out ZDO other) || other.GetByteArray(ZDOVars.s_TCData) == null)
+                if (!compilers.TryGetValue(zone, out List<ZDO> list))
                 {
-                    compilers[zone] = zdo;
+                    compilers[zone] = list = [];
                 }
+                list.Add(zdo);
             }
         }
         int applied = 0, created = 0;
@@ -41,13 +43,15 @@ public sealed partial class WorldEditorBridgePlugin
             byte[] data = pkg.ReadByteArray();
             zones.Add(new Zone(zx, zz));
             Vector2s key = new((short)zx, (short)zz);
-            if (!compilers.TryGetValue(key, out ZDO tc))
+            if (!compilers.TryGetValue(key, out List<ZDO> copies))
             {
-                tc = CreateTerrainCompiler(key);
-                compilers[key] = tc;
+                compilers[key] = copies = [CreateTerrainCompiler(key)];
                 created++;
             }
-            tc.Set(ZDOVars.s_TCData, data);
+            foreach (ZDO tc in copies)
+            {
+                tc.Set(ZDOVars.s_TCData, data);
+            }
             applied++;
         }
         Logger.LogInfo($"WorldEditorBridge: applied terrain to {applied} zone(s) ({created} new)");

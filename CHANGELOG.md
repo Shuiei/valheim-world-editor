@@ -5,6 +5,12 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.134.8 — unreleased
+
+### WorldEditorBridge
+- Apply live puts the ground into every copy of a zone the game saved twice. It went into one copy only, and the game,
+  which keeps one copy when the zone loads, could keep the other and lose the ground applied.
+
 ## v1.134.7 — unreleased
 
 ### Fixed
