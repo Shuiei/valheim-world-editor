@@ -109,7 +109,7 @@ public class TerrainModifiersLocationTests
             Assert.InRange(m.Count, 1, 10);
             made.Add(m.Count);
         }
-        Assert.True(made.Count > 1, $"the same {made.Single()} modifiers for every seed");
+        Assert.True(made.Count > 1, $"modifiers made: {string.Join(", ", made)}");
         Assert.True(made.Min() < 10);
     }
 }
