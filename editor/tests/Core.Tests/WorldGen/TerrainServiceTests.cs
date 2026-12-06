@@ -97,6 +97,26 @@ public class TerrainServiceTests
     }
 
     [Fact]
+    public void RebasedOntoAnotherWindowAZoneShowsTheSameGround()
+    {
+        // A level of 8 m held 1 m lower (hold -1) shows 7 m above base 1 with a 20 m lift: 28. Moved onto base 12 with
+        // hold 8, the lift takes both differences.
+        var edit = new TerrainEditor.Editing.ZoneEdit(0, 0);
+        edit.Modified[0] = true;
+        edit.Level[0] = 8f;
+        edit.Lift[0] = 20f;
+        float[] from = new float[65 * 65], to = new float[65 * 65], holdFrom = new float[65 * 65], holdTo = new float[65 * 65];
+        from[0] = 1f;
+        holdFrom[0] = -1f;
+        to[0] = 12f;
+        holdTo[0] = 8f;
+        float shown = edit.HeightAt(0, from[0], holdFrom[0]);
+        Assert.Equal(28f, shown, 3);
+        edit.Rebase(from, to, holdFrom, holdTo);
+        Assert.Equal(shown, edit.HeightAt(0, to[0], holdTo[0]), 3);
+    }
+
+    [Fact]
     public void TheMaskHasALocationsClearedPaintWithinItsRadiusOnly()
     {
         using var w = new TempWorld();
