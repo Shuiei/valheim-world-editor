@@ -531,6 +531,21 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// draw-world-zones.jpg (Draw a world with a convoluted drawing and five zones: two that touch, every Swamp patch of
+    /// the east as one, a ring round a lake, two islands far apart as one; the Zones card with Ravensholm chosen).
+    /// </summary>
+    private void DrawWorldZones(Editor e)
+    {
+        WaitForLook(e);
+        e.Send("drawing " + System.IO.Path.Combine(Editor.Repo, "tools", "DocsScreenshots", "Drawings", "zones.png"));
+        e.Send("click Ravensholm");
+        // The left column down to the Zones card (the wheel over the legend's heading).
+        e.Scroll(210, 600, 12);
+        e.Send("wait 1500");
+        e.Shot(Out("draw-world-zones.jpg"));
+    }
+
+    /// <summary>
     /// new-world-riverheim.jpg: the New world page with the Riverheim add-on in use and Riverheim installed: the
     /// generator set to Riverheim, its note, and a Riverheim seed's world with the start, the bosses' altars and the
     /// traders. The generator's name carries the mod's version, read from its DLL as the add-on reads it.

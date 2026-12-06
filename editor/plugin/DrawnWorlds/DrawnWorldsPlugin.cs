@@ -79,9 +79,11 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
             _landOf = null;
             StartZone = null;
             MarkerZones.Clear();
+            UseZones([], null);
             return;
         }
-        byte[] cells = DrawnLand.Decode(kept, out int column, out int row, out ushort[] heights, out var markers);
+        byte[] cells = DrawnLand.Decode(kept, out int column, out int row, out ushort[] heights, out var markers, out var zones, out byte[] zoneCells);
+        UseZones(zones, zoneCells);
         StartZone = column >= 0 ? ZoneOfCell(column, row) : null;
         MarkerZones.Clear();
         foreach (var (kind, markerColumn, markerRow) in markers)
@@ -96,7 +98,8 @@ public sealed partial class DrawnWorldsPlugin : BaseUnityPlugin
         Land = new DrawnLand(cells, heights, UnityEngine.Mathf.PerlinNoise);
         _landOf = kept;
         Log.LogInfo($"{what}: a drawn world, its land laid out in {(DateTime.UtcNow - started).TotalMilliseconds:0} ms" + (StartZone is { } s ? $", the start drawn in zone {s.x}, {s.y}" : ", the start at the middle")
-            + (MarkerZones.Count > 0 ? ", " + string.Join(", ", MarkerZones.Select(m => $"{m.Key} marked in zone {m.Value.x}, {m.Value.y}")) + "." : "."));
+            + (MarkerZones.Count > 0 ? ", " + string.Join(", ", MarkerZones.Select(m => $"{m.Key} marked in zone {m.Value.x}, {m.Value.y}")) : "")
+            + (Zones.Count > 0 ? $", {Zones.Count} zone(s)." : "."));
     }
 
     /// <summary>

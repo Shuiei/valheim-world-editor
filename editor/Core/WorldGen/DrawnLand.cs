@@ -5,6 +5,7 @@
 // stores a value, and takes the game's noise as a function the caller gives (Unity's Mathf.PerlinNoise, which the
 // editor matches).
 using System.IO.Compression;
+using System.Text;
 
 namespace DrawnWorlds;
 
@@ -378,9 +379,42 @@ public sealed class DrawnLand
     /// <summary>
     /// The newest version of how a map is kept in a world file (<see cref="Encode"/>): 1 has no heights, 2 has heights,
     /// 3 has its heights or not and the places marked (written only when some are, so that a map without any stays
-    /// readable by a mod of before them).
+    /// readable by a mod of before them), 4 has those and the zones (written only when it has some).
     /// </summary>
-    public const int FormatVersion = 3;
+    public const int FormatVersion = 4;
+
+    /// <summary>The most zones a map keeps (a cell holds its zone's number, 1 up; 0 is none).</summary>
+    public const int MaxZones = 100;
+
+    /// <summary>
+    /// The icons a zone's name may show beside it on the game's map: none (-1), then the game's own pin icons as the game numbers
+    /// them (its Minimap.PinType): the fire, the house, the hammer, the dot and the portal. A file keeps a name's icon as
+    /// its place here.
+    /// </summary>
+    public static readonly int[] NameIconPins = [-1, 0, 1, 2, 3, 6];
+
+    /// <summary>The longest a name is, in characters.</summary>
+    public const int MaxNameLength = 40;
+
+    /// <summary>
+    /// Whether a text can be a zone's name: 1 to <see cref="MaxNameLength"/> characters, no control character, no space
+    /// at either end.
+    /// </summary>
+    public static bool IsName(string? text)
+    {
+        if (string.IsNullOrEmpty(text) || text!.Length > MaxNameLength || text.Trim().Length != text.Length)
+        {
+            return false;
+        }
+        foreach (char c in text)
+        {
+            if (char.IsControl(c))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /// <summary>
     /// The places a map may mark, each to lay out once at its marker: the game's location kinds (prefabs), numbered in a
@@ -396,48 +430,116 @@ public sealed class DrawnLand
     /// A map as a world file keeps it: the format's version, the side, the start cell (column, row; -1, -1 for none),
     /// the cells deflated (a drawing of large areas of one kind shrinks to a few dozen KB), then the heights deflated
     /// (two bytes a cell, low first): always in version 2, after a 1 (or a 0 for none) in version 3. Version 3 ends with
-    /// the markers: their count, then each one's place in <see cref="MarkerPrefabs"/>, column and row.
+    /// the markers: their count, then each one's place in <see cref="MarkerPrefabs"/>, column and row. Version 4 has
+    /// version 3's, then the zones: their count, then each one's icon (its place in <see cref="NameIconPins"/>), colour
+    /// (0xRRGGBB), the cell its name is written at (column, row) and its name (its UTF-8 bytes after their count); then
+    /// the cells' zones deflated (one byte a cell: its zone's number, 1 up, or 0 for none).
     /// </summary>
-    public static byte[] Encode(byte[] cells, int startColumn, int startRow, ushort[]? heights = null, (int Kind, int Column, int Row)[]? markers = null)
+    /// <exception cref="ArgumentException">More than <see cref="MaxZones"/> zones, one of no name (<see cref="IsName"/>), icon or colour or named off the map, or zone cells not one map's or naming no zone.</exception>
+    public static byte[] Encode(byte[] cells, int startColumn, int startRow, ushort[]? heights = null, (int Kind, int Column, int Row)[]? markers = null, (int Icon, int Colour, int Column, int Row, string Text)[]? zones = null, byte[]? zoneCells = null)
     {
-        bool marked = markers != null && markers.Length > 0;
+        bool zoned = zones != null && zones.Length > 0;
+        if (zoned)
+        {
+            CheckZones(zones!, zoneCells);
+        }
+        bool marked = zoned || (markers != null && markers.Length > 0);
         using var o = new MemoryStream();
         using var w = new BinaryWriter(o);
-        w.Write(marked ? 3 : heights == null ? 1 : 2);
+        w.Write(zoned ? 4 : marked ? 3 : heights == null ? 1 : 2);
         w.Write(Size);
         w.Write(startColumn);
         w.Write(startRow);
-        byte[] packed = Deflate(cells);
-        w.Write(packed.Length);
-        w.Write(packed);
+        WriteDeflated(w, cells);
         if (marked)
         {
             w.Write(heights == null ? 0 : 1);
         }
         if (heights != null)
         {
-            byte[] bytes = new byte[heights.Length * 2];
-            for (int i = 0; i < heights.Length; i++)
-            {
-                bytes[2 * i] = (byte)heights[i];
-                bytes[2 * i + 1] = (byte)(heights[i] >> 8);
-            }
-            packed = Deflate(bytes);
-            w.Write(packed.Length);
-            w.Write(packed);
+            WriteHeights(w, heights);
         }
         if (marked)
         {
-            w.Write(markers!.Length);
-            foreach (var (kind, column, row) in markers)
-            {
-                w.Write(kind);
-                w.Write(column);
-                w.Write(row);
-            }
+            WriteMarkers(w, markers ?? []);
+        }
+        if (zoned)
+        {
+            WriteZones(w, zones!, zoneCells!);
         }
         w.Flush();
         return o.ToArray();
+    }
+
+    /// <summary>Refuses zones a drawn world cannot keep, or zone cells that are not one map's or name no zone.</summary>
+    /// <exception cref="ArgumentException">Too many zones, one of no name, icon or colour or named off the map, or bad cells.</exception>
+    private static void CheckZones((int Icon, int Colour, int Column, int Row, string Text)[] zones, byte[]? zoneCells)
+    {
+        if (zones.Length > MaxZones)
+        {
+            throw new ArgumentException("a drawn world keeps at most " + MaxZones + " zones", nameof(zones));
+        }
+        if (Array.FindIndex(zones, z => !IsZone(z.Icon, z.Colour, z.Column, z.Row, z.Text)) is int bad and >= 0)
+        {
+            throw new ArgumentException("zone " + bad + " has no name, icon or colour, or is named off the map", nameof(zones));
+        }
+        if (zoneCells == null || zoneCells.Length != Size * Size || Array.FindIndex(zoneCells, c => c > zones.Length) >= 0)
+        {
+            throw new ArgumentException("the zone cells are not one map's, or name a zone there is not", nameof(zoneCells));
+        }
+    }
+
+    /// <summary>Whether a zone has a name, one of the icons, a colour (0xRRGGBB) and its name on the map.</summary>
+    private static bool IsZone(int icon, int colour, int column, int row, string text) =>
+        IsName(text) && OnMap(column, row) && icon >= 0 && icon < NameIconPins.Length && colour is >= 0 and <= 0xFFFFFF;
+
+    /// <summary>Writes bytes deflated, after their deflated length.</summary>
+    private static void WriteDeflated(BinaryWriter w, byte[] bytes)
+    {
+        byte[] packed = Deflate(bytes);
+        w.Write(packed.Length);
+        w.Write(packed);
+    }
+
+    /// <summary>Writes the heights, two bytes each (low first), deflated.</summary>
+    private static void WriteHeights(BinaryWriter w, ushort[] heights)
+    {
+        byte[] bytes = new byte[heights.Length * 2];
+        for (int i = 0; i < heights.Length; i++)
+        {
+            bytes[2 * i] = (byte)heights[i];
+            bytes[2 * i + 1] = (byte)(heights[i] >> 8);
+        }
+        WriteDeflated(w, bytes);
+    }
+
+    /// <summary>Writes the markers' count, then each one's kind, column and row.</summary>
+    private static void WriteMarkers(BinaryWriter w, (int Kind, int Column, int Row)[] markers)
+    {
+        w.Write(markers.Length);
+        foreach (var (kind, column, row) in markers)
+        {
+            w.Write(kind);
+            w.Write(column);
+            w.Write(row);
+        }
+    }
+
+    /// <summary>Writes the zones' count, each one's icon, colour, label cell and UTF-8 name, then the zone cells deflated.</summary>
+    private static void WriteZones(BinaryWriter w, (int Icon, int Colour, int Column, int Row, string Text)[] zones, byte[] zoneCells)
+    {
+        w.Write(zones.Length);
+        foreach (var (icon, colour, column, row, text) in zones)
+        {
+            w.Write(icon);
+            w.Write(colour);
+            w.Write(column);
+            w.Write(row);
+            byte[] bytes = Encoding.UTF8.GetBytes(text);
+            w.Write(bytes.Length);
+            w.Write(bytes);
+        }
+        WriteDeflated(w, zoneCells);
     }
 
     /// <summary>
@@ -445,20 +547,44 @@ public sealed class DrawnLand
     /// markers (none before version 3).
     /// </summary>
     /// <exception cref="InvalidDataException">A newer format, another size, a start or a marker off the map, a marker of no place or twice, data cut short or too long, or a cell that is no kind.</exception>
-    public static byte[] Decode(byte[] kept, out int startColumn, out int startRow, out ushort[]? heights, out (int Kind, int Column, int Row)[] markers)
+    public static byte[] Decode(byte[] kept, out int startColumn, out int startRow, out ushort[]? heights, out (int Kind, int Column, int Row)[] markers) =>
+        Decode(kept, out startColumn, out startRow, out heights, out markers, out _, out _);
+
+    /// <summary>The same, with the map's zones and each cell's zone (none, and null, before version 4).</summary>
+    /// <exception cref="InvalidDataException">As the others, or too many zones, one of no name, icon or colour or named off the map, or a cell of a zone there is not.</exception>
+    public static byte[] Decode(byte[] kept, out int startColumn, out int startRow, out ushort[]? heights, out (int Kind, int Column, int Row)[] markers, out (int Icon, int Colour, int Column, int Row, string Text)[] zones, out byte[]? zoneCells)
     {
-        if (kept.Length < 4)
+        using var r = new BinaryReader(new MemoryStream(kept));
+        int version = Header(r, kept.Length, out startColumn, out startRow);
+        byte[] cells = Inflate(Packed(r), Size * Size);
+        if (Array.FindIndex(cells, c => c >= Kinds) >= 0)
+        {
+            throw new InvalidDataException("the drawn world's map has a cell of no kind");
+        }
+        heights = HasHeights(r, version) ? Heights(r) : null;
+        markers = version >= 3 ? Markers(r) : [];
+        zones = version >= 4 ? Zones(r) : [];
+        zoneCells = version >= 4 ? ZoneCells(r, zones.Length) : null;
+        return cells;
+    }
+
+    /// <summary>
+    /// Reads a kept map's header: its format (returned), its size and its start (-1, -1 for none), up to the cells.
+    /// </summary>
+    /// <exception cref="InvalidDataException">Cut short, a newer format, another size or a start off the map.</exception>
+    private static int Header(BinaryReader r, int length, out int startColumn, out int startRow)
+    {
+        if (length < 4)
         {
             throw new InvalidDataException("the drawn world's map is cut short");
         }
-        using var r = new BinaryReader(new MemoryStream(kept));
         int version = r.ReadInt32();
         if (version is < 1 or > FormatVersion)
         {
             throw new InvalidDataException("the drawn world's map is of format " + version + ", this one reads up to " + FormatVersion + " (a newer editor made it)");
         }
         // The rest of the header: size, start column and row, the cells' packed length.
-        if (kept.Length < 20)
+        if (length < 20)
         {
             throw new InvalidDataException("the drawn world's map is cut short");
         }
@@ -472,28 +598,40 @@ public sealed class DrawnLand
         {
             throw new InvalidDataException("the drawn world's map has its start at " + startColumn + ", " + startRow + ", off the map");
         }
-        byte[] cells = Inflate(Packed(r), Size * Size);
-        if (Array.FindIndex(cells, c => c >= Kinds) >= 0)
+        return version;
+    }
+
+    /// <summary>Whether heights come next: always in format 2, as a flag (0 or 1) from format 3, never in format 1.</summary>
+    /// <exception cref="InvalidDataException">A flag that is neither.</exception>
+    private static bool HasHeights(BinaryReader r, int version) => version == 2 || (version >= 3 && Int(r) switch
+    {
+        0 => false,
+        1 => true,
+        _ => throw new InvalidDataException("the drawn world's map is damaged"),
+    });
+
+    /// <summary>The heights that come next, deflated, two bytes each (low first).</summary>
+    private static ushort[] Heights(BinaryReader r)
+    {
+        byte[] bytes = Inflate(Packed(r), Size * Size * 2);
+        ushort[] heights = new ushort[Size * Size];
+        for (int i = 0; i < heights.Length; i++)
         {
-            throw new InvalidDataException("the drawn world's map has a cell of no kind");
+            heights[i] = (ushort)(bytes[2 * i] | (bytes[2 * i + 1] << 8));
         }
-        heights = null;
-        if (version == 2 || (version == 3 && Int(r) switch
+        return heights;
+    }
+
+    /// <summary>The zone cells that come next, deflated: each cell's zone, 0 for none.</summary>
+    /// <exception cref="InvalidDataException">A cell of a zone past the count.</exception>
+    private static byte[] ZoneCells(BinaryReader r, int count)
+    {
+        byte[] zoneCells = Inflate(Packed(r), Size * Size);
+        if (Array.FindIndex(zoneCells, c => c > count) >= 0)
         {
-            0 => false,
-            1 => true,
-            _ => throw new InvalidDataException("the drawn world's map is damaged"),
-        }))
-        {
-            byte[] bytes = Inflate(Packed(r), Size * Size * 2);
-            heights = new ushort[Size * Size];
-            for (int i = 0; i < heights.Length; i++)
-            {
-                heights[i] = (ushort)(bytes[2 * i] | (bytes[2 * i + 1] << 8));
-            }
+            throw new InvalidDataException("the drawn world's map has a cell of a zone it does not have");
         }
-        markers = version == 3 ? Markers(r) : [];
-        return cells;
+        return zoneCells;
     }
 
     /// <summary>The same, for a caller that needs no markers.</summary>
@@ -537,6 +675,61 @@ public sealed class DrawnLand
             markers[i] = (kind, column, row);
         }
         return markers;
+    }
+
+    /// <summary>The zones that come next: their count, then each one's icon, colour, name's cell and name.</summary>
+    /// <exception cref="InvalidDataException">Cut short, too many or none, or one of no name, icon or colour or named off the map.</exception>
+    private static (int Icon, int Colour, int Column, int Row, string Text)[] Zones(BinaryReader r)
+    {
+        int count = Int(r);
+        if (count is < 1 or > MaxZones)
+        {
+            throw new InvalidDataException("the drawn world's map is damaged");
+        }
+        var zones = new (int Icon, int Colour, int Column, int Row, string Text)[count];
+        for (int i = 0; i < count; i++)
+        {
+            int icon = Int(r), colour = Int(r), column = Int(r), row = Int(r);
+            if (icon < 0 || icon >= NameIconPins.Length || colour is < 0 or > 0xFFFFFF)
+            {
+                throw new InvalidDataException("the drawn world's map has a zone of no icon or colour");
+            }
+            if (!OnMap(column, row))
+            {
+                throw new InvalidDataException("the drawn world's map names a zone at " + column + ", " + row + ", off the map");
+            }
+            zones[i] = (icon, colour, column, row, ZoneName(r));
+        }
+        return zones;
+    }
+
+    /// <summary>The zone's name that comes next: its UTF-8 length, then its bytes.</summary>
+    /// <exception cref="InvalidDataException">Cut short, too long, or no name.</exception>
+    private static string ZoneName(BinaryReader r)
+    {
+        int length = Int(r);
+        // UTF-8 takes at most 4 bytes a character (a pair of UTF-16 ones).
+        if (length < 1 || length > MaxNameLength * 4 || length > r.BaseStream.Length - r.BaseStream.Position)
+        {
+            throw new InvalidDataException("the drawn world's map is damaged");
+        }
+        string text = Encoding.UTF8.GetString(r.ReadBytes(length));
+        return IsName(text) ? text : throw new InvalidDataException("the drawn world's map has a zone whose name is none");
+    }
+
+    /// <summary>Bytes deflated (a map's notes keep its zone cells so too).</summary>
+    public static byte[] Pack(byte[] bytes) => Deflate(bytes);
+
+    /// <summary>Bytes <see cref="Pack"/> deflated, exactly <paramref name="length"/> of them.</summary>
+    /// <exception cref="InvalidDataException">Fewer, or more.</exception>
+    public static byte[] Unpack(byte[] packed, int length) => Inflate(packed, length);
+
+    /// <summary>The cell a world point (the drawing's, before any stretch) is in, or false off the map.</summary>
+    public static bool CellAt(double x, double z, out int column, out int row)
+    {
+        column = (int)Math.Floor((x + Half) / Cell);
+        row = (int)Math.Floor((Half - z) / Cell);
+        return OnMap(column, row);
     }
 
     /// <summary>Bytes deflated.</summary>

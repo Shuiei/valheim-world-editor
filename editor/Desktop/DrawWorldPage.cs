@@ -59,6 +59,66 @@ public sealed partial class DrawWorldPage : IDisposable
     /// <summary>The latest world made for the World view, for tests to wait on.</summary>
     internal Task Pending { get; private set; } = Task.CompletedTask;
 
+    /// <summary>A stamp of all a drawing keeps: its land (<see cref="MasterMap.Stamp"/>) and its zones.</summary>
+    private static string Drawing(MasterMap map) => map.Stamp() + "/" + map.ZonesStamp();
+
+    /// <summary>Asks for a new zone's name, icon and colour, adds it and chooses it to paint.</summary>
+    internal async Task NewZone()
+    {
+        if (TopLevel.GetTopLevel(Canvas) is not Window owner)
+        {
+            return;
+        }
+        if (Canvas.Map.Zones.Count >= DrawnWorlds.DrawnLand.MaxZones)
+        {
+            Note(Lang.T("drawWorld.zone.tooMany", DrawnWorlds.DrawnLand.MaxZones), warn: true);
+            return;
+        }
+        int colour = MasterMap.ZoneColours[Canvas.Map.Zones.Count % MasterMap.ZoneColours.Count].Colour;
+        var map = Canvas.Map;
+        if (await Dialogs.AskZone(owner, null, colour) is not { Text: { } text } answer || _disposed || !ReferenceEquals(map, Canvas.Map))
+        {
+            return;
+        }
+        ChangeZones(m => m.Zones = [.. m.Zones, new MasterMap.Zone(text, answer.Icon, answer.Colour)]);
+        ChooseZone(Canvas.Map.Zones.Count, MasterMapCanvas.Tool.ZoneBrush);
+    }
+
+    /// <summary>Asks for the chosen zone's name, icon and colour again, or takes it away.</summary>
+    internal async Task EditZone()
+    {
+        int index = Canvas.Zoning - 1;
+        var map = Canvas.Map;
+        if (TopLevel.GetTopLevel(Canvas) is not Window owner || index < 0 || index >= map.Zones.Count)
+        {
+            return;
+        }
+        var zone = map.Zones[index];
+        if (await Dialogs.AskZone(owner, zone, zone.Colour) is not { } answer || _disposed || !ReferenceEquals(map, Canvas.Map) || index >= Canvas.Map.Zones.Count)
+        {
+            return;
+        }
+        if (answer.Text is not { } text)
+        {
+            ChangeZones(m => m.RemoveZone(index));
+            ChooseZone(Math.Min(index + 1, Canvas.Map.Zones.Count), Canvas.Using);
+            return;
+        }
+        ChangeZones(m => m.Zones = [.. m.Zones.Select((z, i) => i == index ? new MasterMap.Zone(text, answer.Icon, answer.Colour) : z)]);
+    }
+
+    /// <summary>Changes the zones' list as one undoable step, and shows it.</summary>
+    private void ChangeZones(Action<MasterMap> change)
+    {
+        var before = Canvas.Map.Copy();
+        change(Canvas.Map);
+        KeepForUndo(before);
+        Unsaved = true;
+        FitButtons();
+        Canvas.ShowZones();
+        ShowZoneList();
+    }
+
     /// <summary>Builds the page, with a blank sea to draw on.</summary>
     /// <param name="roots">The world folders Create offers (tests); null for the game's own.</param>
     public DrawWorldPage(IReadOnlyList<string>? roots = null)
@@ -68,7 +128,7 @@ public sealed partial class DrawWorldPage : IDisposable
         Canvas.Changed += () =>
         {
             // A press that changed nothing (a cell painted its own kind, the start put where it was) keeps no step.
-            if (_before is not { } before || before.Stamp() == Canvas.Map.Stamp())
+            if (_before is not { } before || Drawing(before) == Drawing(Canvas.Map))
             {
                 _before = null;
                 return;
@@ -244,7 +304,7 @@ public sealed partial class DrawWorldPage : IDisposable
             return;
         }
         var map = Canvas.Map.Copy();
-        string saved = map.Stamp();
+        string saved = Drawing(map);
         int session = _session;
         _saving = true;
         try
@@ -269,7 +329,7 @@ public sealed partial class DrawWorldPage : IDisposable
         }
         _file = path;
         // A change made while the file was written is not in it.
-        Unsaved = Canvas.Map.Stamp() != saved;
+        Unsaved = Drawing(Canvas.Map) != saved;
         Note(Lang.T("masterMap.msg.saved", Path.GetFileName(path)));
     }
 

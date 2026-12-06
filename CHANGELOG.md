@@ -5,6 +5,16 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.135.0 — unreleased
+
+### Added
+- **Zones on a drawn world, found by each player in the game.** Draw a world has **Zones**: name an area, choose its
+  icon (fire, house, hammer, dot, portal or none) and its outline's colour, and paint it or fill an island with it.
+  With the DrawnWorlds mod a player sees a zone's name on their map only once they walk into it, and its outline only
+  where they have explored, so nothing gives away a border they have not reached. Each character keeps the zones it
+  found. Update the DrawnWorlds mod on the server and on every player's game: an older one refuses a drawn world with
+  zones. See [Draw a world](docs/draw-world.md#zones).
+
 ## v1.134.10 — 2026-12-06
 
 ### Fixed

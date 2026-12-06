@@ -74,6 +74,54 @@ public class DrawnWorldFileTests
     }
 
     [Fact]
+    public void ZonesComeBackWithTheirCellsAndAMapWithoutZonesKeepsItsOlderFormat()
+    {
+        var map = Map();
+        (int, int, int)[] markers = [(7, 900, 1100)];
+        (int, int, int, int, string)[] zones = [(2, 0xE53935, 1000, 1000, "Ravensholm"), (0, 0x1E88E5, 5, 2040, "Ő Bàng — ท่าเรือ 🐺")];
+        byte[] zoneCells = new byte[DrawnLand.Size * DrawnLand.Size];
+        zoneCells[1000 * DrawnLand.Size + 1000] = 1;
+        zoneCells[2040 * DrawnLand.Size + 5] = 2;
+
+        byte[] zoned = DrawnLand.Encode(map.Cells, 1030, 1020, null, markers, zones, zoneCells);
+        DrawnLand.Decode(zoned, out _, out _, out ushort[]? heights, out var readMarkers, out var readZones, out byte[]? readCells);
+
+        Assert.Equal(4, BitConverter.ToInt32(zoned, 0));
+        Assert.Null(heights);
+        Assert.Equal(markers, readMarkers);
+        Assert.Equal(zones, readZones);
+        Assert.Equal(zoneCells, readCells);
+        // Without zones, the format a mod of before them reads.
+        Assert.Equal(3, BitConverter.ToInt32(DrawnLand.Encode(map.Cells, -1, -1, null, markers, []), 0));
+        Assert.Equal(1, BitConverter.ToInt32(DrawnLand.Encode(map.Cells, -1, -1, null, null, []), 0));
+        DrawnLand.Decode(DrawnLand.Encode(map.Cells, -1, -1), out _, out _, out _, out _, out var none, out byte[]? noCells);
+        Assert.Empty(none);
+        Assert.Null(noCells);
+    }
+
+    [Fact]
+    public void AZoneOfNoNameIconOrColourOffTheMapOrCellsOfNoZoneIsRefused()
+    {
+        byte[] cells = new MasterMap().Cells;
+        byte[] one = new byte[DrawnLand.Size * DrawnLand.Size];
+        one[5] = 1;
+
+        void Refused((int, int, int, int, string)[] zones, byte[]? zoneCells) =>
+            Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, zones, zoneCells));
+        Refused([(0, 0, 1, 1, "")], one);
+        Refused([(0, 0, 1, 1, " padded")], one);
+        Refused([(0, 0, 1, 1, new string('a', DrawnLand.MaxNameLength + 1))], one);
+        Refused([(0, 0, DrawnLand.Size, 1, "Off")], one);
+        Refused([(DrawnLand.NameIconPins.Length, 0, 1, 1, "No icon")], one);
+        Refused([(0, 0x1000000, 1, 1, "No colour")], one);
+        Refused([(0, 0, 1, 1, "No cells")], null);
+        one[6] = 2;
+        Refused([(0, 0, 1, 1, "Zone 2 is none")], one);
+        Refused([.. Enumerable.Range(0, DrawnLand.MaxZones + 1).Select(i => (0, 0, 1, 1, "N"))], one);
+        Assert.Contains("cut short", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(DrawnLand.Encode(cells, -1, -1, null, null, [(0, 0, 1, 1, "Cut")], [.. one.Select(c => c == 2 ? (byte)1 : c)])[..^5], out _, out _)).Message);
+    }
+
+    [Fact]
     public void AMapOfAnotherFormatOrDamagedIsRefused()
     {
         byte[] kept = DrawnLand.Encode(new MasterMap().Cells, -1, -1);
@@ -126,6 +174,8 @@ public class DrawnWorldFileTests
         try
         {
             var map = Map();
+            map.Zones = [new MasterMap.Zone("Ravensholm", MasterMap.NameIcon.House, 0xE53935)];
+            map.ZoneDisc(1000, 1000, 20, 1);
             WorldCreator.Create(dir, "Drawn", "Seed1", rules: MasterMapWorlds.Rules(map));
 
             var save = WorldSave.Load(dir);
@@ -139,6 +189,8 @@ public class DrawnWorldFileTests
             Assert.NotNull(rules.Land);
             Assert.Equal(map.StartPoint, rules.Start);
             Assert.Equal(map.Marked, read.Marked);
+            Assert.Equal(map.Zones, read.Zones);
+            Assert.Equal(map.ZoneCells, read.ZoneCells);
             Assert.Equal(MasterMap.CenterOf(900, 1100), rules.Markers["Vendor_BlackForest"]);
         }
         finally
