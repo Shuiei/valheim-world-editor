@@ -134,6 +134,10 @@ program has none until you put them here.
 
 *Four names on an island. A filled dot is a name with an icon on the game's map; The Grey Marsh has none.*
 
+![The same names on the game's map (M): Ravensholm with a house, The Grey Marsh alone, Ironwood with a hammer, Southwatch with a fire](images/draw-world-names-game.jpg)
+
+*The same names in the game, on a world made from that drawing, before anything is explored.*
+
 ## Draw in another program
 
 A master map is a square PNG picture with the legend's colours. You can paint one in any paint program and open it

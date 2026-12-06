@@ -27,6 +27,8 @@
     <Reference Include="SoftReferenceableAssets"><HintPath>$(ManagedDir)/SoftReferenceableAssets.dll</HintPath><Private>false</Private></Reference>
     <!-- Minimap.AddPin names its PlatformUserID. -->
     <Reference Include="Splatform"><HintPath>$(ManagedDir)/Splatform.dll</HintPath><Private>false</Private></Reference>
+    <!-- A pin's icon (an Image), hidden for a name without one. -->
+    <Reference Include="UnityEngine.UI"><HintPath>$(ManagedDir)/UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(ManagedDir)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine"><HintPath>$(ManagedDir)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
