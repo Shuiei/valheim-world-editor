@@ -29,6 +29,7 @@ public static class HeightGrid
             for (int zx = x0; zx <= x1; zx++)
             {
                 float[] b = terrain.BaseZone(zx, zz);
+                float[]? hold = terrain.HoldZone(zx, zz);
                 ZoneEdit? e = edits.Get(zx, zz);
                 int ox = (zx - x0) * 64, oz = (zz - z0) * 64;
                 for (int k = 0; k < EditStore.Grid; k++)
@@ -36,7 +37,7 @@ public static class HeightGrid
                     for (int l = 0; l < EditStore.Grid; l++)
                     {
                         int i = k * EditStore.Grid + l;
-                        heights[(oz + k) * w + ox + l] = e?.HeightAt(i, b[i]) ?? b[i];
+                        heights[(oz + k) * w + ox + l] = e?.HeightAt(i, b[i], hold?[i] ?? 0f) ?? b[i];
                     }
                 }
             }

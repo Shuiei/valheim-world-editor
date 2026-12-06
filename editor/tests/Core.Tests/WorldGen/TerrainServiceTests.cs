@@ -69,6 +69,34 @@ public class TerrainServiceTests
     }
 
     [Fact]
+    public void ThePlayersModifiersMoveTheGameWindowForSavedEdits()
+    {
+        using var w = new TempWorld();
+        WorldSave world = w.Load();
+        Assert.Null(new TerrainService(world, null).HoldZone(3, -2));
+        const int Centre = 32 * 65 + 32;
+        float generated = new TerrainService(world, null).BaseZone(3, -2)[Centre];
+        var mods = new TerrainModifiers([new PlacedObject(StableHash.Of("raise"), 0, new System.Numerics.Vector3(3 * 64, generated + 1, -2 * 64), System.Numerics.Vector3.Zero, 0)]);
+        foreach (bool warm in new[] { false, true })
+        {
+            var t = new TerrainService(world, mods);
+            if (warm)
+            {
+                t.Warm(3, -2);
+            }
+            float raised = t.BaseZone(3, -2)[Centre];
+            float[] hold = Assert.IsType<float[]>(t.HoldZone(3, -2));
+            // The window sits on the ground before the raise: the raise's height below the ground it made.
+            Assert.Equal(generated - raised, hold[Centre], 3);
+            // A saved edit of +8 m shows 8 m above the ground before the raise, as the game holds it, not 8 m above the raise.
+            var edit = new TerrainEditor.Editing.ZoneEdit(3, -2);
+            edit.Modified[Centre] = true;
+            edit.Level[Centre] = 8f;
+            Assert.Equal(generated + 8f, edit.HeightAt(Centre, raised, hold[Centre]), 3);
+        }
+    }
+
+    [Fact]
     public void TheMaskHasALocationsClearedPaintWithinItsRadiusOnly()
     {
         using var w = new TempWorld();

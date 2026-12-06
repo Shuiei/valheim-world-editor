@@ -5,6 +5,14 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.134.2 — unreleased
+
+### Fixed
+- **Ground changes on old worlds show at the game's height.** Worlds from before 2021 can still hold the hoe and
+  pickaxe marks of the time as objects, and the game holds later ground changes within 8 m of the ground before those
+  marks. The editor held them within 8 m of the ground after them, so where both stacked up the ground showed metres
+  above or below the game's. The editor now holds them as the game does.
+
 ## v1.134.0 — 2026-12-04
 
 ### Added
