@@ -25,7 +25,7 @@ public static partial class HistoryFile
         using var i = new BinaryReader(gz, Encoding.UTF8);
         int magic = i.ReadInt32(), version = i.ReadInt32();
         // Formats 1 (before mods' hidden objects) and 2 (before the generated ground) are read too.
-        if (magic != Magic || version is not (1 or 2 or Version) || i.ReadString() != KeyOf(w))
+        if (magic != Magic || version is not (1 or 2 or 3 or Version) || i.ReadString() != KeyOf(w))
         {
             return null;
         }
@@ -82,7 +82,7 @@ public static partial class HistoryFile
         }
         int undoCount = ReadCount(i), redoCount = ReadCount(i);
         var (read, readPoints, readIds) = ReadChanges(i, undoCount, redoCount, ids, version, fit);
-        var lifted = version >= 3 ? ReadLifted(i) : [];
+        var lifted = version >= 3 ? ReadLifted(i, version) : [];
         // A step left with nothing to do (all of it in zones reset since) is left out.
         var keep = Enumerable.Range(0, read.Count)
             .Where(n => readPoints[n].Length > 0 || read[n].C.Things.Length > 0 || read[n].C.Hidden.Length > 0 || read[n].C.Resets.Length > 0).ToList();

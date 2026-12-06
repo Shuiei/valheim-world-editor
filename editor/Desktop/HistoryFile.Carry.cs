@@ -13,7 +13,8 @@ public static partial class HistoryFile
     /// <param name="BaseNow">The generated ground now at a ground point (world metres x, z).</param>
     /// <param name="Reset">The zones reset since the steps were taken (carried across the save or the Apply live that reset them).</param>
     /// <param name="Carried">Carried across a re-read of the open world: the steps keep their own flags (applied, earlier session).</param>
-    internal sealed record Fitting(Func<int, int, float> BaseNow, IReadOnlyDictionary<(int X, int Z), ZoneReset> Reset, bool Carried)
+    /// <param name="HoldNow">The game's window shift now at a ground point (see <see cref="HoldHeights"/>); null: none.</param>
+    internal sealed record Fitting(Func<int, int, float> BaseNow, IReadOnlyDictionary<(int X, int Z), ZoneReset> Reset, bool Carried, Func<int, int, float>? HoldNow = null)
     {
         /// <summary>
         /// Puts a step's ground values onto the generated ground as it is now: where it changed (ground discs made or
@@ -21,19 +22,34 @@ public static partial class HistoryFile
         /// </summary>
         /// <param name="points">The step's points (world metres).</param>
         /// <param name="bases">The generated ground at them when the step was kept.</param>
+        /// <param name="holds">
+        /// The game's window shift at them when the step was kept (version 4); null: as it is now. The edit is held to
+        /// it, so the lift takes the difference in the held change too.
+        /// </param>
         /// <param name="before">The values before the step; changed here.</param>
         /// <param name="after">The values after it; changed here.</param>
-        public void Rebase(List<(int X, int Z)> points, float[] bases, Ground.State before, Ground.State after)
+        public void Rebase(List<(int X, int Z)> points, float[] bases, float[]? holds, Ground.State before, Ground.State after)
         {
             for (int k = 0; k < points.Count; k++)
             {
-                // Where it did not change (to well under a millimetre), the values stay as they are.
-                float d = bases[k] - BaseNow(points[k].X, points[k].Z);
-                if (MathF.Abs(d) >= 1e-5f)
-                {
-                    before.Lift[k] = EditStore.KeepLift(before.Lift[k] + d);
-                    after.Lift[k] = EditStore.KeepLift(after.Lift[k] + d);
-                }
+                var (x, z) = points[k];
+                float d = bases[k] - BaseNow(x, z), then = holds?[k] ?? HoldNow?.Invoke(x, z) ?? 0f, now = HoldNow?.Invoke(x, z) ?? 0f;
+                Shift(before, k, d, then, now);
+                Shift(after, k, d, then, now);
+            }
+        }
+
+        /// <summary>
+        /// Moves one point's lift so it gives the same ground on the generated ground now: the base's difference and
+        /// the held change's; where neither changed (to well under a millimetre), the values stay as they are.
+        /// </summary>
+        private static void Shift(Ground.State s, int k, float d, float then, float now)
+        {
+            float c = s.Level[k] + s.Smooth[k];
+            float held = s.Mod[k] != 0 ? EditStore.Held(c, then) - EditStore.Held(c, now) : 0f;
+            if (MathF.Abs(d + held) >= 1e-5f)
+            {
+                s.Lift[k] = EditStore.KeepLift(s.Lift[k] + d + held);
             }
         }
 
@@ -87,17 +103,28 @@ public static partial class HistoryFile
     /// The generated ground at a ground point (world metres x, z), as the world's generator makes it now (with the
     /// world's ground discs), each zone read once; <paramref name="was"/> gives some zones' as they were instead.
     /// </summary>
-    internal static Func<int, int, float> BaseHeights(WorldSession w, IReadOnlyDictionary<(int X, int Z), float[]>? was = null)
+    internal static Func<int, int, float> BaseHeights(WorldSession w, IReadOnlyDictionary<(int X, int Z), float[]>? was = null) =>
+        PerPoint(was?.ToDictionary(p => p.Key, p => (float[]?)p.Value), w.Terrain.BaseZone);
+
+    /// <summary>
+    /// The game's window shift at a ground point (world metres x, z: TerrainService.HoldZone, 0 where none), each zone
+    /// read once; <paramref name="was"/> gives some zones' as they were instead.
+    /// </summary>
+    internal static Func<int, int, float> HoldHeights(WorldSession w, IReadOnlyDictionary<(int X, int Z), float[]?>? was = null) =>
+        PerPoint(was, w.Terrain.HoldZone);
+
+    /// <summary>A per-zone grid read at a ground point, each zone read once (some given); 0 where a zone has none.</summary>
+    private static Func<int, int, float> PerPoint(IReadOnlyDictionary<(int X, int Z), float[]?>? was, Func<int, int, float[]?> zone)
     {
-        var zones = was == null ? [] : new Dictionary<(int X, int Z), float[]>(was);
+        var zones = was == null ? [] : new Dictionary<(int X, int Z), float[]?>(was);
         return (x, z) =>
         {
             var (zx, zz) = ChunkMath.SectorOf(x, z);
             if (!zones.TryGetValue((zx, zz), out float[]? b))
             {
-                zones[(zx, zz)] = b = w.Terrain.BaseZone(zx, zz);
+                zones[(zx, zz)] = b = zone(zx, zz);
             }
-            return b[(z + 32 - zz * 64) * EditStore.Grid + x + 32 - zx * 64];
+            return b?[(z + 32 - zz * 64) * EditStore.Grid + x + 32 - zx * 64] ?? 0f;
         };
     }
 
@@ -109,13 +136,14 @@ public static partial class HistoryFile
     /// <param name="w">The world.</param>
     /// <param name="k">The history.</param>
     /// <param name="bases">The generated ground the steps are on, when it changed already (see <see cref="BaseHeights"/>); null: as it is now.</param>
-    public static byte[]? Carry(WorldSession w, EditSession.Kept? k, Func<int, int, float>? bases = null)
+    /// <param name="holds">The game's window shift they are held to, likewise (see <see cref="HoldHeights"/>).</param>
+    public static byte[]? Carry(WorldSession w, EditSession.Kept? k, Func<int, int, float>? bases = null, Func<int, int, float>? holds = null)
     {
         if (k == null || k.Undo.Count + k.Redo.Count == 0)
         {
             return null;
         }
-        var snapshot = Take(w, k, bases);
+        var snapshot = Take(w, k, bases, holds);
         try
         {
             var (things, index) = Find(snapshot.Objects!);
@@ -142,7 +170,7 @@ public static partial class HistoryFile
         try
         {
             using var m = new MemoryStream(carried);
-            return ReadFrom(w, m, new Fitting(BaseHeights(w), reset.ToDictionary(r => (r.X, r.Z)), Carried: true));
+            return ReadFrom(w, m, new Fitting(BaseHeights(w), reset.ToDictionary(r => (r.X, r.Z)), Carried: true, HoldHeights(w)));
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
         {

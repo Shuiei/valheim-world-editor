@@ -63,6 +63,11 @@ public static partial class HistoryFile
             {
                 o.Write(b);
             }
+            // Version 4: the game's window shift at each point, which the ground values are held to.
+            foreach (float h in c.Holds)
+            {
+                o.Write(h);
+            }
             WriteState(o, c.Before);
             WriteState(o, c.After);
             o.Write(c.Zones.Length);
@@ -212,7 +217,7 @@ public static partial class HistoryFile
         try
         {
             using var file = File.OpenRead(path);
-            return ReadFrom(w, file, new Fitting(BaseHeights(w), new Dictionary<(int, int), ZoneReset>(), Carried: false));
+            return ReadFrom(w, file, new Fitting(BaseHeights(w), new Dictionary<(int, int), ZoneReset>(), Carried: false, HoldHeights(w)));
         }
         // A damaged file (cut, or changed by hand: counts, ticks or indices out of range) is left out:
         // the world still opens, without the earlier history.
