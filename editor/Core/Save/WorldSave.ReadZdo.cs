@@ -34,6 +34,9 @@ public sealed partial class WorldSave
         /// <summary>The location index of a location proxy (zero otherwise).</summary>
         public int Location { get; set; }
 
+        /// <summary>The seed a location proxy spawns its location with (zero when not stored, as the game reads it).</summary>
+        public int Seed { get; set; }
+
         /// <summary>The time the object was created.</summary>
         public long TimeCreated { get; set; }
 

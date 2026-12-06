@@ -17,7 +17,11 @@ public static partial class WorldCreator
     /// <param name="location">The location's prefab hash (its terrain modifiers).</param>
     /// <param name="at">Where the location stands.</param>
     /// <param name="turn">Its turn.</param>
-    internal sealed class SnapGround(TerrainService terrain, int location, Vector3 at, Quaternion turn)
+    /// <param name="seed">
+    /// The seed its proxy spawns it with (its random parts, and the modifiers under them, as the game rolls them); null:
+    /// every modifier counts.
+    /// </param>
+    internal sealed class SnapGround(TerrainService terrain, int location, Vector3 at, Quaternion turn, int? seed = null)
     {
         /// <summary>The zones' heights worked out so far.</summary>
         private readonly Dictionary<(int X, int Z), float[]> _zones = [];
@@ -32,7 +36,7 @@ public static partial class WorldCreator
             var zone = ChunkMath.SectorOf(point.X, point.Z);
             if (!_zones.TryGetValue(zone, out float[]? heights))
             {
-                _modifiers ??= new Terrain.TerrainModifiers([new PlacedObject(0, location, at, App.BlueprintFormats.ToEuler(turn), 0)]);
+                _modifiers ??= new Terrain.TerrainModifiers([new PlacedObject(0, location, at, App.BlueprintFormats.ToEuler(turn), 0, Seed: seed)]);
                 heights = [.. terrain.BaseZone(zone.X, zone.Z)];
                 _modifiers.Apply(zone.X, zone.Z, heights);
                 _zones[zone] = heights;

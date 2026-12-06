@@ -34,9 +34,14 @@ public static class LocationPrefabs
     /// Each faces the way a player stands on arriving through it.
     /// </param>
     /// <param name="InteriorAt">Where its interior transform stands in its own frame; null when it has none.</param>
+    /// <param name="Modifiers">
+    /// The node of each of its TerrainModifiers, in the terrain-modifiers catalogue's order; null when the game's files
+    /// do not say (a scan before v1.134.10).
+    /// </param>
+    /// <param name="ModifiersAt">Where each of those modifiers stands in its own frame, to match them by.</param>
     public sealed record Prefab(string Name, int Hash, bool ClearArea, bool RandomDamage, bool Interior,
         Dungeons.Content[] Contents, Dungeons.Spawn[] Spawns, Dungeons.Pick[] Picks, int[] Nodes,
-        bool CustomInterior = false, IReadOnlyList<Frame>? Teleports = null, Frame? InteriorAt = null)
+        bool CustomInterior = false, IReadOnlyList<Frame>? Teleports = null, Frame? InteriorAt = null, int[]? Modifiers = null, Vector3[]? ModifiersAt = null)
     {
         /// <summary>Its teleport doors (none when the game's files do not describe them).</summary>
         public IReadOnlyList<Frame> Doors => Teleports ?? [];
@@ -61,7 +66,11 @@ public static class LocationPrefabs
     /// Takes the locations of the "dungeon-rooms" JSON as GameCatalogues' DungeonScan writes it (none when it has no
     /// locations part), in place of any before.
     /// </summary>
-    public static void Use(string json) => _all = Load(json);
+    public static void Use(string json)
+    {
+        _all = Load(json);
+        UnderRandom.Clear();
+    }
 
     /// <summary>The prefab of this location kind, or null when the game's files do not describe it.</summary>
     public static Prefab? Get(string name) => _all.GetValueOrDefault(name);
@@ -99,6 +108,51 @@ public static class LocationPrefabs
     public static List<Dungeons.Made> Made(Prefab prefab, Vector3 position, Quaternion rotation, int seed, out ValheimGen.UnityEngine.Random.RandomState rolled) =>
         Dungeons.Replay(prefab.Contents, prefab.Spawns, prefab.Picks, prefab.Nodes, -1, position.Y, seed, position, rotation, out rolled);
 
+    /// <summary>
+    /// Which of a location's TerrainModifiers the game keeps when it spawns it here (its random parts rolled from the
+    /// proxy's seed, as for its objects: a modifier under a part rolled away is not made); null when the game's files do
+    /// not say which part each modifier is under, or the two scans' lists do not match (another count of them, or one
+    /// standing elsewhere): then every modifier counts.
+    /// </summary>
+    /// <param name="name">The location's prefab name.</param>
+    /// <param name="offsets">Where each modifier the terrain-modifiers catalogue gives it stands, in that order.</param>
+    /// <param name="y">The location's elevation, which the parts' limits are checked against.</param>
+    /// <param name="seed">The proxy's seed.</param>
+    public static bool[]? ModifiersKept(string name, IReadOnlyList<Vector3> offsets, float y, int seed)
+    {
+        if (Get(name) is not { Modifiers: { } nodes, ModifiersAt: { } at } p || nodes.Length != offsets.Count
+            || at.Where((a, i) => Vector3.Distance(a, offsets[i]) > 0.05f).Any()
+            || !UnderRandom.GetOrAdd(name, _ => AnyUnderRandom(p, nodes)))
+        {
+            return null;
+        }
+        bool[] off = Dungeons.Rolled(p.Spawns, p.Picks, p.Nodes.Length, -1, y, seed, out _);
+        return [.. nodes.Select(n => Dungeons.IsShown(n, p.Nodes, off))];
+    }
+
+    /// <summary>Per location: whether a random part sits above any of its modifiers (none: nothing to roll).</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> UnderRandom = new(StringComparer.Ordinal);
+
+    /// <summary>Whether any of these modifiers' nodes, or a node above one, is a node the rolls can hide.</summary>
+    private static bool AnyUnderRandom(Prefab p, int[] modifiers)
+    {
+        bool[] random = new bool[p.Nodes.Length];
+        foreach (var s in p.Spawns)
+        {
+            Dungeons.SetHidden(random, s.Node, true);
+            Dungeons.SetHidden(random, s.Off, true);
+        }
+        foreach (var pick in p.Picks)
+        {
+            Dungeons.SetHidden(random, pick.Node, true);
+            foreach (var (node, _) in pick.Choices)
+            {
+                Dungeons.SetHidden(random, node, true);
+            }
+        }
+        return modifiers.Any(n => !Dungeons.IsShown(n, p.Nodes, random));
+    }
+
     /// <summary>Reads the "locations" of the scan's JSON (by prefab name); none when the JSON has no such part.</summary>
     private static Dictionary<string, Prefab> Load(string json)
     {
@@ -117,7 +171,13 @@ public static class LocationPrefabs
             var teleports = l.TryGetProperty("teleports", out var ts) && ts.ValueKind == JsonValueKind.Array ? ts.EnumerateArray().Select(t => new Frame(Dungeons.V(t, 0), Dungeons.Q(t, 3))).ToList() : [];
             Frame? interiorAt = l.TryGetProperty("interiorAt", out var at) && at.ValueKind == JsonValueKind.Array ? new Frame(Dungeons.V(at, 0), Dungeons.Q(at, 3)) : null;
             bool custom = l.TryGetProperty("customInterior", out var c) && c.GetInt32() != 0;
-            all[p.Name] = new Prefab(p.Name, StableHash.Of(p.Name), B("clearArea"), B("randomDamage"), B("interior"), contents, spawns, picks, nodes, custom, teleports, interiorAt);
+            // The modifiers' nodes: of scans since v1.134.10.
+            // Each: its node, then where it stands.
+            var ms = l.TryGetProperty("modifiers", out var mj) && mj.ValueKind == JsonValueKind.Array && mj.EnumerateArray().All(m => m.ValueKind == JsonValueKind.Array && m.GetArrayLength() == 4)
+                ? mj.EnumerateArray().ToList() : null;
+            int[]? modifiers = ms?.Select(m => m[0].GetInt32()).ToArray();
+            Vector3[]? modifiersAt = ms?.Select(m => Dungeons.V(m, 1)).ToArray();
+            all[p.Name] = new Prefab(p.Name, StableHash.Of(p.Name), B("clearArea"), B("randomDamage"), B("interior"), contents, spawns, picks, nodes, custom, teleports, interiorAt, modifiers, modifiersAt);
         }
         return all;
     }

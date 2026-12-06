@@ -23,6 +23,9 @@ public sealed partial class WorldSave
     /// <summary>Int data key on a location proxy: the location's name hash.</summary>
     public static readonly int LocationKey = StableHash.Of("location");
 
+    /// <summary>Int data key on a location proxy: the seed its location's random parts are rolled from.</summary>
+    private static readonly int ProxySeedKey = StableHash.Of("seed");
+
     /// <summary>Long data key of a terrain modifier's creation time.</summary>
     private static readonly int TimeCreatedKey = StableHash.Of("terrainModifierTimeCreated");
 
@@ -115,7 +118,11 @@ public sealed partial class WorldSave
 /// <param name="Rotation">Euler degrees, as stored.</param>
 /// <param name="TimeCreated">Its terrainModifierTimeCreated value, 0 when not stored.</param>
 /// <param name="Scale">Its scale as saved; zero when not stored (the prefab's own size, 1).</param>
-public sealed record PlacedObject(int Prefab, int Location, Vector3 Position, Vector3 Rotation, long TimeCreated, Vector3 Scale = default)
+/// <param name="Seed">
+/// For a location proxy, the seed its location's random parts are rolled from (ZoneSystem.SpawnLocation); null when not
+/// known: every modifier of the location counts.
+/// </param>
+public sealed record PlacedObject(int Prefab, int Location, Vector3 Position, Vector3 Rotation, long TimeCreated, Vector3 Scale = default, int? Seed = null)
 {
     /// <summary>The scale its parts are placed with: 1 on each axis when none is stored.</summary>
     public Vector3 Size => Scale == Vector3.Zero ? Vector3.One : Scale;

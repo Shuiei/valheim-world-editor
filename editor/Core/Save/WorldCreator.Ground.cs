@@ -142,14 +142,15 @@ public static partial class WorldCreator
     /// <param name="location">The game location it spawns (its terrain modifiers).</param>
     /// <param name="at">Where the location stands (with the file's offset).</param>
     /// <param name="yaw">Its turn, degrees.</param>
-    internal static LevelledZone? LevelledOf(ZoneEdit? edit, TerrainService terrain, int location, Vector3 at, float yaw)
+    /// <param name="seed">The seed its proxy spawns it with (the modifiers its random parts keep); null: every one counts.</param>
+    internal static LevelledZone? LevelledOf(ZoneEdit? edit, TerrainService terrain, int location, Vector3 at, float yaw, int? seed = null)
     {
         if (edit == null)
         {
             return null;
         }
         float[] heights = [.. terrain.BaseZone(edit.ZoneX, edit.ZoneZ)];
-        float[] held = new Terrain.TerrainModifiers([new PlacedObject(0, location, at, new Vector3(0f, yaw, 0f), 0)]).Apply(edit.ZoneX, edit.ZoneZ, heights);
+        float[] held = new Terrain.TerrainModifiers([new PlacedObject(0, location, at, new Vector3(0f, yaw, 0f), 0, Seed: seed)]).Apply(edit.ZoneX, edit.ZoneZ, heights);
         for (int i = 0; i < heights.Length; i++)
         {
             if (edit.Modified[i])

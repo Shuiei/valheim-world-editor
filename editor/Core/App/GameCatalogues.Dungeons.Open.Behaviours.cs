@@ -58,7 +58,7 @@ public static partial class GameCatalogues
             }
 
             /// <summary>
-            /// Reads the ZNetViews and the RandomSpawns raw, and the other behaviours whole.
+            /// Reads the ZNetViews and the RandomSpawns raw, and the other behaviours whole (TerrainModifiers: later, on demand).
             /// </summary>
             /// <param name="behaviours">The behaviours that matter.</param>
             /// <returns>The RandomSpawns read raw.</returns>
@@ -71,7 +71,8 @@ public static partial class GameCatalogues
                     var (tree, last) = Plan(pid)!.Value;
                     _spawns[pid] = Raw.Fields(tree, last, SpawnFields, d);
                 });
-                B.ReadInOrder(behaviours.Where(x => x.Kind != "netview" && !_spawns.ContainsKey(x.Pid)).Select(x => x.Pid));
+                // A TerrainModifier is read only where a location needs it (RoomReader.AddBehaviour), not for every room.
+                B.ReadInOrder(behaviours.Where(x => x.Kind is not ("netview" or "modifier") && !_spawns.ContainsKey(x.Pid)).Select(x => x.Pid));
                 return raw;
             }
         }

@@ -5,6 +5,15 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.134.10 — unreleased
+
+### Fixed
+- **The ground around a location matches the game's where parts of it are left out at random.** The game spawns some
+  parts of a location only now and then (a dirt patch, a flattened spot), the same way each time for that location.
+  The editor shaped and painted the ground as if every part were there, so the ground around such a location could
+  sit about ten centimetres off and show dirt the game does not have. It now leaves out the same parts the
+  game does.
+
 ## v1.134.9 — unreleased
 
 ### Fixed
