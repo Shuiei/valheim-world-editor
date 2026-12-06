@@ -69,6 +69,18 @@ public sealed partial class WorldSession : IDisposable
     /// <summary>A zone the files hold as ground discs, its No limit ground taken back from the history file.</summary>
     internal void KeepDiscZone((int X, int Z) zone, long written) => _discZones[zone] = written;
 
+    /// <summary>
+    /// The generated ground with the ground discs the files hold, of the zones a save wrote discs for that the session's
+    /// own ground does not have (offline, it goes on without them: see <see cref="_discZones"/>). Forgotten with them.
+    /// </summary>
+    private Dictionary<(int X, int Z), float[]> _discGround = [];
+
+    /// <summary>
+    /// A zone's generated ground with the ground discs the files hold: as kept when a save wrote them, else the
+    /// session's (the world it read has them).
+    /// </summary>
+    internal float[] DiscGround(int zx, int zz) => _discGround.TryGetValue((zx, zz), out float[]? g) ? g : Terrain.BaseZone(zx, zz);
+
     /// <summary>Ids for objects added in this session: negative, like the web editor's, unique across every area.</summary>
     private int _nextId = -1;
     /// <summary>The next id for an added object (-1, -2...); thread-safe.</summary>
@@ -98,6 +110,7 @@ public sealed partial class WorldSession : IDisposable
     private void RestoreHistory()
     {
         _discZones = [];
+        _discGround = [];
         Restored = HistoryFile.Read(this);
         History = Restored?.Kept;
     }
@@ -106,6 +119,7 @@ public sealed partial class WorldSession : IDisposable
     private void ForgetHistory()
     {
         _discZones = [];
+        _discGround = [];
         History = null;
         Restored = null;
         HistoryFile.Delete(this);
@@ -266,7 +280,8 @@ public sealed partial class WorldSession : IDisposable
     /// <param name="Version">The edits' version just after: changed since, they are not put back.</param>
     /// <param name="Bases">The generated ground of the plan's zones as it was, before the discs.</param>
     /// <param name="Holds">The game's window shift of the plan's zones as it was, before the discs (null: none).</param>
-    private sealed record Lifting(Uplift.Plan Plan, EditStore.Checkpoint Before, TerrainModifiers Modifiers, int Version, Dictionary<(int X, int Z), float[]> Bases, Dictionary<(int X, int Z), float[]?> Holds);
+    /// <param name="Lifted">The generated ground of the plan's zones with its discs.</param>
+    private sealed record Lifting(Uplift.Plan Plan, EditStore.Checkpoint Before, TerrainModifiers Modifiers, int Version, Dictionary<(int X, int Z), float[]> Bases, Dictionary<(int X, int Z), float[]?> Holds, Dictionary<(int X, int Z), float[]> Lifted);
 
     /// <summary>The No limit ground the Apply live under way made into discs (ApplyLiveOnce), for ApplyLive to take the history on.</summary>
     private Lifting? _applyLift;

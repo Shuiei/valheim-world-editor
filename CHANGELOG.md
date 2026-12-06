@@ -5,6 +5,15 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.134.9 — unreleased
+
+### Fixed
+- **No limit ground shows as the world has it after its ground discs changed.** Opened again, a world showed a zone's
+  No limit ground as last saved even when the ground discs reaching it had changed since (taken away in game, or
+  worked out again by a later No limit apply nearby), and a No limit apply then took that old ground as what you asked
+  for. Such a zone now shows the world's ground. The undo history kept with a world now holds that ground: an earlier
+  version of the editor opens the world without it.
+
 ## v1.134.8 — unreleased
 
 ### WorldEditorBridge

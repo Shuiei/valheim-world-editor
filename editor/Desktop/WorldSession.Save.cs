@@ -82,9 +82,12 @@ public sealed partial class WorldSession
             // What the files hold where the discs are, which the history file keeps the No limit ground of: the zones
             // just worked out, and those still as the save the world was read from holds them.
             _discZones = _discZones.Where(z => Edits.AsPlanned(z.Key.X, z.Key.Z)).ToDictionary();
+            _discGround = _discGround.Where(z => _discZones.ContainsKey(z.Key)).ToDictionary();
             foreach (var z in lift?.Plan.Zones ?? [])
             {
                 _discZones[(z.ZoneX, z.ZoneZ)] = HistoryFile.Written(z);
+                // The session goes on without the discs (Unlift): their ground is kept for the history file's check.
+                _discGround[(z.ZoneX, z.ZoneZ)] = lift!.Lifted[(z.ZoneX, z.ZoneZ)];
             }
             // Those worked out again hold discs for the session's ground as it is now, not for one planned before.
             Edits.ForgetPlanned(lift?.Plan.Zones.Select(z => (z.ZoneX, z.ZoneZ)) ?? []);

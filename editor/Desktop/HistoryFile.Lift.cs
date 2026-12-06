@@ -16,7 +16,11 @@ public static partial class HistoryFile
     /// <param name="Bases">The generated ground at each of its points then.</param>
     /// <param name="Written">What the files hold there (<see cref="Written"/>).</param>
     /// <param name="Holds">The game's window shift at each of its points then (version 4; null: none, or an older file).</param>
-    private sealed record KeptLift(ZoneEdit Edit, float[] Bases, long Written, float[]? Holds);
+    /// <param name="Check">
+    /// The generated ground with the discs the files hold, then (version 5): opened again, the zone is taken back only
+    /// while its ground is still that. Null in older files: not checked.
+    /// </param>
+    internal sealed record KeptLift(ZoneEdit Edit, float[] Bases, long Written, float[]? Holds, float[]? Check);
 
     /// <summary>
     /// What a zone's edits make of the ground, in short: the height change and the paint at each point (to the
@@ -47,7 +51,8 @@ public static partial class HistoryFile
     /// </summary>
     private static List<KeptLift> TakeLifted(WorldSession w) =>
         [.. w.DiscZones.Select(z => new KeptLift(w.Edits.PlannedOf(z.Key.X, z.Key.Z) ?? w.Edits.Get(z.Key.X, z.Key.Z) ?? new ZoneEdit(z.Key.X, z.Key.Z),
-            [.. w.Terrain.BaseZone(z.Key.X, z.Key.Z)], z.Value, w.Terrain.HoldZone(z.Key.X, z.Key.Z) is { } h ? [.. h] : null))];
+            [.. w.Terrain.BaseZone(z.Key.X, z.Key.Z)], z.Value, w.Terrain.HoldZone(z.Key.X, z.Key.Z) is { } h ? [.. h] : null,
+            [.. w.DiscGround(z.Key.X, z.Key.Z)]))];
 
     /// <summary>Writes the kept zones after the steps.</summary>
     private static void WriteLifted(BinaryWriter o, List<KeptLift> lifted)
@@ -68,6 +73,8 @@ public static partial class HistoryFile
             WriteFloats(o, l.Bases);
             // Version 4: the game's window shift there (all 0 for none).
             WriteFloats(o, l.Holds ?? new float[EditStore.Cells]);
+            // Version 5: the ground with the discs the files hold.
+            WriteFloats(o, l.Check ?? l.Bases);
         }
     }
 
@@ -81,7 +88,7 @@ public static partial class HistoryFile
     }
 
     /// <summary>Reads the kept zones written by <see cref="WriteLifted"/>.</summary>
-    private static List<KeptLift> ReadLifted(BinaryReader i, int version)
+    internal static List<KeptLift> ReadLifted(BinaryReader i, int version)
     {
         int count = ReadCount(i);
         var lifted = new List<KeptLift>(Capacity(count));
@@ -99,7 +106,8 @@ public static partial class HistoryFile
                 Lift = ReadFloats(i, EditStore.Cells),
             };
             float[] bases = ReadFloats(i, EditStore.Cells);
-            lifted.Add(new KeptLift(e, bases, written, version >= 4 ? ReadFloats(i, EditStore.Cells) : null));
+            float[]? holds = version >= 4 ? ReadFloats(i, EditStore.Cells) : null;
+            lifted.Add(new KeptLift(e, bases, written, holds, version >= 5 ? ReadFloats(i, EditStore.Cells) : null));
         }
         return lifted;
     }
@@ -107,7 +115,9 @@ public static partial class HistoryFile
     /// <summary>
     /// Takes back the No limit ground of the kept zones whose world still holds what was written there: onto the
     /// generated ground as it is now (the discs in it), so it shows as it did, as what the world holds (nothing to save
-    /// or apply, EditStore.PutPlanned). A zone changed since (players dug there) keeps what the world holds.
+    /// or apply, EditStore.PutPlanned). A zone changed since keeps what the world holds: players dug there (its own data
+    /// differs), or the ground discs that reach it changed (a neighbour's discs deleted, refitted or reset: its generated
+    /// ground differs from the one the discs gave when it was kept).
     /// </summary>
     private static void TakeLiftedBack(WorldSession w, List<KeptLift> lifted)
     {
@@ -118,10 +128,35 @@ public static partial class HistoryFile
             {
                 continue;
             }
+            float[] now = w.Terrain.BaseZone(e.ZoneX, e.ZoneZ);
+            if (l.Check != null && !SameGround(l.Check, now))
+            {
+                continue;
+            }
             float[]? holdNow = w.Terrain.HoldZone(e.ZoneX, e.ZoneZ);
-            e.Rebase(l.Bases, w.Terrain.BaseZone(e.ZoneX, e.ZoneZ), l.Holds ?? holdNow, holdNow);
+            e.Rebase(l.Bases, now, l.Holds ?? holdNow, holdNow);
             w.Edits.PutPlanned(e);
             w.KeepDiscZone((e.ZoneX, e.ZoneZ), l.Written);
         }
+    }
+
+    /// <summary>
+    /// Whether two zones' generated ground is the same, to the millimetre at every point (a point that is not a number
+    /// differs).
+    /// </summary>
+    private static bool SameGround(float[] a, float[] b)
+    {
+        if (a.Length != b.Length)
+        {
+            return false;
+        }
+        for (int i = 0; i < a.Length; i++)
+        {
+            if (!(MathF.Abs(a[i] - b[i]) <= 1e-3f))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 }
