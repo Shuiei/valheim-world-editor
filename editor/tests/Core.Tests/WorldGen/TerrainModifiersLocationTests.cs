@@ -94,4 +94,22 @@ public class TerrainModifiersLocationTests
         Assert.Equal(keep, ten[3], 4);
         Assert.Equal([0.2f, 0.5f, 0.1f, 1f], PaintAt(mask, 21, 0));
     }
+
+    [Fact]
+    public void ALocationsModifiersUnderPartsRolledAwayAreNotMade()
+    {
+        // The mountain cave's ten modifiers, some of them on parts spawned only half the time or so (the game's data,
+        // as --export-test-data reads it): rolled from each proxy's seed, some are left out, and never the same set for
+        // every seed.
+        var made = new HashSet<int>();
+        for (int seed = 1; seed <= 20; seed++)
+        {
+            var m = new TerrainModifiers(World(Loc("MountainCave02", 0, 30, 0) with { Seed = seed }));
+            Assert.Equal(1, m.LocationsWithModifiers);
+            Assert.InRange(m.Count, 1, 10);
+            made.Add(m.Count);
+        }
+        Assert.True(made.Count > 1, $"the same {made.Single()} modifiers for every seed");
+        Assert.True(made.Min() < 10);
+    }
 }

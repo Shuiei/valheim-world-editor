@@ -121,7 +121,7 @@ public static class LocationPrefabs
     public static bool[]? ModifiersKept(string name, IReadOnlyList<Vector3> offsets, float y, int seed)
     {
         if (Get(name) is not { Modifiers: { } nodes, ModifiersAt: { } at } p || nodes.Length != offsets.Count
-            || at.Where((a, i) => Vector3.Distance(a, offsets[i]) > 0.01f).Any()
+            || at.Where((a, i) => Vector3.Distance(a, offsets[i]) > 0.05f).Any()
             || !UnderRandom.GetOrAdd(name, _ => AnyUnderRandom(p, nodes)))
         {
             return null;
