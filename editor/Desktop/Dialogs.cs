@@ -98,14 +98,89 @@ public static class Dialogs
         var ok = new Button { Content = Lang.T("common.ok"), IsDefault = true };
         ToolTip.SetTip(ok, Lang.T("dialog.useAnswer"));
         ok.Click += (_, _) => { result = box.Text; dialog.Close(); };
-        var cancel = new Button { Content = Lang.T("common.cancel"), IsCancel = true }.Tip("dialog.cancel");
-        cancel.Click += (_, _) => dialog.Close();
         dialog.Content = new StackPanel
         {
             Margin = new Thickness(18),
             Spacing = 12,
             Children = { new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 13 }, box,
-                ButtonRow(ok, cancel) },
+                OkCancel(dialog, ok) },
+        };
+        dialog.Opened += (_, _) => box.Focus();
+        await dialog.ShowDialog(owner);
+        return result;
+    }
+
+    /// <summary>
+    /// A zone of a drawn world: its name, the icon beside it on the game's map and its outline's colour. Null when
+    /// cancelled; a name of null when Remove is chosen (offered only for a zone already there).
+    /// </summary>
+    /// <param name="owner">The window it is modal to.</param>
+    /// <param name="start">The zone to start from, or null for a new one.</param>
+    /// <param name="colour">The colour to start from (0xRRGGBB).</param>
+    public static async Task<(string? Text, MasterMap.NameIcon Icon, int Colour)?> AskZone(Window owner, MasterMap.Zone? start, int colour)
+    {
+        (string? Text, MasterMap.NameIcon Icon, int Colour)? result = null;
+        var dialog = Modal(Lang.T(start == null ? "drawWorld.zone.titleNew" : "drawWorld.zone.titleEdit"), 420);
+        var box = new TextBox { Text = start?.Text ?? "", MaxLength = DrawnWorlds.DrawnLand.MaxNameLength }.Tip("drawWorld.zone.name");
+        var icons = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }.Tip("drawWorld.zone.icon");
+        // In MasterMap.NameIcon's order.
+        foreach (string key in (string[])["drawWorld.zone.icon.none", "drawWorld.zone.icon.fire", "drawWorld.zone.icon.house", "drawWorld.zone.icon.hammer", "drawWorld.zone.icon.dot", "drawWorld.zone.icon.portal"])
+        {
+            icons.Items.Add(Lang.T(key));
+        }
+        icons.SelectedIndex = (int)(start?.Icon ?? MasterMap.NameIcon.None);
+        var colours = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }.Tip("drawWorld.zone.colour");
+        foreach (var (key, rgb) in MasterMap.ZoneColours)
+        {
+            colours.Items.Add(new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+                Children =
+                {
+                    new Border { Width = 12, Height = 12, BorderBrush = Brushes.Black, BorderThickness = new Thickness(1), Background = new SolidColorBrush(Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb)) },
+                    new TextBlock { Text = Lang.T(key), VerticalAlignment = VerticalAlignment.Center },
+                },
+            });
+        }
+        int chosen = MasterMap.ZoneColours.Select(c => c.Colour).ToList().IndexOf(colour);
+        colours.SelectedIndex = chosen < 0 ? 0 : chosen;
+        // A colour off the palette (from a picture made elsewhere) is kept unless another is chosen.
+        bool recoloured = false;
+        colours.SelectionChanged += (_, _) => recoloured = true;
+        var ok = new Button { Content = Lang.T("common.ok"), IsDefault = true };
+        ToolTip.SetTip(ok, Lang.T("dialog.useAnswer"));
+        ok.Click += (_, _) =>
+        {
+            if (MasterMap.AsName(box.Text) is not { } text)
+            {
+                box.Focus();
+                return;
+            }
+            result = (text, (MasterMap.NameIcon)Math.Max(0, icons.SelectedIndex), recoloured ? MasterMap.ZoneColours[Math.Max(0, colours.SelectedIndex)].Colour : colour);
+            dialog.Close();
+        };
+        var buttons = OkCancel(dialog, ok);
+        if (start != null)
+        {
+            var remove = new Button { Content = Lang.T("drawWorld.zone.remove") }.Tip("drawWorld.zone.remove");
+            remove.Click += (_, _) => { result = (null, start.Icon, start.Colour); dialog.Close(); };
+            buttons.Children.Insert(0, remove);
+        }
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(18),
+            Spacing = 10,
+            Children =
+            {
+                new TextBlock { Text = Lang.T("drawWorld.zone.name"), TextWrapping = TextWrapping.Wrap, FontSize = 13 },
+                box,
+                new TextBlock { Text = Lang.T("drawWorld.zone.icon"), TextWrapping = TextWrapping.Wrap, FontSize = 13 },
+                icons,
+                new TextBlock { Text = Lang.T("drawWorld.zone.colour"), TextWrapping = TextWrapping.Wrap, FontSize = 13 },
+                colours,
+                buttons,
+            },
         };
         dialog.Opened += (_, _) => box.Focus();
         await dialog.ShowDialog(owner);
@@ -135,9 +210,7 @@ public static class Dialogs
                 .WithDungeon(dungeon.IsChecked == true);
             dialog.Close();
         };
-        var cancel = new Button { Content = Lang.T("common.cancel"), IsCancel = true }.Tip("dialog.cancel");
-        cancel.Click += (_, _) => dialog.Close();
-        var row = ButtonRow(ok, cancel);
+        var row = OkCancel(dialog, ok);
         row.Margin = new Thickness(0, 8, 0, 0);
         static TextBlock Label(string t) => new() { Text = t, FontSize = 12, Foreground = Brushes.Gray };
         dialog.Content = new StackPanel
@@ -171,6 +244,16 @@ public static class Dialogs
         WindowStartupLocation = WindowStartupLocation.CenterOwner,
         Background = Ui.Side,
     };
+
+    /// <summary>A dialog's OK button and a Cancel button that closes it, in a row on the right.</summary>
+    /// <param name="dialog">The dialog Cancel closes.</param>
+    /// <param name="ok">Its OK button.</param>
+    private static StackPanel OkCancel(Window dialog, Button ok)
+    {
+        var cancel = new Button { Content = Lang.T("common.cancel"), IsCancel = true }.Tip("dialog.cancel");
+        cancel.Click += (_, _) => dialog.Close();
+        return ButtonRow(ok, cancel);
+    }
 
     /// <summary>A dialog's buttons in a row on the right.</summary>
     /// <param name="buttons">The buttons, in order.</param>

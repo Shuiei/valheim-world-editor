@@ -132,7 +132,7 @@ public sealed partial class MasterMap
     }
 
     /// <summary>A copy (for the painter's undo).</summary>
-    public MasterMap Copy() => new((byte[])Cells.Clone(), Start) { Heights = Heights, Marked = new(Marked), StartsDrawn = StartsDrawn, MarkedTwice = [.. MarkedTwice] };
+    public MasterMap Copy() => new((byte[])Cells.Clone(), Start) { Heights = Heights, Marked = new(Marked), Zones = Zones, ZoneCells = (byte[]?)ZoneCells?.Clone(), StartsDrawn = StartsDrawn, MarkedTwice = [.. MarkedTwice] };
 
     /// <summary>
     /// The land's height at each cell from a heightmap (<see cref="DrawnWorlds.DrawnLand.HeightOf"/>: the game's
@@ -164,6 +164,13 @@ public sealed partial class MasterMap
     /// <returns>The cells changed, as a rectangle (column, row, width, height), or null when none was.</returns>
     public (int X, int Y, int W, int H)? Disc(int column, int row, float radius, Kind kind)
     {
+        return PaintDisc(Cells, column, row, radius, (byte)kind);
+    }
+
+    /// <summary>Sets a disc of cells of a map-sized grid (the kinds, the zones) to a value.</summary>
+    /// <returns>The cells changed, as a rectangle (column, row, width, height), or null when none was.</returns>
+    private static (int X, int Y, int W, int H)? PaintDisc(byte[] grid, int column, int row, float radius, byte value)
+    {
         int r = (int)Math.Ceiling(radius);
         int x0 = Math.Max(0, column - r), x1 = Math.Min(Size - 1, column + r);
         int y0 = Math.Max(0, row - r), y1 = Math.Min(Size - 1, row + r);
@@ -174,9 +181,9 @@ public sealed partial class MasterMap
             for (int x = x0; x <= x1; x++)
             {
                 int dx = x - column, dy = y - row;
-                if (dx * dx + dy * dy <= r2 && Cells[y * Size + x] != (byte)kind)
+                if (dx * dx + dy * dy <= r2 && grid[y * Size + x] != value)
                 {
-                    Cells[y * Size + x] = (byte)kind;
+                    grid[y * Size + x] = value;
                     changed = true;
                 }
             }
@@ -190,27 +197,61 @@ public sealed partial class MasterMap
     /// <returns>The cells changed, as a rectangle, or null when none was (the cell is of that kind already).</returns>
     public (int X, int Y, int W, int H)? Fill(int column, int row, Kind kind)
     {
-        byte from = Cells[row * Size + column], to = (byte)kind;
-        if (from == to)
+        if (Cells[row * Size + column] == (byte)kind)
         {
             return null;
         }
-        int x0 = column, x1 = column, y0 = row, y1 = row;
+        var area = Connected(column, row);
+        foreach (int i in area)
+        {
+            Cells[i] = (byte)kind;
+        }
+        return Box(area);
+    }
+
+    /// <summary>
+    /// The cells connected to a cell (sideways and up and down, not diagonally) through cells of its kind, it included.
+    /// </summary>
+    private List<int> Connected(int column, int row)
+    {
+        byte kind = Cells[row * Size + column];
+        bool[] seen = new bool[Size * Size];
+        var area = new List<int>();
         var todo = new Stack<int>();
         todo.Push(row * Size + column);
-        Cells[row * Size + column] = to;
+        seen[row * Size + column] = true;
         while (todo.Count > 0)
         {
             int i = todo.Pop();
+            area.Add(i);
+            int x = i % Size, y = i / Size;
+            foreach (int n in (ReadOnlySpan<int>)[x > 0 ? i - 1 : -1, x < Size - 1 ? i + 1 : -1, y > 0 ? i - Size : -1, y < Size - 1 ? i + Size : -1])
+            {
+                if (n >= 0 && !seen[n] && Cells[n] == kind)
+                {
+                    seen[n] = true;
+                    todo.Push(n);
+                }
+            }
+        }
+        return area;
+    }
+
+    /// <summary>The rectangle (column, row, width, height) round some cells, or null when there are none.</summary>
+    private static (int X, int Y, int W, int H)? Box(List<int> cells)
+    {
+        if (cells.Count == 0)
+        {
+            return null;
+        }
+        int x0 = Size, x1 = -1, y0 = Size, y1 = -1;
+        foreach (int i in cells)
+        {
             int x = i % Size, y = i / Size;
             x0 = Math.Min(x0, x);
             x1 = Math.Max(x1, x);
             y0 = Math.Min(y0, y);
             y1 = Math.Max(y1, y);
-            if (x > 0 && Cells[i - 1] == from) { Cells[i - 1] = to; todo.Push(i - 1); }
-            if (x < Size - 1 && Cells[i + 1] == from) { Cells[i + 1] = to; todo.Push(i + 1); }
-            if (y > 0 && Cells[i - Size] == from) { Cells[i - Size] = to; todo.Push(i - Size); }
-            if (y < Size - 1 && Cells[i + Size] == from) { Cells[i + Size] = to; todo.Push(i + Size); }
         }
         return (x0, y0, x1 - x0 + 1, y1 - y0 + 1);
     }

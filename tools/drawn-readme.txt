@@ -17,7 +17,7 @@ world, and a server with it turns away players without it. Worlds that were not 
 2. Install the plugin
 ---------------------
   1. Copy WorldEditorDrawnWorlds.dll (in the plugins folder of this zip) into BepInEx/plugins (of your Valheim, of your
-     mod manager profile, or of the server). Until 1.134.10 the mod was DrawnWorlds.dll: delete that one, or BepInEx
+     mod manager profile, or of the server). Before 1.135.1 the mod was DrawnWorlds.dll: delete that one, or BepInEx
      may load it instead.
   2. Restart the game or server. BepInEx/LogOutput.log then shows "WorldEditorDrawnWorlds @VERSION@: drawn worlds are
      read, played and saved as the editor drew them."
