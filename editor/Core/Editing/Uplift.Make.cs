@@ -64,13 +64,9 @@ public static partial class Uplift
         var deleted = edits.Deleted;
         if (standing == null)
         {
-            // The world's zones by place (the first whole one of two in one zone, as the edit store takes it), each made
+            // The world's zones by place (of two in one zone the one the game keeps, as the edit store takes it), each made
             // an edit only when a block asks for it: a block needs a few, the world may hold thousands.
-            var saved = new Dictionary<(int, int), TerrainZone>();
-            foreach (TerrainZone z in world.TerrainZones.Where(z => z.ModifiedHeight.Length == EditStore.Cells && z.ModifiedPaint.Length == EditStore.Cells))
-            {
-                saved.TryAdd((z.ZoneX, z.ZoneZ), z);
-            }
+            var saved = world.GroundZones();
             var made = new Dictionary<(int, int), ZoneEdit?>();
             standing = (zx, zz) => made.TryGetValue((zx, zz), out var e) ? e
                 : made[(zx, zz)] = saved.TryGetValue((zx, zz), out var z) ? EditStore.Of(z) : null;

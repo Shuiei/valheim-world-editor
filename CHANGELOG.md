@@ -11,6 +11,35 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 - **The dirt the game paints around big rocks is where the game puts it.** Rocks smaller or bigger than their model
   had their dirt painted as if they were full size, up to a few metres off.
 
+## v1.134.4 — unreleased
+
+### Fixed
+- **The dirt and cleared ground around locations is where the game paints it.** It was a metre east or north of the
+  game's around locations whose middle is more than half a metre past a whole metre.
+
+## v1.134.3 — unreleased
+
+### Fixed
+- **Back to a backup brings back the backup's ground where No limit ground was saved since.** The backup's ground was
+  worked out on today's ground, the No limit ground included, so restoring the ground from an older backup left saved
+  No limit hills where they were, and moved the points around them. The backup's ground is now its own.
+
+## v1.134.2 — unreleased
+
+### Fixed
+- **Ground changes on old worlds show at the game's height.** Worlds from before 2021 can still hold the hoe and
+  pickaxe marks of the time as objects, and the game holds later ground changes within 8 m of the ground before those
+  marks. The editor held them within 8 m of the ground after them, so where both stacked up the ground showed metres
+  above or below the game's. The editor now holds them as the game does.
+
+## v1.134.1 — unreleased
+
+### Fixed
+- **The ground of a zone the game saved twice is the game's.** A zone sometimes holds two copies of its ground changes
+  (a game bug, more common on servers). The game keeps the one with the most changes, the editor showed the first:
+  the ground could be metres off under your buildings, and saving an edit in that zone wrote the wrong copy over the
+  game's. The editor now shows and keeps the game's copy.
+
 ## v1.134.0 — 2026-12-04
 
 ### Added
