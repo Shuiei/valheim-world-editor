@@ -329,13 +329,13 @@ public static partial class ExpandWorldMod
     {
         foreach (var s in spawns.Where(s => s.Weight == null))
         {
-            if (s.Chance is not { } c || c >= 1f || random.NextDouble() <= c)
+            if (s.Chance is not { } c || c >= 1f || random.NextDouble() < c)
             {
                 yield return s;
             }
         }
         // The one drawn still has its chance drawn, as every spawn does.
-        if (Drawn([.. spawns.Where(s => s.Weight != null)], s => s.Weight, random) is { } one && (one.Chance is not { } chance || chance >= 1f || random.NextDouble() <= chance))
+        if (Drawn([.. spawns.Where(s => s.Weight != null)], s => s.Weight, random) is { } one && (one.Chance is not { } chance || chance >= 1f || random.NextDouble() < chance))
         {
             yield return one;
         }
