@@ -5,6 +5,15 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.135.0 — unreleased
+
+### Added
+- **Name places on a drawn world, and see the names on the game's map.** Draw a world has **Name a place**: click
+  where a name goes and type it, with one of the game's map pins beside it (fire, house, hammer, dot, portal) or none.
+  With the DrawnWorlds mod the names show on every player's map (M) in the game, where you put them, and they come back
+  each time the world starts. Update the DrawnWorlds mod on the server and on every player's game: an older one refuses
+  a drawn world with names. See [Draw a world](docs/draw-world.md#names).
+
 ## v1.134.10 — 2026-12-06
 
 ### Fixed

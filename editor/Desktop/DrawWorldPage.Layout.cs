@@ -179,6 +179,14 @@ public sealed partial class DrawWorldPage
         ToolsCard.Children.Add(unmark);
         ToolsCard.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.markers")));
 
+        // The names: written where clicked, shown on the game's map.
+        ToolsCard.Children.Add(Head("drawWorld.head.names"));
+        var name = new ToggleButton { Content = Lang.T("drawWorld.tool.name"), FontSize = 12, IsChecked = Canvas.Using == MasterMapCanvas.Tool.Name }.Tip("drawWorld.tool.name");
+        name.Click += (_, _) => Choose(MasterMapCanvas.Tool.Name);
+        _tools[MasterMapCanvas.Tool.Name] = name;
+        ToolsCard.Children.Add(name);
+        ToolsCard.Children.Add(Ui.Hint(Lang.T("drawWorld.hint.names")));
+
         // The picture: new, open, save, undo, redo.
         var newButton = new Button { Content = Lang.T("drawWorld.label.new"), FontSize = 12 }.Tip("drawWorld.new");
         var heightmap = new Button { Content = Lang.T("drawWorld.label.heightmap"), FontSize = 12 }.Tip("drawWorld.heightmap");
@@ -292,7 +300,7 @@ public sealed partial class DrawWorldPage
         {
             b.IsChecked = k == kind;
         }
-        if (Canvas.Using is MasterMapCanvas.Tool.Start or MasterMapCanvas.Tool.Marker)
+        if (Canvas.Using is MasterMapCanvas.Tool.Start or MasterMapCanvas.Tool.Marker or MasterMapCanvas.Tool.Name)
         {
             Choose(MasterMapCanvas.Tool.Brush);
         }

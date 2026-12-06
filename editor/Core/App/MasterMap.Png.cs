@@ -1,3 +1,4 @@
+using DrawnWorlds;
 using TerrainEditor.Save;
 
 namespace TerrainEditor.App;
@@ -125,6 +126,7 @@ public sealed partial class MasterMap
         }
         map.StartsDrawn = groups > 1 ? groups : 0;
         map.MarkedTwice.UnionWith(twice);
+        map.Names = NamesIn(img.Text?.GetValueOrDefault(NamesNote));
         return new Reading(map, unknown, firstUnknown, groups > 1 ? groups : 0, twice);
     }
 
@@ -373,11 +375,47 @@ public sealed partial class MasterMap
         {
             notes[StartKindNote] = Cells[s.Row * Size + s.Column].ToString(inv);
         }
+        if (Names.Count > 0)
+        {
+            notes[NamesNote] = string.Join(",", Names.Select(m => m.Column.ToString(inv) + ":" + m.Row.ToString(inv) + ":" + ((int)m.Icon).ToString(inv) + ":"
+                + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(m.Text))));
+        }
         if (markers.Count > 0)
         {
             notes[MarkerKindsNote] = string.Join(",", markers.Select(m => ((int)m.Marker).ToString(inv) + ":" + Cells[m.Cell.Row * Size + m.Cell.Column].ToString(inv)));
         }
         return Png.WriteRgba8(Size, Size, Rgba(), notes.Count > 0 ? notes : null);
+    }
+
+    /// <summary>
+    /// The tEXt note keeping the names, which a picture's colours cannot: "column:row:icon:text" for each, apart by commas,
+    /// the text's UTF-8 bytes in base64 (a tEXt note is Latin-1).
+    /// </summary>
+    internal const string NamesNote = "vwe-names";
+
+    /// <summary>The names a note keeps (<see cref="NamesNote"/>); one it cannot read is left out.</summary>
+    private static List<PlaceName> NamesIn(string? note)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var none = System.Globalization.NumberStyles.None;
+        var names = new List<PlaceName>();
+        foreach (string entry in (note ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] parts = entry.Split(':');
+            if (names.Count >= DrawnLand.MaxNames || parts.Length != 4
+                || !int.TryParse(parts[0], none, inv, out int column) || !int.TryParse(parts[1], none, inv, out int row)
+                || !int.TryParse(parts[2], none, inv, out int icon) || column >= Size || row >= Size || icon >= DrawnLand.NameIconPins.Length)
+            {
+                continue;
+            }
+            byte[] bytes = new byte[parts[3].Length];
+            if (Convert.TryFromBase64String(parts[3], bytes, out int length)
+                && System.Text.Encoding.UTF8.GetString(bytes, 0, length) is var text && DrawnLand.IsName(text))
+            {
+                names.Add(new PlaceName(column, row, text, (NameIcon)icon));
+            }
+        }
+        return names;
     }
 
     /// <summary>The kinds under the markers a note names (<see cref="MarkerKindsNote"/>); a pair it cannot read is left out.</summary>

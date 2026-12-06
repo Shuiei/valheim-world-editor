@@ -5,6 +5,7 @@
 // stores a value, and takes the game's noise as a function the caller gives (Unity's Mathf.PerlinNoise, which the
 // editor matches).
 using System.IO.Compression;
+using System.Text;
 
 namespace DrawnWorlds;
 
@@ -378,9 +379,42 @@ public sealed class DrawnLand
     /// <summary>
     /// The newest version of how a map is kept in a world file (<see cref="Encode"/>): 1 has no heights, 2 has heights,
     /// 3 has its heights or not and the places marked (written only when some are, so that a map without any stays
-    /// readable by a mod of before them).
+    /// readable by a mod of before them), 4 has those and the names of places (written only when it names some).
     /// </summary>
-    public const int FormatVersion = 3;
+    public const int FormatVersion = 4;
+
+    /// <summary>The most names a map keeps.</summary>
+    public const int MaxNames = 100;
+
+    /// <summary>
+    /// The icons a name may show beside it on the game's map: none (-1), then the game's own pin icons as the game numbers
+    /// them (its Minimap.PinType): the fire, the house, the hammer, the dot and the portal. A file keeps a name's icon as
+    /// its place here.
+    /// </summary>
+    public static readonly int[] NameIconPins = [-1, 0, 1, 2, 3, 6];
+
+    /// <summary>The longest a name is, in characters.</summary>
+    public const int MaxNameLength = 40;
+
+    /// <summary>
+    /// Whether a text can be a place's name: 1 to <see cref="MaxNameLength"/> characters, no control character, no space
+    /// at either end.
+    /// </summary>
+    public static bool IsName(string? text)
+    {
+        if (string.IsNullOrEmpty(text) || text!.Length > MaxNameLength || text.Trim().Length != text.Length)
+        {
+            return false;
+        }
+        foreach (char c in text)
+        {
+            if (char.IsControl(c))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /// <summary>
     /// The places a map may mark, each to lay out once at its marker: the game's location kinds (prefabs), numbered in a
@@ -396,14 +430,25 @@ public sealed class DrawnLand
     /// A map as a world file keeps it: the format's version, the side, the start cell (column, row; -1, -1 for none),
     /// the cells deflated (a drawing of large areas of one kind shrinks to a few dozen KB), then the heights deflated
     /// (two bytes a cell, low first): always in version 2, after a 1 (or a 0 for none) in version 3. Version 3 ends with
-    /// the markers: their count, then each one's place in <see cref="MarkerPrefabs"/>, column and row.
+    /// the markers: their count, then each one's place in <see cref="MarkerPrefabs"/>, column and row. Version 4 has
+    /// version 3's, then the names: their count, then each one's column, row, icon (its place in <see cref="NameIconPins"/>) and text (its UTF-8 bytes after their count).
     /// </summary>
-    public static byte[] Encode(byte[] cells, int startColumn, int startRow, ushort[]? heights = null, (int Kind, int Column, int Row)[]? markers = null)
+    /// <exception cref="ArgumentException">More than <see cref="MaxNames"/> names, or one that is no name (<see cref="IsName"/>) or off the map.</exception>
+    public static byte[] Encode(byte[] cells, int startColumn, int startRow, ushort[]? heights = null, (int Kind, int Column, int Row)[]? markers = null, (int Column, int Row, int Icon, string Text)[]? names = null)
     {
-        bool marked = markers != null && markers.Length > 0;
+        bool named = names != null && names.Length > 0;
+        if (named && names!.Length > MaxNames)
+        {
+            throw new ArgumentException("a drawn world keeps at most " + MaxNames + " names", nameof(names));
+        }
+        if (named && Array.FindIndex(names!, n => !IsName(n.Text) || !OnMap(n.Column, n.Row) || n.Icon < 0 || n.Icon >= NameIconPins.Length) is int bad and >= 0)
+        {
+            throw new ArgumentException("name " + bad + " is no name, off the map, or of no icon", nameof(names));
+        }
+        bool marked = named || (markers != null && markers.Length > 0);
         using var o = new MemoryStream();
         using var w = new BinaryWriter(o);
-        w.Write(marked ? 3 : heights == null ? 1 : 2);
+        w.Write(named ? 4 : marked ? 3 : heights == null ? 1 : 2);
         w.Write(Size);
         w.Write(startColumn);
         w.Write(startRow);
@@ -428,12 +473,26 @@ public sealed class DrawnLand
         }
         if (marked)
         {
-            w.Write(markers!.Length);
+            markers ??= [];
+            w.Write(markers.Length);
             foreach (var (kind, column, row) in markers)
             {
                 w.Write(kind);
                 w.Write(column);
                 w.Write(row);
+            }
+        }
+        if (named)
+        {
+            w.Write(names!.Length);
+            foreach (var (column, row, icon, text) in names)
+            {
+                w.Write(column);
+                w.Write(row);
+                w.Write(icon);
+                byte[] bytes = Encoding.UTF8.GetBytes(text);
+                w.Write(bytes.Length);
+                w.Write(bytes);
             }
         }
         w.Flush();
@@ -445,7 +504,12 @@ public sealed class DrawnLand
     /// markers (none before version 3).
     /// </summary>
     /// <exception cref="InvalidDataException">A newer format, another size, a start or a marker off the map, a marker of no place or twice, data cut short or too long, or a cell that is no kind.</exception>
-    public static byte[] Decode(byte[] kept, out int startColumn, out int startRow, out ushort[]? heights, out (int Kind, int Column, int Row)[] markers)
+    public static byte[] Decode(byte[] kept, out int startColumn, out int startRow, out ushort[]? heights, out (int Kind, int Column, int Row)[] markers) =>
+        Decode(kept, out startColumn, out startRow, out heights, out markers, out _);
+
+    /// <summary>The same, with the map's names (none before version 4).</summary>
+    /// <exception cref="InvalidDataException">As the others, or a name that is none, off the map, or too many of them.</exception>
+    public static byte[] Decode(byte[] kept, out int startColumn, out int startRow, out ushort[]? heights, out (int Kind, int Column, int Row)[] markers, out (int Column, int Row, int Icon, string Text)[] names)
     {
         if (kept.Length < 4)
         {
@@ -478,7 +542,7 @@ public sealed class DrawnLand
             throw new InvalidDataException("the drawn world's map has a cell of no kind");
         }
         heights = null;
-        if (version == 2 || (version == 3 && Int(r) switch
+        if (version == 2 || (version >= 3 && Int(r) switch
         {
             0 => false,
             1 => true,
@@ -492,7 +556,8 @@ public sealed class DrawnLand
                 heights[i] = (ushort)(bytes[2 * i] | (bytes[2 * i + 1] << 8));
             }
         }
-        markers = version == 3 ? Markers(r) : [];
+        markers = version >= 3 ? Markers(r) : [];
+        names = version >= 4 ? Names(r) : [];
         return cells;
     }
 
@@ -537,6 +602,42 @@ public sealed class DrawnLand
             markers[i] = (kind, column, row);
         }
         return markers;
+    }
+
+    /// <summary>The names that come next: their count, then each one's column, row and text.</summary>
+    /// <exception cref="InvalidDataException">Cut short, too many, a name off the map, or a text that is no name.</exception>
+    private static (int Column, int Row, int Icon, string Text)[] Names(BinaryReader r)
+    {
+        int count = Int(r);
+        if (count is < 0 or > MaxNames)
+        {
+            throw new InvalidDataException("the drawn world's map is damaged");
+        }
+        var names = new (int Column, int Row, int Icon, string Text)[count];
+        for (int i = 0; i < count; i++)
+        {
+            int column = Int(r), row = Int(r), icon = Int(r), length = Int(r);
+            if (icon < 0 || icon >= NameIconPins.Length)
+            {
+                throw new InvalidDataException("the drawn world's map has a name with an icon of none");
+            }
+            if (!OnMap(column, row))
+            {
+                throw new InvalidDataException("the drawn world's map has a name at " + column + ", " + row + ", off the map");
+            }
+            // UTF-8 takes at most 4 bytes a character (a pair of UTF-16 ones).
+            if (length < 1 || length > MaxNameLength * 4 || length > r.BaseStream.Length - r.BaseStream.Position)
+            {
+                throw new InvalidDataException("the drawn world's map is damaged");
+            }
+            string text = Encoding.UTF8.GetString(r.ReadBytes(length));
+            if (!IsName(text))
+            {
+                throw new InvalidDataException("the drawn world's map has a name that is none");
+            }
+            names[i] = (column, row, icon, text);
+        }
+        return names;
     }
 
     /// <summary>Bytes deflated.</summary>

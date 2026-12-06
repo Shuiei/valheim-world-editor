@@ -74,6 +74,43 @@ public class DrawnWorldFileTests
     }
 
     [Fact]
+    public void NamesComeBackWithTheirIconsAndAMapWithoutNamesKeepsItsOlderFormat()
+    {
+        var map = Map();
+        (int, int, int)[] markers = [(7, 900, 1100)];
+        (int, int, int, string)[] names = [(1000, 1000, 0, "Ravensholm"), (5, 2040, 2, "Ő Bàng — ท่าเรือ 🐺")];
+
+        byte[] named = DrawnLand.Encode(map.Cells, 1030, 1020, null, markers, names);
+        byte[] onlyNames = DrawnLand.Encode(map.Cells, -1, -1, null, null, names);
+        DrawnLand.Decode(named, out _, out _, out ushort[]? heights, out var readMarkers, out var readNames);
+        DrawnLand.Decode(onlyNames, out _, out _, out _, out var noMarkers, out var namesAlone);
+
+        Assert.Equal(4, BitConverter.ToInt32(named, 0));
+        Assert.Null(heights);
+        Assert.Equal(markers, readMarkers);
+        Assert.Equal(names, readNames);
+        Assert.Empty(noMarkers);
+        Assert.Equal(names, namesAlone);
+        // Without names, the format a mod of before them reads.
+        Assert.Equal(3, BitConverter.ToInt32(DrawnLand.Encode(map.Cells, -1, -1, null, markers, []), 0));
+        Assert.Equal(1, BitConverter.ToInt32(DrawnLand.Encode(map.Cells, -1, -1, null, null, []), 0));
+    }
+
+    [Fact]
+    public void ANameThatIsNoneOffTheMapOfNoIconOrTooManyIsRefused()
+    {
+        byte[] cells = new MasterMap().Cells;
+
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(1, 1, 0, "")]));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(1, 1, 0, " padded")]));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(1, 1, 0, new string('a', DrawnLand.MaxNameLength + 1))]));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(DrawnLand.Size, 1, 0, "Off")]));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [(1, 1, DrawnLand.NameIconPins.Length, "No icon")]));
+        Assert.Throws<ArgumentException>(() => DrawnLand.Encode(cells, -1, -1, null, null, [.. Enumerable.Range(0, DrawnLand.MaxNames + 1).Select(i => (i, 1, 0, "N"))]));
+        Assert.Contains("cut short", Assert.Throws<InvalidDataException>(() => DrawnLand.Decode(DrawnLand.Encode(cells, -1, -1, null, null, [(1, 1, 0, "Cut")])[..^5], out _, out _)).Message);
+    }
+
+    [Fact]
     public void AMapOfAnotherFormatOrDamagedIsRefused()
     {
         byte[] kept = DrawnLand.Encode(new MasterMap().Cells, -1, -1);
@@ -126,6 +163,7 @@ public class DrawnWorldFileTests
         try
         {
             var map = Map();
+            map.Names = [new MasterMap.PlaceName(1000, 1000, "Ravensholm", MasterMap.NameIcon.House)];
             WorldCreator.Create(dir, "Drawn", "Seed1", rules: MasterMapWorlds.Rules(map));
 
             var save = WorldSave.Load(dir);
@@ -139,6 +177,7 @@ public class DrawnWorldFileTests
             Assert.NotNull(rules.Land);
             Assert.Equal(map.StartPoint, rules.Start);
             Assert.Equal(map.Marked, read.Marked);
+            Assert.Equal(map.Names, read.Names);
             Assert.Equal(MasterMap.CenterOf(900, 1100), rules.Markers["Vendor_BlackForest"]);
         }
         finally

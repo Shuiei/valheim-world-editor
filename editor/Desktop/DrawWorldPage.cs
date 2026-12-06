@@ -59,16 +59,58 @@ public sealed partial class DrawWorldPage : IDisposable
     /// <summary>The latest world made for the World view, for tests to wait on.</summary>
     internal Task Pending { get; private set; } = Task.CompletedTask;
 
+    /// <summary>A stamp of all a drawing keeps: its land (<see cref="MasterMap.Stamp"/>) and its names.</summary>
+    private static string Drawing(MasterMap map) => map.Stamp() + "/" + map.NamesStamp();
+
+    /// <summary>The Name tool clicked: asks for the name (new, or the one clicked), then puts it on the map.</summary>
+    private async Task NamePlace((int Column, int Row) cell, int? index)
+    {
+        if (TopLevel.GetTopLevel(Canvas) is not Window owner)
+        {
+            return;
+        }
+        var names = Canvas.Map.Names;
+        var start = index is int i ? names[i] : null;
+        if (start == null && names.Count >= DrawnWorlds.DrawnLand.MaxNames)
+        {
+            Note(Lang.T("drawWorld.name.tooMany", DrawnWorlds.DrawnLand.MaxNames), warn: true);
+            return;
+        }
+        if (await Dialogs.AskPlaceName(owner, start) is not var (text, icon) || _disposed || !ReferenceEquals(names, Canvas.Map.Names))
+        {
+            // Cancelled, or the drawing changed meanwhile (an undo, another picture): nothing is put.
+            return;
+        }
+        var changed = names.ToList();
+        if (index is int at)
+        {
+            if (text == null)
+            {
+                changed.RemoveAt(at);
+            }
+            else
+            {
+                changed[at] = changed[at] with { Text = text, Icon = icon };
+            }
+        }
+        else if (text != null)
+        {
+            changed.Add(new MasterMap.PlaceName(cell.Column, cell.Row, text, icon));
+        }
+        Canvas.SetNames(changed);
+    }
+
     /// <summary>Builds the page, with a blank sea to draw on.</summary>
     /// <param name="roots">The world folders Create offers (tests); null for the game's own.</param>
     public DrawWorldPage(IReadOnlyList<string>? roots = null)
     {
         WireCreate(roots);
         Canvas.Changing += () => _before = Canvas.Map.Copy();
+        Canvas.NameClicked += async (cell, index) => await NamePlace(cell, index);
         Canvas.Changed += () =>
         {
             // A press that changed nothing (a cell painted its own kind, the start put where it was) keeps no step.
-            if (_before is not { } before || before.Stamp() == Canvas.Map.Stamp())
+            if (_before is not { } before || Drawing(before) == Drawing(Canvas.Map))
             {
                 _before = null;
                 return;
@@ -244,7 +286,7 @@ public sealed partial class DrawWorldPage : IDisposable
             return;
         }
         var map = Canvas.Map.Copy();
-        string saved = map.Stamp();
+        string saved = Drawing(map);
         int session = _session;
         _saving = true;
         try
@@ -269,7 +311,7 @@ public sealed partial class DrawWorldPage : IDisposable
         }
         _file = path;
         // A change made while the file was written is not in it.
-        Unsaved = Canvas.Map.Stamp() != saved;
+        Unsaved = Drawing(Canvas.Map) != saved;
         Note(Lang.T("masterMap.msg.saved", Path.GetFileName(path)));
     }
 

@@ -113,6 +113,62 @@ public static class Dialogs
     }
 
     /// <summary>
+    /// A place's name on a drawn world, and the icon beside it on the game's map. Null when cancelled; a name of null
+    /// when Remove is chosen (offered only for a name already on the map).
+    /// </summary>
+    /// <param name="owner">The window it is modal to.</param>
+    /// <param name="start">The name to start from, or null for a new one.</param>
+    public static async Task<(string? Text, MasterMap.NameIcon Icon)?> AskPlaceName(Window owner, MasterMap.PlaceName? start)
+    {
+        (string? Text, MasterMap.NameIcon Icon)? result = null;
+        var dialog = Modal(Lang.T(start == null ? "drawWorld.name.titleNew" : "drawWorld.name.titleEdit"), 420);
+        var box = new TextBox { Text = start?.Text ?? "", MaxLength = DrawnWorlds.DrawnLand.MaxNameLength }.Tip("drawWorld.name.text");
+        var icons = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }.Tip("drawWorld.name.icon");
+        foreach (var icon in Enum.GetValues<MasterMap.NameIcon>())
+        {
+            icons.Items.Add(Lang.T("drawWorld.name.icon." + icon.ToString().ToLowerInvariant()));
+        }
+        icons.SelectedIndex = (int)(start?.Icon ?? MasterMap.NameIcon.None);
+        var ok = new Button { Content = Lang.T("common.ok"), IsDefault = true };
+        ToolTip.SetTip(ok, Lang.T("dialog.useAnswer"));
+        ok.Click += (_, _) =>
+        {
+            if (MasterMap.AsName(box.Text) is not { } text)
+            {
+                box.Focus();
+                return;
+            }
+            result = (text, (MasterMap.NameIcon)Math.Max(0, icons.SelectedIndex));
+            dialog.Close();
+        };
+        var cancel = new Button { Content = Lang.T("common.cancel"), IsCancel = true }.Tip("dialog.cancel");
+        cancel.Click += (_, _) => dialog.Close();
+        var buttons = ButtonRow(ok, cancel);
+        if (start != null)
+        {
+            var remove = new Button { Content = Lang.T("drawWorld.name.remove") }.Tip("drawWorld.name.remove");
+            remove.Click += (_, _) => { result = (null, start.Icon); dialog.Close(); };
+            buttons.Children.Insert(0, remove);
+        }
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(18),
+            Spacing = 10,
+            Children =
+            {
+                new TextBlock { Text = Lang.T("drawWorld.name.text"), TextWrapping = TextWrapping.Wrap, FontSize = 13 },
+                box,
+                new TextBlock { Text = Lang.T("drawWorld.name.icon"), TextWrapping = TextWrapping.Wrap, FontSize = 13 },
+                icons,
+                buttons,
+            },
+        };
+        dialog.Opened += (_, _) => box.Focus();
+        await dialog.ShowDialog(owner);
+        return result;
+    }
+
+    /// <summary>
     /// A blueprint's name, description and tags (comma separated), with what it costs to build; null
     /// when cancelled. Line breaks in the description become spaces.
     /// </summary>

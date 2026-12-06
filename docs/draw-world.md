@@ -40,6 +40,7 @@ rivers and lakes it adds, and where it puts the start temple, the bosses' altars
 | **Size** | The brush's radius, from 10 m to 3 km. |
 | **Markers** | Choose a boss's altar or a trader, then click where it goes. See [Markers](#markers). |
 | **Remove marker** | Takes the chosen marker off the map: the game places that altar or trader itself again. |
+| **Name a place** | Click where a name goes, or click a name to rename it, change its icon or remove it. See [Names](#names). |
 | **Legend** | The only colours a master map has: one per biome, and four for water. The number beside each is its share of the land (of the whole map for water). |
 | **New** | Starts again on an empty sea. |
 | **Open…** | Opens a master map saved as a PNG picture. |
@@ -109,6 +110,29 @@ the biome's edge. Where the ground under the marker is not right, it looks furth
 
 *Its World view: each altar and Haldor where their markers are. Bonemass's marker is off its biome, so the game put its
 altar on the only Swamp, at the island's edge, and the Checks say how far.*
+
+## Names
+
+Names write a place's name on the game's map, the large one that opens with M: a region, a town to build, a meeting
+point. Choose **Name a place**, click where the name goes, type it (up to 40 characters) and choose its icon:
+
+- **None** writes the name alone, as the game writes a pin's name.
+- **Fire**, **House**, **Hammer**, **Dot** or **Portal** puts that pin of the game's beside it.
+
+Click a name with **Name a place** to rename it, change its icon or **Remove** it. A map keeps up to 100 names.
+
+Names change no land: the world is the same with or without them. With the [DrawnWorlds](#play-a-drawn-world) mod they
+show on every player's map where you put them, from the first time the world is played, even where nobody has been
+yet. They are not saved with the players' characters, and players cannot remove or move them in the game: they come
+back from the drawing each time the world starts. The minimap in the corner shows the icons; the game writes names on
+the large map only.
+
+The names are kept in the saved picture (a note in the PNG file, not its colours), so a picture painted in another
+program has none until you put them here.
+
+![Draw a world with four names on an island: Ravensholm, The Grey Marsh, Ironwood, Southwatch](images/draw-world-names.jpg)
+
+*Four names on an island. A filled dot is a name with an icon on the game's map; The Grey Marsh has none.*
 
 ## Draw in another program
 
@@ -195,7 +219,8 @@ The drawing is kept inside the world's file: copy the world's folder and the dra
 3. Start the world. The first start takes a little longer: the game lays out its places, as for any new world.
 
 Without the mod, the game refuses the world (it says its version is not supported) rather than making a different
-one. A server with the mod turns away players who do not have it.
+one. A world with [markers](#markers) or [names](#names) needs DrawnWorlds 1.132.0 or later for markers, 1.135.0 or
+later for names: an older one refuses it. A server with the mod turns away players who do not have it.
 
 Once made, a drawn world opens in the editor like any other world: shape it, build on it, edit it live.
 

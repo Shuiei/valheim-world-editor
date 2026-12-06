@@ -531,6 +531,21 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// draw-world-names.jpg (Draw a world with a drawing that names four places, three with an icon: the names on the
+    /// map, the Names card with Name a place chosen).
+    /// </summary>
+    private void DrawWorldNames(Editor e)
+    {
+        WaitForLook(e);
+        e.Send("drawing " + System.IO.Path.Combine(Editor.Repo, "tools", "DocsScreenshots", "Drawings", "names.png"));
+        e.Send("click Name a place");
+        // The left column down to the Names card (the wheel over the legend's heading).
+        e.Scroll(210, 600, 12);
+        e.Send("wait 1500");
+        e.Shot(Out("draw-world-names.jpg"));
+    }
+
+    /// <summary>
     /// new-world-riverheim.jpg: the New world page with the Riverheim add-on in use and Riverheim installed: the
     /// generator set to Riverheim, its note, and a Riverheim seed's world with the start, the bosses' altars and the
     /// traders. The generator's name carries the mod's version, read from its DLL as the add-on reads it.

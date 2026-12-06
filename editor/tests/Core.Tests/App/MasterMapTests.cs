@@ -89,6 +89,37 @@ public class MasterMapTests
     }
 
     [Fact]
+    public void NamesAreSavedAndReadBackWithTheirIconsAndChangeNoLand()
+    {
+        var map = new MasterMap();
+        map.Disc(1000, 1000, 300, K.Meadows);
+        string land = map.Stamp(), unnamed = map.NamesStamp();
+        map.Names = [new(950, 1000, "Ravensholm", MasterMap.NameIcon.House), new(1100, 990, "Ő Bàng — ท่าเรือ 🐺")];
+
+        var read = MasterMap.Read(map.ToPng());
+        var copy = map.Copy();
+
+        Assert.Equal(map.Names, read.Map.Names);
+        Assert.Equal(map.Names, copy.Names);
+        // A name makes no other world: the land's stamp is the same, the drawing's names stamp is not.
+        Assert.Equal(land, map.Stamp());
+        Assert.NotEqual(unnamed, map.NamesStamp());
+        Assert.Equal(map.NamesStamp(), read.Map.NamesStamp());
+    }
+
+    [Fact]
+    public void ATextIsMadeANameOrNone()
+    {
+        Assert.Equal("Ravensholm", MasterMap.AsName("  Ravens\tholm \n"));
+        Assert.Null(MasterMap.AsName("   "));
+        Assert.Null(MasterMap.AsName(null));
+        Assert.Equal(DrawnWorlds.DrawnLand.MaxNameLength, MasterMap.AsName(new string('a', 60))!.Length);
+        // An emoji cut in half at the limit is left out whole.
+        string cut = MasterMap.AsName(new string('a', DrawnWorlds.DrawnLand.MaxNameLength - 1) + "🐺")!;
+        Assert.True(DrawnWorlds.DrawnLand.IsName(cut));
+    }
+
+    [Fact]
     public void AMarkersColourIsItsMarkerAndOneDrawnTwiceIsSaid()
     {
         var plains = MasterMap.Legend[(int)K.Plains];

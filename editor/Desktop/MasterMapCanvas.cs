@@ -27,6 +27,8 @@ public sealed class MasterMapCanvas : Control, IDisposable
         Start,
         /// <summary>Puts the marker chosen (<see cref="Marking"/>) where clicked.</summary>
         Marker,
+        /// <summary>Names the place clicked, or renames the name clicked (<see cref="NameClicked"/>).</summary>
+        Name,
     }
 
     /// <summary>The map drawn on.</summary>
@@ -67,6 +69,12 @@ public sealed class MasterMapCanvas : Control, IDisposable
     /// <summary>A stroke, a fill or the start's move is done.</summary>
     public event Action? Changed;
 
+    /// <summary>
+    /// The Name tool clicked: the cell, and the name under the pointer (its place in the map's names) or null for a new
+    /// one. The page asks for the name, then <see cref="SetNames"/>.
+    /// </summary>
+    public event Action<(int Column, int Row), int?>? NameClicked;
+
     /// <summary>The pointer is over this world point (x, z).</summary>
     public event Action<float, float>? Hovered;
 
@@ -102,6 +110,10 @@ public sealed class MasterMapCanvas : Control, IDisposable
     private static readonly Pen StartRing = new(Brushes.White, 2);
     private static readonly Pen MarkerLine = new(Brushes.Black, 1.5);
     private static readonly IBrush[] MarkerFills = [.. MasterMap.Markers.Select(m => new SolidColorBrush(Color.FromRgb(m.R, m.G, m.B)))];
+    private static readonly IBrush NameText = Brushes.White;
+    private static readonly IBrush NameShadow = new SolidColorBrush(Color.FromArgb(200, 0, 0, 0));
+    private static readonly Pen NameDot = new(Brushes.Black, 1.5);
+    private static readonly Typeface NameFace = new(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
     private static readonly Pen MiddleRing = new(new SolidColorBrush(Color.FromArgb(200, 255, 0, 255)), 2, new DashStyle([3, 3], 0));
 
     /// <summary>An empty sea to draw on.</summary>
@@ -167,6 +179,37 @@ public sealed class MasterMapCanvas : Control, IDisposable
         InvalidateVisual();
         Changed?.Invoke();
     }
+
+    /// <summary>Puts other names on the map (an undoable change).</summary>
+    public void SetNames(IReadOnlyList<MasterMap.PlaceName> names)
+    {
+        Changing?.Invoke();
+        Map.Names = names;
+        InvalidateVisual();
+        Changed?.Invoke();
+    }
+
+    /// <summary>The name drawn under a point of the canvas (its place in the map's names), or null.</summary>
+    private int? NameAt(Point at)
+    {
+        // The last drawn is on top.
+        for (int i = Map.Names.Count - 1; i >= 0; i--)
+        {
+            var n = Map.Names[i];
+            var (x, z) = MasterMap.CenterOf(n.Column, n.Row);
+            var p = ScreenOf(x, z);
+            var text = NameLabel(n.Text);
+            if (at.X >= p.X - 8 && at.X <= p.X + 10 + text.Width && Math.Abs(at.Y - p.Y) <= Math.Max(8, text.Height / 2 + 2))
+            {
+                return i;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>A name as the canvas writes it.</summary>
+    private static FormattedText NameLabel(string text) =>
+        new(text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, NameFace, 13, NameText);
 
     /// <summary>Copies a rectangle of cells into the picture and redraws.</summary>
     private void Repaint(int x, int y, int w, int h)
@@ -283,6 +326,17 @@ public sealed class MasterMapCanvas : Control, IDisposable
             var at = ScreenOf(x, z);
             context.DrawRectangle(MarkerFills[(int)marker], MarkerLine, new Rect(at.X - 5, at.Y - 5, 10, 10));
         }
+        // The names: a dot where each is (filled when it has an icon on the game's map), the name to its right.
+        foreach (var n in Map.Names)
+        {
+            var (x, z) = MasterMap.CenterOf(n.Column, n.Row);
+            var at = ScreenOf(x, z);
+            context.DrawEllipse(n.Icon == MasterMap.NameIcon.None ? null : Brushes.White, NameDot, at, 4, 4);
+            var label = NameLabel(n.Text);
+            var top = new Point(at.X + 8, at.Y - label.Height / 2);
+            context.DrawRectangle(NameShadow, null, new Rect(top.X - 2, top.Y, label.Width + 4, label.Height), 3, 3);
+            context.DrawText(label, top);
+        }
         if (_pointer is { } p && Using == Tool.Brush)
         {
             double r = Math.Max(2, BrushMetres / MetersPerPixel);
@@ -358,6 +412,9 @@ public sealed class MasterMapCanvas : Control, IDisposable
                 Map.MarkedTwice.Remove(Marking);
                 InvalidateVisual();
                 Changed?.Invoke();
+                break;
+            case Tool.Name:
+                NameClicked?.Invoke(cell, NameAt(at));
                 break;
             default:
                 throw new InvalidOperationException($"No such tool: {Using}.");
