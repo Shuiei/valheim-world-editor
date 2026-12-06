@@ -60,7 +60,9 @@ public class GroundPathActionTests
         Apply(s, Line(act));
         int p = 64 * s.Ground.W + 64;
         Assert.Equal(1, s.Ground.PMod[p]);
-        Assert.Equal(Brush.PaintOf(kind), s.Ground.Paint[(p * 4)..(p * 4 + 4)]);
+        // The kind's colour channels; the vegetation weight as the ground had it.
+        float[] colour = Brush.PaintOf(kind)!;
+        Assert.Equal([colour[0], colour[1], colour[2], s.Ground.BaseMask[p * 4 + 3]], s.Ground.Paint[(p * 4)..(p * 4 + 4)]);
         Assert.Equal(30, H(s, 64, 64), 3);
     }
 
@@ -71,7 +73,8 @@ public class GroundPathActionTests
         Apply(s, Line(PathTool.Action.PaintDirt));
         Apply(s, Line(PathTool.Action.PaintClear));
         int p = 64 * s.Ground.W + 64;
-        Assert.Equal(Brush.PaintOf(BrushTool.PaintClear), s.Ground.Paint[(p * 4)..(p * 4 + 4)]);
+        // No colour left; the vegetation weight as the ground had it.
+        Assert.Equal([0f, 0f, 0f, s.Ground.BaseMask[p * 4 + 3]], s.Ground.Paint[(p * 4)..(p * 4 + 4)]);
     }
 
     [Fact]
