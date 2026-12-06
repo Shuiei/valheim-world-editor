@@ -87,7 +87,7 @@ internal static class ContentsCheck
         int differ = 0;
         foreach (var ((x, z), mine) in changed)
         {
-            if (world.TerrainZones.FirstOrDefault(t => t.ZoneX == x && t.ZoneZ == z) is not { } game)
+            if (world.GroundAt(x, z) is not { } game)
             {
                 differ++;
                 tally.Say($"zone {x}, {z}: the game's zone has no terrain data");

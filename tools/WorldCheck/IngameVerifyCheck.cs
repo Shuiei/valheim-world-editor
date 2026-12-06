@@ -28,7 +28,7 @@ internal static class IngameVerifyCheck
             string[] p = line.Split(' ');
             int zx = int.Parse(p[1]), zz = int.Parse(p[2]);
             float[] game = [.. p.Skip(3).Select(h => BitConverter.Int32BitsToSingle(int.Parse(h, NumberStyles.HexNumber)))];
-            var zone = world.TerrainZones.FirstOrDefault(t => t.ZoneX == zx && t.ZoneZ == zz);
+            var zone = world.GroundAt(zx, zz);
             float[] with = WithSavedEdits(zone, terrain.BaseZone(zx, zz)), without = WithSavedEdits(zone, terrain.RawZone(zx, zz));
             double dWith = game.Zip(with, (a, b) => (double)Math.Abs(a - b)).Max(), dWithout = game.Zip(without, (a, b) => (double)Math.Abs(a - b)).Max();
             maxWith = Math.Max(maxWith, dWith); maxWithout = Math.Max(maxWithout, dWithout);

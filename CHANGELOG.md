@@ -13,6 +13,14 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   marks. The editor held them within 8 m of the ground after them, so where both stacked up the ground showed metres
   above or below the game's. The editor now holds them as the game does.
 
+## v1.134.1 — unreleased
+
+### Fixed
+- **The ground of a zone the game saved twice is the game's.** A zone sometimes holds two copies of its ground changes
+  (a game bug, more common on servers). The game keeps the one with the most changes, the editor showed the first:
+  the ground could be metres off under your buildings, and saving an edit in that zone wrote the wrong copy over the
+  game's. The editor now shows and keeps the game's copy.
+
 ## v1.134.0 — 2026-12-04
 
 ### Added
