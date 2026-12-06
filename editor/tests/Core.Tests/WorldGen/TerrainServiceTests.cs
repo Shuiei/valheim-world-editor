@@ -69,6 +69,54 @@ public class TerrainServiceTests
     }
 
     [Fact]
+    public void ThePlayersModifiersMoveTheGameWindowForSavedEdits()
+    {
+        using var w = new TempWorld();
+        WorldSave world = w.Load();
+        Assert.Null(new TerrainService(world, null).HoldZone(3, -2));
+        const int Centre = 32 * 65 + 32;
+        float generated = new TerrainService(world, null).BaseZone(3, -2)[Centre];
+        var mods = new TerrainModifiers([new PlacedObject(StableHash.Of("raise"), 0, new System.Numerics.Vector3(3 * 64, generated + 1, -2 * 64), System.Numerics.Vector3.Zero, 0)]);
+        foreach (bool warm in new[] { false, true })
+        {
+            var t = new TerrainService(world, mods);
+            if (warm)
+            {
+                t.Warm(3, -2);
+            }
+            float raised = t.BaseZone(3, -2)[Centre];
+            float[] hold = Assert.IsType<float[]>(t.HoldZone(3, -2));
+            // The window sits on the ground before the raise: the raise's height below the ground it made.
+            Assert.Equal(generated - raised, hold[Centre], 3);
+            // A saved edit of +8 m shows 8 m above the ground before the raise, as the game holds it, not 8 m above the raise.
+            var edit = new TerrainEditor.Editing.ZoneEdit(3, -2);
+            edit.Modified[Centre] = true;
+            edit.Level[Centre] = 8f;
+            Assert.Equal(generated + 8f, edit.HeightAt(Centre, raised, hold[Centre]), 3);
+        }
+    }
+
+    [Fact]
+    public void RebasedOntoAnotherWindowAZoneShowsTheSameGround()
+    {
+        // A level of 8 m held 1 m lower (hold -1) shows 7 m above base 1 with a 20 m lift: 28. Moved onto base 12 with
+        // hold 8, the lift takes both differences.
+        var edit = new TerrainEditor.Editing.ZoneEdit(0, 0);
+        edit.Modified[0] = true;
+        edit.Level[0] = 8f;
+        edit.Lift[0] = 20f;
+        float[] from = new float[65 * 65], to = new float[65 * 65], holdFrom = new float[65 * 65], holdTo = new float[65 * 65];
+        from[0] = 1f;
+        holdFrom[0] = -1f;
+        to[0] = 12f;
+        holdTo[0] = 8f;
+        float shown = edit.HeightAt(0, from[0], holdFrom[0]);
+        Assert.Equal(28f, shown, 3);
+        edit.Rebase(from, to, holdFrom, holdTo);
+        Assert.Equal(shown, edit.HeightAt(0, to[0], holdTo[0]), 3);
+    }
+
+    [Fact]
     public void TheMaskHasALocationsClearedPaintWithinItsRadiusOnly()
     {
         using var w = new TempWorld();

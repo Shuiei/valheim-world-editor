@@ -45,7 +45,7 @@ public sealed partial class WorldSession
                 continue;
             }
             var e = lift.Before.Zones.TryGetValue(key, out var was) ? was.Clone() : new ZoneEdit(z.ZoneX, z.ZoneZ);
-            e.Rebase(lift.Bases[key], Terrain.BaseZone(z.ZoneX, z.ZoneZ));
+            e.Rebase(lift.Bases[key], Terrain.BaseZone(z.ZoneX, z.ZoneZ), lift.Holds[key], Terrain.HoldZone(z.ZoneX, z.ZoneZ));
             Edits.PutPlanned(e);
             _discZones[key] = HistoryFile.Written(z);
         }
@@ -75,9 +75,10 @@ public sealed partial class WorldSession
         var before = Edits.Mark();
         var modifiers = Modifiers;
         var bases = plan.Zones.ToDictionary(z => (z.ZoneX, z.ZoneZ), z => (float[])Terrain.BaseZone(z.ZoneX, z.ZoneZ).Clone());
+        var holds = plan.Zones.ToDictionary(z => (z.ZoneX, z.ZoneZ), z => Terrain.HoldZone(z.ZoneX, z.ZoneZ) is { } h ? (float[])h.Clone() : null);
         Uplift.Apply(plan, Edits);
         UseModifiers(new TerrainModifiers(Uplift.PlacedNow(World, Edits)));
-        return new Lifting(plan, before, modifiers, Edits.Version, bases);
+        return new Lifting(plan, before, modifiers, Edits.Version, bases, holds);
     }
 
     /// <summary>
@@ -85,4 +86,7 @@ public sealed partial class WorldSession
     /// plan's zones as they were, the others as they are (the discs reach no further).
     /// </summary>
     private Func<int, int, float> BasesBefore(Lifting lift) => HistoryFile.BaseHeights(this, lift.Bases);
+
+    /// <summary>The game's window shift at a ground point as it was before No limit ground became discs (see <see cref="BasesBefore"/>).</summary>
+    private Func<int, int, float> HoldsBefore(Lifting lift) => HistoryFile.HoldHeights(this, lift.Holds);
 }

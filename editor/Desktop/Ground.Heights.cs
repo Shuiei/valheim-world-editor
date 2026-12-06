@@ -5,10 +5,19 @@ namespace TerrainEditor.Desktop;
 public sealed partial class Ground
 {
     /// <summary>
-    /// Same as TerrainComp.ApplyToHeightmap: the edited height never leaves the original ground ± 8 m
-    /// (the original ground including the lift).
+    /// Where the game's ±8 m window sits from <see cref="Base"/> per point (TerrainService.HoldZone): null when no zone
+    /// of the block has player-made modifiers.
     /// </summary>
-    public float HeightOf(int g) => Base[g] + Lift[g] + (Mod[g] != 0 ? Math.Clamp(Level[g] + Smooth[g], -EditStore.MaxLevel, EditStore.MaxLevel) : 0);
+    private float[]? _hold;
+
+    /// <summary>Where the game's ±8 m window sits from the point's <see cref="Base"/> (0 without player-made modifiers).</summary>
+    public float HoldOf(int g) => _hold?[g] ?? 0f;
+
+    /// <summary>
+    /// Same as TerrainComp.ApplyToHeightmap: the edited height never leaves the original ground ± 8 m
+    /// (the original ground including the lift, before the player-made modifiers of old saves).
+    /// </summary>
+    public float HeightOf(int g) => Base[g] + Lift[g] + (Mod[g] != 0 ? EditStore.Held(Level[g] + Smooth[g], HoldOf(g)) : 0);
 
     /// <summary>The ground the game's ±8 m applies to: the generated one plus the lift.</summary>
     public float Original(int g) => Base[g] + Lift[g];
@@ -20,7 +29,7 @@ public sealed partial class Ground
     public float BareLift(int g) => _bare == null ? 0 : EditStore.KeepLift(_bare[g] - Base[g]);
 
     /// <summary>True when the point's change is at (within 5 cm of) the game's ±8 m.</summary>
-    public bool AtLimit(int g) => Mod[g] != 0 && MathF.Abs(Level[g] + Smooth[g]) >= EditStore.MaxLevel - 0.05f;
+    public bool AtLimit(int g) => Mod[g] != 0 && MathF.Abs(Level[g] + Smooth[g] - HoldOf(g)) >= EditStore.MaxLevel - 0.05f;
 
     /// <summary>The outer line of points stays as it is, so the block always joins its neighbours.</summary>
     public bool Locked(int gx, int gz) => gx == 0 || gz == 0 || gx == W - 1 || gz == H - 1;
@@ -41,12 +50,12 @@ public sealed partial class Ground
         if (NoLimit)
         {
             // The edit keeps its level and smoothing; the lift takes the rest.
-            float lift = Math.Clamp(h - Base[g] - Math.Clamp(Level[g] + Smooth[g], -EditStore.MaxLevel, EditStore.MaxLevel), -EditStore.MaxLift, EditStore.MaxLift);
+            float lift = Math.Clamp(h - Base[g] - EditStore.Held(Level[g] + Smooth[g], HoldOf(g)), -EditStore.MaxLift, EditStore.MaxLift);
             Lift[g] = MathF.Abs(lift) < 1e-3f ? 0 : lift;
         }
         else
         {
-            float o = Original(g), target = Math.Clamp(h, o - EditStore.MaxLevel, o + EditStore.MaxLevel);
+            float o = Original(g), w = o + HoldOf(g), target = Math.Clamp(h, w - EditStore.MaxLevel, w + EditStore.MaxLevel);
             // Keep the smoothing part and put the rest in the level part (itself limited to ± 8 m).
             Level[g] = Math.Clamp(target - o - Smooth[g], -EditStore.MaxLevel, EditStore.MaxLevel);
         }

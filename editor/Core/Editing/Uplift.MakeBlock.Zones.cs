@@ -52,7 +52,11 @@ public static partial class Uplift
                 if (e.Modified[i] || MathF.Abs(r) > 0.01f)
                 {
                     n.Modified[i] = true;
+                    // The level part holds ±8 m and the smoothing part ±1 m more (as the game keeps them), which the
+                    // game's window shows where old hoe marks move it (EditStore.Held): up to 9 m, the saved point reads
+                    // back at the height asked for; past that it falls short, which worst counts (|r| > 8.5 m: steep).
                     n.Level[i] = Math.Clamp(r, -EditStore.MaxLevel, EditStore.MaxLevel);
+                    n.Smooth[i] = Math.Clamp(r - n.Level[i], -EditStore.MaxSmooth, EditStore.MaxSmooth);
                 }
                 n.PaintModified[i] = e.PaintModified[i];
                 Array.Copy(e.PaintModified[i] ? e.Paint : mask, i * 4, n.Paint, i * 4, 4);
@@ -60,7 +64,7 @@ public static partial class Uplift
                 {
                     n.PaintModified[i] = true;
                 }
-                any |= n.Modified[i] != e.Modified[i] || n.Level[i] != e.Level[i] || n.PaintModified[i] != e.PaintModified[i] || e.Lift[i] != 0;
+                any |= n.Modified[i] != e.Modified[i] || n.Level[i] != e.Level[i] || n.Smooth[i] != e.Smooth[i] || n.PaintModified[i] != e.PaintModified[i] || e.Lift[i] != 0;
             });
             if (any || e.HasLift)
             {

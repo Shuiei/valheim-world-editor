@@ -18,6 +18,15 @@ public sealed partial class EditStore
     /// <summary>The game clamps level edits to ±this (metres; TerrainComp).</summary>
     public const float MaxLevel = 8f;
 
+    /// <summary>
+    /// A saved edit's change as the game shows it (TerrainComp.ApplyToHeightmap): held to ± <see cref="MaxLevel"/>
+    /// around the ground before the player-made modifiers, which sits <paramref name="hold"/> from the ground the change
+    /// is added to.
+    /// </summary>
+    /// <param name="change">Level plus smoothing.</param>
+    /// <param name="hold">TerrainService.HoldZone's offset at the point (0 without player-made modifiers).</param>
+    public static float Held(float change, float hold) => Math.Clamp(change, hold - MaxLevel, hold + MaxLevel);
+
     /// <summary>The game clamps smoothing edits to ±this (metres; TerrainComp).</summary>
     public const float MaxSmooth = 1f;
 
@@ -103,8 +112,12 @@ public sealed partial class ZoneEdit(int zoneX, int zoneZ)
     /// The ground shown at cell <paramref name="i"/> over its generated height: the edit (level and smoothing, held to the
     /// game's ±8 m) where the cell is modified, then the No limit lift.
     /// </summary>
-    public float HeightAt(int i, float baseHeight) =>
-        baseHeight + (Modified[i] ? Math.Clamp(Level[i] + Smooth[i], -EditStore.MaxLevel, EditStore.MaxLevel) : 0) + Lift[i];
+    /// <param name="i">The cell.</param>
+    /// <param name="baseHeight">Its generated height, the runtime modifiers included (TerrainService.BaseZone).</param>
+    /// <param name="hold">Where the game's ±8 m window sits from that height (TerrainService.HoldZone; 0 without
+    /// player-made modifiers).</param>
+    public float HeightAt(int i, float baseHeight, float hold = 0f) =>
+        baseHeight + (Modified[i] ? EditStore.Held(Level[i] + Smooth[i], hold) : 0) + Lift[i];
 
     /// <summary>Whether any vertex has a lift.</summary>
     public bool HasLift => Lift.Any(l => l != 0f);

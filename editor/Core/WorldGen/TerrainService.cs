@@ -41,6 +41,9 @@ public sealed partial class TerrainService
         /// <summary>BaseMask's paint masks by zone, painted by <see cref="Modifiers"/>.</summary>
         public ConcurrentDictionary<(int, int), float[]> Masks { get; } = new();
 
+        /// <summary>HoldZone's offsets by zone: null where no player-made modifier changed the zone.</summary>
+        public ConcurrentDictionary<(int, int), float[]?> Holds { get; } = new();
+
         /// <summary>BareZone's heights by zone (zones a ground disc touches), built with the other modifiers.</summary>
         public ConcurrentDictionary<(int, int), float[]> Bare { get; } = new();
     }
@@ -86,15 +89,51 @@ public sealed partial class TerrainService
     /// locations (TerrainModifier), exactly as Heightmap.ApplyModifiers does before TerrainComp.
     /// 65x65 vertex heights, row = z, cached; callers must not change the array.
     /// </summary>
-    public float[] BaseZone(int zx, int zz)
+    public float[] BaseZone(int zx, int zz) => BaseOf(_ground, zx, zz);
+
+    /// <summary><see cref="BaseZone"/> from one generation of the modifiers' caches.</summary>
+    private float[] BaseOf(Modified ground, int zx, int zz)
     {
-        Modified ground = _ground;
         return ground.Zones.GetOrAdd((zx, zz), k =>
         {
             float[] h = Build(k.Item1, k.Item2, null);
-            ground.Modifiers?.Apply(k.Item1, k.Item2, h);
+            float[]? before = ground.Modifiers?.Apply(k.Item1, k.Item2, h);
+            ground.Holds.TryAdd(k, Hold(h, before));
             return h;
         });
+    }
+
+    /// <summary>
+    /// Per vertex of zone (zx, zz), how far the game's ±8 m window for the saved edits sits from <see cref="BaseZone"/>:
+    /// the game holds an edited height to the ground before the player-made modifiers (the hoe and pickaxe marks old
+    /// saves keep as objects: raise, digg, path...) ± 8 m, while BaseZone includes them. Null where no player-made
+    /// modifier changed the zone (the window is BaseZone ± 8 m). Callers must not change the array.
+    /// </summary>
+    /// <param name="zx">Zone x.</param>
+    /// <param name="zz">Zone z.</param>
+    public float[]? HoldZone(int zx, int zz)
+    {
+        // One generation for both steps: modifiers swapped meanwhile must not leave the zone's hold in the other cache.
+        Modified ground = _ground;
+        BaseOf(ground, zx, zz);
+        return ground.Holds.TryGetValue((zx, zz), out float[]? hold) ? hold : null;
+    }
+
+    /// <summary>The ground before the player-made modifiers less the ground after them; null when they are the same.</summary>
+    private static float[]? Hold(float[] after, float[]? before)
+    {
+        if (before == null)
+        {
+            return null;
+        }
+        float[] hold = new float[after.Length];
+        bool any = false;
+        for (int i = 0; i < hold.Length; i++)
+        {
+            hold[i] = before[i] - after[i];
+            any |= MathF.Abs(hold[i]) > 0f;
+        }
+        return any ? hold : null;
     }
 
     /// <summary>
@@ -142,8 +181,10 @@ public sealed partial class TerrainService
         }
         float[] mask = new float[65 * 65 * 4];
         float[] heights = Build(zx, zz, mask);
-        ground.Modifiers?.Apply(zx, zz, heights, mask);
+        float[]? before = ground.Modifiers?.Apply(zx, zz, heights, mask);
         ground.Masks.TryAdd(key, mask);
+        // The hold first: HoldZone reads it once BaseZone finds the heights.
+        ground.Holds.TryAdd(key, Hold(heights, before));
         ground.Zones.TryAdd(key, heights);
     }
 

@@ -63,14 +63,15 @@ public static partial class Uplift
         foreach (var (zx, zz) in block.Zones)
         {
             float[] b = terrain.BaseZone(zx, zz);
+            float[]? hold = terrain.HoldZone(zx, zz);
             ZoneEdit e = edits.Get(zx, zz) ?? new ZoneEdit(zx, zz);
             ZoneEdit now = standing(zx, zz) ?? new ZoneEdit(zx, zz);
             zones[(zx, zz)] = e;
             block.Each(zx, zz, (i, p) =>
             {
-                want[p] = e.HeightAt(i, b[i]);
+                want[p] = e.HeightAt(i, b[i], hold?[i] ?? 0f);
                 lift[p] = e.Lift[i];
-                stand[p] = now.HeightAt(i, b[i]);
+                stand[p] = now.HeightAt(i, b[i], hold?[i] ?? 0f);
             });
         }
 
