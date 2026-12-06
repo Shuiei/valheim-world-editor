@@ -61,8 +61,9 @@ public sealed partial class AreaPanel
         g.Smooth[p] = bk.Smooth[p];
         g.PMod[p] = bk.PMod[p];
         Array.Copy(bk.Paint, p * 4, g.Paint, p * 4, 4);
-        // The backup's original ground (its own ground discs) as a lift on this one's.
-        g.Lift[p] = bk.Original(p) - g.Base[p];
+        // The backup's height (its own ground discs, its change held to its own window) as a lift on this ground,
+        // less the same change as held to this ground's window: the point shows at the backup's height.
+        g.Lift[p] = bk.HeightOf(p) - g.Base[p] - (g.Mod[p] != 0 ? EditStore.Held(g.Level[p] + g.Smooth[p], g.HoldOf(p)) : 0f);
     }
 
     /// <summary>Moves a point part of the way to the backup's height and paint, by its weight (the soft edge).</summary>

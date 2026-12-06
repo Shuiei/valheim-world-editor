@@ -22,12 +22,27 @@ public sealed class HistoryFileFittingTests
         // Kept on ground at 30 m; discs have raised it to 42 m since: the lift makes up for them, before and after.
         var before = State(0f, 5f);
         var after = State(10f, -0.0004f);
-        Fit(42f).Rebase([(0, 0), (1, 0)], [30f, 42.001f], before, after);
+        Fit(42f).Rebase([(0, 0), (1, 0)], [30f, 42.001f], null, before, after);
         Assert.Equal(-12f, before.Lift[0]);
         Assert.Equal(-2f, after.Lift[0]);
         Assert.Equal(5.001f, before.Lift[1], 0.0001f);
         // Under a millimetre a lift is none, as the ground keeps it.
         Assert.Equal(0f, after.Lift[1]);
+    }
+
+    [Fact]
+    public void AStepKeepsItsGroundWhereTheGamesWindowMoved()
+    {
+        // A level of 8 m held to a window 1 m lower when kept (shows 7 m up); the window is 8 m up now (shows 8 m up):
+        // on the same generated ground, the lift takes the 1 m back.
+        var after = State(0f);
+        after.Mod[0] = 1;
+        after.Level[0] = 8f;
+        var before = State(0f);
+        new HistoryFile.Fitting((_, _) => 30f, new Dictionary<(int, int), ZoneReset>(), Carried: true, (_, _) => 8f)
+            .Rebase([(0, 0)], [30f], [-1f], before, after);
+        Assert.Equal(-1f, after.Lift[0], 0.0001f);
+        Assert.Equal(0f, before.Lift[0]);
     }
 
     [Fact]
