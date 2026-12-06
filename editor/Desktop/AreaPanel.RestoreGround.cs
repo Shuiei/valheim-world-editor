@@ -1,4 +1,5 @@
 using TerrainEditor.Editing;
+using ValheimGen;
 
 namespace TerrainEditor.Desktop;
 
@@ -11,12 +12,14 @@ public sealed partial class AreaPanel
     /// <param name="session">The session whose Mask and selection apply.</param>
     /// <param name="g">The current ground.</param>
     /// <param name="be">The backup's edits, applied over the block to get its ground.</param>
+    /// <param name="bt">The backup's terrain: its generated ground with its own modifiers (its ground discs, not today's).</param>
     /// <returns>The points changed, and the box around the selection's points (one point wider all round).</returns>
-    private (List<int> Touched, (int, int, int, int) Box) RestoreGround(EditSession session, Ground g, EditStore be)
+    internal (List<int> Touched, (int, int, int, int) Box) RestoreGround(EditSession session, Ground g, EditStore be, TerrainService bt)
     {
-        // The backup's ground edits over the block.
+        // The backup's ground: its edits over its own base. Its saved edits were made on the ground its own discs gave,
+        // which the world's discs today may have moved; the difference comes back as a lift.
         var bk = new Ground(g.W, g.H, g.X0, g.Z0, g.ZonesX, g.ZonesZ);
-        Array.Copy(g.Base, bk.Base, g.Base.Length);
+        bk.ReadBase(bt);
         bk.TakeEdits(be);
         var touched = new List<int>();
         if (Area.WeightsIn(g.W, g.H, session.MaskNow()) is not { } a)
