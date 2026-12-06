@@ -37,11 +37,12 @@ public sealed partial class AreaTool
             }
 
             // What SetHeight can reach: No limit moves the lift (±MaxLift round the generated ground, the
-            // edit within the limit kept as it is), the limit the level part (±MaxLevel round the lifted
-            // ground, the smoothing part kept: it takes that much of the reach on its side).
-            float smooth = g.Mod[p] != 0 ? g.Smooth[p] : 0;
-            float lo = g.NoLimit ? g.Base[p] + (h - b) - EditStore.MaxLift : b - EditStore.MaxLevel + MathF.Max(0, smooth);
-            float hi = g.NoLimit ? g.Base[p] + (h - b) + EditStore.MaxLift : b + EditStore.MaxLevel + MathF.Min(0, smooth);
+            // edit within the limit kept as it is), the limit the game's window (±MaxLevel round the lifted
+            // ground moved by the zone's hold) and the level part's own ±MaxLevel (the smoothing part kept: it
+            // takes that much of the reach on its side).
+            float smooth = g.Mod[p] != 0 ? g.Smooth[p] : 0, held = b + g.HoldOf(p);
+            float lo = g.NoLimit ? g.Base[p] + (h - b) - EditStore.MaxLift : MathF.Max(held - EditStore.MaxLevel, b - EditStore.MaxLevel + smooth);
+            float hi = g.NoLimit ? g.Base[p] + (h - b) + EditStore.MaxLift : MathF.Min(held + EditStore.MaxLevel, b + EditStore.MaxLevel + smooth);
             float want = h + (height - h) * w, got = Math.Clamp(want, lo, hi);
             if (got > h)
             {

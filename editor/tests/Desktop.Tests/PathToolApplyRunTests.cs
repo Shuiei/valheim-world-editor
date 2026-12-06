@@ -148,10 +148,12 @@ public class PathToolApplyRunTests
         {
             run.Paint(new PathTool.ApplyRun.PointSample(15, 10, p, h, 1f, 0, 0, 0, 0));
             float[] colour = Brush.PaintOf(BrushTool.PaintDirt)!;
-            for (int c = 0; c < 4; c++)
+            for (int c = 0; c < 3; c++)
             {
                 Assert.Equal(colour[c], g.Paint[p * 4 + c], 4);
             }
+            // The vegetation weight stays as the ground had it.
+            Assert.Equal(g.BaseMask[p * 4 + 3], g.Paint[p * 4 + 3], 4);
         });
     }
 

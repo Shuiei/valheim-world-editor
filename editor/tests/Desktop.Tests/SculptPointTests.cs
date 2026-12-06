@@ -7,8 +7,9 @@ namespace TerrainEditor.Desktop.Tests;
 /// </summary>
 public class SculptPointTests
 {
-    private static readonly float[] Expected2 = [0f, 1f, 0f, 1f];
-    private static readonly float[] Expected1 = [1f, 0f, 0f, 1f];
+    // The colour channels move; the vegetation weight stays as the ground had it (none).
+    private static readonly float[] Expected2 = [0f, 1f, 0f, 0f];
+    private static readonly float[] Expected1 = [1f, 0f, 0f, 0f];
     /// <summary>
     /// A 5 × 5 ground and its middle point (2, 2).
     /// </summary>
@@ -84,7 +85,7 @@ public class SculptPointTests
     }
 
     [Fact]
-    public void PaintPointMovesAllFourChannelsTowardsTheColourByTheStrength()
+    public void PaintPointMovesTheColourChannelsTowardsTheColourByTheStrength()
     {
         var (g, p) = Point();
         GroundOps.Paint(g, p, [0f, 1f, 0f, 1f], 1f);
