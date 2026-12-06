@@ -82,7 +82,7 @@ public static partial class WorldCreator
                 Gathered(grounds, GroundOf(contents, spawn, zone, terrain.Generator));
                 ApplySnapshots(grounds, contents, spot, turn, terrain.Generator);
                 var ground = grounds.GetValueOrDefault(zone);
-                var levelled = LevelledOf(ground, terrain, StableHash.Of(p.Rule.Base), spot, yaw);
+                var levelled = LevelledOf(ground, terrain, StableHash.Of(p.Rule.Base), spot, yaw, zoneSeed);
                 var objects = Built(prefab, contents, new Placing(spawn, turn, zoneSeed, DamageOf(p.Rule, prefab), levelled), terrain);
                 objects.Add((spot, Proxy(p.Rule, proxyFlags, spot, yaw, zoneSeed, terrain.Generator.Rules.DataInstalled)));
                 sites.Add(new Site(zone, p.Rule.Prefab, hash, position, objects, ground));

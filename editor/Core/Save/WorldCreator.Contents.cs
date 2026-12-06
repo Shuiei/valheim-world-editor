@@ -58,7 +58,7 @@ public static partial class WorldCreator
     {
         var made = LocationPrefabs.Made(prefab, at.Position, at.Rotation, at.ZoneSeed, out var rolled);
         Rnd.State = rolled;
-        var ground = new SnapGround(terrain, prefab.Hash, at.Position, at.Rotation);
+        var ground = new SnapGround(terrain, prefab.Hash, at.Position, at.Rotation, at.ZoneSeed);
         var waker = new Waker(at.Damage, terrain);
         foreach (var m in made)
         {
