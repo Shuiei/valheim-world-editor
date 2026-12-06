@@ -35,11 +35,18 @@ public sealed partial class ZoneEdit
     /// </summary>
     /// <param name="from">The generated ground the values were on, per grid point.</param>
     /// <param name="to">The generated ground they go onto.</param>
-    public void Rebase(float[] from, float[] to)
+    /// <param name="holdFrom">
+    /// The game's window shift on the ground it was on (TerrainService.HoldZone); null: none. The saved change is held
+    /// to it, so the lift takes the difference in the held change too.
+    /// </param>
+    /// <param name="holdTo">The window shift on the ground it goes onto; null: none.</param>
+    public void Rebase(float[] from, float[] to, float[]? holdFrom = null, float[]? holdTo = null)
     {
         for (int i = 0; i < EditStore.Cells; i++)
         {
-            Lift[i] = EditStore.KeepLift(Lift[i] + from[i] - to[i]);
+            float was = Modified[i] ? EditStore.Held(Level[i] + Smooth[i], holdFrom?[i] ?? 0f) : 0f;
+            float now = Modified[i] ? EditStore.Held(Level[i] + Smooth[i], holdTo?[i] ?? 0f) : 0f;
+            Lift[i] = EditStore.KeepLift(Lift[i] + from[i] + was - to[i] - now);
         }
     }
 }
