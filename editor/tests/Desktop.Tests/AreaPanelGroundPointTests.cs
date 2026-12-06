@@ -86,9 +86,9 @@ public class AreaPanelGroundPointTests
 
         AreaPanel.BlendGroundPoint(g, bk, P, 0.5f);
 
-        // Half the way from the plain colour (0, 0, 0, 1) to the backup's paint.
+        // Half the way from the ground's own paint (none here, no vegetation) to the backup's.
         Assert.Equal(1, g.PMod[P]);
         Assert.Equal(0.5f, g.Paint[P * 4], 4);
-        Assert.Equal(0.5f, g.Paint[P * 4 + 3], 4);
+        Assert.Equal(0f, g.Paint[P * 4 + 3], 4);
     }
 }
