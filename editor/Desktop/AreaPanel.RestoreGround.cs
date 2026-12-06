@@ -79,15 +79,12 @@ public sealed partial class AreaPanel
         g.SetHeight(p, h + (bk.HeightOf(p) - h) * w);
         if (bk.PMod[p] != 0 || g.PMod[p] != 0)
         {
-            if (g.PMod[p] == 0)
-            {
-                g.Paint[p * 4] = g.Paint[p * 4 + 1] = g.Paint[p * 4 + 2] = 0;
-                g.Paint[p * 4 + 3] = 1;
-                g.PMod[p] = 1;
-            }
+            // From the ground's own paint where unpainted, towards the backup's paint or, unpainted there, the ground's
+            // own (its vegetation weight included).
+            g.StartPaint(p);
             for (int c = 0; c < 4; c++)
             {
-                float target = bk.PMod[p] != 0 ? bk.Paint[p * 4 + c] : c == 3 ? 1 : 0;
+                float target = bk.PMod[p] != 0 ? bk.Paint[p * 4 + c] : g.BaseMask[p * 4 + c];
                 g.Paint[p * 4 + c] += (target - g.Paint[p * 4 + c]) * w;
             }
         }
