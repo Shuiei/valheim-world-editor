@@ -139,7 +139,7 @@ A world made with Expand World Size shows "Expand World" on its card on the star
 - **The mods' quirks** are mirrored as they are (a few are listed in the architecture notes), so that
   what the editor predicts is what the mod does.
 
-Followed: Expand World Size 1.46, Expand World Rivers 1.11, Expand World Data 1.84. A later version that
+Followed: Expand World Size 1.46, Expand World Rivers 1.11, Expand World Data 1.85. A later version that
 adds a setting or a field is read with its defaults until the editor follows it. Data 1.81 lets a blueprint's
 chance name a group (`0.5_a`: one of the group is made, by their chances as weights), and 1.82 lets a location's
 `clearArea` be a radius in metres instead of its exterior radius; both are followed. Data 1.80 adds persistent events
@@ -150,7 +150,8 @@ leaves out back to that file when a server starts with "Automatic data migration
 is, so it sees them once the server has written them. Data 1.84 makes each data switch On, Automatic or Off; the
 editor reads a kind's files when its switch is On (or `true`, in a settings file the mod has not migrated yet), as
 the mod does. Automatic, the new default, turns itself On when a data file is edited while the game runs: open the
-world again after it has.
+world again after it has. Data 1.85 fixes a chance of 0 that could still pass, very rarely: the editor never lets it
+pass either. Its other fixes (ids synced to players, a cache) act while the game runs.
 
 ## The Persistent event tool
 
