@@ -5,7 +5,7 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
-## v1.134.10 — unreleased
+## v1.134.10 — 2026-12-06
 
 ### Fixed
 - **The ground around a location matches the game's where parts of it are left out at random.** The game spawns some
@@ -13,74 +13,45 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   The editor shaped and painted the ground as if every part were there, so the ground around such a location could
   sit about ten centimetres off and show dirt the game does not have. It now leaves out the same parts the
   game does.
-
-## v1.134.9 — unreleased
-
-### Fixed
 - **No limit ground shows as the world has it after its ground discs changed.** Opened again, a world showed a zone's
   No limit ground as last saved even when the ground discs reaching it had changed since (taken away in game, or
   worked out again by a later No limit apply nearby), and a No limit apply then took that old ground as what you asked
   for. Such a zone now shows the world's ground. The undo history kept with a world now holds that ground: an earlier
   version of the editor opens the world without it.
-
-## v1.134.8 — unreleased
-
-### WorldEditorBridge
-- Apply live puts the ground into every copy of a zone the game saved twice. It went into one copy only, and the game,
-  which keeps one copy when the zone loads, could keep the other and lose the ground applied.
-
-## v1.134.7 — unreleased
-
-### Fixed
 - **Snow in the Deep North no longer grows back at once in zones you edited.** Since Valheim's December update the game
   keeps a snow timer with each zone's ground changes; saving or applying a zone's ground dropped it, so all its dug or
   cultivated snow came back the next time the zone loaded. The editor now keeps it.
-
-### WorldEditorBridge
-- Apply live keeps the server's own snow timer for each zone, not the one in the editor's copy of the world.
-
-## v1.134.6 — unreleased
-
-### Fixed
 - **Painting no longer brings grass back where the game cleared it.** The paint brushes, the Region tool's paint, the
   Path tool's paint, scripts' paint, pasted blueprints' paint and a backup's paint restored at a selection's soft edge
   now keep whether vegetation may grow, as the game's hoe and cultivator do: dirt painted inside a location stays
   without grass. Clear paint takes it back to the ground's own.
-
-## v1.134.5 — unreleased
-
-### Fixed
 - **The dirt the game paints around big rocks is where the game puts it.** Rocks smaller or bigger than their model
   had their dirt painted as if they were full size, up to a few metres off.
-
-## v1.134.4 — unreleased
-
-### Fixed
 - **The dirt and cleared ground around locations and rocks is where the game paints it.** It sat a metre east, north or
   both of where the game paints it, around locations and rocks whose middle is half a metre or more past a whole metre.
-
-## v1.134.3 — unreleased
-
-### Fixed
 - **Back to a backup brings back the backup's ground where No limit ground was saved since.** The backup's ground was
   worked out on today's ground, the No limit ground included, so restoring the ground from an older backup left saved
   No limit hills where they were, and moved the points around them. The backup's ground is now its own.
-
-## v1.134.2 — unreleased
-
-### Fixed
 - **Ground changes on old worlds show at the game's height.** Worlds from before 2021 can still hold the hoe and
   pickaxe marks of the time as objects, and the game holds later ground changes within 8 m of the ground before those
   marks. The editor held them within 8 m of the ground after them, so where both stacked up the ground showed metres
   above or below the game's. The editor now holds them as the game does.
-
-## v1.134.1 — unreleased
-
-### Fixed
 - **The ground of a zone the game saved twice is the game's.** A zone sometimes holds two copies of its ground changes
   (a game bug, more common on servers). The game keeps the one with the most changes, the editor showed the first:
   the ground could be metres off under your buildings, and saving an edit in that zone wrote the wrong copy over the
   game's. The editor now shows and keeps the game's copy.
+
+### WorldEditorBridge
+- Apply live puts the ground into every copy of a zone the game saved twice. It went into one copy only, and the game,
+  which keeps one copy when the zone loads, could keep the other and lose the ground applied.
+- Apply live keeps the server's own snow timer for each zone, not the one in the editor's copy of the world.
+
+### Mods
+- **Expand World Data 1.84 and 1.85, Expand World Size 1.46** (Expand World add-on 0.4.1): Data's data switches,
+  now On, Automatic or Off, are read as the mod reads them; a prefab rule's spawn or swap with a chance of 0 is never
+  made; with Data installed, the Ashlands' limits and the Ashlands and Deep North gaps are read from Data alone.
+- **Railroads 0.5.4 and 0.5.5** (Railroads add-on, unchanged): followed. They change nothing the add-on reads.
+- **Worldhalla 1.0.1** (Riverheim add-on, unchanged): followed.
 
 ## v1.134.0 — 2026-12-04
 
