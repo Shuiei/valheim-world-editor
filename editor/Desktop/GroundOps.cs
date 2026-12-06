@@ -78,8 +78,8 @@ public static partial class GroundOps
             g.Paint[p * 4 + c] += (colour[c] - g.Paint[p * 4 + c]) * k;
         }
         // Clear paint (no colour) takes the vegetation weight back to the ground's own too, undoing one an older
-        // version or another tool wrote.
-        if (colour[0] == 0f && colour[1] == 0f && colour[2] == 0f)
+        // version or another tool wrote. The weights are never below 0.
+        if (colour[0] + colour[1] + colour[2] <= 0f)
         {
             g.Paint[p * 4 + 3] += (g.BaseMask[p * 4 + 3] - g.Paint[p * 4 + 3]) * k;
         }
