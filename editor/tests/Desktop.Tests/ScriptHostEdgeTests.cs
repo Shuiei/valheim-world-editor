@@ -66,10 +66,13 @@ public class ScriptHostEdgeTests
         Assert.False(ch.Paint.ContainsKey(Point(4, 4)));
         Assert.Equal(ch.Paint[Point(5, 0)], ch.Paint[Point(6, 0)]);
         float[] cultivated = Brush.PaintOf(BrushTool.PaintCultivated)!;
-        Assert.All(Enumerable.Range(0, 4), i => Assert.Equal(cultivated[i], ch.Paint[Point(1, 0)][i], 4));
+        Assert.All(Enumerable.Range(0, 3), i => Assert.Equal(cultivated[i], ch.Paint[Point(1, 0)][i], 4));
+        // The vegetation weight stays as the ground has it.
+        Assert.Equal(snap.Mask[Point(1, 0) * 4 + 3] / 255f, ch.Paint[Point(1, 0)][3], 4);
         // Half strength: half way from the ground's own paint to cultivated.
         float[] own = [.. Enumerable.Range(0, 4).Select(i => snap.Mask[Point(2, 0) * 4 + i] / 255f)];
-        Assert.All(Enumerable.Range(0, 4), i => Assert.Equal(own[i] + (cultivated[i] - own[i]) * 0.5f, ch.Paint[Point(2, 0)][i], 4));
+        Assert.All(Enumerable.Range(0, 3), i => Assert.Equal(own[i] + (cultivated[i] - own[i]) * 0.5f, ch.Paint[Point(2, 0)][i], 4));
+        Assert.Equal(own[3], ch.Paint[Point(2, 0)][3], 4);
 
         var (bad, badPdb) = Compiled("Ground.Paint(0, 0, \"lava\");");
         var ex = Assert.Throws<ArgumentException>(() => ScriptHost.Run(bad, badPdb, snap, TestContext.Current.CancellationToken));
