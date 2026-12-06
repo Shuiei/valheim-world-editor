@@ -75,8 +75,8 @@ public sealed partial class Brush
     };
 
     /// <summary>
-    /// The colour each paint tool moves the paint towards (dirt, cultivated, paved, vegetation weights); null for the
-    /// sculpt tools.
+    /// The colour each paint tool moves the paint towards (dirt, cultivated, paved weights; the fourth, vegetation, is
+    /// kept as the ground has it: see GroundOps.Paint); null for the sculpt tools.
     /// </summary>
     public static float[]? PaintOf(BrushTool t) => t switch
     {

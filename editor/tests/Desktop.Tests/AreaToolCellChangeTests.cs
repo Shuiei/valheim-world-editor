@@ -102,6 +102,20 @@ public class AreaToolCellChangeTests
     }
 
     [Fact]
+    public void PaintKeepsTheGroundsVegetationWeight()
+    {
+        var g = Flat();
+        // Ground a location cleared of vegetation (alpha 0), painted with dirt: still no vegetation, as with the hoe.
+        g.BaseMask[Inside * 4 + 3] = 0f;
+        var change = new AreaTool.CellChange(g, null!, AreaTool.GroundAction.Paint, 0f, 0f, Brush.PaintOf(BrushTool.PaintDirt)!, HeightsBefore.None(g));
+
+        change.Change(Inside, 1f);
+
+        Assert.Equal(1f, g.Paint[Inside * 4], 4);
+        Assert.Equal(0f, g.Paint[Inside * 4 + 3], 4);
+    }
+
+    [Fact]
     public void NaturalizeAimsAtTheBroadShapeAndTheBrushsBumps()
     {
         var g = Flat();
