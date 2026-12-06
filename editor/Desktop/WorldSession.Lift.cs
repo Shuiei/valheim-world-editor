@@ -45,9 +45,11 @@ public sealed partial class WorldSession
                 continue;
             }
             var e = lift.Before.Zones.TryGetValue(key, out var was) ? was.Clone() : new ZoneEdit(z.ZoneX, z.ZoneZ);
-            e.Rebase(lift.Bases[key], Terrain.BaseZone(z.ZoneX, z.ZoneZ));
+            e.Rebase(lift.Bases[key], Terrain.BaseZone(z.ZoneX, z.ZoneZ), lift.Holds[key], Terrain.HoldZone(z.ZoneX, z.ZoneZ));
             Edits.PutPlanned(e);
             _discZones[key] = HistoryFile.Written(z);
+            // The session's ground has the discs now.
+            _discGround.Remove(key);
         }
     }
 
@@ -75,9 +77,11 @@ public sealed partial class WorldSession
         var before = Edits.Mark();
         var modifiers = Modifiers;
         var bases = plan.Zones.ToDictionary(z => (z.ZoneX, z.ZoneZ), z => (float[])Terrain.BaseZone(z.ZoneX, z.ZoneZ).Clone());
+        var holds = plan.Zones.ToDictionary(z => (z.ZoneX, z.ZoneZ), z => Terrain.HoldZone(z.ZoneX, z.ZoneZ) is { } h ? (float[])h.Clone() : null);
         Uplift.Apply(plan, Edits);
         UseModifiers(new TerrainModifiers(Uplift.PlacedNow(World, Edits)));
-        return new Lifting(plan, before, modifiers, Edits.Version, bases);
+        var lifted = plan.Zones.ToDictionary(z => (z.ZoneX, z.ZoneZ), z => (float[])Terrain.BaseZone(z.ZoneX, z.ZoneZ).Clone());
+        return new Lifting(plan, before, modifiers, Edits.Version, bases, holds, lifted);
     }
 
     /// <summary>

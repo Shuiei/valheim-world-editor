@@ -21,6 +21,6 @@ public sealed class Stroke
 
     /// <summary>A point's height when the stroke started.</summary>
     public float StartHeight(Ground g, int p) => g.Base[p] + Start.Lift[p] + (Start.Mod[p] != 0
-        ? Math.Clamp(Start.Level[p] + Start.Smooth[p], -Editing.EditStore.MaxLevel, Editing.EditStore.MaxLevel)
+        ? Editing.EditStore.Held(Start.Level[p] + Start.Smooth[p], g.HoldOf(p))
         : 0);
 }
