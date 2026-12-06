@@ -28,7 +28,8 @@ public static partial class ScriptHost
             {
                 float[] now = _ch.Paint.TryGetValue(p, out float[]? c) ? c : [.. Enumerable.Range(0, 4).Select(i => _snap.Mask[p * 4 + i] / 255f)];
                 float k = Math.Clamp(strength, 0, 1);
-                _ch.Paint[p] = [.. now.Select((v, i) => v + (colour[i] - v) * k)];
+                // The colour channels move; the vegetation weight stays as the ground has it (as GroundOps.Paint).
+                _ch.Paint[p] = [.. now.Select((v, i) => i < 3 ? v + (colour[i] - v) * k : v)];
             }
         }
     }

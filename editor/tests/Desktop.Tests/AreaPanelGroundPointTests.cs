@@ -86,9 +86,24 @@ public class AreaPanelGroundPointTests
 
         AreaPanel.BlendGroundPoint(g, bk, P, 0.5f);
 
-        // Half the way from the plain colour (0, 0, 0, 1) to the backup's paint.
+        // Half the way from the ground's own paint (none here, no vegetation) to the backup's.
         Assert.Equal(1, g.PMod[P]);
         Assert.Equal(0.5f, g.Paint[P * 4], 4);
-        Assert.Equal(0.5f, g.Paint[P * 4 + 3], 4);
+        Assert.Equal(0f, g.Paint[P * 4 + 3], 4);
+    }
+
+    [Fact]
+    public void TheSoftEdgeFollowsTheBackupDownFromSavedNoLimitGround()
+    {
+        // A saved No limit hill: 20 m of lift over the 30 m ground; the backup's ground is flat at 30. Half way, the
+        // point ends at 40 m: the original ground goes half way down with it, past the edit's own ±8 m.
+        var g = Flat();
+        g.Lift[P] = 20f;
+        var bk = Flat();
+
+        AreaPanel.BlendGroundPoint(g, bk, P, 0.5f);
+
+        Assert.Equal(40f, g.HeightOf(P), 3);
+        Assert.Equal(10f, g.Lift[P], 3);
     }
 }

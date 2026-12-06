@@ -23,10 +23,10 @@ public static partial class HistoryFile
     private const int Magic = 0x48455756; // "VWEH"
     /// <summary>
     /// The file layout's version (2: with mods' hidden objects; 3: with each step's generated ground and whether it came
-    /// from an earlier session; 4: with the ground of the discs the files hold for each kept No limit zone); 1 to 3 are
-    /// read too, a file of another version is not.
+    /// from an earlier session; 4: with the game's window shift wherever the generated ground is kept; 5: with the ground
+    /// of the discs the files hold for each kept No limit zone); 1 to 4 are read too, a file of another version is not.
     /// </summary>
-    private const int Version = 4;
+    private const int Version = 5;
 
     /// <summary>Where the history files are: history/ of the data folder.</summary>
     public static string Folder => Path.Combine(AppSettings.DataDir, "history");
@@ -107,7 +107,7 @@ public static partial class HistoryFile
     /// found are left out when written).
     /// </summary>
     private sealed record KeptStep(string Label, long Ticks, bool Removed, bool Applied, bool Earlier, int RevertOf, EditSession.Frame Frame, int[] Points,
-        float[] Bases, Ground.State Before, Ground.State After, (int X, int Z)[] Zones, (int Id, bool Before, bool After)[] Things,
+        float[] Bases, float[] Holds, Ground.State Before, Ground.State After, (int X, int Z)[] Zones, (int Id, bool Before, bool After)[] Things,
         (ZoneReset Reset, bool Before, bool After)[] Resets, (int Id, bool Before, bool After)[] Hidden);
 
     /// <summary>

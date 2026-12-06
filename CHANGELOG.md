@@ -20,7 +20,8 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 - **No limit ground shows as the world has it after its ground discs changed.** Opened again, a world showed a zone's
   No limit ground as last saved even when the ground discs reaching it had changed since (taken away in game, or
   worked out again by a later No limit apply nearby), and a No limit apply then took that old ground as what you asked
-  for. Such a zone now shows the world's ground.
+  for. Such a zone now shows the world's ground. The undo history kept with a world now holds that ground: an earlier
+  version of the editor opens the world without it.
 
 ## v1.134.8 — unreleased
 
@@ -35,12 +36,16 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   keeps a snow timer with each zone's ground changes; saving or applying a zone's ground dropped it, so all its dug or
   cultivated snow came back the next time the zone loaded. The editor now keeps it.
 
+### WorldEditorBridge
+- Apply live keeps the server's own snow timer for each zone, not the one in the editor's copy of the world.
+
 ## v1.134.6 — unreleased
 
 ### Fixed
-- **Painting no longer brings grass back where the game cleared it.** The paint brushes, the Region tool's paint and the
-  Path tool's paint now keep whether vegetation may grow, as the game's hoe and cultivator do: dirt painted inside a
-  location stays without grass.
+- **Painting no longer brings grass back where the game cleared it.** The paint brushes, the Region tool's paint, the
+  Path tool's paint, scripts' paint, pasted blueprints' paint and a backup's paint restored at a selection's soft edge
+  now keep whether vegetation may grow, as the game's hoe and cultivator do: dirt painted inside a location stays
+  without grass. Clear paint takes it back to the ground's own.
 
 ## v1.134.5 — unreleased
 
@@ -51,8 +56,8 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 ## v1.134.4 — unreleased
 
 ### Fixed
-- **The dirt and cleared ground around locations is where the game paints it.** It was a metre east or north of the
-  game's around locations whose middle is more than half a metre past a whole metre.
+- **The dirt and cleared ground around locations and rocks is where the game paints it.** It sat a metre east, north or
+  both of where the game paints it, around locations and rocks whose middle is half a metre or more past a whole metre.
 
 ## v1.134.3 — unreleased
 

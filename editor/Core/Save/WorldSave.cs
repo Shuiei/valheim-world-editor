@@ -237,14 +237,22 @@ public sealed class TerrainZone
     // before its arrays are made (16 MB of data could otherwise ask for some 270 MB).
     private const int MaxPoints = 257 * 257;
 
+    /// <summary>The newest terrain data layout the editor reads and writes (TerrainComp's version 2: with the snow timer).</summary>
+    public const int TerrainDataVersion = 2;
+
     /// <summary>Mirrors TerrainComp.Load.</summary>
     /// <param name="center">The terrain compiler object's position.</param>
     /// <param name="prefab">Its prefab hash.</param>
     /// <param name="compressed">The gzip-compressed TCData value.</param>
     public static TerrainZone Decode(Vector3 center, int prefab, byte[] compressed)
     {
-        using ValheimReader pkg = new(new MemoryStream(CheckedReads.Gunzip(compressed, MaxData)));
+        var raw = new MemoryStream(CheckedReads.Gunzip(compressed, MaxData));
+        using ValheimReader pkg = new(raw);
         int version = pkg.ReadInt();
+        if (version > TerrainDataVersion)
+        {
+            Console.WriteLine($"Terrain data of version {version} at {center}: newer than the editor knows ({TerrainDataVersion}); what it adds after the snow timer is not kept when the zone is saved");
+        }
         int operations = pkg.ReadInt();
         pkg.ReadVector3();
         pkg.ReadSingle();
@@ -272,7 +280,8 @@ public sealed class TerrainZone
                 paint[i] = new Vector4(pkg.ReadSingle(), pkg.ReadSingle(), pkg.ReadSingle(), pkg.ReadSingle());
             }
         }
-        double snow = version >= 2 ? pkg.ReadDouble() : 0;
+        // The snow timer, when the data has it (data that says version 2 but ends here is read without one).
+        double snow = version >= 2 && raw.Length - raw.Position >= 8 ? pkg.ReadDouble() : 0;
         int side = (int)Math.Sqrt(heights);
         if (side > 1 && side * side == heights && paints == (side - 1) * (side - 1))
         {

@@ -83,7 +83,8 @@ public static partial class HistoryFile
     /// <param name="w">The world.</param>
     /// <param name="k">The history.</param>
     /// <param name="bases">The generated ground the steps are on; null: as the world's generator makes it now.</param>
-    private static Snapshot Take(WorldSession w, EditSession.Kept k, Func<int, int, float>? bases = null)
+    /// <param name="holds">The game's window shift they are held to; null: as it is now.</param>
+    private static Snapshot Take(WorldSession w, EditSession.Kept k, Func<int, int, float>? bases = null, Func<int, int, float>? holds = null)
     {
         string key = KeyOf(w);
         string path = PathOf(key);
@@ -95,13 +96,15 @@ public static partial class HistoryFile
         var order = all.Select((c, i) => (c, i)).ToDictionary(p => p.c, p => p.i);
         var steps = new List<KeptStep>(all.Count);
         var baseAt = bases ?? BaseHeights(w);
+        var holdAt = holds ?? HoldHeights(w);
         foreach (var c in all)
         {
             int[] cids = k.Ids[c];
             (int, bool, bool)[] things = [.. cids.Select((id, n) => (id, c.Things[n].Before, c.Things[n].After))];
             var f = k.FrameOf(c);
             steps.Add(new KeptStep(c.Label, c.Time.Ticks, c.Removed, c.Applied, c.Earlier, c.RevertOf != null && order.TryGetValue(c.RevertOf, out int r) ? r : -1,
-                f, c.Points, [.. c.Points.Select(p => baseAt(p % f.W + f.Ox, p / f.W + f.Oz))], c.Before, c.After, [.. c.Zones], things, c.Resets, c.Hidden));
+                f, c.Points, [.. c.Points.Select(p => baseAt(p % f.W + f.Ox, p / f.W + f.Oz))],
+                [.. c.Points.Select(p => holdAt(p % f.W + f.Ox, p / f.W + f.Oz))], c.Before, c.After, [.. c.Zones], things, c.Resets, c.Hidden));
         }
         string? stamp = Stamp(w);
         long savedAt = DateTime.UtcNow.Ticks;
