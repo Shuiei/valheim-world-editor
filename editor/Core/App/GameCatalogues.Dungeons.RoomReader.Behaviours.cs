@@ -23,13 +23,14 @@ public static partial class GameCatalogues
             /// <param name="root">Whether the object is the room's root.</param>
             private void AddBehaviour(long gid, string name, string kind, long pid, V3 pos, Quat rot, bool root)
             {
-                // A TerrainModifier: only its node, in the walk's order (the terrain-modifiers scan's own order), so that a
-                // location's modifiers come and go with the random parts above them.
+                // A TerrainModifier: its node and where it stands, in the walk's order (the terrain-modifiers scan's own
+                // order), so that a location's modifiers come and go with the random parts above them; the place lets
+                // the two lists be matched (LocationPrefabs.ModifiersKept).
                 if (kind == "modifier")
                 {
                     if (_location && _open.B.Field(pid) is { } m && Truthy(Get(m, "m_Enabled", 1L)))
                     {
-                        _modifiers.Add(root ? -1L : Node(gid));
+                        _modifiers.Add(new List<object?> { root ? -1L : Node(gid), CatalogueJson.Round(pos.X, 3), CatalogueJson.Round(pos.Y, 3), CatalogueJson.Round(pos.Z, 3) });
                     }
                     return;
                 }
