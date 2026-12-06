@@ -54,19 +54,9 @@ public sealed partial class EditReplay
         }
     }
 
-    /// <summary>A save's zones with terrain data, by zone; of two in one zone the first, as the edit store takes them.</summary>
-    private static Dictionary<(int, int), TerrainZone> Zones(WorldSave world)
-    {
-        var zones = new Dictionary<(int, int), TerrainZone>();
-        foreach (var z in world.TerrainZones)
-        {
-            if (EditStore.Of(z) != null)
-            {
-                zones.TryAdd((z.ZoneX, z.ZoneZ), z);
-            }
-        }
-        return zones;
-    }
+    /// <summary>A save's zones with terrain data, by zone; of two in one zone the one the game keeps, as the edit store takes them.</summary>
+    private static Dictionary<(int, int), TerrainZone> Zones(WorldSave world) =>
+        world.GroundZones().ToDictionary(p => (p.Key.X, p.Key.Z), p => p.Value);
 
     /// <summary>A zone's ground in a save as an edit (no changes when it has no terrain data).</summary>
     private static ZoneEdit Ground(Dictionary<(int, int), TerrainZone> zones, (int X, int Z) key) =>

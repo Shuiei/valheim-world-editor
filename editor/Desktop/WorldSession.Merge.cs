@@ -35,9 +35,11 @@ public sealed partial class WorldSession
         Edits.SetDeleted(ours, true);
         var ground = new List<(int, int)>();
         var kept = new List<(int, int)>();
+        var grounds = World.GroundZones();
         foreach (var (x, z) in merged.TerrainZones)
         {
-            var zone = World.TerrainZones.FirstOrDefault(t => t.ZoneX == x && t.ZoneZ == z);
+            // The copy the game keeps of two in one zone; a damaged one still marks the zone as having ground data.
+            var zone = grounds.GetValueOrDefault((x, z)) ?? World.TerrainZones.FirstOrDefault(t => t.ZoneX == x && t.ZoneZ == z);
             switch (Edits.TakeGameGround(x, z, zone))
             {
                 case EditStore.GameGround.Taken: ground.Add((x, z)); break;
