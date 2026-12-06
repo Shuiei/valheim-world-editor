@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -47,11 +48,33 @@ public sealed partial class WorldEditorBridgePlugin
                 compilers[key] = tc;
                 created++;
             }
-            tc.Set(ZDOVars.s_TCData, data);
+            tc.Set(ZDOVars.s_TCData, KeepSnowTimer(tc.GetByteArray(ZDOVars.s_TCData), data));
             applied++;
         }
         Logger.LogInfo($"WorldEditorBridge: applied terrain to {applied} zone(s) ({created} new)");
         return (Encoding.UTF8.GetBytes($"{{\"applied\":{applied},\"created\":{created}}}"), new AppliedChanges([], [], zones, []));
+    }
+
+    /// <summary>
+    /// The new terrain data with the server's own snow timer (TerrainComp.m_lastSnowTimerIncrement, the last field of
+    /// data version 2): the editor's copy of the world may hold an older one, or none for a zone its copy has no data
+    /// for, and the game would then grow all the zone's snow back at once. Data of another version is sent as it is.
+    /// </summary>
+    /// <param name="existing">The zone's terrain data on the server (compressed); null for none.</param>
+    /// <param name="data">The editor's new terrain data (compressed).</param>
+    private static byte[] KeepSnowTimer(byte[] existing, byte[] data)
+    {
+        if (existing == null)
+        {
+            return data;
+        }
+        byte[] was = Utils.Decompress(existing), now = Utils.Decompress(data);
+        if (was.Length < 12 || now.Length < 12 || BitConverter.ToInt32(was, 0) != 2 || BitConverter.ToInt32(now, 0) != 2)
+        {
+            return data;
+        }
+        Buffer.BlockCopy(was, was.Length - 8, now, now.Length - 8, 8);
+        return Utils.Compress(now);
     }
 
     /// <summary>Like ZNetView.Awake for the _TerrainCompiler prefab, at the zone centre.</summary>

@@ -12,6 +12,9 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   keeps a snow timer with each zone's ground changes; saving or applying a zone's ground dropped it, so all its dug or
   cultivated snow came back the next time the zone loaded. The editor now keeps it.
 
+### WorldEditorBridge
+- Apply live keeps the server's own snow timer for each zone, not the one in the editor's copy of the world.
+
 ## v1.134.6 — unreleased
 
 ### Fixed
