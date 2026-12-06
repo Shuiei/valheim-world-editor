@@ -123,9 +123,10 @@ public static class Dialogs
         var dialog = Modal(Lang.T(start == null ? "drawWorld.zone.titleNew" : "drawWorld.zone.titleEdit"), 420);
         var box = new TextBox { Text = start?.Text ?? "", MaxLength = DrawnWorlds.DrawnLand.MaxNameLength }.Tip("drawWorld.zone.name");
         var icons = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }.Tip("drawWorld.zone.icon");
-        foreach (var icon in Enum.GetValues<MasterMap.NameIcon>())
+        // In MasterMap.NameIcon's order.
+        foreach (string key in (string[])["drawWorld.zone.icon.none", "drawWorld.zone.icon.fire", "drawWorld.zone.icon.house", "drawWorld.zone.icon.hammer", "drawWorld.zone.icon.dot", "drawWorld.zone.icon.portal"])
         {
-            icons.Items.Add(Lang.T("drawWorld.zone.icon." + icon.ToString().ToLowerInvariant()));
+            icons.Items.Add(Lang.T(key));
         }
         icons.SelectedIndex = (int)(start?.Icon ?? MasterMap.NameIcon.None);
         var colours = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }.Tip("drawWorld.zone.colour");
