@@ -32,7 +32,11 @@ public sealed partial class AreaPanel
     }
 
     /// <summary>Lets the backup read last go (its world is left): its world and edits are no longer kept in memory.</summary>
-    internal void ForgetBackup() => _backup = null;
+    internal void ForgetBackup()
+    {
+        _backup = null;
+        _backupTerrain = null;
+    }
 
     /// <summary>
     /// The backup list changed: the last entry asks for another folder, which is added to the list and read. Choosing

@@ -1,11 +1,34 @@
 using System.Numerics;
 using TerrainEditor.App;
 using TerrainEditor.Editing;
+using TerrainEditor.Save;
 
 namespace TerrainEditor.Desktop;
 
 public sealed partial class AreaPanel
 {
+    /// <summary>The backup's terrain (made once per backup read): the world's generator with the backup's own modifiers.</summary>
+    /// <param name="bw">The backup.</param>
+    /// <param name="current">The world shown, whose generator rules the backup shares.</param>
+    private ValheimGen.TerrainService BackupTerrain(WorldSave bw, WorldSave current)
+    {
+        // The same backup with the same rules: an add-on's rules can make the same seed's ground another.
+        if (_backupTerrain is { } t && ReferenceEquals(t.World, bw) && ReferenceEquals(t.Rules, current.Rules))
+        {
+            return t.Terrain;
+        }
+        bw.Rules = current.Rules;
+        var terrain = new ValheimGen.TerrainService(bw, new Terrain.TerrainModifiers(bw));
+        _backupTerrain = (bw, current.Rules, terrain);
+        return terrain;
+    }
+
+    /// <summary>
+    /// The terrain of the backup last restored from, with the rules it was made with (see <see cref="BackupTerrain"/>);
+    /// let go with the backup (ForgetBackup).
+    /// </summary>
+    private (WorldSave World, ValheimGen.WorldRules Rules, ValheimGen.TerrainService Terrain)? _backupTerrain;
+
     /// <summary>
     /// Puts the ground and the objects of the chosen kinds inside the selection back as they were in a backup (each
     /// when its box is ticked), as one undo step. Objects unchanged since then (same kind, place and facing) are left
@@ -33,9 +56,27 @@ public sealed partial class AreaPanel
             return;
         }
         int groundPoints = 0;
-        Func<Ground, (List<int>, (int, int, int, int))>? ground = BackupGroundBox.IsChecked != true ? null : g =>
+        ValheimGen.TerrainService? bt = null;
+        if (BackupGroundBox.IsChecked == true)
         {
-            var (touched, box) = RestoreGround(session, g, be);
+            // The backup's terrain and the area's zones of it made off the UI thread (a first restore makes the world's
+            // generator, and every zone is generated from its noise), before the commit takes them.
+            var area = session.Ground;
+            var world = s.World;
+            bt = await Task.Run(() =>
+            {
+                var t = BackupTerrain(bw, world);
+                Parallel.For(0, area.ZonesX * area.ZonesZ, k => t.Warm(area.X0 + k % area.ZonesX, area.Z0 + k / area.ZonesX));
+                return t;
+            });
+            if (!StillOpen(session))
+            {
+                return;
+            }
+        }
+        Func<Ground, (List<int>, (int, int, int, int))>? ground = bt == null ? null : g =>
+        {
+            var (touched, box) = RestoreGround(session, g, be, bt);
             groundPoints = touched.Count;
             return (touched, box);
         };

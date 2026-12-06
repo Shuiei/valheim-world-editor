@@ -1,4 +1,5 @@
 using TerrainEditor.Editing;
+using ValheimGen;
 
 namespace TerrainEditor.Desktop;
 
@@ -11,12 +12,14 @@ public sealed partial class AreaPanel
     /// <param name="session">The session whose Mask and selection apply.</param>
     /// <param name="g">The current ground.</param>
     /// <param name="be">The backup's edits, applied over the block to get its ground.</param>
+    /// <param name="bt">The backup's terrain: its generated ground with its own modifiers (its ground discs, not today's).</param>
     /// <returns>The points changed, and the box around the selection's points (one point wider all round).</returns>
-    private (List<int> Touched, (int, int, int, int) Box) RestoreGround(EditSession session, Ground g, EditStore be)
+    internal (List<int> Touched, (int, int, int, int) Box) RestoreGround(EditSession session, Ground g, EditStore be, TerrainService bt)
     {
-        // The backup's ground edits over the block.
+        // The backup's ground: its edits over its own base. Its saved edits were made on the ground its own discs gave,
+        // which the world's discs today may have moved; the difference comes back as a lift.
         var bk = new Ground(g.W, g.H, g.X0, g.Z0, g.ZonesX, g.ZonesZ);
-        Array.Copy(g.Base, bk.Base, g.Base.Length);
+        bk.ReadBase(bt);
         bk.TakeEdits(be);
         var touched = new List<int>();
         if (Area.WeightsIn(g.W, g.H, session.MaskNow()) is not { } a)
@@ -63,7 +66,7 @@ public sealed partial class AreaPanel
         Array.Copy(bk.Paint, p * 4, g.Paint, p * 4, 4);
         // The backup's height (its own ground discs, its change held to its own window) as a lift on this ground,
         // less the same change as held to this ground's window: the point shows at the backup's height.
-        g.Lift[p] = bk.HeightOf(p) - g.Base[p] - (g.Mod[p] != 0 ? EditStore.Held(g.Level[p] + g.Smooth[p], g.HoldOf(p)) : 0f);
+        g.Lift[p] = EditStore.KeepLift(bk.HeightOf(p) - g.Base[p] - (g.Mod[p] != 0 ? EditStore.Held(g.Level[p] + g.Smooth[p], g.HoldOf(p)) : 0f));
     }
 
     /// <summary>Moves a point part of the way to the backup's height and paint, by its weight (the soft edge).</summary>
@@ -73,8 +76,11 @@ public sealed partial class AreaPanel
     /// <param name="w">The weight: how far towards the backup.</param>
     internal static void BlendGroundPoint(Ground g, Ground bk, int p, float w)
     {
-        float h = g.HeightOf(p);
-        g.SetHeight(p, h + (bk.HeightOf(p) - h) * w);
+        float h = g.HeightOf(p), height = h + (bk.HeightOf(p) - h) * w;
+        // The original ground goes the same share of the way to the backup's (its own ground discs, which No limit
+        // ground saved since may have raised far above), so the edit's ±8 m can reach the height.
+        g.Lift[p] = EditStore.KeepLift(g.Lift[p] + (bk.Original(p) - g.Base[p] - g.Lift[p]) * w);
+        g.SetHeight(p, height);
         if (bk.PMod[p] != 0 || g.PMod[p] != 0)
         {
             if (g.PMod[p] == 0)

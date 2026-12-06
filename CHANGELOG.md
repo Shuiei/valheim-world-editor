@@ -5,6 +5,13 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.134.3 — unreleased
+
+### Fixed
+- **Back to a backup brings back the backup's ground where No limit ground was saved since.** The backup's ground was
+  worked out on today's ground, the No limit ground included, so restoring the ground from an older backup left saved
+  No limit hills where they were, and moved the points around them. The backup's ground is now its own.
+
 ## v1.134.2 — unreleased
 
 ### Fixed
