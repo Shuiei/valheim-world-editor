@@ -188,7 +188,7 @@ heightmap คือภาพสีเทาของทั้งโลก ดำ
 
 ภาพวาดถูกเก็บไว้ในไฟล์ของโลก: คัดลอกโฟลเดอร์ของโลก แล้วภาพวาดก็ไปด้วย
 
-1. ติดตั้ง **WorldEditorDrawnWorlds** (โฟลเดอร์ `WorldEditorDrawnWorlds` ข้างโปรแกรมของเอดิเตอร์ หรือ `WorldEditorDrawnWorlds-<version>.zip` ในหน้า
+1. ติดตั้ง **WorldEditorDrawnWorlds** (โฟลเดอร์ `WorldEditorDrawnWorlds` ในไฟล์ดาวน์โหลดของเอดิเตอร์ (บน Mac อยู่ข้าง `ValheimWorldEditor.app` ในไฟล์ที่แตกออกมา) หรือ `WorldEditorDrawnWorlds-<version>.zip` ในหน้า
    [Releases](https://github.com/Shuiei/valheim-world-editor/releases) ของเอดิเตอร์) บนเซิร์ฟเวอร์ หรือในเกมของคุณ ถ้าคุณ
    โฮสต์เอง แบบเดียวกับม็อด BepInEx อื่น: `WorldEditorDrawnWorlds.dll` ลงใน `BepInEx/plugins`
 2. ผู้เล่นทุกคนที่เข้าร่วม ติดตั้งด้วย เซิร์ฟเวอร์จะส่งภาพวาดให้ตอนที่เข้า

@@ -199,7 +199,7 @@ von denen das Spiel wenige anlegt (1 von 175, also wenig Eisen), und die Charred
 
 Die Zeichnung steckt in der Datei der Welt: kopiere den Ordner der Welt, und die Zeichnung kommt mit.
 
-1. Installiere **WorldEditorDrawnWorlds** (den Ordner `WorldEditorDrawnWorlds` neben dem Programm des Editors, oder `WorldEditorDrawnWorlds-<version>.zip` auf der Seite
+1. Installiere **WorldEditorDrawnWorlds** (den Ordner `WorldEditorDrawnWorlds` im Download des Editors (auf dem Mac neben `ValheimWorldEditor.app` im entpackten Download), oder `WorldEditorDrawnWorlds-<version>.zip` auf der Seite
    [Releases](https://github.com/Shuiei/valheim-world-editor/releases) des Editors) auf dem Server oder in deinem
    eigenen Spiel, wenn du hostest, wie jede BepInEx-Mod: `WorldEditorDrawnWorlds.dll` nach `BepInEx/plugins`.
 2. Jeder Spieler, der beitritt, installiert sie ebenfalls. Der Server schickt ihnen die Zeichnung beim Beitreten.

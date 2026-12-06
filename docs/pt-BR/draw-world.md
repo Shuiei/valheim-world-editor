@@ -195,7 +195,7 @@ nenhuma vez.*
 
 O desenho é guardado dentro do arquivo do mundo: copie a pasta do mundo e o desenho vem junto.
 
-1. Instale o **WorldEditorDrawnWorlds** (a pasta `WorldEditorDrawnWorlds` ao lado do programa do editor, ou `WorldEditorDrawnWorlds-<version>.zip` na página
+1. Instale o **WorldEditorDrawnWorlds** (a pasta `WorldEditorDrawnWorlds` do download do editor (no Mac, ao lado de `ValheimWorldEditor.app` no download descompactado), ou `WorldEditorDrawnWorlds-<version>.zip` na página
    [Releases](https://github.com/Shuiei/valheim-world-editor/releases) do editor) no servidor, ou no seu próprio jogo
    se você hospeda, do mesmo jeito que qualquer mod do BepInEx: `WorldEditorDrawnWorlds.dll` em `BepInEx/plugins`.
 2. Todo jogador que entra também o instala. O servidor envia o desenho a eles quando entram.

@@ -18,18 +18,25 @@ for kind in unix windows; do
 done
 sed -i 's/$/\r/' "$work/windows/ValheimWorldEditor/WorldEditorDrawnWorlds/README.txt"
 
-holds() { echo "$1 already holds WorldEditorDrawnWorlds." >&2; exit 1; }
-for package in "$dist/ValheimWorldEditor-v$number-win-x64.zip" "$dist/ValheimWorldEditor-v$number"-macos-*.zip; do
+# Every package is there and none holds the mod yet, before any is changed: a refusal leaves them all as they were.
+# grep without -q reads the whole listing, so the lister never stops on a closed pipe (pipefail would take that as no
+# match).
+holds() { grep '^ValheimWorldEditor/WorldEditorDrawnWorlds/' > /dev/null; }
+linux="$dist/ValheimWorldEditor-v$number-linux-x64.tar.gz"
+zips=("$dist/ValheimWorldEditor-v$number-win-x64.zip" "$dist/ValheimWorldEditor-v$number"-macos-*.zip)
+for package in "${zips[@]}" "$linux"; do
   [ -f "$package" ] || { echo "No $package: run tools/release.sh first." >&2; exit 1; }
-  if unzip -Z1 "$package" | grep -q '^ValheimWorldEditor/WorldEditorDrawnWorlds/'; then holds "$package"; fi
+done
+gunzip -c "$linux" > "$work/linux.tar"
+for package in "${zips[@]}"; do
+  if unzip -Z1 "$package" | holds; then echo "$package already holds WorldEditorDrawnWorlds." >&2; exit 1; fi
+done
+if tar -tf "$work/linux.tar" | holds; then echo "$linux already holds WorldEditorDrawnWorlds." >&2; exit 1; fi
+
+for package in "${zips[@]}"; do
   case "$package" in *-win-x64.zip) kind=windows ;; *) kind=unix ;; esac
   (cd "$work/$kind" && zip -qr "$package" ValheimWorldEditor/WorldEditorDrawnWorlds)
 done
-
-linux="$dist/ValheimWorldEditor-v$number-linux-x64.tar.gz"
-[ -f "$linux" ] || { echo "No $linux: run tools/release.sh first." >&2; exit 1; }
-gunzip -c "$linux" > "$work/linux.tar"
-if tar -tf "$work/linux.tar" | grep -q '^ValheimWorldEditor/WorldEditorDrawnWorlds/'; then holds "$linux"; fi
 tar -C "$work/unix" -rf "$work/linux.tar" ValheimWorldEditor/WorldEditorDrawnWorlds
 gzip -c "$work/linux.tar" > "$linux"
 echo "WorldEditorDrawnWorlds $number put into the editor's packages."
