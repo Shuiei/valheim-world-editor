@@ -102,7 +102,9 @@ public static partial class HistoryFile
     /// <summary>
     /// Takes back the No limit ground of the kept zones whose world still holds what was written there: onto the
     /// generated ground as it is now (the discs in it), so it shows as it did, as what the world holds (nothing to save
-    /// or apply, EditStore.PutPlanned). A zone changed since (players dug there) keeps what the world holds.
+    /// or apply, EditStore.PutPlanned). A zone changed since keeps what the world holds: players dug there (its own data
+    /// differs), or the ground discs that reach it changed (a neighbour's discs deleted, refitted or reset: its generated
+    /// ground differs from the one the discs gave when it was kept).
     /// </summary>
     private static void TakeLiftedBack(WorldSession w, List<KeptLift> lifted)
     {
@@ -113,9 +115,27 @@ public static partial class HistoryFile
             {
                 continue;
             }
-            e.Rebase(l.Bases, w.Terrain.BaseZone(e.ZoneX, e.ZoneZ));
+            float[] now = w.Terrain.BaseZone(e.ZoneX, e.ZoneZ);
+            if (!SameGround(l.Bases, now))
+            {
+                continue;
+            }
+            e.Rebase(l.Bases, now);
             w.Edits.PutPlanned(e);
             w.KeepDiscZone((e.ZoneX, e.ZoneZ), l.Written);
         }
+    }
+
+    /// <summary>Whether two zones' generated ground is the same, to the millimetre at every point.</summary>
+    private static bool SameGround(float[] a, float[] b)
+    {
+        for (int i = 0; i < a.Length; i++)
+        {
+            if (MathF.Abs(a[i] - b[i]) > 1e-3f)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 }

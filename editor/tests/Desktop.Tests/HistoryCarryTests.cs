@@ -126,4 +126,43 @@ public class HistoryCarryTests
             Directory.Delete(Path.GetDirectoryName(dir)!, recursive: true);
         }
     }
+
+    // The discs that reach a kept zone changed while the editor was closed (here: taken away, as a game or a later
+    // No limit apply could): the zone's own ground data is the same, but its ground is not, so the kept No limit
+    // ground is not shown over it; the world's ground is.
+    [Fact]
+    public void OpenedAgainAfterItsDiscsChangedTheWorldsGroundShows()
+    {
+        string dir = Fixtures.CopyFixture();
+        try
+        {
+            var scene = WorldScene.Load(dir, 2, 2, 3);
+            var s = scene.Session!;
+            s.Brush.Radius = 20;
+            s.Brush.Strength = 1;
+            int g = 96 * scene.W + 96;
+            s.Ground.NoLimit = true;
+            Stroke(s, BrushTool.Raise, 96, 96, 600);
+            float after = scene.Heights[g];
+            Assert.Contains("ground disc", s.Save().Message);
+            scene.Owner!.Dispose();
+
+            // Every disc taken away behind the editor's back.
+            var world = WorldSave.Load(dir);
+            var edits = new Editing.EditStore(world);
+            edits.SetDeleted(world.Discs.Select(d => d.Id), true);
+            var r = WorldWriter.Save(world, [], edits.Deleted, edits.Added, edits.Resets);
+            Assert.True(r.Saved, r.Message);
+
+            var again = WorldScene.Load(dir, 2, 2, 3);
+            Assert.Empty(again.World.Discs);
+            Assert.True(again.Heights[g] < after - 10, $"{after - again.Heights[g]:0.0} m below");
+            Assert.Equal(0f, again.Session!.Ground.Lift[g]);
+            again.Owner!.Dispose();
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(dir)!, recursive: true);
+        }
+    }
 }
