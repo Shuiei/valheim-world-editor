@@ -179,7 +179,7 @@
   "TreasureChest_deepnorth_village": {"cat":4,"comfort":0},
   "darkwood_roof_67": {"cat":5,"comfort":0,"snap":[[1.0,3.0,-1.0],[1.0,-1.0,1.0],[-1.0,3.0,-1.0],[-1.0,-1.0,1.0]],"box":[-1.0,1.0,-1.069,1.182,-1.076,3.039],"tool":"hammer"},
   "piece_table_runed": {"cat":5,"comfort":2,"box":[-1.969,2.023,-0.607,0.563,0.0,0.789],"tool":"hammer"},
-  "piece_chest_grausten": {"cat":5,"comfort":0,"box":[-0.664,0.65,-0.535,0.597,0.0,0.722],"tool":"hammer"},
+  "piece_chest_grausten": {"cat":5,"comfort":0,"box":[-0.793,0.752,-0.594,0.659,0.0,1.156],"tool":"hammer"},
   "piece_wisplure": {"cat":1,"comfort":0,"box":[-0.5,0.5,-0.5,0.969,-0.056,3.573],"tool":"hammer"},
   "darkwood_roof_45": {"cat":2,"comfort":0,"snap":[[1.0,1.0,-1.0],[1.0,-1.0,1.0],[-1.0,1.0,-1.0],[-1.0,-1.0,1.0]],"box":[-1.0,1.0,-1.038,1.104,-1.038,1.104],"tool":"hammer"},
   "bar_copper_stack": {"cat":0,"comfort":0,"box":[-0.25,0.25,-0.25,0.25,0.0,1.0],"tool":"hammer"},
