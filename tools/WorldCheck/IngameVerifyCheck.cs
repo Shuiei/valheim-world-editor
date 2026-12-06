@@ -29,11 +29,12 @@ internal static class IngameVerifyCheck
             int zx = int.Parse(p[1]), zz = int.Parse(p[2]);
             float[] game = [.. p.Skip(3).Select(h => BitConverter.Int32BitsToSingle(int.Parse(h, NumberStyles.HexNumber)))];
             var zone = world.GroundAt(zx, zz);
+            bool damaged = zone == null && world.TerrainZones.Any(t => t.ZoneX == zx && t.ZoneZ == zz);
             float[] with = WithSavedEdits(zone, terrain.BaseZone(zx, zz)), without = WithSavedEdits(zone, terrain.RawZone(zx, zz));
             double dWith = game.Zip(with, (a, b) => (double)Math.Abs(a - b)).Max(), dWithout = game.Zip(without, (a, b) => (double)Math.Abs(a - b)).Max();
             maxWith = Math.Max(maxWith, dWith); maxWithout = Math.Max(maxWithout, dWithout);
             int mods = modifiers.InZone(zx, zz).Count;
-            if (dWith < 1e-4) { zonesExact++; } else if (dWith < 0.01) { zonesClose++; } else { zonesOff++; report.Add($"  zone ({zx},{zz}): max diff {dWith:0.000} m with flattening, {dWithout:0.000} m without; {mods} modifiers, edits: {zone != null}"); }
+            if (dWith < 1e-4) { zonesExact++; } else if (dWith < 0.01) { zonesClose++; } else { zonesOff++; report.Add($"  zone ({zx},{zz}): max diff {dWith:0.000} m with flattening, {dWithout:0.000} m without; {mods} modifiers, edits: {(damaged ? "damaged" : zone != null)}"); }
             if (dWithout > dWith + 1e-3)
             {
                 rawBetter++;

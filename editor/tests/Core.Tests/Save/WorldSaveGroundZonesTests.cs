@@ -45,11 +45,13 @@ public class WorldSaveGroundZonesTests
     }
 
     [Fact]
-    public void OfEqualCountsTheFirstIsTaken()
+    public void OfEqualCountsTheLastIsTaken()
     {
+        // The game sorts the copies by their count in the order they loaded and keeps the last.
         WorldSave world = World(Zone(5, 1f), Zone(5, 2f));
 
-        Assert.Equal(1f, world.GroundAt(3, 3)!.LevelDelta[0]);
+        Assert.Equal(2f, world.GroundAt(3, 3)!.LevelDelta[0]);
+        Assert.Equal(2f, world.GroundZones()[(3, 3)].LevelDelta[0]);
     }
 
     [Fact]
