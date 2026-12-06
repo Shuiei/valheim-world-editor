@@ -5,6 +5,14 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.134.6 — unreleased
+
+### Fixed
+- **Painting no longer brings grass back where the game cleared it.** The paint brushes, the Region tool's paint, the
+  Path tool's paint, scripts' paint, pasted blueprints' paint and a backup's paint restored at a selection's soft edge
+  now keep whether vegetation may grow, as the game's hoe and cultivator do: dirt painted inside a location stays
+  without grass. Clear paint takes it back to the ground's own.
+
 ## v1.134.5 — unreleased
 
 ### Fixed

@@ -68,7 +68,11 @@ public sealed partial class PasteTool
             g.StartPaint(p);
             for (int ch = 0; ch < 4; ch++)
             {
-                g.Paint[p * 4 + ch] += (c.Pnt[i * 4 + ch] - g.Paint[p * 4 + ch]) * w;
+                // A channel below 0 is not painted: a blueprint's vegetation weight, kept as the ground has it.
+                if (c.Pnt[i * 4 + ch] >= 0)
+                {
+                    g.Paint[p * 4 + ch] += (c.Pnt[i * 4 + ch] - g.Paint[p * 4 + ch]) * w;
+                }
             }
         }
         touched.Add(p);

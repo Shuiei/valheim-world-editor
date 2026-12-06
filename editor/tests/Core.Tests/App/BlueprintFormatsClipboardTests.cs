@@ -11,7 +11,8 @@ namespace WorldEditor.Tests;
 /// </summary>
 public class BlueprintFormatsClipboardTests
 {
-    private static readonly int[] Expected1 = [255, 0, 0, 255];
+    // Dirt; the vegetation weight not painted (-1): kept as the ground has it.
+    private static readonly int[] Expected1 = [255, 0, 0, -255];
     /// <summary>A parsed blueprint with the given terrain marks and no pieces.</summary>
     private static BlueprintFormats.Parsed Terrain(params BlueprintFormats.TerrainMod[] marks) =>
         new("t", null, null, [], [.. marks], 0);

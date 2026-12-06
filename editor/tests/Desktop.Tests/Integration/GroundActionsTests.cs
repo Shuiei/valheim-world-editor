@@ -72,12 +72,14 @@ public class GroundActionsTests
         float[] paved = Brush.PaintOf(BrushTool.PaintPaved)!;
         Area(s, Box(40, 40, 60, 60), AreaTool.GroundAction.Paint, paint: dirt);
         int p = 50 * s.Ground.W + 50, outside = 70 * s.Ground.W + 70;
+        // The vegetation weight stays as the ground had it.
+        float veg = s.Ground.BaseMask[p * 4 + 3];
         Assert.Equal(1, s.Ground.PMod[p]);
-        Assert.Equal(dirt, s.Ground.Paint[(p * 4)..(p * 4 + 4)]);
+        Assert.Equal([dirt[0], dirt[1], dirt[2], veg], s.Ground.Paint[(p * 4)..(p * 4 + 4)]);
         Assert.Equal(0, s.Ground.PMod[outside]);
         // Paved over the dirt: the new paint wins inside the hard-edged box.
         Area(s, Box(40, 40, 60, 60), AreaTool.GroundAction.Paint, paint: paved);
-        Assert.Equal(paved, s.Ground.Paint[(p * 4)..(p * 4 + 4)]);
+        Assert.Equal([paved[0], paved[1], paved[2], veg], s.Ground.Paint[(p * 4)..(p * 4 + 4)]);
     }
 
     [Fact]

@@ -191,7 +191,8 @@ public class AreaToolBranchesTests
         Array.Copy(dirt, 0, g.Paint, painted * 4, 4);
         Box(20, 20, 40, 40).Apply(g, new Brush(), AreaTool.GroundAction.Paint, 0, 0, paved);
         Assert.Equal(paved, g.Paint[(painted * 4)..(painted * 4 + 4)]);
-        Assert.Equal(paved, g.Paint[(bare * 4)..(bare * 4 + 4)]);
+        // The vegetation weight stays as the ground had it: none on this bare ground.
+        Assert.Equal([0f, 0f, 1f, 0f], g.Paint[(bare * 4)..(bare * 4 + 4)]);
         Assert.Equal(1, g.PMod[bare]);
     }
 
