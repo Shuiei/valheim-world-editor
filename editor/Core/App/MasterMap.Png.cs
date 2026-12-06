@@ -403,30 +403,44 @@ public sealed partial class MasterMap
     /// </summary>
     private static void ZonesIn(MasterMap map, string? note, string? cellsNote)
     {
-        var inv = System.Globalization.CultureInfo.InvariantCulture;
         var zones = new List<(int Icon, int Colour, int Column, int Row, string Text)>();
         foreach (string entry in (note ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
-            string[] parts = entry.Split(':');
-            byte[] bytes = new byte[parts.Length == 3 ? parts[2].Length : 0];
-            if (parts.Length != 3 || zones.Count >= DrawnLand.MaxZones
-                || !int.TryParse(parts[0], System.Globalization.NumberStyles.None, inv, out int icon) || icon >= DrawnLand.NameIconPins.Length
-                || !int.TryParse(parts[1], System.Globalization.NumberStyles.AllowHexSpecifier, inv, out int colour) || colour < 0 || colour > 0xFFFFFF
-                || !Convert.TryFromBase64String(parts[2], bytes, out int length))
+            if (zones.Count >= DrawnLand.MaxZones || ZoneEntry(entry) is not { } zone)
             {
                 return;
             }
-            string text = System.Text.Encoding.UTF8.GetString(bytes, 0, length);
-            if (!DrawnLand.IsName(text))
-            {
-                return;
-            }
-            zones.Add((icon, colour, 0, 0, text));
+            zones.Add(zone);
         }
-        if (zones.Count == 0 || cellsNote == null)
+        if (zones.Count > 0 && cellsNote != null && ZoneCellsIn(cellsNote, zones.Count) is { } cells)
         {
-            return;
+            map.ZonesFromFile([.. zones], cells);
         }
+    }
+
+    /// <summary>A zone as the zones' note keeps it (<c>icon:colour in hex:name in base64 UTF-8</c>), or null when it is not one.</summary>
+    private static (int Icon, int Colour, int Column, int Row, string Text)? ZoneEntry(string entry)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        string[] parts = entry.Split(':');
+        if (parts.Length != 3
+            || !int.TryParse(parts[0], System.Globalization.NumberStyles.None, inv, out int icon) || icon >= DrawnLand.NameIconPins.Length
+            || !int.TryParse(parts[1], System.Globalization.NumberStyles.AllowHexSpecifier, inv, out int colour) || colour is < 0 or > 0xFFFFFF)
+        {
+            return null;
+        }
+        byte[] bytes = new byte[parts[2].Length];
+        if (!Convert.TryFromBase64String(parts[2], bytes, out int length))
+        {
+            return null;
+        }
+        string text = System.Text.Encoding.UTF8.GetString(bytes, 0, length);
+        return DrawnLand.IsName(text) ? (icon, colour, 0, 0, text) : null;
+    }
+
+    /// <summary>Each cell's zone, as the zone cells' note keeps it, or null when it cannot be read or names a zone past the count.</summary>
+    private static byte[]? ZoneCellsIn(string cellsNote, int count)
+    {
         byte[] cells;
         try
         {
@@ -435,12 +449,9 @@ public sealed partial class MasterMap
         catch (Exception ex) when (ex is FormatException or InvalidDataException)
         {
             Log.Caught(ex, "reading a master map's zone cells");
-            return;
+            return null;
         }
-        if (Array.FindIndex(cells, c => c > zones.Count) < 0)
-        {
-            map.ZonesFromFile([.. zones], cells);
-        }
+        return Array.FindIndex(cells, c => c > count) < 0 ? cells : null;
     }
 
     /// <summary>The kinds under the markers a note names (<see cref="MarkerKindsNote"/>); a pair it cannot read is left out.</summary>

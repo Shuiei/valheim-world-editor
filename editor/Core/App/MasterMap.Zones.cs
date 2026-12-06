@@ -99,36 +99,12 @@ public sealed partial class MasterMap
             return null;
         }
         byte[] zones = ZoneCells ??= new byte[Size * Size];
-        byte kind = Cells[row * Size + column];
-        bool[] seen = new bool[Size * Size];
-        var todo = new Stack<int>();
-        todo.Push(row * Size + column);
-        seen[row * Size + column] = true;
-        int x0 = column, x1 = column, y0 = row, y1 = row;
-        bool changed = false;
-        while (todo.Count > 0)
+        var changed = Connected(column, row).FindAll(i => zones[i] != zone);
+        foreach (int i in changed)
         {
-            int i = todo.Pop();
-            int x = i % Size, y = i / Size;
-            if (zones[i] != zone)
-            {
-                zones[i] = (byte)zone;
-                changed = true;
-                x0 = Math.Min(x0, x);
-                x1 = Math.Max(x1, x);
-                y0 = Math.Min(y0, y);
-                y1 = Math.Max(y1, y);
-            }
-            foreach (int n in (ReadOnlySpan<int>)[x > 0 ? i - 1 : -1, x < Size - 1 ? i + 1 : -1, y > 0 ? i - Size : -1, y < Size - 1 ? i + Size : -1])
-            {
-                if (n >= 0 && !seen[n] && Cells[n] == kind)
-                {
-                    seen[n] = true;
-                    todo.Push(n);
-                }
-            }
+            zones[i] = (byte)zone;
         }
-        return changed ? (x0, y0, x1 - x0 + 1, y1 - y0 + 1) : null;
+        return Box(changed);
     }
 
     /// <summary>Takes a zone away: its cells are in none, the zones after it move down one.</summary>

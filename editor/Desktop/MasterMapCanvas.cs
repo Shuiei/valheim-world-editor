@@ -221,22 +221,32 @@ public sealed class MasterMapCanvas : Control, IDisposable
         {
             for (int c = x0; c <= x1; c++)
             {
-                int z = zones?[r * MasterMap.Size + c] ?? 0;
-                if (z == 0 || z >= colours.Length)
-                {
-                    line[c - x0] = 0;
-                    continue;
-                }
-                bool edge = (c > 0 && zones![r * MasterMap.Size + c - 1] != z) || (c < MasterMap.Size - 1 && zones![r * MasterMap.Size + c + 1] != z)
-                    || (r > 0 && zones![(r - 1) * MasterMap.Size + c] != z) || (r < MasterMap.Size - 1 && zones![(r + 1) * MasterMap.Size + c] != z);
-                // Premultiplied: the outline full, the inside at a fifth.
-                uint a = edge ? 255u : 51u;
-                uint red = (uint)(colours[z] >> 16 & 0xFF) * a / 255, green = (uint)(colours[z] >> 8 & 0xFF) * a / 255, blue = (uint)(colours[z] & 0xFF) * a / 255;
-                line[c - x0] = unchecked((int)(a << 24 | red << 16 | green << 8 | blue));
+                line[c - x0] = zones == null ? 0 : ZonePixel(zones, colours, c, r);
             }
             System.Runtime.InteropServices.Marshal.Copy(line, 0, fb.Address + r * fb.RowBytes + x0 * 4, line.Length);
         }
     }
+
+    /// <summary>
+    /// A cell's pixel over the map (premultiplied): its zone's colour full on the zone's outline, at a fifth inside it,
+    /// clear in no zone.
+    /// </summary>
+    private static int ZonePixel(byte[] zones, int[] colours, int c, int r)
+    {
+        int z = zones[r * MasterMap.Size + c];
+        if (z == 0 || z >= colours.Length)
+        {
+            return 0;
+        }
+        uint a = OnZoneEdge(zones, c, r, z) ? 255u : 51u;
+        uint red = (uint)(colours[z] >> 16 & 0xFF) * a / 255, green = (uint)(colours[z] >> 8 & 0xFF) * a / 255, blue = (uint)(colours[z] & 0xFF) * a / 255;
+        return unchecked((int)(a << 24 | red << 16 | green << 8 | blue));
+    }
+
+    /// <summary>Whether a cell of a zone has a cell of another zone (or of none) beside it, sideways or up and down.</summary>
+    private static bool OnZoneEdge(byte[] zones, int c, int r, int z) =>
+        (c > 0 && zones[r * MasterMap.Size + c - 1] != z) || (c < MasterMap.Size - 1 && zones[r * MasterMap.Size + c + 1] != z)
+        || (r > 0 && zones[(r - 1) * MasterMap.Size + c] != z) || (r < MasterMap.Size - 1 && zones[(r + 1) * MasterMap.Size + c] != z);
 
     /// <summary>Copies a rectangle of cells into the picture and redraws.</summary>
     private void Repaint(int x, int y, int w, int h)
@@ -412,69 +422,99 @@ public sealed class MasterMapCanvas : Control, IDisposable
             return;
         }
         var (x, z) = WorldAt(at);
-        var cell = MasterMap.CellOf(x, z);
+        Press(MasterMap.CellOf(x, z), e.Pointer);
+        e.Handled = true;
+    }
+
+    /// <summary>Whether a zone of the map is chosen, to paint or fill with.</summary>
+    private bool ZoneChosen => Zoning >= 1 && Zoning <= Map.Zones.Count;
+
+    /// <summary>The chosen tool used at a cell, with the left button.</summary>
+    private void Press((int Column, int Row) cell, IPointer pointer)
+    {
         switch (Using)
         {
             case Tool.Brush:
-                Changing?.Invoke();
-                _stroke = cell;
-                PaintDisc(cell);
-                e.Pointer.Capture(this);
-                break;
-            case Tool.Fill:
-                if (Map.At(cell.Column, cell.Row) != Paint)
-                {
-                    Changing?.Invoke();
-                    if (Map.Fill(cell.Column, cell.Row, Paint) is { } box)
-                    {
-                        Repaint(box.X, box.Y, box.W, box.H);
-                    }
-                    Changed?.Invoke();
-                }
-                break;
-            case Tool.Start:
-                Changing?.Invoke();
-                Map.Start = cell;
-                // The player's start: the picture's others are gone with it.
-                Map.StartsDrawn = 0;
-                InvalidateVisual();
-                Changed?.Invoke();
-                break;
-            case Tool.Marker:
-                Changing?.Invoke();
-                Map.Marked[Marking] = cell;
-                Map.MarkedTwice.Remove(Marking);
-                InvalidateVisual();
-                Changed?.Invoke();
+            case Tool.ZoneErase:
+            case Tool.ZoneBrush when ZoneChosen:
+                Stroke(cell, pointer);
                 break;
             case Tool.ZoneBrush:
-            case Tool.ZoneErase:
-                if (Using == Tool.ZoneBrush && (Zoning < 1 || Zoning > Map.Zones.Count))
+                break;
+            case Tool.Fill:
+                FillAt(cell);
+                break;
+            case Tool.Start:
+                Put(() =>
                 {
-                    break;
-                }
-                Changing?.Invoke();
-                _stroke = cell;
-                PaintDisc(cell);
-                e.Pointer.Capture(this);
+                    Map.Start = cell;
+                    // The player's start: the picture's others are gone with it.
+                    Map.StartsDrawn = 0;
+                });
+                break;
+            case Tool.Marker:
+                Put(() =>
+                {
+                    Map.Marked[Marking] = cell;
+                    Map.MarkedTwice.Remove(Marking);
+                });
                 break;
             case Tool.ZoneFill:
-                if (Zoning >= 1 && Zoning <= Map.Zones.Count)
-                {
-                    Changing?.Invoke();
-                    if (Map.ZoneFill(cell.Column, cell.Row, Zoning) is { } zoned)
-                    {
-                        RepaintZones(zoned.X, zoned.Y, zoned.W, zoned.H);
-                        _labels = Map.ZoneLabels();
-                        InvalidateVisual();
-                    }
-                    Changed?.Invoke();
-                }
+                ZoneFillAt(cell);
                 break;
             default:
                 throw new InvalidOperationException($"No such tool: {Using}.");
         }
-        e.Handled = true;
+    }
+
+    /// <summary>Starts a stroke of the brush (the kind's or a zone's) at a cell, following the pointer.</summary>
+    private void Stroke((int Column, int Row) cell, IPointer pointer)
+    {
+        Changing?.Invoke();
+        _stroke = cell;
+        PaintDisc(cell);
+        pointer.Capture(this);
+    }
+
+    /// <summary>Puts the start or a marker, as one change.</summary>
+    private void Put(Action put)
+    {
+        Changing?.Invoke();
+        put();
+        InvalidateVisual();
+        Changed?.Invoke();
+    }
+
+    /// <summary>Fills the area at a cell with the kind chosen, as one change, unless it is of that kind already.</summary>
+    private void FillAt((int Column, int Row) cell)
+    {
+        if (Map.At(cell.Column, cell.Row) == Paint)
+        {
+            return;
+        }
+        Changing?.Invoke();
+        if (Map.Fill(cell.Column, cell.Row, Paint) is { } box)
+        {
+            Repaint(box.X, box.Y, box.W, box.H);
+        }
+        Changed?.Invoke();
+    }
+
+    /// <summary>Puts the area at a cell into the chosen zone, as one change.</summary>
+    private void ZoneFillAt((int Column, int Row) cell)
+    {
+        if (!ZoneChosen)
+        {
+            return;
+        }
+        Changing?.Invoke();
+        if (Map.ZoneFill(cell.Column, cell.Row, Zoning) is { } zoned)
+        {
+            RepaintZones(zoned.X, zoned.Y, zoned.W, zoned.H);
+            _labels = Map.ZoneLabels();
+            InvalidateVisual();
+        }
+        Changed?.Invoke();
     }
 
     /// <inheritdoc/>

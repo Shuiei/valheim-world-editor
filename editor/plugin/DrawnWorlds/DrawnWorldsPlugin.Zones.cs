@@ -123,22 +123,36 @@ internal sealed class ZoneMap : MonoBehaviour
         {
             return;
         }
-        _lookTimer += Time.deltaTime;
-        if (_lookTimer >= 0.5f)
+        if (Due(ref _lookTimer, 0.5f))
         {
-            _lookTimer = 0f;
-            var at = player.transform.position;
-            int zone = DrawnWorldsPlugin.ZoneAt(at.x, at.z);
-            if (zone > 0 && !_found.Contains(zone))
-            {
-                Find(player, zone);
-            }
+            Look(player);
         }
-        _drawTimer += Time.deltaTime;
-        if (_drawTimer >= 1f)
+        if (Due(ref _drawTimer, 1f))
         {
-            _drawTimer = 0f;
             Draw();
+        }
+    }
+
+    /// <summary>Whether a timer counting the frames' time has reached its period: then it starts again.</summary>
+    private static bool Due(ref float timer, float period)
+    {
+        timer += Time.deltaTime;
+        if (timer < period)
+        {
+            return false;
+        }
+        timer = 0f;
+        return true;
+    }
+
+    /// <summary>Finds the zone the player stands in, the first time they are in it.</summary>
+    private void Look(Player player)
+    {
+        var at = player.transform.position;
+        int zone = DrawnWorldsPlugin.ZoneAt(at.x, at.z);
+        if (zone > 0 && !_found.Contains(zone))
+        {
+            Find(player, zone);
         }
     }
 
@@ -167,21 +181,7 @@ internal sealed class ZoneMap : MonoBehaviour
     private void Ready(Player player)
     {
         _of = DrawnWorldsPlugin.ZonesOf;
-        foreach (var pin in _pins)
-        {
-            _map.RemovePin(pin);
-        }
-        _pins.Clear();
-        _bare.Clear();
-        _found.Clear();
-        if (_large != null)
-        {
-            Destroy(_large.gameObject);
-            Destroy(_small.gameObject);
-            Destroy(_picture);
-            _large = _small = null;
-            _picture = null;
-        }
+        Forget();
         var zones = DrawnWorldsPlugin.Zones;
         if (zones.Count == 0)
         {
@@ -189,7 +189,49 @@ internal sealed class ZoneMap : MonoBehaviour
         }
         int size = _map.m_textureSize;
         float pixel = _map.m_pixelSize;
-        // Each map pixel's zone, at its middle (the game's pixel x is at (x - size / 2) × its size, as the map draws it).
+        _outline = Outlines(PixelZones(size, pixel), size, zones.Count);
+        _drawn = new bool[size * size];
+        _picture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        _picture.SetPixels32(new Color32[size * size]);
+        _picture.Apply();
+        _large = Over(_map.m_mapImageLarge);
+        _small = Over(_map.m_mapImageSmall);
+        _key = "DrawnWorlds.zones." + ZNet.instance.GetWorldUID();
+        foreach (int z in Kept(player, zones.Count))
+        {
+            _found.Add(z);
+            Pin(z);
+        }
+        DrawnWorldsPlugin.Log.LogInfo($"{zones.Count} zone(s) on the map ({size} pixels of {pixel} m across, outlines of {string.Join(", ", [.. _outline.Skip(1).Select(o => o.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))])} pixels), {_found.Count} found by this character.");
+        Draw();
+    }
+
+    /// <summary>Takes away what the last world's zones put on the map: their pins and pictures.</summary>
+    private void Forget()
+    {
+        foreach (var pin in _pins)
+        {
+            _map.RemovePin(pin);
+        }
+        _pins.Clear();
+        _bare.Clear();
+        _found.Clear();
+        if (_large == null)
+        {
+            return;
+        }
+        Destroy(_large.gameObject);
+        Destroy(_small.gameObject);
+        Destroy(_picture);
+        _large = _small = null;
+        _picture = null;
+    }
+
+    /// <summary>
+    /// Each map pixel's zone, at its middle (the game's pixel x is at (x - size / 2) × its size, as the map draws it).
+    /// </summary>
+    private static byte[] PixelZones(int size, float pixel)
+    {
         byte[] zoneOf = new byte[size * size];
         for (int y = 0; y < size; y++)
         {
@@ -198,56 +240,76 @@ internal sealed class ZoneMap : MonoBehaviour
                 zoneOf[y * size + x] = (byte)DrawnWorldsPlugin.ZoneAt((x - size / 2) * pixel, (y - size / 2) * pixel);
             }
         }
-        // A zone's outline: its pixels with a pixel of another zone, or of none, round them.
-        _outline = new List<int>[zones.Count + 1];
-        for (int z = 1; z <= zones.Count; z++)
+        return zoneOf;
+    }
+
+    /// <summary>Each zone's outline (from 1): its pixels with a pixel of another zone, or of none, round them.</summary>
+    private static List<int>[] Outlines(byte[] zoneOf, int size, int count)
+    {
+        var outline = new List<int>[count + 1];
+        for (int z = 1; z <= count; z++)
         {
-            _outline[z] = [];
+            outline[z] = [];
         }
-        for (int y = 0; y < size; y++)
+        for (int i = 0; i < zoneOf.Length; i++)
         {
-            for (int x = 0; x < size; x++)
+            int z = zoneOf[i];
+            if (z != 0 && OnEdge(zoneOf, size, i % size, i / size))
             {
-                int z = zoneOf[y * size + x];
-                if (z == 0)
+                outline[z].Add(i);
+            }
+        }
+        return outline;
+    }
+
+    /// <summary>Whether a pixel of a zone has a pixel of another zone, of none or off the map round it.</summary>
+    private static bool OnEdge(byte[] zoneOf, int size, int x, int y)
+    {
+        int z = zoneOf[y * size + x];
+        for (int ny = y - 1; ny <= y + 1; ny++)
+        {
+            for (int nx = x - 1; nx <= x + 1; nx++)
+            {
+                if (nx < 0 || ny < 0 || nx >= size || ny >= size || zoneOf[ny * size + nx] != z)
                 {
-                    continue;
-                }
-                bool edge = false;
-                for (int dy = -1; dy <= 1 && !edge; dy++)
-                {
-                    for (int dx = -1; dx <= 1 && !edge; dx++)
-                    {
-                        int nx = x + dx, ny = y + dy;
-                        edge = nx < 0 || ny < 0 || nx >= size || ny >= size || zoneOf[ny * size + nx] != z;
-                    }
-                }
-                if (edge)
-                {
-                    _outline[z].Add(y * size + x);
+                    return true;
                 }
             }
         }
-        _drawn = new bool[size * size];
-        _picture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        _picture.SetPixels32(new Color32[size * size]);
-        _picture.Apply();
-        _large = Over(_map.m_mapImageLarge);
-        _small = Over(_map.m_mapImageSmall);
-        _key = "DrawnWorlds.zones." + ZNet.instance.GetWorldUID();
-        if (player.m_customData.TryGetValue(_key, out string kept))
+        return false;
+    }
+
+    /// <summary>The zones (1 to count) the character found before, as kept with it.</summary>
+    private IEnumerable<int> Kept(Player player, int count)
+    {
+        if (!player.m_customData.TryGetValue(_key, out string kept))
         {
-            foreach (string part in kept.Split(','))
+            yield break;
+        }
+        foreach (string part in kept.Split(','))
+        {
+            if (int.TryParse(part, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int z) && z >= 1 && z <= count)
             {
-                if (int.TryParse(part, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int z) && z >= 1 && z <= zones.Count)
-                {
-                    _found.Add(z);
-                    Pin(z);
-                }
+                yield return z;
             }
         }
-        DrawnWorldsPlugin.Log.LogInfo($"{zones.Count} zone(s) on the map ({size} pixels of {pixel} m across, outlines of {string.Join(", ", [.. _outline.Skip(1).Select(o => o.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))])} pixels), {_found.Count} found by this character.");
-        Draw();
+    }
+
+    /// <summary>Paints a found zone's outline where it is explored and not painted yet; whether any pixel was.</summary>
+    private bool DrawOutline(int zone, System.Collections.BitArray explored, System.Collections.BitArray others, int size)
+    {
+        var colour = DrawnWorldsPlugin.Zones[zone - 1].Colour;
+        bool changed = false;
+        foreach (int i in _outline[zone])
+        {
+            if (!_drawn[i] && (explored[i] || others[i]))
+            {
+                _drawn[i] = true;
+                _picture.SetPixel(i % size, i / size, colour);
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     /// <summary>A picture of the outlines over a map's picture, the same size, taking no clicks.</summary>
@@ -303,16 +365,7 @@ internal sealed class ZoneMap : MonoBehaviour
         bool changed = false;
         foreach (int z in _found)
         {
-            var colour = DrawnWorldsPlugin.Zones[z - 1].Colour;
-            foreach (int i in _outline[z])
-            {
-                if (!_drawn[i] && (explored[i] || others[i]))
-                {
-                    _drawn[i] = true;
-                    _picture.SetPixel(i % size, i / size, colour);
-                    changed = true;
-                }
-            }
+            changed |= DrawOutline(z, explored, others, size);
         }
         if (changed)
         {

@@ -197,27 +197,61 @@ public sealed partial class MasterMap
     /// <returns>The cells changed, as a rectangle, or null when none was (the cell is of that kind already).</returns>
     public (int X, int Y, int W, int H)? Fill(int column, int row, Kind kind)
     {
-        byte from = Cells[row * Size + column], to = (byte)kind;
-        if (from == to)
+        if (Cells[row * Size + column] == (byte)kind)
         {
             return null;
         }
-        int x0 = column, x1 = column, y0 = row, y1 = row;
+        var area = Connected(column, row);
+        foreach (int i in area)
+        {
+            Cells[i] = (byte)kind;
+        }
+        return Box(area);
+    }
+
+    /// <summary>
+    /// The cells connected to a cell (sideways and up and down, not diagonally) through cells of its kind, it included.
+    /// </summary>
+    private List<int> Connected(int column, int row)
+    {
+        byte kind = Cells[row * Size + column];
+        bool[] seen = new bool[Size * Size];
+        var area = new List<int>();
         var todo = new Stack<int>();
         todo.Push(row * Size + column);
-        Cells[row * Size + column] = to;
+        seen[row * Size + column] = true;
         while (todo.Count > 0)
         {
             int i = todo.Pop();
+            area.Add(i);
+            int x = i % Size, y = i / Size;
+            foreach (int n in (ReadOnlySpan<int>)[x > 0 ? i - 1 : -1, x < Size - 1 ? i + 1 : -1, y > 0 ? i - Size : -1, y < Size - 1 ? i + Size : -1])
+            {
+                if (n >= 0 && !seen[n] && Cells[n] == kind)
+                {
+                    seen[n] = true;
+                    todo.Push(n);
+                }
+            }
+        }
+        return area;
+    }
+
+    /// <summary>The rectangle (column, row, width, height) round some cells, or null when there are none.</summary>
+    private static (int X, int Y, int W, int H)? Box(List<int> cells)
+    {
+        if (cells.Count == 0)
+        {
+            return null;
+        }
+        int x0 = Size, x1 = -1, y0 = Size, y1 = -1;
+        foreach (int i in cells)
+        {
             int x = i % Size, y = i / Size;
             x0 = Math.Min(x0, x);
             x1 = Math.Max(x1, x);
             y0 = Math.Min(y0, y);
             y1 = Math.Max(y1, y);
-            if (x > 0 && Cells[i - 1] == from) { Cells[i - 1] = to; todo.Push(i - 1); }
-            if (x < Size - 1 && Cells[i + 1] == from) { Cells[i + 1] = to; todo.Push(i + 1); }
-            if (y > 0 && Cells[i - Size] == from) { Cells[i - Size] = to; todo.Push(i - Size); }
-            if (y < Size - 1 && Cells[i + Size] == from) { Cells[i + Size] = to; todo.Push(i + Size); }
         }
         return (x0, y0, x1 - x0 + 1, y1 - y0 + 1);
     }
