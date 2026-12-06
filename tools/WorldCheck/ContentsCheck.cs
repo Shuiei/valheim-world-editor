@@ -85,12 +85,14 @@ internal static class ContentsCheck
     private static int Grounds(WorldSave world, Dictionary<(int X, int Z), TerrainEditor.Editing.ZoneEdit> changed, Tally tally)
     {
         int differ = 0;
+        var grounds = world.GroundZones();
         foreach (var ((x, z), mine) in changed)
         {
-            if (world.GroundAt(x, z) is not { } game)
+            if (!grounds.TryGetValue((x, z), out var game))
             {
                 differ++;
-                tally.Say($"zone {x}, {z}: the game's zone has no terrain data");
+                bool damaged = world.TerrainZones.Any(t => t.ZoneX == x && t.ZoneZ == z);
+                tally.Say(damaged ? $"zone {x}, {z}: the game's zone has only damaged terrain data" : $"zone {x}, {z}: the game's zone has no terrain data");
                 continue;
             }
             int cells = Enumerable.Range(0, TerrainEditor.Editing.EditStore.Cells).Count(i => !SameCell(mine, game, i));
