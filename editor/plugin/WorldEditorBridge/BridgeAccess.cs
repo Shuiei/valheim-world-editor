@@ -92,7 +92,7 @@ internal static class BridgeAccess
     /// <param name="bind">The BindAddress setting.</param>
     public static string? BindWarning(string bind)
     {
-        bool loopback = string.Equals(bind, "localhost", System.StringComparison.OrdinalIgnoreCase)
+        bool loopback = string.Equals(bind, "localhost", StringComparison.OrdinalIgnoreCase)
             || (IPAddress.TryParse(bind.Trim('[', ']'), out var ip) && IPAddress.IsLoopback(ip));
         return loopback
             ? null
