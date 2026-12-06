@@ -1,4 +1,5 @@
 using System.Numerics;
+using TerrainEditor.Save;
 using TerrainEditor.App;
 using TerrainEditor.Editing;
 
@@ -6,6 +7,24 @@ namespace TerrainEditor.Desktop;
 
 public sealed partial class AreaPanel
 {
+    /// <summary>The backup's terrain (made once per backup read): the world's generator with the backup's own modifiers.</summary>
+    /// <param name="bw">The backup.</param>
+    /// <param name="current">The world shown, whose generator rules the backup shares.</param>
+    private ValheimGen.TerrainService BackupTerrain(WorldSave bw, WorldSave current)
+    {
+        if (_backupTerrain is { } t && ReferenceEquals(t.World, bw))
+        {
+            return t.Terrain;
+        }
+        bw.Rules = current.Rules;
+        var terrain = new ValheimGen.TerrainService(bw, new TerrainEditor.Terrain.TerrainModifiers(bw));
+        _backupTerrain = (bw, terrain);
+        return terrain;
+    }
+
+    /// <summary>The terrain of the backup last restored from (see <see cref="BackupTerrain"/>).</summary>
+    private (WorldSave World, ValheimGen.TerrainService Terrain)? _backupTerrain;
+
     /// <summary>
     /// Puts the ground and the objects of the chosen kinds inside the selection back as they were in a backup (each
     /// when its box is ticked), as one undo step. Objects unchanged since then (same kind, place and facing) are left
@@ -35,7 +54,7 @@ public sealed partial class AreaPanel
         int groundPoints = 0;
         Func<Ground, (List<int>, (int, int, int, int))>? ground = BackupGroundBox.IsChecked != true ? null : g =>
         {
-            var (touched, box) = RestoreGround(session, g, be);
+            var (touched, box) = RestoreGround(session, g, be, BackupTerrain(bw, s.World));
             groundPoints = touched.Count;
             return (touched, box);
         };

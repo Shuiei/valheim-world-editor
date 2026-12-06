@@ -121,15 +121,25 @@ public sealed partial class Ground
     /// <summary>The generated ground and paint (again when the ground discs changed: Uplift).</summary>
     public void ReadBase(TerrainService terrain)
     {
+        _hold = null;
         for (int zz = 0; zz < ZonesZ; zz++)
         {
             for (int zx = 0; zx < ZonesX; zx++)
             {
                 float[] b = terrain.BaseZone(X0 + zx, Z0 + zz);
                 float[] m = terrain.BaseMask(X0 + zx, Z0 + zz);
+                float[]? hold = terrain.HoldZone(X0 + zx, Z0 + zz);
+                if (hold != null)
+                {
+                    _hold ??= new float[Base.Length];
+                }
                 foreach (var (i, p) in ZoneGridPoints(zz, zx))
                 {
                     Base[p] = b[i];
+                    if (hold != null)
+                    {
+                        _hold![p] = hold[i];
+                    }
                     for (int c = 0; c < 4; c++)
                     {
                         BaseMask[p * 4 + c] = m[i * 4 + c];

@@ -65,6 +65,39 @@ public class AreaPanelBackupTests
         }
     }
 
+    // A backup from before No limit ground was saved: its ground is its own (no ground discs then), not today's ground
+    // with the discs, so restoring it takes the hill away again.
+    [AvaloniaFact]
+    public async Task GroundComesBackFromABackupMadeBeforeNoLimitGroundWasSaved()
+    {
+        var (w, s, dir) = Open();
+        string backup = dir.TrimEnd(Path.DirectorySeparatorChar) + "_flat";
+        try
+        {
+            TempWorld.CopyDir(dir, backup);
+            var g = s.Ground;
+            int mid = 32 * g.W + 32;
+            float before = g.HeightOf(mid);
+            g.NoLimit = true;
+            s.Shape(32, 32, Formula.Compile("20", []), 6, 0, "hill");
+            g.NoLimit = false;
+            Assert.True(s.Save().Saved);
+            Assert.True(s.Ground.HeightOf(mid) > before + 15);
+            var p = w.AreaPanel;
+            foreach (var b in p.KindButtons.Values)
+            {
+                b.IsChecked = false;
+            }
+            p.BackupObjectsBox.IsChecked = false;
+            await p.RestoreBackup(s, w.View.Area.Polygon()!, backup);
+            Assert.Equal(before, s.Ground.HeightOf(mid), 1);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(dir)!, recursive: true);
+        }
+    }
+
     // With the Mask on, objects where it lets nothing through are left alone on both sides: unchanged ones are not
     // brought back on top of themselves.
     [AvaloniaFact]
