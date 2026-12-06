@@ -5,6 +5,16 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.134.7 — unreleased
+
+### Fixed
+- **Snow in the Deep North no longer grows back at once in zones you edited.** Since Valheim's December update the game
+  keeps a snow timer with each zone's ground changes; saving or applying a zone's ground dropped it, so all its dug or
+  cultivated snow came back the next time the zone loaded. The editor now keeps it.
+
+### WorldEditorBridge
+- Apply live keeps the server's own snow timer for each zone, not the one in the editor's copy of the world.
+
 ## v1.134.6 — unreleased
 
 ### Fixed

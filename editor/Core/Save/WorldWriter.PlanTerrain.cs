@@ -17,8 +17,12 @@ public static partial class WorldWriter
         byte[]? templateBytes = null;
         foreach (ZoneEdit edit in plan.Changed)
         {
-            byte[] data = EncodeTerrain(edit);
-            if (existing.TryGetValue((edit.ZoneX, edit.ZoneZ), out List<TerrainZone>? zones))
+            // The snow timer the game keeps for the zone carries over (else its snow would all grow back at once): of
+            // its copies, the one the game keeps (the most operations, the last of equal counts).
+            existing.TryGetValue((edit.ZoneX, edit.ZoneZ), out List<TerrainZone>? zones);
+            double snow = zones?.Aggregate((a, b) => b.Operations >= a.Operations ? b : a).SnowTimer ?? 0;
+            byte[] data = EncodeTerrain(edit, snow);
+            if (zones != null)
             {
                 foreach (TerrainZone zone in zones)
                 {

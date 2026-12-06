@@ -29,7 +29,7 @@ public sealed partial class WorldSession
             {
                 try
                 {
-                    await live.ApplyTerrain(zones.Select(e => (e.ZoneX, e.ZoneZ, WorldWriter.EncodeTerrain(e))).ToList());
+                    await live.ApplyTerrain(zones.Select(e => (e.ZoneX, e.ZoneZ, WorldWriter.EncodeTerrain(e, World.GroundAt(e.ZoneX, e.ZoneZ)?.SnowTimer ?? 0))).ToList());
                 }
                 catch (Exception ex) when (!NothingSent(ex))
                 {
