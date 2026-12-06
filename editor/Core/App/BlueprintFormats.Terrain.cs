@@ -36,13 +36,14 @@ public static partial class BlueprintFormats
     }
 
     /// <summary>
-    /// PlanBuild's paint names -&gt; the game's paint mask (r dirt, g cultivated, b paved, a vegetation).
+    /// PlanBuild's paint names -&gt; the game's paint mask (r dirt, g cultivated, b paved); the vegetation weight -1:
+    /// not painted, kept as the ground has it (as the game's hoe keeps it).
     /// </summary>
     private static float[]? PaintOf(string paint) => paint.ToLowerInvariant() switch
     {
-        var p when p.Contains("dirt") => [1f, 0f, 0f, 1f],
-        var p when p.Contains("cultiv") => [0f, 1f, 0f, 1f],
-        var p when p.Contains("paved") => [0f, 0f, 1f, 1f],
+        var p when p.Contains("dirt") => [1f, 0f, 0f, -1f],
+        var p when p.Contains("cultiv") => [0f, 1f, 0f, -1f],
+        var p when p.Contains("paved") => [0f, 0f, 1f, -1f],
         _ => null,
     };
 }

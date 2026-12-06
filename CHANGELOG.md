@@ -18,12 +18,16 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   keeps a snow timer with each zone's ground changes; saving or applying a zone's ground dropped it, so all its dug or
   cultivated snow came back the next time the zone loaded. The editor now keeps it.
 
+### WorldEditorBridge
+- Apply live keeps the server's own snow timer for each zone, not the one in the editor's copy of the world.
+
 ## v1.134.6 — unreleased
 
 ### Fixed
-- **Painting no longer brings grass back where the game cleared it.** The paint brushes, the Region tool's paint and the
-  Path tool's paint now keep whether vegetation may grow, as the game's hoe and cultivator do: dirt painted inside a
-  location stays without grass.
+- **Painting no longer brings grass back where the game cleared it.** The paint brushes, the Region tool's paint, the
+  Path tool's paint, scripts' paint, pasted blueprints' paint and a backup's paint restored at a selection's soft edge
+  now keep whether vegetation may grow, as the game's hoe and cultivator do: dirt painted inside a location stays
+  without grass. Clear paint takes it back to the ground's own.
 
 ## v1.134.5 — unreleased
 

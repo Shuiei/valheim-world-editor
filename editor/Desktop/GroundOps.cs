@@ -64,7 +64,7 @@ public static partial class GroundOps
     /// <summary>
     /// Paint: moves a point's paint a share of the way towards a colour, keeping its vegetation weight (alpha) as the
     /// game's hoe and cultivator do (TerrainComp.PaintCleared): painting inside a location, whose ground the game cleared
-    /// of vegetation, does not bring grass back.
+    /// of vegetation, does not bring grass back. Clear paint takes it back to the ground's own.
     /// </summary>
     /// <param name="g">The ground.</param>
     /// <param name="p">The grid point.</param>
@@ -76,6 +76,12 @@ public static partial class GroundOps
         for (int c = 0; c < 3; c++)
         {
             g.Paint[p * 4 + c] += (colour[c] - g.Paint[p * 4 + c]) * k;
+        }
+        // Clear paint (no colour) takes the vegetation weight back to the ground's own too, undoing one an older
+        // version or another tool wrote.
+        if (colour[0] == 0f && colour[1] == 0f && colour[2] == 0f)
+        {
+            g.Paint[p * 4 + 3] += (g.BaseMask[p * 4 + 3] - g.Paint[p * 4 + 3]) * k;
         }
     }
 }
