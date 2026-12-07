@@ -8,12 +8,14 @@ as its own zip and under its own version.
 ### Added
 - **Follows Expand World Size 1.47.** Its "Swap poles" setting is read, from the world's keys as its other settings:
   with it on, the Ashlands are in the north and the Deep North in the south. Needs the editor 1.137.0.
+- **Follows Expand World Data 1.86.** Its pole settings are read: "Swap poles", and the Deep North's and the
+  Ashlands' radius, offset, wobble and wobble frequency, which lay each pole's edge circle out from the world's radius.
 
 ### Fixed
 - **Follows Expand World Size 1.47.** In a world wider or narrower than the game's, the Ashlands' and the Deep North's
   edges swing by a hundredth of the radius instead of the game's 100 m, and their circles are worked out as the mod
-  now does (they were a millimetre off at some radii). With Expand World Data installed, Size no longer moves the
-  circles with the radius: they stay the game's.
+  now does (they were a millimetre off at some radii). With Expand World Data installed, Size leaves the circles and
+  the swap to Data.
 
 ## v0.4.1 — 2026-12-06
 
