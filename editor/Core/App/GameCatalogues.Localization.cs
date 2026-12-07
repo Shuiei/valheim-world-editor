@@ -67,7 +67,14 @@ public static partial class GameCatalogues
                 }
                 return am.LoadAssetsFile(loose, false);
             }
-            var bundle = am.LoadBundleFile(packed, true);
+            // Read in place, its LZ4 blocks unpacked as they are read (the store build's player data is LZ4); only
+            // an LZMA bundle, which cannot be read in place, is unpacked whole.
+            var bundle = am.LoadBundleFile(packed, false);
+            if (bundle.file.GetCompressionType() == AssetBundleCompressionType.LZMA)
+            {
+                am.UnloadBundleFile(bundle);
+                bundle = am.LoadBundleFile(packed, true);
+            }
             var dirs = bundle.file.BlockAndDirInfo.DirectoryInfos;
             for (int i = 0; i < dirs.Count; i++)
             {
