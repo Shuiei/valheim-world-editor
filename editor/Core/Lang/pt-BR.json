@@ -63,7 +63,7 @@
   "inspect.nest": "Ninho: {0}",
   "inspect.spawnPoint": "Ponto de surgimento: {0}",
   "inspect.fromMod": "Do mod {0}",
-  "inspect.fromAMod": "De um mod",
+  "inspect.fromAMod": "De um mod (instale o Jötunn no jogo para saber qual)",
   "inspect.noData": "Este objeto não guarda dados: o jogo usa os valores padrão.",
   "inspect.seeContents": "veja Conteúdo acima",
   "inspect.added": "{0} (novo)",
