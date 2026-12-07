@@ -121,23 +121,14 @@ public class WorldGeneratorRulesTests
         Assert.Equal(height, BitConverter.SingleToUInt32Bits(g.GetBiomeHeight(g.GetBiome(px, pz), px, pz, out _)));
     }
 
-    [Theory]
-    // Recorded on a dedicated server with Expand World Size 1.45 (World radius 20500, nothing else), seed cUTClIlxRw:
-    // the point's bits, then the game's CreateDeepNorthGap's. The mod hands 1.2f times the radius over as a double,
-    // never rounded to a float: rounded, the circle moved by a millimetre and these came out a little off.
-    [InlineData(0xc660f500, 0x462acace, 0x3fee157f60000000)]
-    [InlineData(0xc632ccdf, 0x465e439d, 0x3fecc906e0000000)]
-    [InlineData(0xc444518a, 0x46816599, 0x3fcdb9ed40000000)]
-    [InlineData(0x4691d240, 0x45efb39a, 0x3df1fd4da0000000)]
-    public void TheDeepNorthGapsRadiusIsTheGamesDouble(uint x, uint z, ulong gap)
+    [Fact]
+    public void TheDeepNorthGapsRadiusIsTheDecimalProduct()
     {
-        var g = WorldGenerator.Create(new World
-        {
-            Seed = TerrainEditor.Save.StableHash.Of("cUTClIlxRw"),
-            WorldGenVersion = 2,
-            Rules = new WorldRules { SizeInstalled = true, Radius = 20500f },
-        });
-        Assert.Equal(gap, BitConverter.DoubleToUInt64Bits(g.CreateDeepNorthGap(BitConverter.UInt32BitsToSingle(x), BitConverter.UInt32BitsToSingle(z))));
+        // Expand World Size 1.47 takes 1.2 and the radius as their decimal text: 1.2 times 20 500 is 24 600 m to the bit
+        // (1.45 and 1.46 handed 1.2f times the radius over, a millimetre further). On the axis the wave is 0, so the
+        // edge's point 24 600 m from the circle's middle (8 200 m south) is exactly on it.
+        var g = Generator(new WorldRules { SizeInstalled = true, Radius = 20500f });
+        Assert.Equal(0.0, g.CreateDeepNorthGap(0f, 16400f));
     }
 
     [Fact]
@@ -182,6 +173,80 @@ public class WorldGeneratorRulesTests
         Assert.False(g.IsDeepnorth(0f, 15900f));
         Assert.True(g.IsAshlands(0f, -16100f));
         Assert.False(g.IsAshlands(0f, -15900f));
+    }
+
+    [Fact]
+    public void TheEdgesSwingWithTheRadius()
+    {
+        // Twice the radius: the edges swing 200 m out where the wave is 1 (a twentieth of a half turn off the z axis),
+        // where the game's 100 m would put a point 150 m past the circle inside the Deep North.
+        double a = Math.PI / 40, past = 24150.0;
+        double r = -8000.0 * Math.Cos(a) + Math.Sqrt(Math.Pow(8000.0 * Math.Cos(a), 2) - (64e6 - past * past));
+        float x = (float)(r * Math.Sin(a)), z = (float)(r * Math.Cos(a));
+        Assert.False(Generator(new WorldRules { Radius = 20000f }).IsDeepnorth(x, z));
+        Assert.True(Generator(new WorldRules { Radius = 20000f, DeepNorthWobble = 0.005f }).IsDeepnorth(x, z));
+    }
+
+    [Fact]
+    public void TheEdgeCirclesStayTheGamesWhenNoModMovesThem()
+    {
+        // Expand World Size 1.47 with Expand World Data installed leaves the circles to Data.
+        var g = Generator(new WorldRules { Radius = 20000f, PoleRingsFollowRadius = false, SwapPoles = true });
+        Assert.True(g.IsDeepnorth(0f, 8100f));
+        Assert.True(g.IsAshlands(0f, -8100f));
+        Assert.Equal(0.0, g.CreateDeepNorthGap(0f, 8000f), 6);
+    }
+
+    [Fact]
+    public void TheEdgeCirclesAreInTheStretchedCoordinates()
+    {
+        // Twice the radius stretched twice: the circles are the game's in the generator's coordinates.
+        var g = Generator(new WorldRules { Radius = 20000f, Stretch = 2f });
+        Assert.True(g.IsDeepnorth(0f, 8100f));
+        Assert.False(g.IsDeepnorth(0f, 7900f));
+        Assert.Equal(0.0, g.CreateDeepNorthGap(0f, 8000f), 6);
+    }
+
+    [Fact]
+    public void SwappedPolesPutTheDeepNorthSouthAndTheAshlandsNorth()
+    {
+        var g = Generator(new WorldRules { SwapPoles = true });
+        Assert.True(g.IsDeepnorth(0f, -8100f));
+        Assert.False(g.IsDeepnorth(0f, 8100f));
+        Assert.True(g.IsAshlands(0f, 8100f));
+        Assert.False(g.IsAshlands(0f, -8100f));
+        Assert.Equal(0.0, g.CreateDeepNorthGap(0f, -8000f), 6);
+        Assert.Equal(1.0, g.CreateDeepNorthGap(0f, 8000f), 6);
+        Assert.Equal(0.0, AshlandsGap(g, 0f, 8000f), 6);
+    }
+
+    [Fact]
+    public void TheRingsTakeTheirOwnFractionsOfTheRadius()
+    {
+        // A Deep North radius of 1.0 and an Ashlands offset of 0.2: 10 000 m round a middle 4 000 m south, and 12 000 m
+        // round a middle 2 000 m north.
+        var g = Generator(new WorldRules { DeepNorthRadius = 1.0f, AshlandsOffset = 0.2f });
+        Assert.True(g.IsDeepnorth(0f, 6100f));
+        Assert.False(g.IsDeepnorth(0f, 5900f));
+        Assert.Equal(0.0, g.CreateDeepNorthGap(0f, 6000f), 6);
+        Assert.True(g.IsAshlands(0f, -10100f));
+        Assert.False(g.IsAshlands(0f, -9900f));
+        Assert.Equal(0.0, AshlandsGap(g, 0f, -10000f), 6);
+    }
+
+    [Fact]
+    public void ARingsWobbleFrequencyIsItsOwnAndRounded()
+    {
+        var plain = Generator();
+        var waved = Generator(new WorldRules { AshlandsWobbleFrequency = 39.6f });
+        // Points on the Ashlands' edge circle (12 000 m round a middle 4 000 m north), 7 degrees apart: forty swings
+        // differ from twenty at most of them; the Deep North keeps the game's.
+        var edge = Enumerable.Range(-5, 11).Select(k => k * 7.0 * Math.PI / 180.0).Select(a => (X: (float)(12000.0 * Math.Sin(a)), Z: (float)(4000.0 - 12000.0 * Math.Cos(a)))).ToList();
+        Assert.Contains(edge, p => plain.IsAshlands(p.X, p.Z) != waved.IsAshlands(p.X, p.Z));
+        Assert.All(edge, p => Assert.Equal(plain.CreateDeepNorthGap(p.X, -p.Z), waved.CreateDeepNorthGap(p.X, -p.Z)));
+        // 39.6 is rounded to 40.
+        var forty = Generator(new WorldRules { AshlandsWobbleFrequency = 40f });
+        Assert.All(edge, p => Assert.Equal(forty.IsAshlands(p.X, p.Z), waved.IsAshlands(p.X, p.Z)));
     }
 
     [Fact]

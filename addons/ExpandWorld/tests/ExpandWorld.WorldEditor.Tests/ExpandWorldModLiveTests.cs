@@ -40,7 +40,7 @@ public class ExpandWorldModLiveTests : AppSettingsTestBase
     }
 
     /// <summary>Expand World Size as the bridge lists it among the game's plugins.</summary>
-    private static readonly (string, string, string) Size = ("expand_world_size", "Expand World Size", "1.46.0");
+    private static readonly (string, string, string) Size = ("expand_world_size", "Expand World Size", "1.47.0");
 
     private const string LocalCfg = "[1. General]\nWorld radius = 15000\n";
 

@@ -81,7 +81,7 @@ public sealed partial class WorldGenerator
     {
         x = Stretched(x);
         z = Stretched(z);
-        if ((double)GenMath.Length(x, (float)((double)z + (double)_v.AshlandsYOffset)) > (double)_v.AshlandsMinDistance + (double)Wave(x, z) * 100.0)
+        if ((double)GenMath.Length(x, (float)((double)z + (double)_v.AshlandsYOffset)) > (double)_v.AshlandsMinDistance + (double)AshlandsWave(x, z) * _v.AshlandsWobble)
         {
             return Heightmap.Biome.AshLands;
         }
@@ -89,7 +89,7 @@ public sealed partial class WorldGenerator
         {
             return Heightmap.Biome.Ocean;
         }
-        if (GenMath.Length(x, (float)((double)z + _v.DeepNorthShift)) > (float)(_v.DeepNorthRadius + (double)(float)((double)Wave(x, z) * 100.0)))
+        if (GenMath.Length(x, (float)((double)z + _v.DeepNorthShift)) > (float)(_v.DeepNorthRadius + (double)(float)((double)DeepNorthWave(x, z) * _v.DeepNorthWobble)))
         {
             return Heightmap.Biome.DeepNorth;
         }
@@ -109,19 +109,20 @@ public sealed partial class WorldGenerator
         GenMath.Noise((double)(float)((double)offset + (x / _v.BiomeStretchF)) * (double)0.001f, (double)(float)((double)offset + (z / _v.BiomeStretchF)) * (double)0.001f);
 
     /// <summary>
-    /// Whether (x, z) is past the Ashlands' edge (south); with Expand World Data's world rules, whether the sea boils
-    /// there (the rule the point passes boils). In the generator's coordinates (<see cref="Stretched"/>).
+    /// Whether (x, z) is past the Ashlands' edge (south, or north with the poles swapped); with Expand World Data's
+    /// world rules, whether the sea boils there (the rule the point passes boils). In the generator's coordinates
+    /// (<see cref="Stretched"/>).
     /// </summary>
     public bool IsAshlands(float x, float z) =>
         _land != null ? _land.Biome(x, z) == Heightmap.Biome.AshLands
         : _v.World != null ? Boiling(x, z) > 0f
-        : (double)GenMath.Length(x, (float)((double)z + (double)_v.AshlandsYOffset)) > (double)_v.AshlandsMinDistance + (double)Wave(x, z) * 100.0;
+        : (double)GenMath.Length(x, (float)((double)z + (double)_v.AshlandsYOffset)) > (double)_v.AshlandsMinDistance + (double)AshlandsWave(x, z) * _v.AshlandsWobble;
 
     /// <summary>
-    /// Whether (x, z) is past the Deep North's edge (north). In the generator's coordinates, but for the rivers'
-    /// drawing, which asks with world metres as the game does.
+    /// Whether (x, z) is past the Deep North's edge (north, or south with the poles swapped). In the generator's
+    /// coordinates, but for the rivers' drawing, which asks with world metres as the game does.
     /// </summary>
     public bool IsDeepnorth(float x, float z) =>
         _land != null ? _land.Biome(x, z) == Heightmap.Biome.DeepNorth
-        : GenMath.Length(x, (float)((double)z + _v.DeepNorthShift)) > (float)(_v.DeepNorthRadius + (double)(float)((double)Wave(x, z) * 100.0));
+        : GenMath.Length(x, (float)((double)z + _v.DeepNorthShift)) > (float)(_v.DeepNorthRadius + (double)(float)((double)DeepNorthWave(x, z) * _v.DeepNorthWobble));
 }

@@ -16,7 +16,7 @@ public sealed partial class WorldGenerator
             return Boiling(x, z);
         }
         float shifted = z + _v.AshlandsYOffset;
-        return (float)(((double)GenMath.Length(x, shifted) - ((double)_v.AshlandsMinDistance + (double)Wave(x, shifted) * 100.0)) / 300.0);
+        return (float)(((double)GenMath.Length(x, shifted) - ((double)_v.AshlandsMinDistance + (double)AshlandsWave(x, shifted) * _v.AshlandsWobble)) / 300.0);
     }
 
     /// <summary>
@@ -41,6 +41,12 @@ public sealed partial class WorldGenerator
     /// (its prefix on WorldAngle, applied when the frequency is not 20).
     /// </summary>
     private float Wave(float x, float z) => Wave(x, z, _v.WiggleFrequency);
+
+    /// <summary>The Ashlands' edge's wave: the edges' wave, or the Ashlands ring's own number of swings.</summary>
+    private float AshlandsWave(float x, float z) => Wave(x, z, _v.AshlandsFrequency);
+
+    /// <summary>The Deep North's edge's wave: the edges' wave, or the Deep North ring's own number of swings.</summary>
+    private float DeepNorthWave(float x, float z) => Wave(x, z, _v.DeepNorthFrequency);
 
     /// <summary>The sine of a number of times the angle of (x, z) from the z axis, as the mod's prefix computes it.</summary>
     private static float Wave(float x, float z, float frequency)
@@ -130,13 +136,13 @@ public sealed partial class WorldGenerator
     /// the rules turn the gap off). In the generator's coordinates.
     /// </summary>
     private double AshlandsGap(float x, float z) =>
-        _land != null ? 1.0 : EdgeGap(x, z + _v.AshlandsYOffset, Wave(x, z), _v.AshlandsMinDistance, _v.AshlandsGapWidth, _v.AshlandsGap);
+        _land != null ? 1.0 : EdgeGap(x, z + _v.AshlandsYOffset, AshlandsWave(x, z) * _v.AshlandsWobble, _v.AshlandsMinDistance, _v.AshlandsGapWidth, _v.AshlandsGap);
 
     /// <summary>
     /// The same for the Deep North's edge (the game's CreateDeepNorthGap).
     /// </summary>
     public double CreateDeepNorthGap(float x, float z) =>
-        _land != null ? 1.0 : EdgeGap(x, z + _v.DeepNorthGapShift, Wave(x, z), _v.DeepNorthGapRadius, _v.DeepNorthGapWidth, _v.DeepNorthGap);
+        _land != null ? 1.0 : EdgeGap(x, z + _v.DeepNorthGapShift, DeepNorthWave(x, z) * _v.DeepNorthWobble, _v.DeepNorthGapRadius, _v.DeepNorthGapWidth, _v.DeepNorthGap);
 
     /// <summary>
     /// 0 on an edge circle, rising (eased) to 1 within <paramref name="width"/> m to either side; 1 everywhere when
@@ -144,22 +150,23 @@ public sealed partial class WorldGenerator
     /// </summary>
     /// <param name="sx">x from the circle's middle.</param>
     /// <param name="sz">z from the circle's middle.</param>
-    /// <param name="wave">The edge's wave at the point (<see cref="Wave(float, float)"/>).</param>
+    /// <param name="swing">How far the edge swings out at the point: its wave times its wobble.</param>
     /// <param name="radius">The circle's radius.</param>
     /// <param name="width">How far from the circle the gap reaches.</param>
     /// <param name="on">Whether the gap is there at all.</param>
-    private static double EdgeGap(float sx, float sz, float wave, double radius, double width, bool on)
+    private static double EdgeGap(float sx, float sz, double swing, double radius, double width, bool on)
     {
         if (!on)
         {
             return 1.0;
         }
-        double past = (double)GenMath.Length(sx, sz) - (radius + (double)wave * 100.0);
+        double past = (double)GenMath.Length(sx, sz) - (radius + swing);
         return GenMath.SmoothBlend(0.0, 1.0, (float)GenMath.Clamp01(Math.Abs(past) / width));
     }
 
     /// <summary>
-    /// 0 at the Deep North's edge to 1 200 m past it (the game's literals: no mod changes this one).
+    /// 0 at the Deep North's edge to 1 200 m past it, with the game's literals (Expand World Size and Data move it with
+    /// their Deep North ring; the editor's generation does not ask for it).
     /// </summary>
     public static double DeepNorthWaveFade(float x, float z) =>
         GenMath.Clamp01(((double)GenMath.Length(x, z + 4000f) - (12000.0 + (double)WorldAngle(x, z) * 100.0)) / 200.0);

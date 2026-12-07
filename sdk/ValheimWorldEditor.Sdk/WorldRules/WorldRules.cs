@@ -117,6 +117,32 @@ public sealed record WorldRules
     public bool DeepNorthGap { get; init; } = true;
 
     /// <summary>
+    /// Whether the Ashlands' and the Deep North's edge circles follow the world: the ring settings below, as fractions
+    /// of the radius, over the stretch (Expand World Size 1.47 without Expand World Data). False: the game's own
+    /// circles whatever the radius (Size 1.47 with an Expand World Data that does not move them: Size leaves them to
+    /// Data then).
+    /// </summary>
+    public bool PoleRingsFollowRadius { get; init; } = true;
+    /// <summary>The Ashlands and the Deep North swap places: each circle's middle on the other side (false: as the game).</summary>
+    public bool SwapPoles { get; init; }
+    /// <summary>The Deep North's edge circle's radius, a fraction of the world radius (the game's 1.2: 12 000 m).</summary>
+    public float DeepNorthRadius { get; init; } = 1.2f;
+    /// <summary>How far south of the middle the Deep North's circle has its middle, a fraction of the world radius (the game's 0.4).</summary>
+    public float DeepNorthOffset { get; init; } = 0.4f;
+    /// <summary>How far the Deep North's edge swings in and out, a fraction of the world radius (the game's 0.01: 100 m).</summary>
+    public float DeepNorthWobble { get; init; } = 0.01f;
+    /// <summary>How many swings the Deep North's edge makes round the world, rounded to a whole number (the game's 20).</summary>
+    public float DeepNorthWobbleFrequency { get; init; } = 20f;
+    /// <summary>The Ashlands' edge circle's radius, a fraction of the world radius (the game's 1.2: 12 000 m).</summary>
+    public float AshlandsRadius { get; init; } = 1.2f;
+    /// <summary>How far north of the middle the Ashlands' circle has its middle, a fraction of the world radius (the game's 0.4).</summary>
+    public float AshlandsOffset { get; init; } = 0.4f;
+    /// <summary>How far the Ashlands' edge swings in and out, a fraction of the world radius (the game's 0.01: 100 m).</summary>
+    public float AshlandsWobble { get; init; } = 0.01f;
+    /// <summary>How many swings the Ashlands' edge makes round the world, rounded to a whole number (the game's 20).</summary>
+    public float AshlandsWobbleFrequency { get; init; } = 20f;
+
+    /// <summary>
     /// The save's zone grid, zones per side (the game's 512): the chunk files cover this many zones; more with a
     /// bigger world (up to 2048).
     /// </summary>

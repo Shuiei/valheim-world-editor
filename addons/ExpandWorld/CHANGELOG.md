@@ -3,6 +3,18 @@
 Changes to the Expand World add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
+## v0.5.0 — unreleased
+
+### Added
+- **Follows Expand World Size 1.47.** Its "Swap poles" setting is read, from the world's keys as its other settings:
+  with it on, the Ashlands are in the north and the Deep North in the south. Needs the editor 1.137.0.
+
+### Fixed
+- **Follows Expand World Size 1.47.** In a world wider or narrower than the game's, the Ashlands' and the Deep North's
+  edges swing by a hundredth of the radius instead of the game's 100 m, and their circles are worked out as the mod
+  now does (they were a millimetre off at some radii). With Expand World Data installed, Size no longer moves the
+  circles with the radius: they stay the game's.
+
 ## v0.4.1 — 2026-12-06
 
 ### Fixed

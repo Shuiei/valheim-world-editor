@@ -5,6 +5,14 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.137.0 — unreleased
+
+### Added
+- **The Ashlands and the Deep North can swap places and take other circles.** What the Expand World add-on needs to
+  follow Expand World Size 1.47: each pole's edge circle is a fraction of the world's radius (its radius, its middle,
+  how far its edge swings and how many times round the world), and the two poles can swap sides. A bigger world's
+  edges now swing further too, as the mod makes them.
+
 ## v1.136.1 — 2026-12-07
 
 ### Added
