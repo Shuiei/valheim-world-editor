@@ -5,18 +5,16 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
-## v1.136.1 — unreleased
+## v1.136.1 — 2026-12-07
+
+### Added
+- **The Inspector tells how to see which mod a prefab comes from.** When it knows only that an object is from a mod,
+  it now says to install Jötunn in the game: with it, the WorldEditorBridge plugin learns which mod adds each prefab.
 
 ### Fixed
 - **The game's look now reads the Microsoft Store (Xbox app) version of Valheim.** Its game folder
   (`C:\XboxGames\Valheim\Content`) packs the game's texts into one file the editor did not open, so the Home tab
   said the game's look could not be read.
-
-## v1.136.0 — unreleased
-
-### Added
-- **The Inspector tells how to see which mod a prefab comes from.** When it knows only that an object is from a mod,
-  it now says to install Jötunn in the game: with it, the WorldEditorBridge plugin learns which mod adds each prefab.
 
 ## v1.135.3 — 2026-12-07
 
