@@ -69,11 +69,11 @@ public static partial class GameCatalogues
             }
             // Read in place, its LZ4 blocks unpacked as they are read (the store build's player data is LZ4); only
             // an LZMA bundle, which cannot be read in place, is unpacked whole.
-            var bundle = am.LoadBundleFile(packed, false);
+            var bundle = LoadBundle(am, packed, false);
             if (bundle.file.GetCompressionType() == AssetBundleCompressionType.LZMA)
             {
                 am.UnloadBundleFile(bundle);
-                bundle = am.LoadBundleFile(packed, true);
+                bundle = LoadBundle(am, packed, true);
             }
             var dirs = bundle.file.BlockAndDirInfo.DirectoryInfos;
             for (int i = 0; i < dirs.Count; i++)
@@ -84,6 +84,31 @@ public static partial class GameCatalogues
                 }
             }
             throw new FileNotFoundException($"{packed} holds no resources.assets.", packed);
+        }
+
+        /// <summary>
+        /// Loads a bundle file. One that fails to load has its stream closed before the error goes on: AssetsTools
+        /// leaves it open, and Windows then refuses to delete or replace the folder (as GameBundles does). Unpacked,
+        /// the bundle reads from memory and the file is let go of at once.
+        /// </summary>
+        private static BundleFileInstance LoadBundle(AssetsManager am, string path, bool unpack)
+        {
+            var stream = File.OpenRead(path);
+            try
+            {
+                var bundle = am.LoadBundleFile(stream, Path.GetFullPath(path), unpack);
+                if (bundle.file.Reader.BaseStream != stream)
+                {
+                    stream.Dispose();
+                }
+                return bundle;
+            }
+            catch
+            {
+                // Not a bundle, or a broken one (said by the caller): the file is let go of.
+                stream.Dispose();
+                throw;
+            }
         }
 
         /// <summary>
