@@ -15,5 +15,7 @@ public class WorldRulesTextTests
         Assert.Contains("stretch 2", text);
         Assert.Contains("+5 m", text);
         Assert.Contains("rivers off", text);
+        Assert.DoesNotContain("poles swapped", text);
+        Assert.Contains("poles swapped", WorldRulesText.Describe(new WorldRules { SwapPoles = true }));
     }
 }

@@ -61,6 +61,10 @@ public static partial class ExpandWorldMod
             AshlandsLengthRestriction = Float(P("Ashlands length restriction"), v.AshlandsLengthRestriction),
             AshlandsGap = Bool(P("Ashlands gap"), v.AshlandsGap),
             DeepNorthGap = Bool(P("Deep North gap"), v.DeepNorthGap),
+            // The Ashlands' and the Deep North's circles: Size (from 1.47) lays them out from the radius, swapped or not,
+            // only without Data; Data leaves them as the game has them.
+            PoleRingsFollowRadius = !found.Data,
+            SwapPoles = !found.Data && Bool(S("Swap poles"), v.SwapPoles),
             // The world's keys only ("ews_gridwidth"): the settings file has no such setting.
             GridWidth = Int(S("GridWidth"), GridWidthFor(sizeInstalled, Int(S("Save system size"), 0), radius + edge)),
             LegacyGeneration = Bool(D("Legacy generation"), v.LegacyGeneration),

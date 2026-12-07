@@ -248,11 +248,12 @@ public class ExpandWorldModDataTests : AppSettingsTestBase
     [Fact]
     public void WithDataInstalledTheAshlandsSettingsAreDatasAlone()
     {
-        // Expand World Size 1.46 leaves the Ashlands' limits and the gaps to Data when Data is installed.
+        // Expand World Size 1.46 leaves the Ashlands' limits and the gaps to Data when Data is installed, and 1.47 its
+        // circles too: they stay the game's, not swapped.
         string bep = Bep("[4. Poles]\nDeep North gap = false\n");
         TestMods.Install(bep, TestMods.Size);
         File.WriteAllText(Path.Combine(bep, "config", "expand_world_size.cfg"),
-            "[2. Poles]\nRestrict Ashlands position = false\nAshlands gap = false\nAshlands width restriction = 3000\nAshlands length restriction = 500\n");
+            "[2. Poles]\nRestrict Ashlands position = false\nAshlands gap = false\nAshlands width restriction = 3000\nAshlands length restriction = 500\nSwap poles = true\n");
         var found = ExpandWorldMod.Look(bep, "test");
         Assert.True(found.Size && found.Data);
         var rules = ExpandWorldMod.Rules(new Dictionary<string, string>(), found);
@@ -262,6 +263,8 @@ public class ExpandWorldModDataTests : AppSettingsTestBase
         Assert.False(rules.DeepNorthGap);
         Assert.Equal(v.AshlandsWidthRestriction, rules.AshlandsWidthRestriction);
         Assert.Equal(v.AshlandsLengthRestriction, rules.AshlandsLengthRestriction);
+        Assert.False(rules.SwapPoles);
+        Assert.False(rules.PoleRingsFollowRadius);
     }
 
     [Fact]

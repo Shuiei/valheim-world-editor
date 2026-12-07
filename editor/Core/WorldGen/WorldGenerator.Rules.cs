@@ -65,21 +65,6 @@ public sealed partial class WorldGenerator
             WorldSize = sr;
             EdgeOfWorld = r.StretchedTotalRadius;
             EdgeInner = (r.TotalRadius - 10f) / r.Stretch;
-            // The Ashlands' edge circle: the game's two static fields (12000 and -4000), the mod's float products.
-            AshlandsMinDistance = 1.2f * sr;
-            AshlandsYOffset = -0.4f * sr;
-            // The Deep North's edge circle as IsDeepnorth has it (4000.0 and 12000.0, doubles)...
-            DeepNorthShift = 0.4 * sr;
-            DeepNorthRadius = 1.2 * sr;
-            // ...and as its gap has it (4000f, 12000.0, 400.0). The mod replaces them only when the stretched radius is
-            // not the game's, and hands 1.2f times the radius over as a double: the game's runtime works the float
-            // product out in double and never rounds it to a float (at the game's radius it is the literal 12000.0).
-            DeepNorthGapShift = 0.4f * sr;
-#pragma warning disable S1244 // The mod replaces them only when the radius is not exactly the game's.
-            DeepNorthGapRadius = sr != 10000f ? (double)1.2f * sr : 12000.0;
-#pragma warning restore S1244
-            DeepNorthGapWidth = 0.04 * sr;
-            AshlandsGapWidth = 0.04 * sr;
             AshlandsGap = r.AshlandsGap;
             DeepNorthGap = r.DeepNorthGap;
             // The Ashlands' sink to the sea floor: the mod computes it from the total radius whatever the settings.
@@ -109,6 +94,7 @@ public sealed partial class WorldGenerator
             SetSeeds(r, offsetA, offsetB, offsetDetail, riverSeed, streamSeed);
             SetWater(r);
             SetBiomes(r);
+            SetPoles(r);
         }
 
         /// <summary>The world's radius in world metres (the lakes and streams are laid out over it).</summary>
@@ -121,22 +107,6 @@ public sealed partial class WorldGenerator
         public float EdgeOfWorld { get; }
         /// <summary>Where the sea floor's last drop starts (the game's 10490f).</summary>
         public float EdgeInner { get; }
-        /// <summary>The Ashlands' edge circle's radius (the game's static field, 12000f).</summary>
-        public float AshlandsMinDistance { get; }
-        /// <summary>The Ashlands' edge circle's middle, metres south (the game's static field, -4000f).</summary>
-        public float AshlandsYOffset { get; }
-        /// <summary>The Deep North's edge circle's middle, metres north, as IsDeepnorth has it (4000.0).</summary>
-        public double DeepNorthShift { get; }
-        /// <summary>The Deep North's edge circle's radius as IsDeepnorth has it (12000.0).</summary>
-        public double DeepNorthRadius { get; }
-        /// <summary>The Deep North's edge circle's middle as its gap has it (4000f).</summary>
-        public float DeepNorthGapShift { get; }
-        /// <summary>The Deep North's edge circle's radius as its gap has it (12000.0).</summary>
-        public double DeepNorthGapRadius { get; }
-        /// <summary>How far from the Deep North's edge the ground sinks (400.0).</summary>
-        public double DeepNorthGapWidth { get; }
-        /// <summary>How far from the Ashlands' edge the ground sinks (400.0).</summary>
-        public double AshlandsGapWidth { get; }
         /// <summary>Whether the ground sinks along the Ashlands' edge.</summary>
         public bool AshlandsGap { get; }
         /// <summary>Whether the ground sinks along the Deep North's edge.</summary>

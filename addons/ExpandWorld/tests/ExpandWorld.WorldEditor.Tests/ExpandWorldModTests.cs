@@ -161,6 +161,17 @@ public class ExpandWorldModTests : AppSettingsTestBase
     }
 
     [Fact]
+    public void SizeSwapsThePolesFromTheWorldsKeys()
+    {
+        // Expand World Size 1.47's "Swap poles", kept in the world file as its other settings are; without Data, Size
+        // lays the circles out from the radius.
+        var r = ExpandWorldMod.Rules(ExpandWorldMod.Keys(["ews_swap_poles true"]), SizeOnly);
+        Assert.True(r.SwapPoles);
+        Assert.True(r.PoleRingsFollowRadius);
+        Assert.False(ExpandWorldMod.Rules(ExpandWorldMod.Keys(["ews_world_radius 20000"]), SizeOnly).SwapPoles);
+    }
+
+    [Fact]
     public void AFolderWithoutTheModsHasNone()
     {
         string bep = Path.Combine(Data, "plain");
