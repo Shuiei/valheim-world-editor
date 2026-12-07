@@ -5,6 +5,13 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.135.4 — unreleased
+
+### Fixed
+- **The game's look now reads the Microsoft Store (Xbox app) version of Valheim.** Its game folder
+  (`C:\XboxGames\Valheim\Content`) packs the game's texts into one file the editor did not open, so the Home tab
+  said the game's look could not be read.
+
 ## v1.135.3 — 2026-12-07
 
 ### Added
