@@ -249,7 +249,7 @@ public class ExpandWorldModDataTests : AppSettingsTestBase
     public void WithDataInstalledTheAshlandsSettingsAreDatasAlone()
     {
         // Expand World Size 1.46 leaves the Ashlands' limits and the gaps to Data when Data is installed, and 1.47 its
-        // circles too: they stay the game's, not swapped.
+        // circles too: Data (1.86) lays them out, not swapped unless its own setting says so.
         string bep = Bep("[4. Poles]\nDeep North gap = false\n");
         TestMods.Install(bep, TestMods.Size);
         File.WriteAllText(Path.Combine(bep, "config", "expand_world_size.cfg"),
@@ -264,7 +264,36 @@ public class ExpandWorldModDataTests : AppSettingsTestBase
         Assert.Equal(v.AshlandsWidthRestriction, rules.AshlandsWidthRestriction);
         Assert.Equal(v.AshlandsLengthRestriction, rules.AshlandsLengthRestriction);
         Assert.False(rules.SwapPoles);
-        Assert.False(rules.PoleRingsFollowRadius);
+        Assert.True(rules.PoleRingsFollowRadius);
+    }
+
+    [Fact]
+    public void DatasRingSettingsLayThePolesOut()
+    {
+        // Expand World Data 1.86's ring settings, fractions of the world radius, and its own "Swap poles".
+        string bep = Bep("[4. Poles]\nSwap poles = true\nDeep North radius = 1.1\nDeep North offset = 0.3\nDeep North wobble = 0.02\n" +
+            "Deep North wobble frequency = 30\nAshlands radius = 1.3\nAshlands offset = 0.5\nAshlands wobble = 0\nAshlands wobble frequency = 10\n");
+        var rules = ExpandWorldMod.Rules(new Dictionary<string, string>(), ExpandWorldMod.Look(bep, "test"));
+        Assert.True(rules.SwapPoles);
+        Assert.True(rules.PoleRingsFollowRadius);
+        Assert.Equal(1.1f, rules.DeepNorthRadius);
+        Assert.Equal(0.3f, rules.DeepNorthOffset);
+        Assert.Equal(0.02f, rules.DeepNorthWobble);
+        Assert.Equal(30f, rules.DeepNorthWobbleFrequency);
+        Assert.Equal(1.3f, rules.AshlandsRadius);
+        Assert.Equal(0.5f, rules.AshlandsOffset);
+        Assert.Equal(0f, rules.AshlandsWobble);
+        Assert.Equal(10f, rules.AshlandsWobbleFrequency);
+        // Swapped, the Deep North's circle (11 000 m round a middle 3 000 m north) is in the south.
+        var gen = WorldGenerator.Create(new World { Seed = 1, WorldGenVersion = 2, Rules = rules });
+        Assert.True(gen.IsDeepnorth(0f, -8100f));
+        Assert.False(gen.IsDeepnorth(0f, -7900f));
+        // A settings file that leaves them out: the game's fractions.
+        var plain = ExpandWorldMod.Rules(new Dictionary<string, string>(), ExpandWorldMod.Look(Bep(AllOn), "test"));
+        var v = WorldRules.Vanilla;
+        Assert.False(plain.SwapPoles);
+        Assert.Equal(v.DeepNorthRadius, plain.DeepNorthRadius);
+        Assert.Equal(v.AshlandsWobbleFrequency, plain.AshlandsWobbleFrequency);
     }
 
     [Fact]

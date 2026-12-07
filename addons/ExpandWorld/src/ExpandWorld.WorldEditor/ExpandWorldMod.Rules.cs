@@ -31,9 +31,11 @@ public static partial class ExpandWorldMod
         var v = WorldRules.Vanilla;
         bool sizeInstalled = found.Size;
         float radius = Float(S("World radius"), v.Radius), edge = Float(S("World edge size"), v.EdgeSize);
-        // The Ashlands' limits and the gaps: Data's alone when it is installed, as Size (from 1.46) leaves them to it
-        // then; else Size's.
+        // The Ashlands' limits, the gaps and the poles' swap: Data's alone when it is installed, as Size (from 1.46 and
+        // 1.47) leaves them to it then; else Size's.
         string? P(string name) => found.Data ? D(name) : S(name);
+        // The rings' own settings: Data's alone (Size has none).
+        string? R(string name) => found.Data ? D(name) : null;
         var biomes = data.Biomes is { Count: > 0 } biomeEntries ? BiomesOf(biomeEntries, data.Notes) : null;
         var table = biomes ?? BiomeTable.Vanilla;
         (List<BiomeRule> Rules, bool CheckSectors)? world = data.World == null ? null : WorldOf(data.World.Count > 0 ? data.World : DefaultWorld, table, radius, Wiggles.Of(data.Cfg), data.Notes);
@@ -61,10 +63,17 @@ public static partial class ExpandWorldMod
             AshlandsLengthRestriction = Float(P("Ashlands length restriction"), v.AshlandsLengthRestriction),
             AshlandsGap = Bool(P("Ashlands gap"), v.AshlandsGap),
             DeepNorthGap = Bool(P("Deep North gap"), v.DeepNorthGap),
-            // The Ashlands' and the Deep North's circles: Size (from 1.47) lays them out from the radius, swapped or not,
-            // only without Data; Data leaves them as the game has them.
-            PoleRingsFollowRadius = !found.Data,
-            SwapPoles = !found.Data && Bool(S("Swap poles"), v.SwapPoles),
+            // The Ashlands' and the Deep North's circles, laid out from the radius: by Data (from 1.86) when it is
+            // installed, from its ring settings; else by Size (from 1.47), from the game's fractions.
+            SwapPoles = Bool(P("Swap poles"), v.SwapPoles),
+            DeepNorthRadius = Float(R("Deep North radius"), v.DeepNorthRadius),
+            DeepNorthOffset = Float(R("Deep North offset"), v.DeepNorthOffset),
+            DeepNorthWobble = Float(R("Deep North wobble"), v.DeepNorthWobble),
+            DeepNorthWobbleFrequency = Float(R("Deep North wobble frequency"), v.DeepNorthWobbleFrequency),
+            AshlandsRadius = Float(R("Ashlands radius"), v.AshlandsRadius),
+            AshlandsOffset = Float(R("Ashlands offset"), v.AshlandsOffset),
+            AshlandsWobble = Float(R("Ashlands wobble"), v.AshlandsWobble),
+            AshlandsWobbleFrequency = Float(R("Ashlands wobble frequency"), v.AshlandsWobbleFrequency),
             // The world's keys only ("ews_gridwidth"): the settings file has no such setting.
             GridWidth = Int(S("GridWidth"), GridWidthFor(sizeInstalled, Int(S("Save system size"), 0), radius + edge)),
             LegacyGeneration = Bool(D("Legacy generation"), v.LegacyGeneration),

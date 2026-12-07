@@ -32,7 +32,7 @@ keeps).
 |---|---|
 | Expand World Size's settings (radius, edge, stretch, altitude, water depth, forest, offsets, height seed, the Ashlands' limits, the gaps and "Swap poles" without Expand World Data, the save grid) | With the mod installed: the world's own file keeps every setting that was changed when the world was made (the mod writes them on the first save); a world without any uses `BepInEx/config/expand_world_size.cfg`. |
 | Expand World Rivers' settings (the water level, lakes, rivers, streams) | `BepInEx/config/expand_world_rivers.cfg`. |
-| Expand World Data's switches (legacy generation, wiggles, zone spawners, random locations, scaled altitudes, the Ashlands' limits and gaps (Size's are not read then, as Size 1.46 leaves them to Data, and 1.47 its poles too), the blueprint folder) | `BepInEx/config/expand_world_data.cfg`. |
+| Expand World Data's switches (legacy generation, wiggles, zone spawners, random locations, scaled altitudes, the Ashlands' limits and gaps, the poles' swap and circles (Size's are not read then, as Size 1.46 leaves them to Data, and 1.47 its poles too), the blueprint folder) | `BepInEx/config/expand_world_data.cfg`. |
 | The biomes, the world rules, the territories, the locations, the vegetation, the alt biomes, the rooms, the dungeons | `BepInEx/config/expand_world/expand_<kind>*.yaml`, each kind only when its switch in the settings file is on, every file of a kind at any depth, in the order the mod reads them. A kind whose switch is on without a file is the mod's default (the game's own, except the world rules, which the mod writes as its own list). |
 
 The files are read through the **YamlDotNet** library the mod installs under `BepInEx/plugins` (the
@@ -139,7 +139,7 @@ A world made with Expand World Size shows "Expand World" on its card on the star
 - **The mods' quirks** are mirrored as they are (a few are listed in the architecture notes), so that
   what the editor predicts is what the mod does.
 
-Followed: Expand World Size 1.47, Expand World Rivers 1.11, Expand World Data 1.85. A later version that
+Followed: Expand World Size 1.47, Expand World Rivers 1.11, Expand World Data 1.86. A later version that
 adds a setting or a field is read with its defaults until the editor follows it. Data 1.81 lets a blueprint's
 chance name a group (`0.5_a`: one of the group is made, by their chances as weights), and 1.82 lets a location's
 `clearArea` be a radius in metres instead of its exterior radius; both are followed. Data 1.80 adds persistent events
@@ -153,8 +153,11 @@ the mod does. Automatic, the new default, turns itself On when a data file is ed
 world again after it has. Data 1.85 fixes a chance of 0 that could still pass, very rarely: the editor never lets it
 pass either. Its other fixes (ids synced to players, a cache) act while the game runs. Size 1.47 lays the Ashlands' and
 the Deep North's circles out from the world's radius (their edges swing by a hundredth of it) and can swap them ("Swap
-poles"); without Data only, as Data then keeps the game's circles. Its "Fix pole shaders" settings change only how the
-game draws the snow and the water, not the ground: the editor does not read them.
+poles"); without Data only. Data 1.86 does the same with Data installed, from its own settings: "Swap poles", and each
+pole's radius, offset, wobble (fractions of the radius) and wobble frequency (rounded to a whole number; at 20 the
+"Wiggle frequency" stays). Both mods' "Fix pole shaders" settings change only how the game draws the snow and the
+water, not the ground, and so does the world file's new `snow` field (more snow circles): the editor does not read
+them.
 
 ## The Persistent event tool
 
