@@ -105,6 +105,15 @@ public static partial class Dungeons
         /// <summary>The blueprint it is built of (Expand World Data's blueprint room); null for a game room or a copy of one.</summary>
         public ValheimGen.RoomBlueprint? Blueprint { get; init; }
 
+        /// <summary>
+        /// The node of each of its TerrainModifiers (a village house's ground levelling), in the terrain-modifiers
+        /// catalogue's order; null when it has none or the game's files are older than the scan of them.
+        /// </summary>
+        public int[]? Modifiers { get; init; }
+
+        /// <summary>Where each of those modifiers stands in its own frame, to match them by.</summary>
+        public Vector3[]? ModifiersAt { get; init; }
+
         /// <summary>The objects Expand World Data's room file adds with it, each by its chance.</summary>
         public IReadOnlyList<ValheimGen.ContentObject> Added { get; init; } = [];
 

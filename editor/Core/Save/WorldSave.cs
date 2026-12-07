@@ -122,7 +122,12 @@ public sealed partial class WorldSave
 /// For a location proxy, the seed its location's random parts are rolled from (ZoneSystem.SpawnLocation); null when not
 /// known: every modifier of the location counts.
 /// </param>
-public sealed record PlacedObject(int Prefab, int Location, Vector3 Position, Vector3 Rotation, long TimeCreated, Vector3 Scale = default, int? Seed = null)
+/// <param name="Rooms">
+/// For a dungeon generator (a village, a camp), its saved room list ("roomData", see Editing.Dungeons.Read): the rooms the
+/// game spawns, whose modifiers shape the ground; null otherwise.
+/// </param>
+public sealed record PlacedObject(int Prefab, int Location, Vector3 Position, Vector3 Rotation, long TimeCreated, Vector3 Scale = default, int? Seed = null,
+    byte[]? Rooms = null)
 {
     /// <summary>The scale its parts are placed with: 1 on each axis when none is stored.</summary>
     public Vector3 Size => Scale == Vector3.Zero ? Vector3.One : Scale;

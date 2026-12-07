@@ -34,8 +34,6 @@ public static partial class GameCatalogues
             /// prefab once met.
             /// </summary>
             private long _interiorTr;
-            /// <summary>Whether a location is read (its TerrainModifiers count: a room's do not).</summary>
-            private bool _location;
             private List<object?>? _interior;
 
             /// <summary>
@@ -72,6 +70,11 @@ public static partial class GameCatalogues
                 };
                 AddPlaceOrder(info, room);
                 Walk(_root, default, Quat.Root, true);
+                // The nodes of its TerrainModifiers (village houses level the ground around them), only when it has any.
+                if (_modifiers.Count > 0)
+                {
+                    info["modifiers"] = _modifiers;
+                }
                 return info;
             }
 
@@ -90,7 +93,6 @@ public static partial class GameCatalogues
             /// </summary>
             public Dict ReadLocation(AssetTypeValueField location)
             {
-                _location = true;
                 _interiorTr = Has(location, "m_interiorTransform") ? location["m_interiorTransform.m_PathID"].AsLong : 0;
                 var info = new Dict
                 {

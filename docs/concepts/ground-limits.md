@@ -88,8 +88,10 @@ The editor hides the discs: they show as no location, marker or object.
 ## Locations level the ground
 
 Villages, the trader, dungeon entrances, bosses' altars and the game's other **locations** flatten the ground around
-them. The flat ground is not stored in the save: the game levels it again every time it loads the zone, before it
-applies anyone's changes. Then it adds the saved ground edits on top.
+them. So do the buildings of the places the game lays out piece by piece: the houses of the Meadows villages and
+farms, the Fuling villages, the Mountain villages, and the Ashlands' charred ruins and fortresses each level the ground
+under them. The flat ground is not stored in the save: the game levels it again every time it loads the zone, before
+it applies anyone's changes. Then it adds the saved ground edits on top.
 
 The editor shows the ground with that levelling already done, and your edits go on top of it, as in game. A note at
 the bottom left of the 3D view counts the locations in the area (and within 40 m of it), and **View → Location

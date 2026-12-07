@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text.Json;
 using TerrainEditor.Save;
 
@@ -15,12 +16,15 @@ public static partial class Dungeons
             JsonElement r = p.Value;
             bool B(string k) => r.GetProperty(k).GetInt32() != 0;
             var (contents, spawns, picks, nodes) = Parts(r);
+            var (modifiers, modifiersAt) = ModifierNodes(r);
             rooms[StableHash.Of(p.Name)] = new Room(p.Name, StableHash.Of(p.Name), r.GetProperty("theme").GetInt32(), V(r.GetProperty("size"), 0),
                 B("endCap"), B("entrance"), B("divider"), r.GetProperty("endCapPrio").GetInt32(), r.GetProperty("weight").GetSingle(), B("perimeter"), B("enabled"),
                 [.. r.GetProperty("openings").EnumerateArray().Select(o => new Opening(o[0].GetString() ?? "", o[1].GetInt32() != 0, o[2].GetInt32() != 0, V(o, 4), Q(o, 7), o[3].GetInt32() != 0))],
                 contents, spawns, picks, nodes)
             {
                 MinPlaceOrder = OptionalInt(r, "minPlaceOrder"),
+                Modifiers = modifiers,
+                ModifiersAt = modifiersAt,
             };
         }
         var kinds = new Dictionary<int, Kind>();
@@ -51,6 +55,20 @@ public static partial class Dungeons
             [.. r.GetProperty("picks").EnumerateArray().Select(x => new Pick(x[0].GetInt32(), x[1].GetInt32(),
                 [.. x[2].EnumerateArray().Select(c => (c[0].GetInt32(), c[1].GetSingle()))], x[3].GetInt32(), x[4].GetInt32()))],
             [.. r.GetProperty("nodes").EnumerateArray().Select(n => n.GetInt32())]);
+    }
+
+    /// <summary>
+    /// The nodes of a room's or a location's TerrainModifiers and where each stands (the scan's "modifiers": each its node,
+    /// then its place); none when the entry has no such list (a scan older than it, or a room without modifiers).
+    /// </summary>
+    internal static (int[]? Nodes, Vector3[]? At) ModifierNodes(JsonElement e)
+    {
+        if (!e.TryGetProperty("modifiers", out var mj) || mj.ValueKind != JsonValueKind.Array
+            || !mj.EnumerateArray().All(m => m.ValueKind == JsonValueKind.Array && m.GetArrayLength() == 4))
+        {
+            return (null, null);
+        }
+        return ([.. mj.EnumerateArray().Select(m => m[0].GetInt32())], [.. mj.EnumerateArray().Select(m => V(m, 1))]);
     }
 
     /// <summary>An int the JSON may leave out (0 then).</summary>

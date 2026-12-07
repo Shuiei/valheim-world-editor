@@ -24,11 +24,11 @@ public static partial class GameCatalogues
             private void AddBehaviour(long gid, string name, string kind, long pid, V3 pos, Quat rot, bool root)
             {
                 // A TerrainModifier: its node and where it stands, in the walk's order (the terrain-modifiers scan's own
-                // order), so that a location's modifiers come and go with the random parts above them; the place lets
+                // order), so that a location's or a room's modifiers come and go with the random parts above them; the place lets
                 // the two lists be matched (LocationPrefabs.ModifiersKept).
                 if (kind == "modifier")
                 {
-                    if (_location && _open.B.Field(pid) is { } m && Truthy(Get(m, "m_Enabled", 1L)))
+                    if (_open.B.Field(pid) is { } m && Truthy(Get(m, "m_Enabled", 1L)))
                     {
                         _modifiers.Add(new List<object?> { root ? -1L : Node(gid), CatalogueJson.Round(pos.X, 3), CatalogueJson.Round(pos.Y, 3), CatalogueJson.Round(pos.Z, 3) });
                     }

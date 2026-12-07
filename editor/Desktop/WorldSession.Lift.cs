@@ -79,7 +79,7 @@ public sealed partial class WorldSession
         var bases = plan.Zones.ToDictionary(z => (z.ZoneX, z.ZoneZ), z => (float[])Terrain.BaseZone(z.ZoneX, z.ZoneZ).Clone());
         var holds = plan.Zones.ToDictionary(z => (z.ZoneX, z.ZoneZ), z => Terrain.HoldZone(z.ZoneX, z.ZoneZ) is { } h ? (float[])h.Clone() : null);
         Uplift.Apply(plan, Edits);
-        UseModifiers(new TerrainModifiers(Uplift.PlacedNow(World, Edits)));
+        UseModifiers(new TerrainModifiers(Uplift.PlacedNow(World, Edits), World.Seed));
         var lifted = plan.Zones.ToDictionary(z => (z.ZoneX, z.ZoneZ), z => (float[])Terrain.BaseZone(z.ZoneX, z.ZoneZ).Clone());
         return new Lifting(plan, before, modifiers, Edits.Version, bases, holds, lifted);
     }

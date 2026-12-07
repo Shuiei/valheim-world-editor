@@ -70,13 +70,22 @@ public static partial class Dungeons
         List<Made> made = [];
         if (room.Contents.Length > 0)
         {
-            Vector3 v = kind.CustomInterior ? p.Position - dungeonPosition : p.Position;
-            int seed = unchecked((int)v.X * 4271 + (int)v.Y * 9187 + (int)v.Z * 2134 + (kind.BaseSeed ? Seed(worldSeed, dungeonPosition) : 0));
-            made = Spawned(Replay(room.Contents, room.Spawns, room.Picks, room.Nodes, kind.Themes, p.Position.Y, seed, p.Position, p.Rotation, out var rolled), room, kind, rolled);
+            made = Spawned(Replay(room.Contents, room.Spawns, room.Picks, room.Nodes, kind.Themes, p.Position.Y, RoomSeed(p, kind, dungeonPosition, worldSeed), p.Position, p.Rotation, out var rolled),
+                room, kind, rolled);
         }
         made.AddRange(BlueprintMade(room, kind, p));
         made.AddRange(Added(room, kind, p));
         return made;
+    }
+
+    /// <summary>
+    /// The seed a room's random parts are rolled from (DungeonGenerator.PlaceRoom): its place (relative to the dungeon with a
+    /// custom interior), plus the dungeon's seed when the generator adds it.
+    /// </summary>
+    internal static int RoomSeed(Placed p, Kind kind, Vector3 dungeonPosition, int worldSeed)
+    {
+        Vector3 v = kind.CustomInterior ? p.Position - dungeonPosition : p.Position;
+        return unchecked((int)v.X * 4271 + (int)v.Y * 9187 + (int)v.Z * 2134 + (kind.BaseSeed ? Seed(worldSeed, dungeonPosition) : 0));
     }
 
     /// <summary>The seed Expand World Data draws a room's added objects from: the room's place (its PlaceRoom postfix).</summary>

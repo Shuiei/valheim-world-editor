@@ -7,12 +7,13 @@ namespace TerrainEditor.Terrain;
 public sealed partial class TerrainModifiers
 {
     /// <summary>
-    /// Reads terrain-modifiers.json into modifiers by prefab name hash.
+    /// Reads terrain-modifiers.json into modifiers by prefab name hash: each with whether it is a location and whether it
+    /// is a dungeon generator's room ("room", of scans since v1.135.2; none before).
     /// </summary>
-    internal static Dictionary<int, (string, bool, List<Template>)> Parse(string json)
+    internal static Dictionary<int, (string, bool, bool, List<Template>)> Parse(string json)
     {
         using var doc = JsonDocument.Parse(json);
-        Dictionary<int, (string, bool, List<Template>)> result = [];
+        Dictionary<int, (string, bool, bool, List<Template>)> result = [];
         foreach (JsonProperty p in doc.RootElement.EnumerateObject())
         {
             List<Template> mods = [];
@@ -30,7 +31,8 @@ public sealed partial class TerrainModifiers
                     B("smooth"), F("smoothRadius"), F("smoothPower"), B("paintCleared"), F("paintRadius"), paint, F("paintStrength"), B("paintHeightCheck"),
                     m.GetProperty("sortOrder").GetInt32(), B("player")));
             }
-            result[StableHash.Of(p.Name)] = (p.Name, p.Value.GetProperty("location").GetBoolean(), mods);
+            bool room = p.Value.TryGetProperty("room", out var r) && r.GetBoolean();
+            result[StableHash.Of(p.Name)] = (p.Name, p.Value.GetProperty("location").GetBoolean(), room, mods);
         }
         return result;
     }

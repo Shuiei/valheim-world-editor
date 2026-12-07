@@ -52,7 +52,7 @@ public sealed partial class WorldSession
         if (merged.Modifiers)
         {
             // (With the editor's ground discs: those it applied are its own, not merged.)
-            UseModifiers(new TerrainModifiers(Uplift.PlacedNow(World, Edits)));
+            UseModifiers(new TerrainModifiers(Uplift.PlacedNow(World, Edits), World.Seed));
         }
         return new Followed(merged, ours, ground, kept) { Refreshed = refreshed };
     }

@@ -24,6 +24,9 @@ public sealed partial class TerrainService
     /// </summary>
     internal WorldGenerator Generator { get; }
 
+    /// <summary>The world's seed (what some dungeon generators add to their rooms' rolls).</summary>
+    public int Seed { get; }
+
     /// <summary>What a world generation mod changed about this world (the game's own values by default).</summary>
     public WorldRules Rules => Generator.Rules;
 
@@ -74,6 +77,7 @@ public sealed partial class TerrainService
     public TerrainService(WorldSave save, TerrainEditor.Terrain.TerrainModifiers? modifiers = null, int overviewSize = 1024)
     {
         _ground = new Modified(modifiers);
+        Seed = save.Seed;
         World world = new() { Seed = save.Seed, SeedName = save.SeedName, WorldGenVersion = save.WorldGenVersion, Rules = save.Rules };
         Generator = WorldGenerator.Create(world);
         _overviewPng = new Lazy<byte[]>(() => RenderOverview(overviewSize), LazyThreadSafetyMode.ExecutionAndPublication);

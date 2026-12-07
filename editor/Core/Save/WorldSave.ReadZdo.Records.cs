@@ -33,7 +33,7 @@ public sealed partial class WorldSave
         site.File.Objects.Add((site.Start, end));
         if (site.Tracked && (site.Prefab != LocationProxyPrefab || f.Location != 0))
         {
-            Placed.Add(new PlacedObject(site.Prefab, f.Location, site.Position, site.Rotation, f.TimeCreated, f.Scale, site.Prefab == LocationProxyPrefab ? f.Seed : null));
+            Placed.Add(new PlacedObject(site.Prefab, f.Location, site.Position, site.Rotation, f.TimeCreated, f.Scale, site.Prefab == LocationProxyPrefab ? f.Seed : null, f.Rooms));
         }
         bool terrain = TerrainZones.Count > 0 && TerrainZones[^1].Source is { } last && last.File == site.File && last.Start == site.Start;
         if (f.LinkInts != null && ObjectLinks.Read(f.Links, f.LinkInts, f.LinkVec3s, f.LinkQuats) is { } link)

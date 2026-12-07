@@ -37,7 +37,7 @@ public static partial class Uplift
         /// <returns>The ground height per block point.</returns>
         public float[] Make(List<Vector3> discs)
         {
-            var mods = new TerrainModifiers(_keep.Concat(discs.Select(DiscAt)));
+            var mods = new TerrainModifiers(_keep.Concat(discs.Select(DiscAt)), _terrain.Seed);
             float[] g = new float[_block.N];
             foreach (var (zx, zz) in _block.Zones)
             {
