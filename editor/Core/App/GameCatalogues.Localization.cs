@@ -18,8 +18,8 @@ public static partial class GameCatalogues
         private const int TextAssetType = (int)AssetClassID.TextAsset;
 
         /// <summary>
-        /// The English texts of the localisation tables in resources.assets (three folders up from the bundles); the
-        /// first text of a token wins.
+        /// The English texts of the localisation tables in resources.assets (three folders up from the bundles, or
+        /// packed in data.unity3d there, as in the Microsoft Store build); the first text of a token wins.
         /// </summary>
         public static Dictionary<string, string> English(string bundlesDir)
         {
@@ -27,7 +27,7 @@ public static partial class GameCatalogues
             var am = new AssetsManager();
             try
             {
-                var a = am.LoadAssetsFile(Path.Combine(data, "resources.assets"), false);
+                var a = ResourcesAssets(am, data);
                 var english = new Dictionary<string, string>();
                 foreach (var info in a.file.AssetInfos.Where(i => i.TypeId == TextAssetType))
                 {
@@ -49,6 +49,65 @@ public static partial class GameCatalogues
             finally
             {
                 am.UnloadAll();
+            }
+        }
+
+        /// <summary>
+        /// The game's resources.assets: the loose file in its data folder, else the one packed in data.unity3d there
+        /// (a Unity build with compressed player data, like the Microsoft Store one).
+        /// </summary>
+        private static AssetsFileInstance ResourcesAssets(AssetsManager am, string data)
+        {
+            string loose = Path.Combine(data, "resources.assets"), packed = Path.Combine(data, "data.unity3d");
+            if (File.Exists(loose) || !File.Exists(packed))
+            {
+                if (!File.Exists(loose))
+                {
+                    throw new FileNotFoundException($"The game's texts are in neither {loose} nor {packed}.", loose);
+                }
+                return am.LoadAssetsFile(loose, false);
+            }
+            // Read in place, its LZ4 blocks unpacked as they are read (the store build's player data is LZ4); only
+            // an LZMA bundle, which cannot be read in place, is unpacked whole.
+            var bundle = LoadBundle(am, packed, false);
+            if (bundle.file.GetCompressionType() == AssetBundleCompressionType.LZMA)
+            {
+                am.UnloadBundleFile(bundle);
+                bundle = LoadBundle(am, packed, true);
+            }
+            var dirs = bundle.file.BlockAndDirInfo.DirectoryInfos;
+            for (int i = 0; i < dirs.Count; i++)
+            {
+                if (dirs[i].Name.Equals("resources.assets", StringComparison.OrdinalIgnoreCase))
+                {
+                    return am.LoadAssetsFileFromBundle(bundle, i, false);
+                }
+            }
+            throw new FileNotFoundException($"{packed} holds no resources.assets.", packed);
+        }
+
+        /// <summary>
+        /// Loads a bundle file. One that fails to load has its stream closed before the error goes on: AssetsTools
+        /// leaves it open, and Windows then refuses to delete or replace the folder (as GameBundles does). Unpacked,
+        /// the bundle reads from memory and the file is let go of at once.
+        /// </summary>
+        private static BundleFileInstance LoadBundle(AssetsManager am, string path, bool unpack)
+        {
+            var stream = File.OpenRead(path);
+            try
+            {
+                var bundle = am.LoadBundleFile(stream, Path.GetFullPath(path), unpack);
+                if (bundle.file.Reader.BaseStream != stream)
+                {
+                    stream.Dispose();
+                }
+                return bundle;
+            }
+            catch
+            {
+                // Not a bundle, or a broken one (said by the caller): the file is let go of.
+                stream.Dispose();
+                throw;
             }
         }
 
