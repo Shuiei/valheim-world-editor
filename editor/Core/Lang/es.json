@@ -63,7 +63,7 @@
   "inspect.nest": "Nido: {0}",
   "inspect.spawnPoint": "Punto de aparición: {0}",
   "inspect.fromMod": "Del mod {0}",
-  "inspect.fromAMod": "De un mod",
+  "inspect.fromAMod": "De un mod (instala Jötunn en el juego para saber cuál)",
   "inspect.noData": "Este objeto no guarda datos: el juego usa sus valores predeterminados.",
   "inspect.seeContents": "ver Contenido más arriba",
   "inspect.added": "{0} (nuevo)",
