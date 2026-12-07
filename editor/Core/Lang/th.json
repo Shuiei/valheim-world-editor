@@ -63,7 +63,7 @@
   "inspect.nest": "รัง: {0}",
   "inspect.spawnPoint": "จุดเกิด: {0}",
   "inspect.fromMod": "มาจากม็อด {0}",
-  "inspect.fromAMod": "จากม็อด",
+  "inspect.fromAMod": "จากม็อด (ติดตั้ง Jötunn ในเกมเพื่อดูว่าม็อดใด)",
   "inspect.noData": "วัตถุนี้ไม่มีข้อมูล: เกมใช้ค่าเริ่มต้น",
   "inspect.seeContents": "ดู ของข้างใน ด้านบน",
   "inspect.added": "{0} (ใหม่)",

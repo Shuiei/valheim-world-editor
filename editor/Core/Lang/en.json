@@ -63,7 +63,7 @@
   "inspect.nest": "Nest: {0}",
   "inspect.spawnPoint": "Spawn point: {0}",
   "inspect.fromMod": "From the mod {0}",
-  "inspect.fromAMod": "From a mod",
+  "inspect.fromAMod": "From a mod (install Jötunn in the game to see which)",
   "inspect.noData": "This object holds no data: the game uses its defaults.",
   "inspect.seeContents": "see Contents above",
   "inspect.added": "{0} (new)",

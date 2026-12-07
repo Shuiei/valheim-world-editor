@@ -5,6 +5,12 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.136.0 — unreleased
+
+### Added
+- **The Inspector tells how to see which mod a prefab comes from.** When it knows only that an object is from a mod,
+  it now says to install Jötunn in the game: with it, the WorldEditorBridge plugin learns which mod adds each prefab.
+
 ## v1.135.3 — 2026-12-07
 
 ### Added

@@ -63,7 +63,7 @@
   "inspect.nest": "Pugad: {0}",
   "inspect.spawnPoint": "Spawn point: {0}",
   "inspect.fromMod": "Mula sa mod na {0}",
-  "inspect.fromAMod": "Mula sa isang mod",
+  "inspect.fromAMod": "Mula sa isang mod (i-install ang Jötunn sa laro para makita kung alin)",
   "inspect.noData": "Walang data ang object na ito: ginagamit ng laro ang mga default.",
   "inspect.seeContents": "tingnan ang Laman sa itaas",
   "inspect.added": "{0} (bago)",
