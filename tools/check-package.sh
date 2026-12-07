@@ -39,7 +39,9 @@ elif [[ "$pkg" == *.zip ]]; then
 fi
 bad=$(grep -E '\.cs$|\.csproj$|\.pdb$|/obj/|/bin/Release|wwwroot/|^ValheimWorldEditor/(models|maptex|terrain|game-look|plugin|export-game-files)/|heightmap\.frag\.glsl$|\.git/' <<<"$list" || true)
 if [ -n "$bad" ]; then echo "FORBIDDEN in the package:"; echo "$bad" | head -20; fail=1; fi
-size=$(du -m "$pkg" | cut -f1)
+# The file's own size, not du's: du counts the blocks the file system holds for it, and a file just rewritten
+# (tools/bundle-drawn.sh) can hold far more than its size for a while (it read 256 MB for a 150 MB package).
+size=$(( ($(wc -c < "$pkg") + 1048575) / 1048576 ))
 # 200 MB: the app (about 85 MB) and every translation's pictures (WebP, about 10 MB a language), with room to spare.
 if [ "$size" -gt 200 ]; then echo "TOO BIG  ${size} MB"; fail=1; fi
 [ $fail = 0 ] && echo "ok  $(basename "$pkg") (${size} MB, $(wc -l <<<"$list") entries)"

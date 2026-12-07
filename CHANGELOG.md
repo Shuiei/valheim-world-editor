@@ -5,6 +5,13 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.135.3 — unreleased
+
+### Fixed
+- **The release goes out with the drawn worlds mod in the editor's packages.** The release's check of each package
+  read the Linux one at 256 MB once the mod was added, over its 200 MB limit, and stopped the release: it measured the
+  room the file took on disk, not its size (150 MB). It now measures its size.
+
 ## v1.135.2 — 2026-12-07
 
 ### Added
