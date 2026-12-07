@@ -70,8 +70,9 @@ public static partial class GameCatalogues
         }
 
         /// <summary>
-        /// Adds the entry of each prefab (a location or networked one) that has modifiers found: its modifiers
-        /// sorted by their walk down the prefab; the first of a name is kept.
+        /// Adds the entry of each prefab (a location, a networked one, or a dungeon generator's room, which the game
+        /// spawns unnetworked where the generator's room list puts it) that has modifiers found: its modifiers sorted by
+        /// their walk down the prefab; the first of a name is kept.
         /// </summary>
         private void AddEntries(Bundle b, Game game, Dictionary<long, List<(List<int> Path, int Index, Dict Entry)>> found)
         {
@@ -82,13 +83,19 @@ public static partial class GameCatalogues
                     continue;
                 }
                 var kinds = b.ComponentIds(go).Where(c => c.Type == MonoBehaviourType).Select(c => game.ScriptClass(b, c.Pid)).ToHashSet();
-                if (!kinds.Contains("Location") && !kinds.Contains("ZNetView"))
+                bool location = kinds.Contains("Location"), room = !location && !kinds.Contains("ZNetView") && kinds.Contains("Room");
+                if (!location && !room && !kinds.Contains("ZNetView"))
                 {
                     continue;
                 }
                 mods.Sort((x, y) => Chain.Order(x.Path, y.Path) is var c and not 0 ? c : x.Index.CompareTo(y.Index));
+                var entry = new Dict { ["location"] = location, ["modifiers"] = mods.Select(x => (object?)x.Entry).ToList() };
+                if (room)
+                {
+                    entry["room"] = true;
+                }
                 // The first of a name, as every scan takes it.
-                Entries.TryAdd(go["m_Name"].AsString, new Dict { ["location"] = kinds.Contains("Location"), ["modifiers"] = mods.Select(x => (object?)x.Entry).ToList() });
+                Entries.TryAdd(go["m_Name"].AsString, entry);
             }
         }
     }

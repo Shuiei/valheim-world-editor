@@ -172,11 +172,7 @@ public static class LocationPrefabs
             Frame? interiorAt = l.TryGetProperty("interiorAt", out var at) && at.ValueKind == JsonValueKind.Array ? new Frame(Dungeons.V(at, 0), Dungeons.Q(at, 3)) : null;
             bool custom = l.TryGetProperty("customInterior", out var c) && c.GetInt32() != 0;
             // The modifiers' nodes: of scans since v1.134.10.
-            // Each: its node, then where it stands.
-            var ms = l.TryGetProperty("modifiers", out var mj) && mj.ValueKind == JsonValueKind.Array && mj.EnumerateArray().All(m => m.ValueKind == JsonValueKind.Array && m.GetArrayLength() == 4)
-                ? mj.EnumerateArray().ToList() : null;
-            int[]? modifiers = ms?.Select(m => m[0].GetInt32()).ToArray();
-            Vector3[]? modifiersAt = ms?.Select(m => Dungeons.V(m, 1)).ToArray();
+            var (modifiers, modifiersAt) = Dungeons.ModifierNodes(l);
             all[p.Name] = new Prefab(p.Name, StableHash.Of(p.Name), B("clearArea"), B("randomDamage"), B("interior"), contents, spawns, picks, nodes, custom, teleports, interiorAt, modifiers, modifiersAt);
         }
         return all;

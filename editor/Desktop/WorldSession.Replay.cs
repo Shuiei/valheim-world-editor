@@ -47,7 +47,7 @@ public sealed partial class WorldSession
             return new Outcome(false, Said.Of("replay.stale"), false);
         }
         World = plan.Newer;
-        UseModifiers(new TerrainModifiers(Uplift.PlacedNow(World, Edits)));
+        UseModifiers(new TerrainModifiers(Uplift.PlacedNow(World, Edits), World.Seed));
         // The game's save is the base now; the files of the session's own save may be part of it, so they stay.
         ForgetSaves();
         Area = null;

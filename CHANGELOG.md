@@ -5,6 +5,17 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.135.2 — unreleased
+
+### Fixed
+- **The ground of villages, farms, camps and ruins is the game's.** Their buildings level and smooth the ground around
+  them in the game, and the editor left that out: it showed the ground as the world generated it, up to a metre and
+  more away from the game's under the houses. Edits made there, by a brush, Restore or No limit ground, then moved
+  the ground in the game where the editor showed nothing change. This was the Meadows draugr villages and farms, the
+  Fuling villages of the Plains, the Mountain villages, and the Ashlands' charred ruins and fortresses. The editor now
+  reads where the game placed each building and shapes the ground under it the game's way.
+  ([#689](https://github.com/Shuiei/valheim-world-editor/issues/689))
+
 ## v1.135.1 — unreleased
 
 ### Fixed

@@ -21,9 +21,10 @@ public class TerrainModifiersParseTests
     {
         var parsed = TerrainModifiers.Parse(Json(0));
 
-        var (name, location, mods) = parsed[StableHash.Of("rock")];
+        var (name, location, room, mods) = parsed[StableHash.Of("rock")];
         Assert.Equal("rock", name);
         Assert.True(location);
+        Assert.False(room);
         var mod = Assert.Single(mods);
         Assert.Equal(new System.Numerics.Vector3(1, 2, 3), mod.Offset);
         Assert.Equal(2f, mod.LevelRadius);

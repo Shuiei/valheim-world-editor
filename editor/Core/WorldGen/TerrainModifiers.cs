@@ -4,9 +4,10 @@ namespace TerrainEditor.Terrain;
 
 /// <summary>
 /// Runtime terrain modifiers (TerrainModifier components) that the game applies to every zone's
-/// heightmap before the saved terrain edits: the flattening around locations, plus a few network
-/// prefabs. Their settings are read from the player's own Valheim (GameData; the tests use
-/// editor/tests/fixtures/terrain-modifiers.json): the editor keeps no copy, which would go out of date.
+/// heightmap before the saved terrain edits: the flattening around locations and under the rooms of villages and camps
+/// (a dungeon generator's rooms, spawned where its saved room list puts them), plus a few network prefabs. Their
+/// settings are read from the player's own Valheim (GameData; the tests use editor/tests/fixtures/terrain-modifiers.json):
+/// the editor keeps no copy, which would go out of date.
 /// Placement comes from the world save. The maths mirrors Heightmap.ApplyModifiers.
 /// </summary>
 public sealed partial class TerrainModifiers
@@ -92,7 +93,7 @@ public sealed partial class TerrainModifiers
     /// <summary>
     /// Prefabs and locations with modifiers by name hash. None until Use: no world opens before then (GameData).
     /// </summary>
-    private static volatile Dictionary<int, (string Name, bool Location, List<Template> Mods)> _prefabs = [];
+    private static volatile Dictionary<int, (string Name, bool Location, bool Room, List<Template> Mods)> _prefabs = [];
 
     /// <summary>
     /// Whether the game's modifiers are known (Use was given them).
@@ -110,9 +111,11 @@ public sealed partial class TerrainModifiers
     }
 
     /// <summary>
-    /// Hashes of the network prefabs (not locations) that carry modifiers, so the save reader keeps their objects.
+    /// Hashes of the network prefabs (not locations or rooms) that carry modifiers, and of the dungeon generators, whose
+    /// rooms may carry some: the save reader keeps their objects (a generator's with its room list).
     /// </summary>
-    public static IEnumerable<int> NetworkPrefabHashes => _prefabs.Where(p => !p.Value.Location).Select(p => p.Key);
+    public static IEnumerable<int> NetworkPrefabHashes =>
+        _prefabs.Where(p => !p.Value.Location && !p.Value.Room).Select(p => p.Key).Concat(Editing.Dungeons.Kinds.Select(k => k.Hash));
 
     /// <summary>
     /// Whether the prefab is a mark players' tools leave on the ground (raise, digg, path...): a network prefab whose
@@ -120,7 +123,7 @@ public sealed partial class TerrainModifiers
     /// </summary>
     /// <param name="prefab">The prefab hash.</param>
     public static bool IsGroundMark(int prefab) =>
-        _prefabs.TryGetValue(prefab, out var p) && !p.Location && p.Mods.Count > 0 && p.Mods.TrueForAll(m => m.Player);
+        _prefabs.TryGetValue(prefab, out var p) && !p.Location && !p.Room && p.Mods.Count > 0 && p.Mods.TrueForAll(m => m.Player);
 
     /// <summary>
     /// The modifiers touching each zone, in the order the game applies them.

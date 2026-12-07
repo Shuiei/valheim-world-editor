@@ -37,6 +37,9 @@ public sealed partial class WorldSave
         /// <summary>The seed a location proxy spawns its location with (zero when not stored, as the game reads it).</summary>
         public int Seed { get; set; }
 
+        /// <summary>A dungeon generator's saved room list ("roomData"); null when it has none or is not tracked.</summary>
+        public byte[]? Rooms { get; set; }
+
         /// <summary>The time the object was created.</summary>
         public long TimeCreated { get; set; }
 
@@ -139,6 +142,9 @@ public sealed partial class WorldSave
                     break;
                 case ZdoData.ByteArrays when key == TCDataKey:
                     ReadTerrainField(site, zdo, pkg);
+                    break;
+                case ZdoData.ByteArrays when key == Editing.Dungeons.RoomDataKey && site.Tracked:
+                    fields.Rooms = zdo.BytesValue;
                     break;
                 default:
                     // The connection and byte arrays other than ground data: read past, nothing the loader lists.
