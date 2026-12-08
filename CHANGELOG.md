@@ -13,6 +13,10 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   how far its edge swings and how many times round the world), and the two poles can swap sides. A bigger world's
   edges now swing further too, as the mod makes them.
 
+### Fixed
+- **The Linux editor on Nexus Mods holds WorldEditorDrawnWorlds, as on GitHub.** Since v1.135.1 Nexus Mods got the
+  Linux package from before the mod was put in it.
+
 ## v1.136.1 — 2026-12-07
 
 ### Added
