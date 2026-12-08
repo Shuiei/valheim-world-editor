@@ -15,6 +15,10 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 - **WorldEditorDrawnWorlds on Nexus Mods.** The game mod for drawn worlds is a file of its own on the editor's Nexus
   Mods page, which Vortex installs, for servers and players.
 
+### Fixed
+- **The Linux editor on Nexus Mods holds WorldEditorDrawnWorlds, as on GitHub.** Since v1.135.1 Nexus Mods got the
+  Linux package from before the mod was put in it.
+
 ## v1.136.1 — 2026-12-07
 
 ### Added

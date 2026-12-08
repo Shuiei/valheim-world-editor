@@ -572,12 +572,14 @@ jobs:
               /tmp/dist/ValheimWorldEditor-addon-*.zip
       - store_artifacts:
           path: /tmp/dist/notes.md
-      # The plugin for every site, WorldEditorDrawnWorlds and the add-ons for Nexus Mods (publish.cs), the notes, and the signed Windows
-      # package: it takes the place of the unsigned one packages kept, so Nexus Mods gets the one GitHub has.
+      # The plugin for every site, WorldEditorDrawnWorlds and the add-ons for Nexus Mods (publish.cs), the notes, and the
+      # editor's packages as GitHub has them (WorldEditorDrawnWorlds in both, the Windows one signed): they take the place
+      # of those packages kept, so Nexus Mods gets the ones GitHub has.
       - persist_to_workspace:
           root: /tmp/dist
           paths:
             - ValheimWorldEditor-v*-win-x64.zip
+            - ValheimWorldEditor-v*-linux-x64.tar.gz
             - WorldEditorBridge-*.zip
             - WorldEditorDrawnWorlds-*.zip
             - ValheimWorldEditor-addon-*.zip
