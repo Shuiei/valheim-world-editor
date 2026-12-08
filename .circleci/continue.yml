@@ -42,8 +42,8 @@
 #                  program and every DLL built here (Authenticode, tools/sign-windows.sh: the maintainer's
 #                  Certum certificate through SimplySign's cloud), tags the commit and makes the GitHub release with the packages
 #                  tested above (the Sign release workflow on GitHub adds Sigstore signatures to them)
-#   publish-*      the plugin (only) on Thunderstore and Hexium, and the plugin, the editor and every
-#                  add-on (a file each) on Nexus Mods
+#   publish-*      the plugin (only) on Thunderstore and Hexium, and the plugin, the editor, WorldEditorDrawnWorlds
+#                  and every add-on (a file each) on Nexus Mods
 #                  (tools/release/publish.cs, tools/release/sites.json), side by side
 # How to release: docs/development.md#releasing.
 # Security and bug patterns (CodeQL) are checked by GitHub Actions (.github/workflows/codeql.yml), forks' pull requests too.
@@ -572,15 +572,16 @@ jobs:
               /tmp/dist/ValheimWorldEditor-addon-*.zip
       - store_artifacts:
           path: /tmp/dist/notes.md
-      # The plugin for every site, the add-ons for Nexus Mods (publish.cs), the notes, and the editor's packages as
-      # GitHub has them (WorldEditorDrawnWorlds in both, the Windows one signed): they take the place of those packages
-      # kept, so Nexus Mods gets the ones GitHub has.
+      # The plugin for every site, WorldEditorDrawnWorlds and the add-ons for Nexus Mods (publish.cs), the notes, and the
+      # editor's packages as GitHub has them (WorldEditorDrawnWorlds in both, the Windows one signed): they take the place
+      # of those packages kept, so Nexus Mods gets the ones GitHub has.
       - persist_to_workspace:
           root: /tmp/dist
           paths:
             - ValheimWorldEditor-v*-win-x64.zip
             - ValheimWorldEditor-v*-linux-x64.tar.gz
             - WorldEditorBridge-*.zip
+            - WorldEditorDrawnWorlds-*.zip
             - ValheimWorldEditor-addon-*.zip
             - notes.md
 

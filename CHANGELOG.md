@@ -12,6 +12,8 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   follow Expand World Size 1.47: each pole's edge circle is a fraction of the world's radius (its radius, its middle,
   how far its edge swings and how many times round the world), and the two poles can swap sides. A bigger world's
   edges now swing further too, as the mod makes them.
+- **WorldEditorDrawnWorlds on Nexus Mods.** The game mod for drawn worlds is a file of its own on the editor's Nexus
+  Mods page, which Vortex installs, for servers and players.
 
 ### Fixed
 - **The Linux editor on Nexus Mods holds WorldEditorDrawnWorlds, as on GitHub.** Since v1.135.1 Nexus Mods got the
