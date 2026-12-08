@@ -26,6 +26,14 @@
         "updateModVersion": true
       },
       {
+        "package": "drawn",
+        "fileName": "WorldEditorDrawnWorlds",
+        "name": "WorldEditorDrawnWorlds {version}",
+        "description": "WorldEditorDrawnWorlds {version}: the game mod for worlds drawn with Draw a world. Install on: the server AND every player's game.",
+        "allowModManagerDownload": true,
+        "updateModVersion": false
+      },
+      {
         "package": "windows",
         "modFileId": "8118339",
         "name": "Valheim World Editor {version} (Windows)",

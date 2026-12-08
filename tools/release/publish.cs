@@ -16,7 +16,7 @@
 //       Publishes the packages in dist to one site: Thunderstore and Hexium take the plugin only,
 //       WorldEditorBridge-<version>.zip (made by tools/thunderstore.sh; the version is its manifest's);
 //       Nexus Mods takes it, the editor's ValheimWorldEditor-v<version>-linux-x64.tar.gz and -win-x64.zip,
-//       and every add-on's ValheimWorldEditor-addon-<Name>-<its version>.zip (tools/addons.sh), each as a
+//       the game mod for drawn worlds' WorldEditorDrawnWorlds-<version>.zip (tools/thunderstore.sh) and every add-on's ValheimWorldEditor-addon-<Name>-<its version>.zip (tools/addons.sh), each as a
 //       file of its own on the mod page, made at its first release. --dry-run checks all it can
 //       without publishing: the token, that the version is not on the site yet, the categories, the
 //       files. A version already on the site fails: no site takes a version twice. --notes (Nexus
@@ -167,10 +167,10 @@ static Release FindRelease(string dist, bool editorToo)
     string version = (string)manifest["version_number"]!;
     var release = new Release(version, (string)manifest["name"]!, bridges[0], manifestBytes, icon,
         Path.Combine(dist, $"ValheimWorldEditor-v{version}-linux-x64.tar.gz"), Path.Combine(dist, $"ValheimWorldEditor-v{version}-win-x64.zip"),
-        editorToo ? AddOnsIn(dist) : []);
+        Path.Combine(dist, $"WorldEditorDrawnWorlds-{version}.zip"), editorToo ? AddOnsIn(dist) : []);
     if (editorToo)
     {
-        foreach (string file in new[] { release.Linux, release.Windows }.Where(f => !File.Exists(f)))
+        foreach (string file in new[] { release.Linux, release.Windows, release.Drawn }.Where(f => !File.Exists(f)))
         {
             throw new InvalidDataException($"Missing {file}: the editor's packages must be those of version {version}.");
         }
@@ -407,11 +407,14 @@ static async Task PublishNexus(HttpClient http, JsonNode site, Release release, 
     string modUid = (string)(await V3(http, Get($"{url}/v3/games/{game}/mods/{modId}", auth)))!["id"]!;
 
     string work = Directory.CreateTempSubdirectory("nexus-").FullName;
+    var modFiles = await NexusActiveFiles(http, url, auth, modUid);
     var uploads = new List<NexusFile>();
     foreach (var file in site["files"]!.AsArray().OfType<JsonNode>())
     {
-        string modFile = Text(file, "modFileId");
-        if (await HasVersion(http, url, auth, modFile, release.Version))
+        // A file is named by its id, or found by its name (made by its first release: no id to name before).
+        string? fileName = file["fileName"] is null ? null : Text(file, "fileName");
+        string? modFile = fileName is null ? Text(file, "modFileId") : NexusFileNamed(modFiles, fileName);
+        if (modFile is not null && await HasVersion(http, url, auth, modFile, release.Version))
         {
             // An earlier run that stopped part way published this one: the rerun does the rest.
             Console.WriteLine($"{Name}: file {modFile} has version {release.Version} already (an earlier run): skipped.");
@@ -424,10 +427,11 @@ static async Task PublishNexus(HttpClient http, JsonNode site, Release release, 
             "bridge" => NexusPlugin(release.Bridge, release.Name, Path.Combine(work, Path.GetFileName(release.Bridge))),
             "linux" => TarToZip(release.Linux, Path.Combine(work, Path.GetFileName(release.Linux)[..^".tar.gz".Length] + ".zip")),
             "windows" => release.Windows,
+            "drawn" => NexusPlugin(release.Drawn, "WorldEditorDrawnWorlds", Path.Combine(work, Path.GetFileName(release.Drawn))),
             var other => throw new InvalidDataException($"tools/release/sites.json: unknown Nexus package {other}."),
         };
         uploads.Add(new NexusFile(modFile, Template(file, "name", release.Version), Template(file, "description", release.Version), release.Version,
-            (bool)file["updateModVersion"]!, (bool)file["allowModManagerDownload"]!, archive));
+            (bool)file["updateModVersion"]!, (bool)file["allowModManagerDownload"]!, archive, fileName));
     }
 
     // The add-ons after the rest: a rerun after a run that stopped part way still publishes them.
@@ -519,6 +523,7 @@ static Regex NexusName() => new("^[a-zA-Z0-9 _'().-]+$");
 static void NexusNamesOrThrow(JsonNode site, string version, IEnumerable<(string Name, string Version)> addOns)
 {
     var names = site["files"]!.AsArray().OfType<JsonNode>().Select(f => Template(f, "name", version)).ToList();
+    names.AddRange(site["files"]!.AsArray().OfType<JsonNode>().Where(f => f["fileName"] is not null).Select(f => Text(f, "fileName")));
     foreach (var (addOn, addOnVersion) in addOns)
     {
         names.Add(Text(site["addOns"]!, "fileName").Replace("{addon}", addOn, StringComparison.Ordinal));
@@ -538,31 +543,39 @@ static async Task<bool> HasVersion(HttpClient http, string url, (string, string)
     return versions.Any(v => (string?)v!["version"] == version && (string?)v["category"] is not ("removed" or "archived"));
 }
 
+// The mod's files that are not removed or archived.
+static async Task<List<JsonNode>> NexusActiveFiles(HttpClient http, string url, (string, string)[] auth, string modUid) =>
+    [.. (await V3(http, Get($"{url}/v3/mods/{modUid}/files", auth)))!["mod_files"]!.AsArray().OfType<JsonNode>()
+        .Where(f => f["is_active"]?.GetValue<bool>() != false)];
+
+// The id of the file named fileName (or fileName and a version, as its first version names it), or null when there is
+// none yet; throws when several are.
+static string? NexusFileNamed(List<JsonNode> files, string fileName)
+{
+    var found = files.Where(f => (string?)f["name"] is { } n && (n == fileName || n.StartsWith(fileName + " ", StringComparison.Ordinal))).Select(f => (string)f["id"]!).ToList();
+    return found.Count <= 1 ? found.SingleOrDefault()
+        : throw new InvalidOperationException($"Nexus Mods: {found.Count} files are named \"{fileName}\": keep one, archive the others.");
+}
+
 // The add-ons' uploads: each add-on is a file of its own on the mod page, found by the file's name ("Valheim World
 // Editor add-on - Riverheim", its versions named with their version); a new version of it unless it has the add-on's
 // version already (an add-on unchanged since its last release), or a new file at its first release.
 static async Task<List<NexusFile>> NexusAddOns(HttpClient http, string url, (string, string)[] auth, string modUid, JsonNode settings, IReadOnlyList<AddOn> addOns)
 {
-    var files = (await V3(http, Get($"{url}/v3/mods/{modUid}/files", auth)))!["mod_files"]!.AsArray().OfType<JsonNode>()
-        .Where(f => f["is_active"]?.GetValue<bool>() != false).ToList();
+    var files = await NexusActiveFiles(http, url, auth, modUid);
     var uploads = new List<NexusFile>();
     foreach (var addOn in addOns)
     {
         string name = Template(settings, "name", addOn.Version).Replace("{addon}", addOn.Name, StringComparison.Ordinal);
         string fileName = Text(settings, "fileName").Replace("{addon}", addOn.Name, StringComparison.Ordinal);
-        var found = files.Where(f => (string?)f["name"] is { } n && (n == fileName || n.StartsWith(fileName + " ", StringComparison.Ordinal))).Select(f => (string)f["id"]!).ToList();
-        if (found.Count > 1)
-        {
-            throw new InvalidOperationException($"Nexus Mods: {found.Count} files are named \"{fileName}\": keep one, archive the others.");
-        }
-
-        if (found.Count == 1 && await HasVersion(http, url, auth, found[0], addOn.Version))
+        string? found = NexusFileNamed(files, fileName);
+        if (found is not null && await HasVersion(http, url, auth, found, addOn.Version))
         {
             Console.WriteLine($"Nexus Mods: the {addOn.Name} add-on has version {addOn.Version} already (unchanged since): skipped.");
             continue;
         }
 
-        uploads.Add(new NexusFile(found.SingleOrDefault(), name, Template(settings, "description", addOn.Version).Replace("{addon}", addOn.Name, StringComparison.Ordinal),
+        uploads.Add(new NexusFile(found, name, Template(settings, "description", addOn.Version).Replace("{addon}", addOn.Name, StringComparison.Ordinal),
             addOn.Version, UpdateModVersion: false, (bool)settings["allowModManagerDownload"]!, addOn.Zip, fileName));
     }
 
@@ -804,9 +817,9 @@ static string Text(JsonNode node, string key) => (string?)node[key] ?? throw new
 
 static string[] Texts(JsonNode node, string key) => [.. node[key]!.AsArray().Select(v => (string)v!)];
 
-// One release's packages: the plugin's zip (with its manifest and icon, for the sites' checks), the editor's and the
-// add-ons' (for Nexus Mods only; none for the other sites).
-internal sealed record Release(string Version, string Name, string Bridge, byte[] Manifest, byte[] Icon, string Linux, string Windows, IReadOnlyList<AddOn> AddOns);
+// One release's packages: the plugin's zip (with its manifest and icon, for the sites' checks), the editor's, the drawn
+// worlds mod's and the add-ons' (for Nexus Mods only; none for the other sites).
+internal sealed record Release(string Version, string Name, string Bridge, byte[] Manifest, byte[] Icon, string Linux, string Windows, string Drawn, IReadOnlyList<AddOn> AddOns);
 
 // An add-on's zip: its name (its folder's), its own version, the file.
 internal sealed record AddOn(string Name, string Version, string Zip);
