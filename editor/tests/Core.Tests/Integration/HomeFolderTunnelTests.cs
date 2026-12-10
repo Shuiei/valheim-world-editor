@@ -52,14 +52,18 @@ public sealed class HomeFolderTunnelTests : HomeFolderTestBase
         var r = await Tunnel.Start(Req("valheim@127.0.0.1", port, user: "ignored", key: Local("key")));
         Assert.Equal($"No answer from 127.0.0.1:{port}. Check the address and that SSH is enabled on the server.", r.Error);
         Assert.Equal(0, r.LocalPort);
-        // The usual key files of this home are used when no key is given (here the test key).
-        Directory.CreateDirectory(Local(".ssh"));
-        File.WriteAllText(Local(".ssh", "id_ed25519"), TestKey);
-        File.WriteAllText(Local(".ssh", "id_rsa"), LockedKey);
-        Assert.StartsWith("No answer from", (await Tunnel.Start(Req("127.0.0.1", port))).Error);
+        // The usual key files of this home are used when no key is given (here the test key). Not on Windows: there the
+        // usual keys are the real profile's, which the pretend home cannot point elsewhere.
+        if (!OperatingSystem.IsWindows())
+        {
+            Directory.CreateDirectory(Local(".ssh"));
+            File.WriteAllText(Local(".ssh", "id_ed25519"), TestKey);
+            File.WriteAllText(Local(".ssh", "id_rsa"), LockedKey);
+            Assert.StartsWith("No answer from", (await Tunnel.Start(Req("127.0.0.1", port))).Error);
+            File.Delete(Local(".ssh", "id_ed25519"));
+            File.Delete(Local(".ssh", "id_rsa"));
+        }
         // A password alone is enough to try (always a closed port here: never a real SSH server).
-        File.Delete(Local(".ssh", "id_ed25519"));
-        File.Delete(Local(".ssh", "id_rsa"));
         Assert.StartsWith("No answer from", (await Tunnel.Start(Req("127.0.0.1", port, password: "pw"))).Error);
         // The locked key opens with its passphrase.
         File.WriteAllText(Local("locked"), LockedKey);
