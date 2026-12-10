@@ -25,8 +25,8 @@
 #                       the SDK's and the add-ons', signs the Windows program and every DLL built here (Authenticode,
 #                       tools/sign-windows.sh), tags the commit and makes the GitHub release,
 #                       and the same job publishes: the plugin on Thunderstore and Hexium, the plugin, the editor,
-#                       WorldEditorDrawnWorlds and every add-on on Nexus Mods (tools/release/publish.cs)
-#   sign-release        Sigstore signatures of the release's files (.github/workflows/sign-release.yml)
+#                       WorldEditorDrawnWorlds and every add-on on Nexus Mods (tools/release/publish.cs); it starts
+#                       Sign release, the Sigstore signatures of the release's files (.github/workflows/sign-release.yml)
 # How to release: docs/development.md#releasing.
 name: CI
 
@@ -418,8 +418,8 @@ jobs:
     permissions:
       # Tag the commit and make the release.
       contents: write
-    outputs:
-      released: ${{ steps.release.outcome == 'success' }}
+      # Start Sign release (.github/workflows/sign-release.yml).
+      actions: write
     env:
       VERSION: ${{ needs.setup.outputs.version }}
     steps:
@@ -509,6 +509,13 @@ jobs:
             /tmp/dist/ValheimWorldEditor-v$VERSION-macos-arm64-experimental.zip \
             /tmp/dist/WorldEditorBridge-$VERSION.zip /tmp/dist/WorldEditorDrawnWorlds-$VERSION.zip /tmp/dist/ValheimWorldEditor.Sdk-$VERSION.zip \
             /tmp/dist/ValheimWorldEditor-addon-*.zip
+      # A release made with the workflow's own token starts no other workflow (Sign release starts on a published
+      # release), but a workflow it dispatches does run: the Sigstore signatures of the release's files.
+      - name: Sign release (Sigstore)
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run sign-release.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="v$VERSION"
       # The mod sites, once the GitHub release is made: each tried even when another failed (a version already on a site
       # fails its step: no site takes a version twice). One that failed is published by hand afterwards
       # (dotnet run tools/release/publish.cs -- <site> <folder>, docs/development.md#releasing): running the job again
@@ -535,15 +542,3 @@ jobs:
         with:
           name: release-notes
           path: /tmp/dist/notes.md
-
-  # A release made with the workflow's own token starts no other workflow, so Sign release is called here: once the
-  # release is made, even when a mod site failed.
-  sign-release:
-    needs: [setup, github-release]
-    if: ${{ !cancelled() && needs.github-release.outputs.released == 'true' }}
-    permissions:
-      contents: write
-      id-token: write
-    uses: ./.github/workflows/sign-release.yml
-    with:
-      tag: v${{ needs.setup.outputs.version }}

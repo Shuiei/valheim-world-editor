@@ -217,8 +217,8 @@ GitHub Actions makes the release once you approve it (`.github/workflows/ci.yml`
      SimplySign's cloud, timestamped by Certum, one login for all), tags the commit `v<version>` and publishes the GitHub release
      with the two editor packages the pipeline tested (the Windows one signed), the plugin, the SDK's zip
      and one zip for each add-on (`tools/addons.sh`, `ValheimWorldEditor-addon-<Name>-<its version>.zip`).
-     **sign-release** then signs the files (`.github/workflows/sign-release.yml`, Sigstore): each gets a
-     `<file>.sigstore.json`.
+     It then starts Sign release (`.github/workflows/sign-release.yml`, Sigstore): each file gets a
+     `<file>.sigstore.json` a minute later.
    - The same job then publishes on each site in turn, each tried even when another failed
      (`tools/release/publish.cs`, with the sites' settings in `tools/release/sites.json`): the
      plugin, and only the plugin, on Thunderstore and Hexium (team `Tie`); on the Nexus Mods page, a
