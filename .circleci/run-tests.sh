@@ -25,9 +25,10 @@ log=$runs/output.log
 # longer (EditorProcess), speeds are not checked (SeedPreviewTests).
 coverage=()
 report=""
-if [ "${CIRCLE_BRANCH:-}" = main ]; then
+# The branch and the container: CircleCI's, else GitHub Actions' (VWE_SHARD, .github/workflows/tests.yml).
+if [ "${CIRCLE_BRANCH:-${GITHUB_REF_NAME:-}}" = main ]; then
   export VWE_COVERAGE=1
-  report=${VWE_COVERAGE_ROOT:-/tmp/coverage}/$suite-${CIRCLE_NODE_INDEX:-0}/$batch/coverage.cobertura.xml
+  report=${VWE_COVERAGE_ROOT:-/tmp/coverage}/$suite-${CIRCLE_NODE_INDEX:-${VWE_SHARD:-0}}/$batch/coverage.cobertura.xml
   coverage=(--coverage --coverage-output-format cobertura --coverage-settings "$PWD/editor/tests/coverage.runsettings"
     --coverage-output "$report" --hangdump-timeout 10m)
 fi

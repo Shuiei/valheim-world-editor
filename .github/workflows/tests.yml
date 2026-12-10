@@ -1,0 +1,352 @@
+# Tests and build checks on GitHub Actions: the first step of the move from CircleCI. It runs the jobs of CircleCI's
+# test workflow (.circleci/continue.yml) on GitHub's standard runners, free for a public repository, side by side with
+# CircleCI until main's ruleset requires these checks instead; the release stays on CircleCI for now.
+#   code-analysis, formatting, core-tests, app-tests, addon-tests   every push to main and every pull request
+#   windows-tests       main, and the pull requests whose branch has "windows" in its name
+#   packages, windows-smoke                                           main only
+#   coverage            main only, once both test jobs passed; sends to Codecov only when the repository variable
+#                       VWE_CODECOV_FROM_ACTIONS is "true" (CircleCI sends it until then: one upload a commit)
+# A release pull request's branch (release/v<VERSION>, changing only VERSION, CHANGELOG.md and docs/releases/) skips
+# the tests: its code is main's, tested already, and a skipped job passes a required check.
+# The test jobs split their classes between shards by name (every n-th class), not by time as CircleCI's dynamic
+# splitting did; each shard runs its classes in one batch through .circleci/run-tests.sh (stuck tests dumped and
+# stopped, a crash as one failed test, the coverage kept on main).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  # Whether this is a release pull request's branch with only its notes changed (the test jobs then skip).
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      release_pr: ${{ steps.check.outputs.release_pr }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Release pull request with only its notes?
+        id: check
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          release_pr=false
+          version=$(tr -d '[:space:]' < VERSION)
+          if [ "$HEAD_REF" = "release/v$version" ] && [ "$BASE_REF" = main ]; then
+            changed=$(git diff --name-only "$(git merge-base origin/main HEAD^2)" HEAD^2)
+            if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -Ev '^(VERSION|CHANGELOG\.md|docs/releases/[^/]+\.md)$' | grep -q .; then
+              release_pr=true
+            fi
+            printf 'Changed since main:\n%s\n' "$changed"
+          fi
+          echo "Release pull request with only its notes (tested on main already): $release_pr"
+          echo "release_pr=$release_pr" >> "$GITHUB_OUTPUT"
+
+  code-analysis:
+    needs: setup
+    if: needs.setup.outputs.release_pr != 'true'
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: NuGet cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-v2-${{ hashFiles('Directory.Build.props', 'editor/Core/ValheimWorldEditor.Core.csproj', 'editor/Desktop/ValheimWorldEditor.Desktop.csproj', 'editor/tests/Core.Tests/Core.Tests.csproj', 'editor/tests/Desktop.Tests/Desktop.Tests.csproj', 'sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj') }}
+          restore-keys: nuget-v2-
+      - name: XML files are well formed (projects, coverage settings)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          tools/ci-apt.sh libxml2-utils
+          git ls-files -z '*.csproj' '*.props' '*.targets' '*.runsettings' '*.xml' | xargs -0 xmllint --noout
+      - name: The test runner's own checks
+        run: bash .circleci/run-tests.test.sh
+      - name: Analyzers (every warning is an error)
+        run: |
+          dotnet build editor/Desktop/ValheimWorldEditor.Desktop.csproj -c Release -warnaserror
+          dotnet build sdk/WorldEditorBridge.Api/WorldEditorBridge.Api.csproj -c Release -warnaserror
+      # Saved from main only: branches reuse main's.
+      - name: Save the NuGet cache
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-v2-${{ hashFiles('Directory.Build.props', 'editor/Core/ValheimWorldEditor.Core.csproj', 'editor/Desktop/ValheimWorldEditor.Desktop.csproj', 'editor/tests/Core.Tests/Core.Tests.csproj', 'editor/tests/Desktop.Tests/Desktop.Tests.csproj', 'sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj') }}
+
+  # dotnet format on two runners: Desktop (with Core and Sdk) and Sdk on one, the rest on the other.
+  formatting:
+    needs: setup
+    if: needs.setup.outputs.release_pr != 'true'
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: NuGet cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-v2-${{ hashFiles('Directory.Build.props', 'editor/Core/ValheimWorldEditor.Core.csproj', 'editor/Desktop/ValheimWorldEditor.Desktop.csproj', 'editor/tests/Core.Tests/Core.Tests.csproj', 'editor/tests/Desktop.Tests/Desktop.Tests.csproj', 'sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj') }}
+          restore-keys: nuget-v2-
+      - name: Formatting (dotnet format, as .editorconfig says)
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          case $SHARD in
+            0) projects="editor/Desktop/ValheimWorldEditor.Desktop.csproj sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj" ;;
+            *) projects="editor/Core/ValheimWorldEditor.Core.csproj sdk/WorldEditorBridge.Api/WorldEditorBridge.Api.csproj sdk/samples/ExampleVehicles.WorldEditor/ExampleVehicles.WorldEditor.csproj $(git ls-files 'addons/*.csproj' | tr '\n' ' ')" ;;
+          esac
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            tools/format-check.sh $projects
+          else
+            tools/format-check.sh --since origin/main $projects
+          fi
+
+  core-tests:
+    needs: setup
+    if: needs.setup.outputs.release_pr != 'true'
+    uses: ./.github/workflows/test-classes.yml
+    with:
+      project: editor/tests/Core.Tests/Core.Tests.csproj
+      suite: core
+      shards: '[0, 1, 2]'
+
+  app-tests:
+    needs: setup
+    if: needs.setup.outputs.release_pr != 'true'
+    uses: ./.github/workflows/test-classes.yml
+    with:
+      project: editor/tests/Desktop.Tests/Desktop.Tests.csproj
+      suite: app
+      shards: '[0, 1, 2, 3, 4, 5]'
+      display: true
+
+  # The add-ons in the editor, each add-on's own tests, then every add-on's zip (as CircleCI's addon-tests).
+  addon-tests:
+    needs: setup
+    if: needs.setup.outputs.release_pr != 'true'
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: NuGet cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-v2-${{ hashFiles('Directory.Build.props', 'editor/Core/ValheimWorldEditor.Core.csproj', 'editor/Desktop/ValheimWorldEditor.Desktop.csproj', 'editor/tests/Core.Tests/Core.Tests.csproj', 'editor/tests/Desktop.Tests/Desktop.Tests.csproj', 'sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj') }}
+          restore-keys: nuget-v2-
+      - name: The add-ons in the editor, and each add-on's own tests
+        timeout-minutes: 30
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          failed=0
+          for project in editor/tests/AddOns.Tests/AddOns.Tests.csproj $(git ls-files 'addons/*/tests/*.csproj'); do
+            name=$(basename "$project" .csproj)
+            echo "== $project"
+            dotnet build "$project" -c Release -warnaserror || { failed=1; continue; }
+            dotnet test --project "$project" -c Release --no-build --no-ansi --no-progress --results-directory /tmp/test-runs \
+              --report-spekt-junit --report-spekt-junit-filename "/tmp/test-results/$name/results.xml" || failed=1
+          done
+          exit $failed
+      - name: The add-ons' zips
+        run: |
+          tools/ci-apt.sh zip
+          tools/addons.sh /tmp/addons
+      - name: Test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: addon-test-results
+          path: /tmp/test-results
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: addons
+          path: /tmp/addons
+
+  # The Windows-only specs: Core.Tests on Windows, on main and on branches with "windows" in their name.
+  windows-tests:
+    needs: setup
+    if: >-
+      needs.setup.outputs.release_pr != 'true' &&
+      (github.ref == 'refs/heads/main' || contains(github.head_ref, 'windows'))
+    runs-on: windows-latest
+    steps:
+      # Windows checks files out with CRLF; the repository's .editorconfig (and the build's analysis) wants LF.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Windows-only specs
+        timeout-minutes: 30
+        shell: pwsh
+        run: |
+          # The code style is checked on Linux (formatting); this SDK reports it differently, so it is left out here.
+          dotnet build editor\tests\Core.Tests\Core.Tests.csproj -c Release -warnaserror -p:EnforceCodeStyleInBuild=false
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet test --project editor\tests\Core.Tests\Core.Tests.csproj -c Release --no-build --no-ansi --no-progress `
+            --report-spekt-junit --report-spekt-junit-filename "$env:RUNNER_TEMP\test-results\windows-core.xml"
+          exit $LASTEXITCODE
+      - name: Test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-test-results
+          path: ${{ runner.temp }}/test-results
+          if-no-files-found: ignore
+
+  # On main only: the release packages build, hold what they should, and the Linux one starts and draws the test world.
+  packages:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tools for packaging
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          tools/ci-apt.sh zip
+          # rcodesign signs the Mac app (ad hoc) on Linux; pinned and checked against its release's checksum.
+          v=0.29.0; f=apple-codesign-$v-x86_64-unknown-linux-musl
+          curl -fsSL -o /tmp/$f.tar.gz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F$v/$f.tar.gz"
+          echo "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  /tmp/$f.tar.gz" | sha256sum -c -
+          tar -C /tmp -xzf /tmp/$f.tar.gz && install /tmp/$f/rcodesign /usr/local/bin/rcodesign
+      - name: Build the release packages
+        run: tools/release.sh /tmp/dist
+      - name: Check what is in them
+        run: for p in /tmp/dist/*; do tools/check-package.sh "$p"; done
+      - name: The SDK for mod authors' zip, and what is in it
+        run: tools/sdk.sh /tmp/sdk-dist && tools/check-package.sh /tmp/sdk-dist/ValheimWorldEditor.Sdk-*.zip
+      - name: Smoke test of the Linux package (Xvfb, Mesa's software OpenGL)
+        timeout-minutes: 10
+        run: |
+          tools/ci-apt.sh xvfb xauth mesa-utils libgl1 libglx-mesa0 libgl1-mesa-dri libegl1 libegl-mesa0 libgles2 \
+            libx11-6 libxrandr2 libxi6 libxcursor1 libice6 libsm6 libfontconfig1
+          mkdir -p /tmp/smoke && tar -C /tmp/smoke -xzf /tmp/dist/ValheimWorldEditor-*-linux-x64.tar.gz
+          xvfb-run -a -s "-screen 0 1600x1000x24" glxinfo -B | grep -E 'renderer|version' || true
+          xvfb-run -a -s "-screen 0 1600x1000x24" tools/smoke-test.sh /tmp/smoke/ValheimWorldEditor/ValheimWorldEditor editor/tests/fixtures/CITest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: |
+            /tmp/dist/*.zip
+            /tmp/dist/*.tar.gz
+
+  windows-smoke:
+    needs: packages
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: C:\dist
+      - name: Smoke test of the Windows package
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-Item C:\dist\ValheimWorldEditor-*-win-x64.zip).FullName -DestinationPath C:\smoke
+          tools\smoke-test.ps1 C:\smoke\ValheimWorldEditor\ValheimWorldEditor.exe editor\tests\fixtures\CITest
+
+  # Every shard's coverage merged into one report (tools/MergeCoverage) and, once the repository variable says so,
+  # sent to Codecov and checked there as CircleCI's coverage job does.
+  coverage:
+    needs: [core-tests, app-tests]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: /tmp/coverage
+          merge-multiple: true
+      - name: Every shard's coverage report is there, merged into one
+        run: |
+          list=$(.circleci/coverage-reports.sh /tmp/coverage) || exit 1
+          mapfile -t reports < <(printf '%s\n' "$list")
+          mkdir -p /tmp/upload
+          dotnet run --project tools/MergeCoverage -c Release -- /tmp/upload/coverage.cobertura.xml "${reports[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: /tmp/upload
+      - name: Codecov's reports of this commit before the upload
+        if: vars.VWE_CODECOV_FROM_ACTIONS == 'true'
+        run: |
+          url="https://api.codecov.io/api/v2/github/${GITHUB_REPOSITORY%%/*}/repos/${GITHUB_REPOSITORY#*/}/commits/$GITHUB_SHA/"
+          status=$(curl -sS -o /tmp/codecov-commit.json -w '%{http_code}' "$url") || { echo "Codecov could not be asked for $GITHUB_SHA."; exit 1; }
+          sessions=$(grep -Eo '"sessions": *[0-9]+' /tmp/codecov-commit.json | head -1 | grep -Eo '[0-9]+$' || true)
+          if [ "$status" = 404 ] || { [ "$status" = 200 ] && grep -Eq '"totals": *null' /tmp/codecov-commit.json; }; then
+            sessions=0
+          elif [ "$status" != 200 ] || [ -z "$sessions" ]; then
+            echo "Codecov answered HTTP $status for $GITHUB_SHA with no report count: $(head -c 300 /tmp/codecov-commit.json)"
+            exit 1
+          fi
+          echo "$sessions" > /tmp/codecov-sessions
+          echo "Codecov has $sessions report(s) of $GITHUB_SHA so far."
+      - name: Send to Codecov
+        if: vars.VWE_CODECOV_FROM_ACTIONS == 'true'
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: /tmp/upload/coverage.cobertura.xml
+          disable_search: true
+          plugins: noop
+          fail_ci_if_error: true
+      - name: Codecov has this commit's coverage
+        if: vars.VWE_CODECOV_FROM_ACTIONS == 'true'
+        run: |
+          url="https://api.codecov.io/api/v2/github/${GITHUB_REPOSITORY%%/*}/repos/${GITHUB_REPOSITORY#*/}/commits/$GITHUB_SHA/"
+          before=$(cat /tmp/codecov-sessions)
+          for try in $(seq 60); do
+            commit=$(curl -fsS "$url" 2>/dev/null || true)
+            sessions=$(printf '%s' "$commit" | grep -Eo '"sessions": *[0-9]+' | head -1 | grep -Eo '[0-9]+$' || true)
+            if printf '%s' "$commit" | grep -Eq '"state": *"complete"' && [ "${sessions:-0}" -gt "$before" ]; then
+              echo "Codecov has $GITHUB_SHA: $(printf '%s' "$commit" | grep -Eo '"coverage": *[0-9.]+' | head -1)"
+              exit 0
+            fi
+            echo "Try $try: Codecov has ${sessions:-0} report(s) of $GITHUB_SHA, not yet the new one processed."
+            sleep 10
+          done
+          echo "Codecov has no new processed coverage for $GITHUB_SHA after ten minutes: the upload was refused or failed."
+          exit 1

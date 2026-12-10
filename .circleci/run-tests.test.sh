@@ -58,7 +58,7 @@ esac
 EOF
 chmod +x "$work/bin/dotnet"
 export PATH="$work/bin:$PATH" FAKE_ARGS="$work/args" VWE_TEST_RUNS="$work/runs" VWE_COVERAGE_ROOT="$work/coverage"
-unset CIRCLE_BRANCH CIRCLE_NODE_INDEX
+unset CIRCLE_BRANCH CIRCLE_NODE_INDEX GITHUB_REF_NAME VWE_SHARD
 
 well_formed() {
   if command -v xmllint > /dev/null; then xmllint --noout "$1" 2> /dev/null
@@ -135,6 +135,12 @@ rc=$?
 [ "$rc" != 0 ]
 check "a main batch without its coverage fails" $?
 unset CIRCLE_BRANCH CIRCLE_NODE_INDEX
+# The same on GitHub Actions: its branch name, the shard from VWE_SHARD.
+export GITHUB_REF_NAME=main VWE_SHARD=4
+FAKE=pass bash "$here/run-tests.sh" app p "$work/out/gha.xml" <<< 'WorldEditor.Tests.SaveTests' > /dev/null
+ls "$VWE_COVERAGE_ROOT"/app-4/*/coverage.cobertura.xml > /dev/null 2>&1
+check "on GitHub Actions, the coverage goes to <suite>-<shard>/<batch>/" $?
+unset CIRCLE_BRANCH CIRCLE_NODE_INDEX GITHUB_REF_NAME VWE_SHARD
 
 # The coverage job: every batch's report of both suites, whatever the containers' count; none from one fails.
 root=$work/merge
