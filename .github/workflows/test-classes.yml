@@ -53,12 +53,6 @@ jobs:
         run: |
           tools/ci-apt.sh --no-install-recommends xvfb xauth libgl1 libglx-mesa0 libgl1-mesa-dri libegl1 libegl-mesa0 \
             libgles2 libx11-6 libxrandr2 libxi6 libxcursor1 libice6 libsm6
-      - name: NuGet cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-v2-${{ hashFiles('Directory.Build.props', 'editor/Core/ValheimWorldEditor.Core.csproj', 'editor/Desktop/ValheimWorldEditor.Desktop.csproj', 'editor/tests/Core.Tests/Core.Tests.csproj', 'editor/tests/Desktop.Tests/Desktop.Tests.csproj', 'sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj') }}
-          restore-keys: nuget-v2-
       # Main's last timings of every class (ci.yml's timings job). None yet: the classes are split by count.
       - name: Test timings
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -98,12 +92,6 @@ jobs:
           name: ${{ inputs.suite }}-test-results-${{ matrix.shard }}
           path: /tmp/test-results
           if-no-files-found: ignore
-      - name: Save the NuGet cache
-        if: github.ref == 'refs/heads/main' && matrix.shard == 0
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-v2-${{ hashFiles('Directory.Build.props', 'editor/Core/ValheimWorldEditor.Core.csproj', 'editor/Desktop/ValheimWorldEditor.Desktop.csproj', 'editor/tests/Core.Tests/Core.Tests.csproj', 'editor/tests/Desktop.Tests/Desktop.Tests.csproj', 'sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj') }}
       # On main, this shard's coverage for the coverage job (the folder is made even when the shard had no class).
       - name: This shard's coverage reports
         if: github.ref == 'refs/heads/main'

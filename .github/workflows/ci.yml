@@ -108,12 +108,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: NuGet cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-v2-${{ hashFiles('Directory.Build.props', 'editor/Core/ValheimWorldEditor.Core.csproj', 'editor/Desktop/ValheimWorldEditor.Desktop.csproj', 'editor/tests/Core.Tests/Core.Tests.csproj', 'editor/tests/Desktop.Tests/Desktop.Tests.csproj', 'sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj') }}
-          restore-keys: nuget-v2-
       - name: XML files are well formed (projects, coverage settings)
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -125,13 +119,6 @@ jobs:
         run: |
           dotnet build editor/Desktop/ValheimWorldEditor.Desktop.csproj -c Release -warnaserror
           dotnet build sdk/WorldEditorBridge.Api/WorldEditorBridge.Api.csproj -c Release -warnaserror
-      # Saved from main only: branches reuse main's.
-      - name: Save the NuGet cache
-        if: github.ref == 'refs/heads/main'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-v2-${{ hashFiles('Directory.Build.props', 'editor/Core/ValheimWorldEditor.Core.csproj', 'editor/Desktop/ValheimWorldEditor.Desktop.csproj', 'editor/tests/Core.Tests/Core.Tests.csproj', 'editor/tests/Desktop.Tests/Desktop.Tests.csproj', 'sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj') }}
 
   # dotnet format on two runners: Desktop (with Core and Sdk) and Sdk on one, the rest on the other.
   formatting:
@@ -148,12 +135,6 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: NuGet cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-v2-${{ hashFiles('Directory.Build.props', 'editor/Core/ValheimWorldEditor.Core.csproj', 'editor/Desktop/ValheimWorldEditor.Desktop.csproj', 'editor/tests/Core.Tests/Core.Tests.csproj', 'editor/tests/Desktop.Tests/Desktop.Tests.csproj', 'sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj') }}
-          restore-keys: nuget-v2-
       - name: Formatting (dotnet format, as .editorconfig says)
         env:
           SHARD: ${{ matrix.shard }}
@@ -198,12 +179,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: NuGet cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-v2-${{ hashFiles('Directory.Build.props', 'editor/Core/ValheimWorldEditor.Core.csproj', 'editor/Desktop/ValheimWorldEditor.Desktop.csproj', 'editor/tests/Core.Tests/Core.Tests.csproj', 'editor/tests/Desktop.Tests/Desktop.Tests.csproj', 'sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj') }}
-          restore-keys: nuget-v2-
       - name: The add-ons in the editor, and each add-on's own tests
         timeout-minutes: 30
         run: |
@@ -347,6 +322,9 @@ jobs:
     needs: [core-tests, app-tests]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # The same container as the test runners: a cache is found only by the same compression, which the container's
+    # tools decide (the runner's own has zstd, the container not).
+    container: mcr.microsoft.com/dotnet/sdk:10.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
