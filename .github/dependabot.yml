@@ -1,5 +1,5 @@
 # Dependabot: weekly pull requests for outdated dependencies. Updates of the same kind are grouped
-# into one pull request; CircleCI runs the tests on each.
+# into one pull request; CI runs the tests on each.
 version: 2
 updates:
   # The app (Core, Desktop: Avalonia, SkiaSharp, SSH.NET), the developer checks (WorldCheck) and the

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs Debian packages in a CI job: ci-apt.sh [--no-install-recommends] <package>...
-# A package mirror that stops answering leaves apt-get waiting with no output, until CircleCI kills the step after
-# its minutes of silence (10 for most steps, 5 for some), and a whole container is lost. So each try is cut after a
+# A package mirror that stops answering leaves apt-get waiting with no output, until the job's time limit ends it
+# (GitHub Actions kills a step only at its timeout-minutes), and a whole runner is lost. So each try is cut after a
 # few minutes and made again, three times, with apt's own retries and timeouts for each download; and a line is
 # written every minute while apt-get works, so that a slow mirror is waited for instead of taken for a stuck step.
 # apt-get reads nothing from the step's terminal: timeout runs it in a background process group, and apt-get resetting

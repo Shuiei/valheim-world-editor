@@ -1,6 +1,6 @@
 #!/bin/bash
-# Every batch's coverage report under a folder (/tmp/coverage on main: <suite>-<container>/<batch>/), one
-# path a line, for the coverage job (.circleci/continue.yml). A passed test job has a report for every batch
+# Every batch's coverage report under a folder (/tmp/coverage on main: <suite>-<shard>/<batch>/), one
+# path a line, for the coverage job (.github/workflows/tests.yml). A passed test job has a report for every batch
 # it ran (run-tests.sh fails one without), so at least one from each suite; none from a suite fails.
 #   coverage-reports.sh <folder>
 set -uo pipefail
