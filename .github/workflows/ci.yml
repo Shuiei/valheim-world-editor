@@ -542,8 +542,8 @@ jobs:
             /tmp/dist/ValheimWorldEditor-v$VERSION-macos-arm64-experimental.zip \
             /tmp/dist/WorldEditorBridge-$VERSION.zip /tmp/dist/WorldEditorDrawnWorlds-$VERSION.zip /tmp/dist/ValheimWorldEditor.Sdk-$VERSION.zip \
             /tmp/dist/ValheimWorldEditor-addon-*.zip
-      # A release made with the workflow's own token starts no other workflow (Sign release starts on a published
-      # release), but a workflow it dispatches does run: the Sigstore signatures of the release's files.
+      # GitHub starts no workflow for a release this job makes (Sign release waits for a published release), but it does
+      # run one this job dispatches: the Sigstore signatures of the release's files.
       - name: Sign release (Sigstore)
         if: ${{ !cancelled() && steps.release.outcome == 'success' }}
         env:
