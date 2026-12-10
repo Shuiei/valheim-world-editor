@@ -11,7 +11,7 @@ namespace TerrainEditor.Editing;
 /// locations of the game's own (DevGround1: no model, it only levels a disc of 8 m radius to its
 /// height and blends 5 m around it) as location proxies, and the game counts their ground as
 /// generated. A shape sculpted past the limit (ZoneEdit.Lift) becomes, when saving or applying:
-/// discs on a grid whose heights are fitted by working out the ground exactly as the game does
+/// discs (on a grid, or placed where they cover the most ground of one height when that takes fewer) whose heights are fitted by working out the ground exactly as the game does
 /// (TerrainModifiers), the rest as ordinary ground edits (within ±8 m of the new ground), the discs'
 /// dirt painted over with the biome's own ground, and the trees, rocks and bushes where the ground
 /// moved far taken away. The discs are worked out again wherever the ground is lifted again.

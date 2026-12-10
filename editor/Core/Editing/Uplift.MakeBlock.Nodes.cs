@@ -5,7 +5,7 @@ namespace TerrainEditor.Editing;
 public static partial class Uplift
 {
     /// <summary>The disc heights of a block, by their metre position, and where new discs go next.</summary>
-    internal sealed class DiscNodes
+    internal sealed partial class DiscNodes
     {
         /// <summary>The block worked on.</summary>
         private readonly Block _block;
@@ -16,6 +16,24 @@ public static partial class Uplift
         /// <summary>The points where a disc may be placed (a disc is only placed next to open points).</summary>
         private readonly bool[] _region;
 
+        /// <summary>Whether discs are placed by the cover instead of on the grid.</summary>
+        private readonly bool _cover;
+
+        /// <summary>Places discs for the points that need one.</summary>
+        /// <param name="need">The points.</param>
+        public void Place(List<int> need)
+        {
+            if (_cover)
+            {
+                Cover(need);
+                return;
+            }
+            foreach (int p in need)
+            {
+                AddNear(p);
+            }
+        }
+
         /// <summary>The disc heights by their metre position.</summary>
         private readonly Dictionary<(int, int), float> _heights = [];
 
@@ -23,8 +41,10 @@ public static partial class Uplift
         /// <param name="block">The block.</param>
         /// <param name="targets">The ground asked for and the lift.</param>
         /// <param name="region">The points a disc may change.</param>
-        public DiscNodes(Block block, BlockTargets targets, bool[] region)
+        /// <param name="cover">Whether discs are placed by the cover instead of on the grid.</param>
+        public DiscNodes(Block block, BlockTargets targets, bool[] region, bool cover)
         {
+            _cover = cover;
             _block = block;
             _targets = targets;
             _region = region;
@@ -66,6 +86,11 @@ public static partial class Uplift
         /// <param name="ground">The ground the discs make now.</param>
         public void AddWhereMissing(float[] ground)
         {
+            if (_cover)
+            {
+                Cover([.. _block.Points.Where(p => _region[p] && _targets.Open[p] && MathF.Abs(_targets.Want[p] - ground[p]) > Need)]);
+                return;
+            }
             foreach (int p in _block.Points)
             {
                 if (_region[p] && _targets.Open[p] && MathF.Abs(_targets.Want[p] - ground[p]) > Need)
