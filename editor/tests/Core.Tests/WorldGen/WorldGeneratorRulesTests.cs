@@ -188,6 +188,38 @@ public class WorldGeneratorRulesTests
     }
 
     [Fact]
+    public void TheEdgesSwingTheGames100MetresWhenTheirSwingDoesNotFollowTheRadius()
+    {
+        // Expand World Size 1.48 by default: twice the radius, but the edges swing the game's 100 m, so the point 150 m
+        // past the circle where the wave is 1 is in the Deep North.
+        double a = Math.PI / 40, past = 24150.0;
+        double r = -8000.0 * Math.Cos(a) + Math.Sqrt(Math.Pow(8000.0 * Math.Cos(a), 2) - (64e6 - past * past));
+        float x = (float)(r * Math.Sin(a)), z = (float)(r * Math.Cos(a));
+        Assert.True(Generator(new WorldRules { Radius = 20000f, PoleWobbleFollowsRadius = false }).IsDeepnorth(x, z));
+    }
+
+    [Fact]
+    public void TheSeaBoilsWhereSizeMovedTheAshlandsEdge()
+    {
+        // Expand World Size 1.48: past an Ashlands' edge it moved, the sea's heat starts where the biome does. Expand
+        // World Data keeps the game's formula, whose wave is taken elsewhere and misses the edge.
+        static int Misses(WorldGenerator g)
+        {
+            int misses = 0;
+            for (float x = -3000f; x <= 3000f; x += 250f)
+            {
+                for (float z = 31600f; z <= 32900f; z += 5f)
+                {
+                    misses += g.IsAshlands(x, z) == g.GetAshlandsOceanGradient(x, z) > 0f ? 0 : 1;
+                }
+            }
+            return misses;
+        }
+        Assert.Equal(0, Misses(Generator(new WorldRules { Radius = 20000f, SizeInstalled = true })));
+        Assert.True(Misses(Generator(new WorldRules { Radius = 20000f, SizeInstalled = true, DataInstalled = true })) > 0);
+    }
+
+    [Fact]
     public void TheEdgeCirclesStayTheGamesWhenNoModMovesThem()
     {
         // Expand World Size 1.47 with Expand World Data installed leaves the circles to Data.
