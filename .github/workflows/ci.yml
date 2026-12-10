@@ -333,6 +333,8 @@ jobs:
           path: /tmp/coverage
           merge-multiple: true
       - name: Every shard's coverage report is there, merged into one
+        # bash, not the container's sh: mapfile and the process substitution are bash's.
+        shell: bash
         run: |
           list=$(tools/ci/coverage-reports.sh /tmp/coverage) || exit 1
           mapfile -t reports < <(printf '%s\n' "$list")
