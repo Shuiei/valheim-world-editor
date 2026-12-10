@@ -6,6 +6,9 @@
 #                       its class, in well-formed XML; an empty batch runs nothing; on main, the coverage in
 #                       <suite>-<shard>/<batch>/, and a passed batch without it fails
 #   coverage-reports.sh every batch's report of both suites, and none from a suite fails
+#   timings.sh          each class's time summed from the JUnit results
+#   split-classes.sh    longest first to the least loaded shard, every class once, the same split on every shard;
+#                       new classes at the average, even counts with no timings
 # Run it from the repository's root: bash tools/ci/run-tests.test.sh
 # Each check takes the status of the test (often a condition) run just before it.
 # shellcheck disable=SC2319
@@ -148,6 +151,25 @@ bash "$here/coverage-reports.sh" "$root" > /dev/null 2>&1
 rc=$?
 [ "$rc" != 0 ]
 check "a suite without a report fails" $?
+
+# The timings: each class's tests summed, over every results file.
+mkdir -p "$work/results/a" "$work/results/b"
+printf '%s\n' '<testsuites><testsuite name="x">' '<testcase classname="N.A" name="One" time="1.5" file="a.cs" line="1" />' \
+  '<testcase classname="N.A" name="Two(x: 1)" time="0.5" />' '</testsuite></testsuites>' > "$work/results/a/r.xml"
+printf '%s\n' '<testsuites><testsuite name="x"><testcase classname="N.B" name="One" time="3" /></testsuite></testsuites>' > "$work/results/b/r.xml"
+[ "$(bash "$here/timings.sh" "$work/results")" = "$(printf 'N.A\t2.000\nN.B\t3.000')" ]
+check "timings sum each class's tests" $?
+
+# The split: longest first to the least loaded shard; every class on exactly one shard.
+printf '%s\n' A B C D E New > "$work/classes"
+printf 'A\t10\nB\t6\nC\t5\nD\t4\nE\t1\nGone\t50\n' > "$work/timings"
+split() { bash "$here/split-classes.sh" "$work/classes" "$1" 2 "$2" | tr '\n' ' '; }
+[ "$(split "$work/timings" 0)" = "A C E " ] && [ "$(split "$work/timings" 1)" = "B New D " ]
+check "the split balances the shards' time (a new class at the average)" $?
+[ "$( { split "$work/timings" 0; split "$work/timings" 1; } | tr ' ' '\n' | grep . | sort | tr '\n' ' ')" = "A B C D E New " ]
+check "every class is on exactly one shard" $?
+[ "$(split "$work/none" 0)" = "A C E " ] && [ "$(split "$work/none" 1)" = "B D New " ]
+check "with no timings, the shards get even counts" $?
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures check(s) failed."
