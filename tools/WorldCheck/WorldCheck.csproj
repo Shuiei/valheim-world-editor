@@ -16,6 +16,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- The add-on's tests check how the checks read the mods' files (ExpandWorldFiles). -->
+    <PackageReference Include="AssetsTools.NET" Version="3.0.6" />
     <InternalsVisibleTo Include="ExpandWorld.WorldEditor.Tests" />
   </ItemGroup>
 </Project>
