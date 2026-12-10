@@ -60,8 +60,12 @@ jobs:
           path: /tmp/timings
           key: test-timings-${{ github.run_id }}
           restore-keys: test-timings-
-      - name: Build the tests (every warning is an error)
-        run: dotnet build "$PROJECT" -c Release -warnaserror
+      # Cache check (#732): the tests compiled ahead of time (ReadyToRun), published where dotnet test --no-build
+      # looks for them, so each runner spends less of its tests' time compiling code the first time it runs.
+      - name: Build the tests, compiled ahead of time (every warning is an error)
+        run: |
+          dotnet publish "$PROJECT" -c Release -r linux-x64 --self-contained false -p:PublishReadyToRun=true -warnaserror \
+            -o "$(dirname "$PROJECT")/bin/Release/net10.0"
       - name: This shard's test classes
         timeout-minutes: 60
         env:
