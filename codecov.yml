@@ -1,4 +1,4 @@
-# Codecov (https://app.codecov.io/gh/Shuiei/valheim-world-editor): gets one coverage report, the nine test
+# Codecov (https://app.codecov.io/gh/Shuiei/valheim-world-editor): gets one coverage report, the eleven test
 # runners of CI's core-tests and app-tests merged by CI's coverage job, sent on main once
 # both have passed (.github/workflows/ci.yml; branches send none), and checks it on each of main's commits. Which code counts is set by editor/tests/coverage.runsettings.
 # Reference:
@@ -6,7 +6,7 @@
 codecov:
   require_ci_to_pass: true
   notify:
-    # The coverage job's one upload: one file, core-tests' three containers and app-tests' six merged.
+    # The coverage job's one upload: one file, core-tests' three runners and app-tests' eight merged.
     after_n_builds: 1
 
 coverage:

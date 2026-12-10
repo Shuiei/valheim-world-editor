@@ -1,6 +1,6 @@
 # One test project's classes on several runners (core-tests and app-tests in tests.yml): each shard builds the
-# project with every warning an error, lists its classes (tools/ci/list-classes.sh), takes its share, balanced by the
-# classes' times on main's last run (tools/ci/split-classes.sh, the timings ci.yml's timings job keeps), and runs
+# project with every warning an error, lists its classes (tools/ci/list-classes.sh), takes every n-th class (a split by
+# time gained nothing: a class's time depends on what ran before it in the process, which warms the code up), and runs
 # them as one batch through tools/ci/run-tests.sh (every test runs, failing or not; a test stuck 5 minutes, 10 under
 # coverage, is dumped and stopped; a crash shows as one failed test). On main the shard's coverage is kept as an
 # artifact for the coverage job.
@@ -53,13 +53,6 @@ jobs:
         run: |
           tools/ci-apt.sh --no-install-recommends xvfb xauth libgl1 libglx-mesa0 libgl1-mesa-dri libegl1 libegl-mesa0 \
             libgles2 libx11-6 libxrandr2 libxi6 libxcursor1 libice6 libsm6
-      # Main's last timings of every class (ci.yml's timings job). None yet: the classes are split by count.
-      - name: Test timings
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: /tmp/timings
-          key: test-timings-${{ github.run_id }}
-          restore-keys: test-timings-
       - name: Build the tests (every warning is an error)
         run: dotnet build "$PROJECT" -c Release -warnaserror
       - name: This shard's test classes
@@ -78,7 +71,7 @@ jobs:
             export DISPLAY=:99
           fi
           bash tools/ci/list-classes.sh "$PROJECT" > /tmp/classes.txt
-          bash tools/ci/split-classes.sh /tmp/classes.txt "/tmp/timings/$SUITE.tsv" "$SHARDS" "$VWE_SHARD" > /tmp/shard.txt
+          awk -v n="$SHARDS" -v i="$VWE_SHARD" '(NR - 1) % n == i' /tmp/classes.txt > /tmp/shard.txt
           echo "$(wc -l < /tmp/shard.txt) of $(wc -l < /tmp/classes.txt) classes on shard $VWE_SHARD:"
           cat /tmp/shard.txt
           bash tools/ci/run-tests.sh "$SUITE" "$PROJECT" "/tmp/test-results/$SUITE-$VWE_SHARD.xml" < /tmp/shard.txt

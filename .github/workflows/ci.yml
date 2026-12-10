@@ -6,15 +6,14 @@
 #                       (tools/ci/run-tests.test.sh)
 #   formatting          dotnet format on two runners (tools/format-check.sh); a pull request checks only the projects
 #                       it changed, main all of them
-#   core-tests, app-tests   the test projects on 3 and 6 runners (.github/workflows/test-classes.yml), the classes split
-#                       by their times on main's last run; app-tests on a
+#   core-tests, app-tests   the test projects on 3 and 8 runners (.github/workflows/test-classes.yml), the classes split
+#                       by count; app-tests on a
 #                       virtual screen (Xvfb, Mesa's software OpenGL) for the visual tests
 #   addon-tests         every add-on loaded by the editor, each add-on's own tests, and the add-ons' zips
 #   windows-tests       Core.Tests on Windows: main, and the pull requests whose branch has "windows" in its name
 #   tests               the one check main's ruleset requires: every job above passed or was skipped
 #   packages, windows-smoke   main only: the release packages build, hold what they should, and start and draw the
 #                       test world on Linux and on Windows
-#   timings             main only, once both test jobs passed: each class's time, for the next runs' split
 #   coverage            main only, once both test jobs passed: every runner's coverage merged into one report, sent
 #                       to Codecov (codecov.yml) and checked there
 # The tests run on every pull request and every push to main, but for two: a release pull request's branch
@@ -166,7 +165,7 @@ jobs:
     with:
       project: editor/tests/Desktop.Tests/Desktop.Tests.csproj
       suite: app
-      shards: '[0, 1, 2, 3, 4, 5]'
+      shards: '[0, 1, 2, 3, 4, 5, 6, 7]'
       display: true
 
   # The add-ons in the editor, each add-on's own tests, then every add-on's zip.
@@ -315,40 +314,6 @@ jobs:
         run: |
           Expand-Archive (Get-Item C:\dist\ValheimWorldEditor-*-win-x64.zip).FullName -DestinationPath C:\smoke
           tools\smoke-test.ps1 C:\smoke\ValheimWorldEditor\ValheimWorldEditor.exe editor\tests\fixtures\CITest
-
-  # On main, each test class's time in this run (tools/ci/timings.sh, from every runner's JUnit results), kept in the
-  # Actions cache for the next runs' split (tools/ci/split-classes.sh): pull requests read main's caches.
-  timings:
-    needs: [core-tests, app-tests]
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    # The same container as the test runners: a cache is found only by the same compression, which the container's
-    # tools decide (the runner's own has zstd, the container not).
-    container: mcr.microsoft.com/dotnet/sdk:10.0
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: core-test-results-*
-          path: /tmp/results/core
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: app-test-results-*
-          path: /tmp/results/app
-      - name: Each class's time
-        run: |
-          mkdir -p /tmp/timings
-          for suite in core app; do
-            bash tools/ci/timings.sh "/tmp/results/$suite" > "/tmp/timings/$suite.tsv"
-            [ -s "/tmp/timings/$suite.tsv" ] || { echo "No timings from $suite-tests."; exit 1; }
-            echo "$suite-tests: $(wc -l < "/tmp/timings/$suite.tsv") classes, $(awk -F '\t' '{ s += $2 } END { printf "%.0f", s }' "/tmp/timings/$suite.tsv") s"
-          done
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: /tmp/timings
-          key: test-timings-${{ github.run_id }}
 
   # Every shard's coverage merged into one report (tools/MergeCoverage; Codecov, given the reports in one upload, kept
   # only part of them) and sent to Codecov. A failed or partial test run sends nothing. The upload is checked by asking
