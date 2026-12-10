@@ -1,15 +1,15 @@
 #!/bin/bash
-# One batch of a test project's classes, for CircleCI's testsuite CLI (.circleci/test-suites.yml):
+# One batch of a test project's classes, for a test runner of .github/workflows/test-classes.yml:
 #   run-tests.sh <suite> <project> <junit file>
-# The classes come on stdin, one full name a line (as the suite's discover lists them); each becomes a
+# The classes come on stdin, one full name a line (as list-classes.sh lists them); each becomes a
 # --filter-class of dotnet test (an empty batch runs nothing and writes an empty result), and the
-# results (JUnit) go where the CLI asks. Every test runs,
+# results (JUnit) go to the file given. Every test runs,
 # failing or not; a test stuck 5 minutes ends the run with a dump (editor/tests/testconfig.json; 10 minutes
 # under coverage). On main only, the batch's coverage is kept for the coverage job
-# (.circleci/continue.yml) in /tmp/coverage/<suite>-<container>/<batch>/ ($VWE_COVERAGE_ROOT, for
-# .circleci/run-tests.test.sh, as $VWE_TEST_RUNS stands for /tmp/test-runs). A test process that
-# crashed, or was stopped stuck, writes no results: one failed test in their place, so CircleCI shows
-# it and "Rerun failed tests" runs its class again.
+# (.github/workflows/tests.yml) in /tmp/coverage/<suite>-<shard>/<batch>/ ($VWE_COVERAGE_ROOT, for
+# tools/ci/run-tests.test.sh, as $VWE_TEST_RUNS stands for /tmp/test-runs). A test process that
+# crashed, or was stopped stuck, writes no results: one failed test in their place, so the results name
+# its class.
 set -uo pipefail
 suite=$1 project=$2 junit=$3
 batch=$(date +%s%N)
@@ -25,10 +25,10 @@ log=$runs/output.log
 # longer (EditorProcess), speeds are not checked (SeedPreviewTests).
 coverage=()
 report=""
-# The branch and the container: CircleCI's, else GitHub Actions' (VWE_SHARD, .github/workflows/tests.yml).
-if [ "${CIRCLE_BRANCH:-${GITHUB_REF_NAME:-}}" = main ]; then
+# The branch, and the runner's shard (VWE_SHARD, .github/workflows/test-classes.yml).
+if [ "${GITHUB_REF_NAME:-}" = main ]; then
   export VWE_COVERAGE=1
-  report=${VWE_COVERAGE_ROOT:-/tmp/coverage}/$suite-${CIRCLE_NODE_INDEX:-${VWE_SHARD:-0}}/$batch/coverage.cobertura.xml
+  report=${VWE_COVERAGE_ROOT:-/tmp/coverage}/$suite-${VWE_SHARD:-0}/$batch/coverage.cobertura.xml
   coverage=(--coverage --coverage-output-format cobertura --coverage-settings "$PWD/editor/tests/coverage.runsettings"
     --coverage-output "$report" --hangdump-timeout 10m)
 fi

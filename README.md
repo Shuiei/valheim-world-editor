@@ -2,7 +2,7 @@
 
 # Valheim World Editor
 
-[![CircleCI](https://dl.circleci.com/status-badge/img/gh/Shuiei/valheim-world-editor/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/gh/Shuiei/valheim-world-editor/tree/main)
+[![CI](https://github.com/Shuiei/valheim-world-editor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shuiei/valheim-world-editor/actions/workflows/ci.yml)
 [![Codecov](https://codecov.io/gh/Shuiei/valheim-world-editor/graph/badge.svg)](https://codecov.io/gh/Shuiei/valheim-world-editor)
 [![Latest release](https://img.shields.io/github/v/release/Shuiei/valheim-world-editor)](https://github.com/Shuiei/valheim-world-editor/releases/latest)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Shuiei/valheim-world-editor/badge)](https://scorecard.dev/viewer/?uri=github.com/Shuiei/valheim-world-editor)
@@ -150,7 +150,7 @@ Found a security problem? Report it privately, see [SECURITY.md](SECURITY.md).
 
 ## Stable and kept up to date
 
-- **Tested on every change**: thousands of automated tests run on CircleCI at every push, the app's own drawing
+- **Tested on every change**: thousands of automated tests run on GitHub Actions at every push, the app's own drawing
   included, and the readers of world, blueprint and other files are fuzzed with millions of damaged inputs.
 - **Released often**: new tools and fixes land in small releases, each written up in the [changelog](CHANGELOG.md).
 - **Following the game and the mods**: a new version of a supported mod is checked on a server running it before the
@@ -213,7 +213,7 @@ dotnet publish editor/Desktop/ValheimWorldEditor.Desktop.csproj -c Release -r li
 
 Use `-r win-x64` for Windows. `tools/release.sh <folder>` builds the complete release packages (the program and its
 README; the Mac app signed ad hoc with [rcodesign](https://github.com/indygreg/apple-platform-rs), which `NO_MACOS=1`
-leaves out); `tools/thunderstore.sh <folder>` the plugin's (`WorldEditorBridge-<version>.zip`). CircleCI runs the
+leaves out); `tools/thunderstore.sh <folder>` the plugin's (`WorldEditorBridge-<version>.zip`). GitHub Actions runs the
 tests on every push (the app's visual tests need a display; without one they skip, or leave them out with
 `--filter-not-trait Category=Visual`):
 

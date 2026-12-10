@@ -187,7 +187,7 @@ dependency in `tools/thunderstore/*/manifest.json` current.
 
 ## Releasing
 
-CircleCI makes the release once you approve it (`.circleci/config.yml`, `.circleci/continue.yml`):
+GitHub Actions makes the release once you approve it (`.github/workflows/ci.yml`):
 
 1. Open a release pull request titled **`Release v<version>`** (`VERSION`'s version): it folds every
    `— unreleased` section of `CHANGELOG.md` since the last release into one, headed with the release's
@@ -198,19 +198,16 @@ CircleCI makes the release once you approve it (`.circleci/config.yml`, `.circle
    one section takes its number. Optionally, write the GitHub release's notes in `docs/releases/v<version>.md`;
    without it the notes are the CHANGELOG's section for the release. The plugin's changelog on
    Thunderstore and Hexium is every release's notes, so write them for players. Make its branch from main and name it `release/v<version>`: when it changes only
-   `VERSION`, `CHANGELOG.md` and `docs/releases/`, its pipeline runs no tests (its code is main's, tested as each
-   pull request merged) and the checks main's ruleset requires pass at once.
+   `VERSION`, `CHANGELOG.md` and `docs/releases/`, its run skips the tests (its code is main's, tested as each
+   pull request merged) and the `tests` check main's ruleset requires passes at once.
 2. Merge it (squash: main's commit is then `Release v<version> (#<number>)`). On main, that commit,
-   with a dated heading for `VERSION` and no `v<version>` tag yet, makes the pipeline a release one:
-   **hold-release** waits at once, before anything runs. Merging any other pull request, even one
-   that bumps `VERSION` and dates its heading, runs main's full pipeline instead: the tests, code
-   analysis and formatting, **coverage**, **packages**, **windows-smoke** and **windows-tests**. Only
-   a release pull request releases. The tests are not run again:
-   they ran on the pull request, on the same tree (main's ruleset keeps a pull request up to date
-   with main before it merges).
-3. In CircleCI, open that pipeline's workflow (`release`) and approve **hold-release**. Then
-   **packages** builds the editor packages and **windows-smoke** tries the Windows one, as on every
-   push to main, and:
+   with a dated heading for `VERSION` and no `v<version>` tag yet, makes main's CI run a release one. Main's
+   run is as on any merge (the tests, code analysis and formatting, **coverage**, **packages**,
+   **windows-smoke** and **windows-tests**); in a release run, once **packages** has built the editor
+   packages and **windows-smoke** has tried the Windows one, **github-release** waits for your approval.
+   Merging any other pull request, even one that bumps `VERSION` and dates its heading, releases nothing.
+3. In GitHub, open the run (Actions > CI, main's commit `Release v<version>`), **Review deployments**,
+   tick `release` and approve. Nothing with a secret runs before that. Then:
    - **github-release** builds the plugin's zip (against a Valheim dedicated server downloaded with
      SteamCMD and the BepInExPack its manifest names), the SDK's and the add-ons', then signs the
      Windows program, `spirv-cross.dll` and every DLL in the plugin's, the SDK's and the add-ons' zips
@@ -218,9 +215,10 @@ CircleCI makes the release once you approve it (`.circleci/config.yml`, `.circle
      SimplySign's cloud, timestamped by Certum, one login for all), tags the commit `v<version>` and publishes the GitHub release
      with the two editor packages the pipeline tested (the Windows one signed), the plugin, the SDK's zip
      and one zip for each add-on (`tools/addons.sh`, `ValheimWorldEditor-addon-<Name>-<its version>.zip`).
-     Publishing signs the files (`.github/workflows/sign-release.yml`, Sigstore): each gets a
-     `<file>.sigstore.json` a minute later.
-   - **publish-thunderstore**, **publish-hexium** and **publish-nexus** then publish side by side
+     **sign-release** then signs the files (`.github/workflows/sign-release.yml`, Sigstore): each gets a
+     `<file>.sigstore.json`.
+   - **publish-thunderstore**, **publish-hexium** and **publish-nexus** wait for one more approval
+     (Review deployments again: the three together), then publish side by side
      (`tools/release/publish.cs`, with the sites' settings in `tools/release/sites.json`): the
      plugin, and only the plugin, on Thunderstore and Hexium (team `Tie`); on the Nexus Mods page, a
      new version of each of its files (the plugin, the Windows editor as signed for the GitHub
@@ -231,14 +229,14 @@ CircleCI makes the release once you approve it (`.circleci/config.yml`, `.circle
      new version when the add-on's own version changed, not downloadable by mod managers: it goes in
      the editor's addons folder, not the game's).
 
-A version already on a site fails its job: no site takes a version twice. A failed job can be rerun
-from CircleCI (Rerun from failed); the others are done. Still by hand: **unhide** the new version on
+A version already on a site fails its job: no site takes a version twice. A failed job can be run
+again alone (Re-run failed jobs); the others are done. Still by hand: **unhide** the new version on
 Hexium (its Versions page on hexium.gg; uploads arrive hidden and the API cannot unhide them), and
 the Nexus page's description and pictures (no API changes them).
 
-The release jobs' secrets are in CircleCI's **mod-token** context, restricted to the maintainer (only
-they can approve): `GITHUB_TOKEN` (a GitHub token with Contents read and write on this repository),
-`THUNDERSTORE_TOKEN` (a service account of team Tie, from old.thunderstore.io's team settings),
+The release jobs' secrets are in the repository's **release** environment (Settings > Environments), which
+only main can use and only the maintainer, its required reviewer, can approve. The release itself is made with
+the workflow's own token (Contents write for github-release only). The secrets: `THUNDERSTORE_TOKEN` (a service account of team Tie, from old.thunderstore.io's team settings),
 `HEXIUM_TOKEN` (a team API token, from the team page on hexium.gg), `NEXUS_API_KEY` (a personal
 API key, nexusmods.com/settings/api-keys), and for the Windows signature `CERTUM_EMAIL` (the Certum
 account) and `CERTUM_OTP` (the account's SimplySign TOTP seed: the `otpauth://` URI behind the QR
@@ -475,19 +473,22 @@ the system's temporary folder (`vwe-test-mods/<project>`), and the test run dele
 them. An add-on's tests may download only its own mod (`TestModsOwnList`, their own `TestMod` items: the Railroads
 add-on's, Railroads itself, whose model files they read). Unity's classes Riverheim's plugin derives from come from a stand-in the Riverheim add-on's tests write (`addons/Riverheim/tests/Riverheim.WorldEditor.Tests/Support/UnityStandIn.cs`); those tests link `editor/tests/Support/TestMods.cs` and import `editor/tests/TestMods.targets`; the Expand World add-on's link all of `editor/tests/Support`, with a copy of YamlDotNet standing in for the one Expand World Data installs (`YamlStandIn`).
 
-CircleCI (`.circleci/continue.yml`) runs on every push and pull request (`packages` and
+GitHub Actions (`.github/workflows/ci.yml`, GitHub's standard runners, free for a public repository) runs on every
+push to main and every pull request (`packages`, `coverage` and
 `windows-smoke` on main only: they are slow, and the packaging they check seldom changes; `windows-tests` on main
-and on the branches whose name has `windows` in it, so a Windows fix is checked before it is merged):
+and on the branches whose name has `windows` in it, so a Windows fix is checked before it is merged). Main's ruleset requires one of its checks, `tests`, which passes
+when every test job passed or was skipped (a release pull request's), with Codacy's and CodeQL's:
 
 | Job | What it checks |
 |---|---|
-| `code-analysis` | `Desktop` (with `Core` and `Sdk`) and `WorldEditorBridge.Api` build with every analyzer warning an error, the repository's XML files are well formed, and the test jobs' scripts (`.circleci/run-tests.sh`, `list-classes.sh`, `coverage-reports.sh`) pass their checks against a stand-in `dotnet` (`.circleci/run-tests.test.sh`). |
-| `formatting` | `tools/format-check.sh`: the editor's and the SDK's projects and every add-on's are formatted as `.editorconfig` says (`dotnet format whitespace` and `style`), on two containers. A pull request checks only the projects with a changed file (all of them when `.editorconfig`, `Directory.Build.props` or `global.json` changed); main checks all of them. |
-| `core-tests` | `editor/tests/Core.Tests`, with OpenSSH's server installed (`VWE_NEED_SSHD=1`), on three containers (the world generator's tests run several times slower under coverage). |
-| `app-tests` | `editor/tests/Desktop.Tests` on six containers, the visual tests included: they draw on a virtual screen (Xvfb, Mesa's software OpenGL), so CI checks the shapes they draw but not the game's look (CI has no Valheim: its editor draws plain colours). Both test jobs run through CircleCI's testsuite CLI ([Smarter Testing](https://circleci.com/docs/guides/test/getting-started-with-smarter-testing/): the suites in `.circleci/test-suites.yml`, each class a test atom, run in batches by `.circleci/run-tests.sh` as `--filter-class`es): the containers take classes from one shared queue as they finish, longest first (dynamic test splitting, a paid option), and **Rerun failed tests** runs only the classes that failed; every test runs, failing or not. A test stuck 5 minutes is dumped and stopped (`editor/tests/testconfig.json`); a crashed or stopped test process shows as one failed test of its class. Test impact analysis (running only the tests a change touches) is not on: it needs each test's coverage as LCOV, Go's format or CircleCI's own, which .NET's coverage does not write (it writes Cobertura). |
-| `addon-tests` | Every add-on, found by itself under `addons/`: `editor/tests/AddOns.Tests` installs each as a player does and has the editor load it and call its hooks (so a change of the editor or the SDK that breaks an add-on fails here), then each add-on's own tests (`addons/<Name>/tests`), then every add-on's zip as a release makes it (`tools/addons.sh`). One of the checks main's ruleset requires (with code-analysis, formatting, core-tests and app-tests); not in Codecov's figure. |
-| `packages` | On main only: the release packages build (without the plugin), and `tools/check-package.sh` finds everything they need and no source code, debug files or game files. |
-| `windows-tests` | `editor/tests/Core.Tests` on a Windows machine (the newest .NET 10 SDK, the style analyzers off: the formatting is checked on Linux), for the code paths only Windows takes: the profile folders, file locks, the paths' letter case. Its results are stored, so CircleCI names the failing tests. |
+| `code-analysis` | `Desktop` (with `Core` and `Sdk`) and `WorldEditorBridge.Api` build with every analyzer warning an error, the repository's XML files are well formed, and the test jobs' scripts (`tools/ci/run-tests.sh`, `list-classes.sh`, `coverage-reports.sh`) pass their checks against a stand-in `dotnet` (`tools/ci/run-tests.test.sh`). |
+| `formatting` | `tools/format-check.sh`: the editor's and the SDK's projects and every add-on's are formatted as `.editorconfig` says (`dotnet format whitespace` and `style`), on two runners. A pull request checks only the projects with a changed file (all of them when `.editorconfig`, `Directory.Build.props` or `global.json` changed); main checks all of them. |
+| `core-tests` | `editor/tests/Core.Tests`, with OpenSSH's server installed (`VWE_NEED_SSHD=1`), on three runners (the world generator's tests run several times slower under coverage). |
+| `app-tests` | `editor/tests/Desktop.Tests` on six runners, the visual tests included: they draw on a virtual screen (Xvfb, Mesa's software OpenGL), so CI checks the shapes they draw but not the game's look (CI has no Valheim: its editor draws plain colours). Both test jobs run through `.github/workflows/test-classes.yml`: each runner lists the project's classes (`tools/ci/list-classes.sh`), takes every n-th one and runs them as `--filter-class`es (`tools/ci/run-tests.sh`); every test runs, failing or not, and each runner's results (JUnit) are kept as an artifact. **Re-run failed jobs** runs the failed runners again. A test stuck 5 minutes is dumped and stopped (`editor/tests/testconfig.json`); a crashed or stopped test process shows as one failed test of its class. |
+| `addon-tests` | Every add-on, found by itself under `addons/`: `editor/tests/AddOns.Tests` installs each as a player does and has the editor load it and call its hooks (so a change of the editor or the SDK that breaks an add-on fails here), then each add-on's own tests (`addons/<Name>/tests`), then every add-on's zip as a release makes it (`tools/addons.sh`). Not in Codecov's figure. |
+| `packages` | On main only: the release packages build (without the plugin), and `tools/check-package.sh` finds everything they need and no source code, debug files or game files; the Linux one starts and draws the test world (`tools/smoke-test.sh`, under Xvfb), and **windows-smoke** does the same with the Windows one on Windows (`tools/smoke-test.ps1`). |
+| `coverage` | On main only, once both test jobs passed: every runner's coverage merged into one report (`tools/MergeCoverage`), sent to Codecov (`codecov.yml`, the repository secret `CODECOV_TOKEN`) and checked there. |
+| `windows-tests` | `editor/tests/Core.Tests` on a Windows machine (the newest .NET 10 SDK, the style analyzers off: the formatting is checked on Linux), for the code paths only Windows takes: the profile folders, file locks, the paths' letter case. Its results are kept as an artifact (JUnit). |
 
 Not covered by CI: the game's look in the visual tests, building the plugin and reading the game's data
 (both need Valheim's own files: the tests use their copies in `editor/tests/fixtures`), and live mode

@@ -1,6 +1,6 @@
 # Signs each file of a GitHub release with Sigstore (keyless: the certificate names this workflow and
 # this repository) and attaches the signature bundles to the release as <file>.sigstore.json.
-# Runs when a release is published; run it by hand (Actions > Sign release) to sign an older release.
+# Runs when a release is published, or from CI's release job; run it by hand (Actions > Sign release) to sign an older release.
 # How to check a download: SECURITY.md.
 name: Sign release
 
@@ -11,6 +11,13 @@ on:
     inputs:
       tag:
         description: "Release tag to sign (e.g. v1.18.0)"
+        required: true
+  # From CI's release (.github/workflows/ci.yml): a release made with the workflow's own token starts no workflow.
+  workflow_call:
+    inputs:
+      tag:
+        description: "Release tag to sign (e.g. v1.18.0)"
+        type: string
         required: true
 
 permissions:

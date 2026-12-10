@@ -1,13 +1,12 @@
 #!/bin/bash
 # The test jobs' scripts checked against a stand-in dotnet (the code-analysis job runs this):
-#   list-classes.sh     the suites' discover: test names cut down to their classes, once each
-#   run-tests.sh        a batch: every class a --filter-class, the results where the CLI asks; a failed test's
+#   list-classes.sh     test names cut down to their classes, once each
+#   run-tests.sh        a batch: every class a --filter-class, the results in the file given; a failed test's
 #                       status kept with its results; a crashed or stuck test process as one failed test of
 #                       its class, in well-formed XML; an empty batch runs nothing; on main, the coverage in
-#                       <suite>-<container>/<batch>/, and a passed batch without it fails
+#                       <suite>-<shard>/<batch>/, and a passed batch without it fails
 #   coverage-reports.sh every batch's report of both suites, and none from a suite fails
-#   test-suites.yml     both suites keep their results and share one queue
-# Run it from the repository's root: bash .circleci/run-tests.test.sh
+# Run it from the repository's root: bash tools/ci/run-tests.test.sh
 # Each check takes the status of the test (often a condition) run just before it.
 # shellcheck disable=SC2319
 set -uo pipefail
@@ -58,7 +57,7 @@ esac
 EOF
 chmod +x "$work/bin/dotnet"
 export PATH="$work/bin:$PATH" FAKE_ARGS="$work/args" VWE_TEST_RUNS="$work/runs" VWE_COVERAGE_ROOT="$work/coverage"
-unset CIRCLE_BRANCH CIRCLE_NODE_INDEX GITHUB_REF_NAME VWE_SHARD
+unset GITHUB_REF_NAME VWE_SHARD
 
 well_formed() {
   if command -v xmllint > /dev/null; then xmllint --noout "$1" 2> /dev/null
@@ -70,7 +69,7 @@ classes=$(bash "$here/list-classes.sh" editor/tests/Core.Tests/Core.Tests.csproj
 [ "$classes" = "$(printf "%s\n" "WorldEditor.Tests.Outer+InnerTests" WorldEditor.Tests.SaveTests WorldEditor.Tests.ZoneTests)" ]
 check "discover lists each class once" $?
 
-# A batch that passes: each class a --filter-class, the results where the CLI asks, no coverage off main.
+# A batch that passes: each class a --filter-class, the results in the file given, no coverage off main.
 junit=$work/out/pass.xml
 FAKE=pass bash "$here/run-tests.sh" core editor/tests/Core.Tests/Core.Tests.csproj "$junit" <<< $'WorldEditor.Tests.SaveTests\nWorldEditor.Tests.ZoneTests\n' > /dev/null
 rc=$?
@@ -79,7 +78,7 @@ check "a passing batch succeeds" $?
 grep -qx -- --filter-class=WorldEditor.Tests.SaveTests "$FAKE_ARGS" && grep -qx -- --filter-class=WorldEditor.Tests.ZoneTests "$FAKE_ARGS"
 check "each class is a --filter-class" $?
 [ -s "$junit" ]
-check "the results go where the CLI asks" $?
+check "the results go to the file given" $?
 ! grep -qx -- --coverage "$FAKE_ARGS"
 check "no coverage off main" $?
 
@@ -122,27 +121,21 @@ check "an empty batch succeeds without running dotnet" $?
 well_formed "$junit" && grep -q "<testsuites />" "$junit"
 check "an empty batch writes an empty result" $?
 
-# On main: the coverage in <suite>-<container>/<batch>/; a passed batch without its report fails.
-export CIRCLE_BRANCH=main CIRCLE_NODE_INDEX=2
+# On main: the coverage in <suite>-<shard>/<batch>/; a passed batch without its report fails.
+export GITHUB_REF_NAME=main VWE_SHARD=2
 FAKE=pass bash "$here/run-tests.sh" core p "$work/out/main.xml" <<< 'WorldEditor.Tests.SaveTests' > /dev/null
 rc=$?
 [ "$rc" = 0 ]
 check "a main batch with its coverage succeeds" $?
 ls "$VWE_COVERAGE_ROOT"/core-2/*/coverage.cobertura.xml > /dev/null 2>&1
-check "the coverage goes to <suite>-<container>/<batch>/" $?
+check "the coverage goes to <suite>-<shard>/<batch>/" $?
 FAKE=nocov bash "$here/run-tests.sh" core p "$work/out/nocov.xml" <<< 'WorldEditor.Tests.SaveTests' > /dev/null
 rc=$?
 [ "$rc" != 0 ]
 check "a main batch without its coverage fails" $?
-unset CIRCLE_BRANCH CIRCLE_NODE_INDEX
-# The same on GitHub Actions: its branch name, the shard from VWE_SHARD.
-export GITHUB_REF_NAME=main VWE_SHARD=4
-FAKE=pass bash "$here/run-tests.sh" app p "$work/out/gha.xml" <<< 'WorldEditor.Tests.SaveTests' > /dev/null
-ls "$VWE_COVERAGE_ROOT"/app-4/*/coverage.cobertura.xml > /dev/null 2>&1
-check "on GitHub Actions, the coverage goes to <suite>-<shard>/<batch>/" $?
-unset CIRCLE_BRANCH CIRCLE_NODE_INDEX GITHUB_REF_NAME VWE_SHARD
+unset GITHUB_REF_NAME VWE_SHARD
 
-# The coverage job: every batch's report of both suites, whatever the containers' count; none from one fails.
+# The coverage job: every batch's report of both suites, whatever the shards' count; none from one fails.
 root=$work/merge
 mkdir -p "$root/core-0/1" "$root/core-2/7" "$root/app-5/3"
 for d in core-0/1 core-2/7 app-5/3; do echo '<coverage/>' > "$root/$d/coverage.cobertura.xml"; done
@@ -155,13 +148,6 @@ bash "$here/coverage-reports.sh" "$root" > /dev/null 2>&1
 rc=$?
 [ "$rc" != 0 ]
 check "a suite without a report fails" $?
-
-# Both suites keep their results and share one queue.
-for suite in "core tests" "app tests"; do
-  block=$(awk -v name="name: $suite" '$0 == name { on = 1; next } /^---/ { on = 0 } on' "$here/test-suites.yml")
-  grep -q "store-test-results: true" <<< "$block" && grep -q "dynamic-test-splitting: true" <<< "$block"
-  check "$suite keep their results and share one queue" $?
-done
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures check(s) failed."

@@ -1,6 +1,6 @@
 # One test project's classes on several runners (core-tests and app-tests in tests.yml): each shard builds the
-# project with every warning an error, lists its classes (.circleci/list-classes.sh), takes every n-th one and runs
-# them as one batch through .circleci/run-tests.sh (every test runs, failing or not; a test stuck 5 minutes, 10 under
+# project with every warning an error, lists its classes (tools/ci/list-classes.sh), takes every n-th one and runs
+# them as one batch through tools/ci/run-tests.sh (every test runs, failing or not; a test stuck 5 minutes, 10 under
 # coverage, is dumped and stopped; a crash shows as one failed test). On main the shard's coverage is kept as an
 # artifact for the coverage job.
 name: Test classes
@@ -75,11 +75,11 @@ jobs:
             for _ in $(seq 100); do [ -e /tmp/.X11-unix/X99 ] && break; sleep 0.1; done
             export DISPLAY=:99
           fi
-          bash .circleci/list-classes.sh "$PROJECT" > /tmp/classes.txt
+          bash tools/ci/list-classes.sh "$PROJECT" > /tmp/classes.txt
           awk -v n="$SHARDS" -v i="$VWE_SHARD" '(NR - 1) % n == i' /tmp/classes.txt > /tmp/shard.txt
           echo "$(wc -l < /tmp/shard.txt) of $(wc -l < /tmp/classes.txt) classes on shard $VWE_SHARD:"
           cat /tmp/shard.txt
-          bash .circleci/run-tests.sh "$SUITE" "$PROJECT" "/tmp/test-results/$SUITE-$VWE_SHARD.xml" < /tmp/shard.txt
+          bash tools/ci/run-tests.sh "$SUITE" "$PROJECT" "/tmp/test-results/$SUITE-$VWE_SHARD.xml" < /tmp/shard.txt
       - name: Delete the tests' downloaded mods
         if: always()
         run: rm -rf "${TMPDIR:-/tmp}/vwe-test-mods"

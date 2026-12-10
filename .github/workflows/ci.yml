@@ -1,18 +1,33 @@
-# Tests and build checks on GitHub Actions: the first step of the move from CircleCI. It runs the jobs of CircleCI's
-# test workflow (.circleci/continue.yml) on GitHub's standard runners, free for a public repository, side by side with
-# CircleCI until main's ruleset requires these checks instead; the release stays on CircleCI for now.
-#   code-analysis, formatting, core-tests, app-tests, addon-tests   every push to main and every pull request
-#   windows-tests       main, and the pull requests whose branch has "windows" in its name
-#   packages, windows-smoke                                           main only
+# Valheim World Editor's CI on GitHub Actions (GitHub's standard runners, free for a public repository): the tests
+# and build checks on every pull request and push to main, and the release on main.
+#   setup               whether a release is due (main), or the branch is a release pull request's (no tests)
+#   code-analysis       the editor (Core, Desktop, Sdk) and the plugin's API build with no analyzer warning (warnings
+#                       are errors); every XML file is well formed; the test scripts pass their own checks
+#                       (tools/ci/run-tests.test.sh)
+#   formatting          dotnet format on two runners (tools/format-check.sh); a pull request checks only the projects
+#                       it changed, main all of them
+#   core-tests, app-tests   the test projects on 3 and 6 runners (.github/workflows/test-classes.yml); app-tests on a
+#                       virtual screen (Xvfb, Mesa's software OpenGL) for the visual tests
+#   addon-tests         every add-on loaded by the editor, each add-on's own tests, and the add-ons' zips
+#   windows-tests       Core.Tests on Windows: main, and the pull requests whose branch has "windows" in its name
 #   tests               the one check main's ruleset requires: every job above passed or was skipped
-#   coverage            main only, once both test jobs passed; sends to Codecov only when the repository variable
-#                       VWE_CODECOV_FROM_ACTIONS is "true" (CircleCI sends it until then: one upload a commit)
+#   packages, windows-smoke   main only: the release packages build, hold what they should, and start and draw the
+#                       test world on Linux and on Windows
+#   coverage            main only, once both test jobs passed: every runner's coverage merged into one report, sent
+#                       to Codecov (codecov.yml) and checked there
 # A release pull request's branch (release/v<VERSION>, changing only VERSION, CHANGELOG.md and docs/releases/) skips
 # the tests: its code is main's, tested already, and a skipped job passes a required check.
-# The test jobs split their classes between shards by name (every n-th class), not by time as CircleCI's dynamic
-# splitting did; each shard runs its classes in one batch through .circleci/run-tests.sh (stuck tests dumped and
-# stopped, a crash as one failed test, the coverage kept on main).
-name: Tests
+# When a release is due (main, the commit a release pull request's "Release v<VERSION>", VERSION's CHANGELOG heading
+# dated, no tag for it yet), after packages and windows-smoke:
+#   github-release      waits for the maintainer's approval (the release environment, which holds the secrets), then
+#                       builds the plugin's zip against a Valheim dedicated server (SteamCMD) and BepInExPack_Valheim,
+#                       the SDK's and the add-ons', signs the Windows program and every DLL built here (Authenticode,
+#                       tools/sign-windows.sh), tags the commit and makes the GitHub release
+#   sign-release        Sigstore signatures of the release's files (.github/workflows/sign-release.yml)
+#   publish             the plugin on Thunderstore and Hexium, the plugin, the editor, WorldEditorDrawnWorlds and every
+#                       add-on on Nexus Mods (tools/release/publish.cs), side by side, after one more approval
+# How to release: docs/development.md#releasing.
+name: CI
 
 on:
   push:
@@ -24,7 +39,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
@@ -32,24 +47,38 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 
 jobs:
-  # Whether this is a release pull request's branch with only its notes changed (the test jobs then skip).
+  # Whether a release is due, and whether this is a release pull request's branch with only its notes changed.
   setup:
     runs-on: ubuntu-latest
     outputs:
+      release: ${{ steps.check.outputs.release }}
       release_pr: ${{ steps.check.outputs.release_pr }}
+      version: ${{ steps.check.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Release pull request with only its notes?
+      - name: A release due, or a release pull request?
         id: check
         env:
           HEAD_REF: ${{ github.head_ref }}
           BASE_REF: ${{ github.base_ref }}
         run: |
-          release_pr=false
           version=$(tr -d '[:space:]' < VERSION)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # A release is due on main when the commit is a release pull request's ("Release v<VERSION>", as main's
+          # squash merges title it, with " (#<number>)"), VERSION's CHANGELOG heading is dated and VERSION is not tagged.
+          release=false
+          subject=$(git log -1 --format=%s)
+          if [ "$GITHUB_REF" = refs/heads/main ] && printf '%s\n' "$subject" | grep -Eq "^Release v${version//./\\.}( \(#[0-9]+\))?$" \
+            && grep -q "^## v$version — [0-9]" CHANGELOG.md \
+            && [ -z "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            release=true
+          fi
+          echo "Release of v$version due: $release (commit: $subject)"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          release_pr=false
           if [ "$HEAD_REF" = "release/v$version" ] && [ "$BASE_REF" = main ]; then
             changed=$(git diff --name-only "$(git merge-base origin/main HEAD^2)" HEAD^2)
             if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -Ev '^(VERSION|CHANGELOG\.md|docs/releases/[^/]+\.md)$' | grep -q .; then
@@ -81,7 +110,7 @@ jobs:
           tools/ci-apt.sh libxml2-utils
           git ls-files -z '*.csproj' '*.props' '*.targets' '*.runsettings' '*.xml' | xargs -0 xmllint --noout
       - name: The test runner's own checks
-        run: bash .circleci/run-tests.test.sh
+        run: bash tools/ci/run-tests.test.sh
       - name: Analyzers (every warning is an error)
         run: |
           dotnet build editor/Desktop/ValheimWorldEditor.Desktop.csproj -c Release -warnaserror
@@ -149,7 +178,7 @@ jobs:
       shards: '[0, 1, 2, 3, 4, 5]'
       display: true
 
-  # The add-ons in the editor, each add-on's own tests, then every add-on's zip (as CircleCI's addon-tests).
+  # The add-ons in the editor, each add-on's own tests, then every add-on's zip.
   addon-tests:
     needs: setup
     if: needs.setup.outputs.release_pr != 'true'
@@ -302,8 +331,9 @@ jobs:
           Expand-Archive (Get-Item C:\dist\ValheimWorldEditor-*-win-x64.zip).FullName -DestinationPath C:\smoke
           tools\smoke-test.ps1 C:\smoke\ValheimWorldEditor\ValheimWorldEditor.exe editor\tests\fixtures\CITest
 
-  # Every shard's coverage merged into one report (tools/MergeCoverage) and, once the repository variable says so,
-  # sent to Codecov and checked there as CircleCI's coverage job does.
+  # Every shard's coverage merged into one report (tools/MergeCoverage; Codecov, given the reports in one upload, kept
+  # only part of them) and sent to Codecov. A failed or partial test run sends nothing. The upload is checked by asking
+  # Codecov's API for this commit's coverage, before and after: a refused or unprocessed upload fails the job.
   coverage:
     needs: [core-tests, app-tests]
     if: github.ref == 'refs/heads/main'
@@ -320,7 +350,7 @@ jobs:
           merge-multiple: true
       - name: Every shard's coverage report is there, merged into one
         run: |
-          list=$(.circleci/coverage-reports.sh /tmp/coverage) || exit 1
+          list=$(tools/ci/coverage-reports.sh /tmp/coverage) || exit 1
           mapfile -t reports < <(printf '%s\n' "$list")
           mkdir -p /tmp/upload
           dotnet run --project tools/MergeCoverage -c Release -- /tmp/upload/coverage.cobertura.xml "${reports[@]}"
@@ -329,7 +359,6 @@ jobs:
           name: coverage
           path: /tmp/upload
       - name: Codecov's reports of this commit before the upload
-        if: vars.VWE_CODECOV_FROM_ACTIONS == 'true'
         run: |
           url="https://api.codecov.io/api/v2/github/${GITHUB_REPOSITORY%%/*}/repos/${GITHUB_REPOSITORY#*/}/commits/$GITHUB_SHA/"
           status=$(curl -sS -o /tmp/codecov-commit.json -w '%{http_code}' "$url") || { echo "Codecov could not be asked for $GITHUB_SHA."; exit 1; }
@@ -343,7 +372,6 @@ jobs:
           echo "$sessions" > /tmp/codecov-sessions
           echo "Codecov has $sessions report(s) of $GITHUB_SHA so far."
       - name: Send to Codecov
-        if: vars.VWE_CODECOV_FROM_ACTIONS == 'true'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -352,7 +380,6 @@ jobs:
           plugins: noop
           fail_ci_if_error: true
       - name: Codecov has this commit's coverage
-        if: vars.VWE_CODECOV_FROM_ACTIONS == 'true'
         run: |
           url="https://api.codecov.io/api/v2/github/${GITHUB_REPOSITORY%%/*}/repos/${GITHUB_REPOSITORY#*/}/commits/$GITHUB_SHA/"
           before=$(cat /tmp/codecov-sessions)
@@ -368,3 +395,165 @@ jobs:
           done
           echo "Codecov has no new processed coverage for $GITHUB_SHA after ten minutes: the upload was refused or failed."
           exit 1
+
+  # The GitHub release, from the packages that packages made and windows-smoke tested. Waits for the maintainer's
+  # approval (the release environment: required reviewer, main only, and the secrets). The plugin builds here against
+  # the game's own DLLs: a Valheim dedicated server (free, anonymous SteamCMD) and the BepInExPack_Valheim the plugin's
+  # manifest depends on; nothing of them is kept. The release notes: docs/releases/v<version>.md, else the CHANGELOG's
+  # sections since the last tag.
+  github-release:
+    needs: [setup, windows-smoke]
+    if: needs.setup.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    environment: release
+    permissions:
+      # Tag the commit and make the release.
+      contents: write
+    env:
+      VERSION: ${{ needs.setup.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # Before the release is made: a file name Nexus Mods refuses stopped v1.109.0 half published (its add-ons).
+      - name: The mod sites' file names (tools/release/sites.json)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          dotnet run tools/release/publish.cs -- check
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: /tmp/dist
+      - name: Tools (zip, SteamCMD's 32-bit libraries, GitHub's CLI, ssign and osslsigncode)
+        run: |
+          tools/ci-apt.sh zip unzip lib32gcc-s1 osslsigncode
+          gh=2.63.2
+          curl -fsSLO "https://github.com/cli/cli/releases/download/v$gh/gh_${gh}_linux_amd64.tar.gz"
+          curl -fsSL "https://github.com/cli/cli/releases/download/v$gh/gh_${gh}_checksums.txt" | grep "gh_${gh}_linux_amd64.tar.gz" | sha256sum -c -
+          tar -xzf "gh_${gh}_linux_amd64.tar.gz" -C /usr/local --strip-components=1
+          # ssign signs with the Certum certificate (its releases publish no checksums: this one's, taken when it was pinned).
+          ssign=0.1.7
+          curl -fsSLO "https://github.com/Le-Syl21/ssign/releases/download/v$ssign/ssign-linux-x86_64.tar.gz"
+          echo "fefab025b283f96e078d50705add3c46b0981d0f3235bc84e25c0249c709fc6b  ssign-linux-x86_64.tar.gz" | sha256sum -c -
+          tar -xzf ssign-linux-x86_64.tar.gz -C /usr/local/bin ssign
+      - name: Still to be released
+        run: |
+          if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+            echo "v$VERSION is tagged already (released from another run?)."; exit 1
+          fi
+          ls /tmp/dist/ValheimWorldEditor-v$VERSION-linux-x64.tar.gz /tmp/dist/ValheimWorldEditor-v$VERSION-win-x64.zip
+      - name: The game's DLLs (Valheim dedicated server, SteamCMD) and BepInEx
+        timeout-minutes: 30
+        run: |
+          mkdir -p /tmp/steamcmd && curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C /tmp/steamcmd
+          # SteamCMD sometimes stops after updating itself: tried again.
+          for try in 1 2 3; do
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/valheim +login anonymous +app_update 896660 +quit \
+              && [ -f /tmp/valheim/valheim_server_Data/Managed/assembly_valheim.dll ] && break
+            [ $try = 3 ] && exit 1
+          done
+          pack=$(grep -o 'denikson-BepInExPack_Valheim-[0-9.]*' tools/thunderstore/bridge/manifest.json | sed 's/.*-//')
+          curl -fsSL -o /tmp/bepinex.zip "https://thunderstore.io/package/download/denikson/BepInExPack_Valheim/$pack/"
+          unzip -q /tmp/bepinex.zip -d /tmp/bepinex
+      - name: The plugin's zip
+        env:
+          ValheimDir: /tmp/valheim
+          BepInExDir: /tmp/bepinex/BepInExPack_Valheim/BepInEx
+        run: tools/thunderstore.sh /tmp/dist
+      - name: WorldEditorDrawnWorlds in the editor's packages
+        run: |
+          tools/bundle-drawn.sh /tmp/dist
+          for p in /tmp/dist/ValheimWorldEditor-v*; do tools/check-package.sh "$p"; done
+      - name: The SDK's sample plugin builds (never shipped)
+        env:
+          ValheimDir: /tmp/valheim
+          BepInExDir: /tmp/bepinex/BepInExPack_Valheim/BepInEx
+        run: dotnet build sdk/samples/ExampleVehicles.Bridge/ExampleVehicles.Bridge.csproj -c Release -warnaserror
+      - name: The SDK for mod authors' zip
+        run: tools/sdk.sh /tmp/dist
+      - name: The add-ons' zips, one each
+        run: tools/addons.sh /tmp/dist
+      # After windows-smoke, which ran the unsigned program: the signature changes nothing in how it runs. Once every zip
+      # is made, so one login signs the Windows program and every DLL built here.
+      - name: Sign the Windows program, spirv-cross.dll and our DLLs (Authenticode)
+        env:
+          CERTUM_EMAIL: ${{ secrets.CERTUM_EMAIL }}
+          CERTUM_OTP: ${{ secrets.CERTUM_OTP }}
+        run: |
+          tools/sign-windows.sh /tmp/dist/ValheimWorldEditor-v$VERSION-win-x64.zip /tmp/dist/WorldEditorBridge-$VERSION.zip \
+            /tmp/dist/WorldEditorDrawnWorlds-$VERSION.zip /tmp/dist/ValheimWorldEditor.Sdk-$VERSION.zip /tmp/dist/ValheimWorldEditor-addon-*.zip
+      - name: The release notes
+        run: |
+          last=$(git tag -l 'v*' --sort=-v:refname | head -1)
+          dotnet run tools/release/publish.cs -- notes CHANGELOG.md "$VERSION" "${last:--}" /tmp/dist/notes.md "docs/releases/v$VERSION.md"
+      - name: Tag and GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "v$VERSION" --notes-file /tmp/dist/notes.md \
+            /tmp/dist/ValheimWorldEditor-v$VERSION-win-x64.zip /tmp/dist/ValheimWorldEditor-v$VERSION-linux-x64.tar.gz \
+            /tmp/dist/ValheimWorldEditor-v$VERSION-macos-arm64-experimental.zip \
+            /tmp/dist/WorldEditorBridge-$VERSION.zip /tmp/dist/WorldEditorDrawnWorlds-$VERSION.zip /tmp/dist/ValheimWorldEditor.Sdk-$VERSION.zip \
+            /tmp/dist/ValheimWorldEditor-addon-*.zip
+      # For the publish jobs: the plugin, WorldEditorDrawnWorlds, the add-ons, the notes, and the editor's packages as
+      # GitHub has them (WorldEditorDrawnWorlds in both, the Windows one signed), so Nexus Mods gets those.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            /tmp/dist/ValheimWorldEditor-v*-win-x64.zip
+            /tmp/dist/ValheimWorldEditor-v*-linux-x64.tar.gz
+            /tmp/dist/WorldEditorBridge-*.zip
+            /tmp/dist/WorldEditorDrawnWorlds-*.zip
+            /tmp/dist/ValheimWorldEditor-addon-*.zip
+            /tmp/dist/notes.md
+
+  # A release made with the workflow's own token starts no other workflow, so Sign release is called here.
+  sign-release:
+    needs: [setup, github-release]
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/sign-release.yml
+    with:
+      tag: v${{ needs.setup.outputs.version }}
+
+  # The plugin on Thunderstore and Hexium, and the plugin, the editor, WorldEditorDrawnWorlds and every add-on on Nexus
+  # Mods (tools/release/publish.cs), side by side: the three wait together for one approval, and a failed one is run
+  # again alone (Re-run failed jobs).
+  publish:
+    needs: github-release
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    environment: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: thunderstore
+          - site: hexium
+          - site: nexus
+            options: --notes /tmp/dist/notes.md
+    name: publish-${{ matrix.site }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: /tmp/dist
+      - name: Publish on ${{ matrix.site }}
+        env:
+          SITE: ${{ matrix.site }}
+          OPTIONS: ${{ matrix.options }}
+          THUNDERSTORE_TOKEN: ${{ matrix.site == 'thunderstore' && secrets.THUNDERSTORE_TOKEN || '' }}
+          HEXIUM_TOKEN: ${{ matrix.site == 'hexium' && secrets.HEXIUM_TOKEN || '' }}
+          NEXUS_API_KEY: ${{ matrix.site == 'nexus' && secrets.NEXUS_API_KEY || '' }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          # shellcheck disable=SC2086
+          dotnet run tools/release/publish.cs -- "$SITE" /tmp/dist $OPTIONS
