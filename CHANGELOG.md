@@ -14,6 +14,11 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   edges now swing further too, as the mod makes them.
 - **WorldEditorDrawnWorlds on Nexus Mods.** The game mod for drawn worlds is a file of its own on the editor's Nexus
   Mods page, which Vortex installs, for servers and players.
+- **No limit ground takes far fewer ground discs where it is smooth.** Saving ground lifted past ±8 m now also places
+  its discs where each covers the most ground of about one height, highest first, instead of only on a 6 m grid, and
+  keeps whichever needs fewer discs without missing more: a round hill 30 m high and 120 m across takes 74 discs
+  instead of 274, a 200 m river 19 instead of 187. Sharp walls keep the grid. The idea comes from JereKuusela's
+  terrain base planner in World Edit Commands.
 
 ### Fixed
 - **The Linux editor on Nexus Mods holds WorldEditorDrawnWorlds, as on GitHub.** Since v1.135.1 Nexus Mods got the
