@@ -5,7 +5,7 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
-## v1.137.0 — unreleased
+## v1.137.0 — 2026-12-10
 
 ### Added
 - **The Ashlands and the Deep North can swap places and take other circles.** What the Expand World add-on needs to
