@@ -118,11 +118,17 @@ public sealed record WorldRules
 
     /// <summary>
     /// Whether the Ashlands' and the Deep North's edge circles follow the world: the ring settings below, as fractions
-    /// of the radius, over the stretch (Expand World Size 1.47 without Expand World Data). False: the game's own
+    /// of the radius, over the stretch (Expand World Size 1.47 and later without Expand World Data). False: the game's own
     /// circles whatever the radius (Size 1.47 with an Expand World Data that does not move them: Size leaves them to
     /// Data then).
     /// </summary>
     public bool PoleRingsFollowRadius { get; init; } = true;
+    /// <summary>
+    /// Whether the edges' swing follows the world too, as the wobble settings below (Expand World Data, and Expand World
+    /// Size 1.48 with its "Scale wobble with world size"). False: the game's 100 m whatever the radius, over the stretch
+    /// as the circles (Size 1.48 by default). Only with <see cref="PoleRingsFollowRadius"/>.
+    /// </summary>
+    public bool PoleWobbleFollowsRadius { get; init; } = true;
     /// <summary>The Ashlands and the Deep North swap places: each circle's middle on the other side (false: as the game).</summary>
     public bool SwapPoles { get; init; }
     /// <summary>The Deep North's edge circle's radius, a fraction of the world radius (the game's 1.2: 12 000 m).</summary>

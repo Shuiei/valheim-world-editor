@@ -15,6 +15,13 @@ public sealed partial class WorldGenerator
             // Expand World Data's prefix: the heat of the sea past the boiling rule's edge.
             return Boiling(x, z);
         }
+        if (_v.AshlandsSeaFollowsEdge)
+        {
+            // Expand World Size 1.48's prefix: the sea boils where the biome's edge is.
+            double swing = (double)AshlandsWave(x, z) * _v.AshlandsWobble;
+            double middle = (double)z + (double)_v.AshlandsYOffset;
+            return (float)((Math.Sqrt((double)x * (double)x + middle * middle) - ((double)_v.AshlandsMinDistance + swing)) / 300.0);
+        }
         float shifted = z + _v.AshlandsYOffset;
         return (float)(((double)GenMath.Length(x, shifted) - ((double)_v.AshlandsMinDistance + (double)AshlandsWave(x, shifted) * _v.AshlandsWobble)) / 300.0);
     }
