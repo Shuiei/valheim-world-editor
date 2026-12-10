@@ -201,10 +201,12 @@ GitHub Actions makes the release once you approve it (`.github/workflows/ci.yml`
    `VERSION`, `CHANGELOG.md` and `docs/releases/`, its run skips the tests (its code is main's, tested as each
    pull request merged) and the `tests` check main's ruleset requires passes at once.
 2. Merge it (squash: main's commit is then `Release v<version> (#<number>)`). On main, that commit,
-   with a dated heading for `VERSION` and no `v<version>` tag yet, makes main's CI run a release one. Main's
-   run is as on any merge (the tests, code analysis and formatting, **coverage**, **packages**,
-   **windows-smoke** and **windows-tests**); in a release run, once **packages** has built the editor
-   packages and **windows-smoke** has tried the Windows one, **github-release** waits for your approval.
+   with a dated heading for `VERSION` and no `v<version>` tag yet, makes main's CI run a release one. It runs
+   no tests (they ran on the pull requests, on the same code: main's ruleset keeps a pull request up to
+   date with main before it merges): once **packages** has built the editor packages and **windows-smoke**
+   has tried the Windows one, **github-release** waits for your approval. Every other commit on main runs the
+   full CI (the tests, code analysis and formatting, **coverage**, **packages**, **windows-smoke** and
+   **windows-tests**).
    Merging any other pull request, even one that bumps `VERSION` and dates its heading, releases nothing.
 3. In GitHub, open the run (Actions > CI, main's commit `Release v<version>`), **Review deployments**,
    tick `release` and approve. Nothing with a secret runs before that. Then:

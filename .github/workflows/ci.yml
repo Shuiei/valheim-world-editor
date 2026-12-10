@@ -15,10 +15,11 @@
 #                       test world on Linux and on Windows
 #   coverage            main only, once both test jobs passed: every runner's coverage merged into one report, sent
 #                       to Codecov (codecov.yml) and checked there
-# A release pull request's branch (release/v<VERSION>, changing only VERSION, CHANGELOG.md and docs/releases/) skips
-# the tests: its code is main's, tested already, and a skipped job passes a required check.
+# The tests run on every pull request and every push to main, but for two: a release pull request's branch
+# (release/v<VERSION>, changing only VERSION, CHANGELOG.md and docs/releases/) and main's release commit. Their code is
+# main's, tested as each pull request merged; a skipped job passes the required check, and coverage skips with them.
 # When a release is due (main, the commit a release pull request's "Release v<VERSION>", VERSION's CHANGELOG heading
-# dated, no tag for it yet), after packages and windows-smoke:
+# dated, no tag for it yet), no tests run; after packages and windows-smoke:
 #   github-release      waits for the maintainer's approval (the release environment, which holds the secrets), then
 #                       builds the plugin's zip against a Valheim dedicated server (SteamCMD) and BepInExPack_Valheim,
 #                       the SDK's and the add-ons', signs the Windows program and every DLL built here (Authenticode,
@@ -53,6 +54,7 @@ jobs:
     outputs:
       release: ${{ steps.check.outputs.release }}
       release_pr: ${{ steps.check.outputs.release_pr }}
+      tests: ${{ steps.check.outputs.tests }}
       version: ${{ steps.check.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -88,10 +90,16 @@ jobs:
           fi
           echo "Release pull request with only its notes (tested on main already): $release_pr"
           echo "release_pr=$release_pr" >> "$GITHUB_OUTPUT"
+          # The tests run everywhere but on these two: a release pull request's branch and main's release commit, whose
+          # code is main's, tested as each pull request merged (as on CircleCI, the release runs no tests).
+          tests=true
+          if [ "$release" = true ] || [ "$release_pr" = true ]; then tests=false; fi
+          echo "Tests: $tests"
+          echo "tests=$tests" >> "$GITHUB_OUTPUT"
 
   code-analysis:
     needs: setup
-    if: needs.setup.outputs.release_pr != 'true'
+    if: needs.setup.outputs.tests == 'true'
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/dotnet/sdk:10.0
     steps:
@@ -126,7 +134,7 @@ jobs:
   # dotnet format on two runners: Desktop (with Core and Sdk) and Sdk on one, the rest on the other.
   formatting:
     needs: setup
-    if: needs.setup.outputs.release_pr != 'true'
+    if: needs.setup.outputs.tests == 'true'
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/dotnet/sdk:10.0
     strategy:
@@ -161,7 +169,7 @@ jobs:
 
   core-tests:
     needs: setup
-    if: needs.setup.outputs.release_pr != 'true'
+    if: needs.setup.outputs.tests == 'true'
     uses: ./.github/workflows/test-classes.yml
     with:
       project: editor/tests/Core.Tests/Core.Tests.csproj
@@ -170,7 +178,7 @@ jobs:
 
   app-tests:
     needs: setup
-    if: needs.setup.outputs.release_pr != 'true'
+    if: needs.setup.outputs.tests == 'true'
     uses: ./.github/workflows/test-classes.yml
     with:
       project: editor/tests/Desktop.Tests/Desktop.Tests.csproj
@@ -181,7 +189,7 @@ jobs:
   # The add-ons in the editor, each add-on's own tests, then every add-on's zip.
   addon-tests:
     needs: setup
-    if: needs.setup.outputs.release_pr != 'true'
+    if: needs.setup.outputs.tests == 'true'
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/dotnet/sdk:10.0
     steps:
@@ -227,7 +235,7 @@ jobs:
   windows-tests:
     needs: setup
     if: >-
-      needs.setup.outputs.release_pr != 'true' &&
+      needs.setup.outputs.tests == 'true' &&
       (github.ref == 'refs/heads/main' || contains(github.head_ref, 'windows'))
     runs-on: windows-latest
     steps:
