@@ -3,9 +3,10 @@ namespace ValheimGen;
 public sealed partial class WorldGenerator
 {
     // The rules' values for the poles: the Ashlands' and the Deep North's edge circles (the mods' "rings") and the gaps
-    // along them. Expand World Size (1.47, without Expand World Data) lays each ring out from fractions of the world
-    // radius, in double, over the stretch, and replaces the game's literals with them only where a ring or the gap is
-    // not the game's (within a ten-thousandth): at the game's radius every value is the literal to the bit.
+    // along them. Expand World Size (1.48, without Expand World Data) lays each ring out from fractions of the world
+    // radius (its swing the game's 100 m unless set to follow the radius), in double, over the stretch, and replaces the
+    // game's literals with them only where a ring or the gap is not the game's (within a ten-thousandth): at the game's
+    // radius every value is the literal to the bit.
     private sealed partial class RuleValues
     {
         /// <summary>The game's edge circles' radius (12000.0), middle (4000.0), swing (100.0) and gap (400.0).</summary>
@@ -43,13 +44,15 @@ public sealed partial class WorldGenerator
             // The Ashlands' circle: the game's two static fields, set to the ring as floats.
             AshlandsMinDistance = (float)ashlands.Radius;
             AshlandsYOffset = (float)-ashlands.Offset;
-            AshlandsWobble = WobbleOf(ashlands);
+            AshlandsWobble = ashlandsMoved ? ashlands.Wobble : GameWobble;
             AshlandsFrequency = FrequencyOf(ashlands);
             AshlandsGapWidth = ashlandsMoved || gapMoved ? gap : GameGap;
+            // Size 1.48 boils the sea past an Ashlands edge it moved where the biome ends (Data leaves the game's formula).
+            AshlandsSeaFollowsEdge = ashlandsMoved && !r.DataInstalled;
             // The Deep North's circle as IsDeepnorth has it (doubles), and as its gap has it (its middle a float).
             DeepNorthShift = deepNorthMoved ? deepNorth.Offset : GameOffset;
             DeepNorthRadius = deepNorthMoved ? deepNorth.Radius : GameRadius;
-            DeepNorthWobble = WobbleOf(deepNorth);
+            DeepNorthWobble = deepNorthMoved ? deepNorth.Wobble : GameWobble;
             DeepNorthFrequency = FrequencyOf(deepNorth);
             bool deepNorthGap = deepNorthMoved || gapMoved;
             DeepNorthGapShift = deepNorthGap ? (float)deepNorth.Offset : (float)GameOffset;
@@ -59,13 +62,15 @@ public sealed partial class WorldGenerator
 
         /// <summary>
         /// A ring from its settings: each a fraction of the world radius, both taken as their decimal text, over the
-        /// stretch; its middle on the other side when the poles are swapped; its swings rounded to a whole number.
+        /// stretch; its middle on the other side when the poles are swapped; its swing the game's 100 m times the stretch,
+        /// over it, unless it follows the radius; its swings rounded to a whole number.
         /// </summary>
         private static Ring RingOf(WorldRules r, float radius, float offset, float wobble, float frequency)
         {
             double world = Exact(r.Radius), stretch = r.Stretch;
             double middle = Exact(offset) * world;
-            return new Ring(Exact(radius) * world / stretch, (r.SwapPoles ? -middle : middle) / stretch, Exact(wobble) * world / stretch, Math.Round((double)frequency));
+            double swing = r.PoleWobbleFollowsRadius ? Exact(wobble) * world : GameWobble * stretch;
+            return new Ring(Exact(radius) * world / stretch, (r.SwapPoles ? -middle : middle) / stretch, swing / stretch, Math.Round((double)frequency));
         }
 
         /// <summary>A float as the mods take it: its shortest decimal (seven digits), then a double.</summary>
@@ -73,9 +78,6 @@ public sealed partial class WorldGenerator
 
         /// <summary>Whether two values are the same to the mods (within a ten-thousandth).</summary>
         private static bool Same(double a, double b) => Math.Abs(a - b) < 0.0001;
-
-        /// <summary>A ring's swing as the formulas take it: the game's 100.0 unless the ring's is another.</summary>
-        private static double WobbleOf(Ring ring) => Same(ring.Wobble, GameWobble) ? GameWobble : ring.Wobble;
 
         /// <summary>
         /// A ring's swings round the world: its own when not twenty, else the game's WorldAngle's (twenty, or Expand World
@@ -87,17 +89,23 @@ public sealed partial class WorldGenerator
         public float AshlandsMinDistance { get; private set; }
         /// <summary>The Ashlands' edge circle's middle, metres south (the game's static field, -4000f).</summary>
         public float AshlandsYOffset { get; private set; }
-        /// <summary>How far the Ashlands' edge swings in and out (100.0).</summary>
+        /// <summary>How far the Ashlands' edge swings in and out (100.0; a moved ring's own, to the bit).</summary>
         public double AshlandsWobble { get; private set; }
         /// <summary>How many swings the Ashlands' edge makes round the world (20f).</summary>
         public float AshlandsFrequency { get; private set; }
         /// <summary>How far from the Ashlands' edge the ground sinks (400.0).</summary>
         public double AshlandsGapWidth { get; private set; }
+        /// <summary>
+        /// Whether the boiling sea is worked out as Expand World Size 1.48 has it past a moved Ashlands' edge (in double,
+        /// its wave at the point itself, as the biome's edge) instead of the game's (its wave at the point moved to the
+        /// circle's middle).
+        /// </summary>
+        public bool AshlandsSeaFollowsEdge { get; private set; }
         /// <summary>The Deep North's edge circle's middle, metres north, as IsDeepnorth has it (4000.0).</summary>
         public double DeepNorthShift { get; private set; }
         /// <summary>The Deep North's edge circle's radius as IsDeepnorth has it (12000.0).</summary>
         public double DeepNorthRadius { get; private set; }
-        /// <summary>How far the Deep North's edge swings in and out (100.0).</summary>
+        /// <summary>How far the Deep North's edge swings in and out (100.0; a moved ring's own, to the bit).</summary>
         public double DeepNorthWobble { get; private set; }
         /// <summary>How many swings the Deep North's edge makes round the world (20f).</summary>
         public float DeepNorthFrequency { get; private set; }

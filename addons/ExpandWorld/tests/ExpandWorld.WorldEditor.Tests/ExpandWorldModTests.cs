@@ -172,6 +172,16 @@ public class ExpandWorldModTests : AppSettingsTestBase
     }
 
     [Fact]
+    public void SizeSwingsThePolesEdgesTheGames100MetresUnlessSetToScale()
+    {
+        // Expand World Size 1.48's "Scale wobble with world size", off by default.
+        Assert.False(ExpandWorldMod.Rules(ExpandWorldMod.Keys(["ews_world_radius 20000"]), SizeOnly).PoleWobbleFollowsRadius);
+        Assert.True(ExpandWorldMod.Rules(ExpandWorldMod.Keys(["ews_scale_wobble_with_world_size true"]), SizeOnly).PoleWobbleFollowsRadius);
+        // Data's wobble settings follow the radius.
+        Assert.True(ExpandWorldMod.Rules(ExpandWorldMod.Keys([]), SizeOnly with { Data = true }).PoleWobbleFollowsRadius);
+    }
+
+    [Fact]
     public void AFolderWithoutTheModsHasNone()
     {
         string bep = Path.Combine(Data, "plain");
