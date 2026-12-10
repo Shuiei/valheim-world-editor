@@ -389,8 +389,42 @@ jobs:
   # the game's own DLLs: a Valheim dedicated server (free, anonymous SteamCMD) and the BepInExPack_Valheim the plugin's
   # manifest depends on; nothing of them is kept. The release notes: docs/releases/v<version>.md, else the CHANGELOG's
   # sections since the last tag.
+  # The game's DLLs the plugin builds against, for github-release: a Valheim dedicated server (free, anonymous
+  # SteamCMD) and the BepInExPack_Valheim the plugin's manifest names. On the runner itself: SteamCMD cannot
+  # reach Steam from a job's container on GitHub ("Steamcmd needs to be online"). Kept a day, then deleted.
+  game-dlls:
+    needs: setup
+    if: needs.setup.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The game's DLLs (Valheim dedicated server, SteamCMD) and BepInEx
+        timeout-minutes: 30
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends lib32gcc-s1
+          mkdir -p /tmp/steamcmd && curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C /tmp/steamcmd
+          # SteamCMD sometimes stops after updating itself: tried again.
+          for try in 1 2 3; do
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/game/valheim +login anonymous +app_update 896660 +quit \
+              && [ -f /tmp/game/valheim/valheim_server_Data/Managed/assembly_valheim.dll ] && break
+            [ $try = 3 ] && exit 1
+          done
+          pack=$(grep -o 'denikson-BepInExPack_Valheim-[0-9.]*' tools/thunderstore/bridge/manifest.json | sed 's/.*-//')
+          curl -fsSL -o /tmp/bepinex.zip "https://thunderstore.io/package/download/denikson/BepInExPack_Valheim/$pack/"
+          unzip -q /tmp/bepinex.zip -d /tmp/game/bepinex
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: game-dlls
+          path: |
+            /tmp/game/valheim/valheim_server_Data/Managed
+            /tmp/game/bepinex
+          retention-days: 1
+
   github-release:
-    needs: [setup, windows-smoke]
+    needs: [setup, windows-smoke, game-dlls]
     if: needs.setup.outputs.release == 'true'
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/dotnet/sdk:10.0
@@ -416,9 +450,9 @@ jobs:
         with:
           name: packages
           path: /tmp/dist
-      - name: Tools (zip, SteamCMD's 32-bit libraries, GitHub's CLI, ssign and osslsigncode)
+      - name: Tools (zip, GitHub's CLI, ssign and osslsigncode)
         run: |
-          tools/ci-apt.sh zip unzip lib32gcc-s1 osslsigncode
+          tools/ci-apt.sh zip unzip osslsigncode
           gh=2.63.2
           curl -fsSLO "https://github.com/cli/cli/releases/download/v$gh/gh_${gh}_linux_amd64.tar.gz"
           curl -fsSL "https://github.com/cli/cli/releases/download/v$gh/gh_${gh}_checksums.txt" | grep "gh_${gh}_linux_amd64.tar.gz" | sha256sum -c -
@@ -434,19 +468,10 @@ jobs:
             echo "v$VERSION is tagged already (released from another run?)."; exit 1
           fi
           ls /tmp/dist/ValheimWorldEditor-v$VERSION-linux-x64.tar.gz /tmp/dist/ValheimWorldEditor-v$VERSION-win-x64.zip
-      - name: The game's DLLs (Valheim dedicated server, SteamCMD) and BepInEx
-        timeout-minutes: 30
-        run: |
-          mkdir -p /tmp/steamcmd && curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C /tmp/steamcmd
-          # SteamCMD sometimes stops after updating itself: tried again.
-          for try in 1 2 3; do
-            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/valheim +login anonymous +app_update 896660 +quit \
-              && [ -f /tmp/valheim/valheim_server_Data/Managed/assembly_valheim.dll ] && break
-            [ $try = 3 ] && exit 1
-          done
-          pack=$(grep -o 'denikson-BepInExPack_Valheim-[0-9.]*' tools/thunderstore/bridge/manifest.json | sed 's/.*-//')
-          curl -fsSL -o /tmp/bepinex.zip "https://thunderstore.io/package/download/denikson/BepInExPack_Valheim/$pack/"
-          unzip -q /tmp/bepinex.zip -d /tmp/bepinex
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: game-dlls
+          path: /tmp
       - name: The plugin's zip
         env:
           ValheimDir: /tmp/valheim

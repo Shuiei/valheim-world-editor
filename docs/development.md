@@ -211,7 +211,8 @@ GitHub Actions makes the release once you approve it (`.github/workflows/ci.yml`
 3. In GitHub, open the run (Actions > CI, main's commit `Release v<version>`), **Review deployments**,
    tick `release` and approve. Nothing with a secret runs before that. Then:
    - **github-release** builds the plugin's zip (against a Valheim dedicated server downloaded with
-     SteamCMD and the BepInExPack its manifest names), the SDK's and the add-ons', then signs the
+     SteamCMD and the BepInExPack its manifest names, both fetched by **game-dlls** on the runner itself: SteamCMD
+     cannot reach Steam from a job's container), the SDK's and the add-ons', then signs the
      Windows program, `spirv-cross.dll` and every DLL in the plugin's, the SDK's and the add-ons' zips
      (`tools/sign-windows.sh`: Authenticode, with the maintainer's Certum code-signing certificate through
      SimplySign's cloud, timestamped by Certum, one login for all), tags the commit `v<version>` and publishes the GitHub release
