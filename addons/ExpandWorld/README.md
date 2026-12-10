@@ -139,7 +139,7 @@ A world made with Expand World Size shows "Expand World" on its card on the star
 - **The mods' quirks** are mirrored as they are (a few are listed in the architecture notes), so that
   what the editor predicts is what the mod does.
 
-Followed: Expand World Size 1.47, Expand World Rivers 1.11, Expand World Data 1.86. A later version that
+Followed: Expand World Size 1.48, Expand World Rivers 1.11, Expand World Data 1.86. A later version that
 adds a setting or a field is read with its defaults until the editor follows it. Data 1.81 lets a blueprint's
 chance name a group (`0.5_a`: one of the group is made, by their chances as weights), and 1.82 lets a location's
 `clearArea` be a radius in metres instead of its exterior radius; both are followed. Data 1.80 adds persistent events
@@ -152,8 +152,9 @@ editor reads a kind's files when its switch is On (or `true`, in a settings file
 the mod does. Automatic, the new default, turns itself On when a data file is edited while the game runs: open the
 world again after it has. Data 1.85 fixes a chance of 0 that could still pass, very rarely: the editor never lets it
 pass either. Its other fixes (ids synced to players, a cache) act while the game runs. Size 1.47 lays the Ashlands' and
-the Deep North's circles out from the world's radius (their edges swing by a hundredth of it) and can swap them ("Swap
-poles"); without Data only. Data 1.86 does the same with Data installed, from its own settings: "Swap poles", and each
+the Deep North's circles out from the world's radius and can swap them ("Swap poles"); without Data only. Size 1.48
+swings their edges by the game's 100 m again, or by a hundredth of the radius with its new "Scale wobble with world
+size" (1.47 always did), and boils the sea past a moved Ashlands' edge where the biome ends. Data 1.86 does the same with Data installed, from its own settings: "Swap poles", and each
 pole's radius, offset, wobble (fractions of the radius) and wobble frequency (rounded to a whole number; at 20 the
 "Wiggle frequency" stays). Both mods' "Fix pole shaders" settings change only how the game draws the snow and the
 water, not the ground, and so does the world file's new `snow` field (more snow circles): the editor does not read

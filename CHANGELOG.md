@@ -11,7 +11,8 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 - **The Ashlands and the Deep North can swap places and take other circles.** What the Expand World add-on needs to
   follow Expand World Size 1.47: each pole's edge circle is a fraction of the world's radius (its radius, its middle,
   how far its edge swings and how many times round the world), and the two poles can swap sides. A bigger world's
-  edges now swing further too, as the mod makes them.
+  edges swing by the game's 100 m, or by a hundredth of the radius with Expand World Size 1.48's "Scale wobble with
+  world size", and the sea past a moved Ashlands' edge boils where the biome ends, as 1.48 has it.
 - **WorldEditorDrawnWorlds on Nexus Mods.** The game mod for drawn worlds is a file of its own on the editor's Nexus
   Mods page, which Vortex installs, for servers and players.
 - **No limit ground takes far fewer ground discs where it is smooth.** Saving ground lifted past ±8 m now also places
