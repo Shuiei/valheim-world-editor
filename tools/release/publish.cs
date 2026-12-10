@@ -1,5 +1,5 @@
-// A release's steps that talk to GitHub's release notes and the mod sites, for CircleCI's release
-// workflow (.circleci/continue.yml; a .NET file-based app: dotnet run tools/release/publish.cs -- ...).
+// A release's steps that talk to GitHub's release notes and the mod sites, for CI's release
+// jobs (.github/workflows/ci.yml; a .NET file-based app: dotnet run tools/release/publish.cs -- ...).
 // Run it from the repository's root: the sites' settings are in tools/release/sites.json.
 //   notes <CHANGELOG.md> <version> <last tag, or -> <out.md> [<notes.md>]
 //       The release notes: notes.md (docs/releases/v<version>.md) when it is there, else the CHANGELOG's
@@ -811,7 +811,7 @@ static string Shorten(string text) => text.Length > 500 ? text[..500] + "…" : 
 
 static string Token(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } token
     ? token
-    : throw new InvalidOperationException($"{name} is not set (CircleCI: the mod-token context).");
+    : throw new InvalidOperationException($"{name} is not set (CI: the release environment's secrets).");
 
 static string Text(JsonNode node, string key) => (string?)node[key] ?? throw new InvalidDataException($"tools/release/sites.json: no {key}.");
 

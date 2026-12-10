@@ -1,0 +1,97 @@
+# One test project's classes on several runners (core-tests and app-tests in tests.yml): each shard builds the
+# project with every warning an error, lists its classes (tools/ci/list-classes.sh), takes every n-th class (a split by
+# time gained nothing: a class's time depends on what ran before it in the process, which warms the code up), and runs
+# them as one batch through tools/ci/run-tests.sh (every test runs, failing or not; a test stuck 5 minutes, 10 under
+# coverage, is dumped and stopped; a crash shows as one failed test). On main the shard's coverage is kept as an
+# artifact for the coverage job.
+name: Test classes
+
+on:
+  workflow_call:
+    inputs:
+      project:
+        type: string
+        required: true
+      suite:
+        description: core or app, the coverage reports' folder (<suite>-<shard>).
+        type: string
+        required: true
+      shards:
+        description: The shards' numbers, as a JSON list from 0.
+        type: string
+        required: true
+      display:
+        description: A virtual screen with OpenGL (Xvfb, Mesa's software renderer) for the visual tests.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    env:
+      VWE_SHARD: ${{ matrix.shard }}
+      SHARDS: ${{ strategy.job-total }}
+      PROJECT: ${{ inputs.project }}
+      SUITE: ${{ inputs.suite }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: OpenSSH server (the tunnel's tests) and fonts (Avalonia headless)
+        run: tools/ci-apt.sh openssh-server libfontconfig1 && mkdir -p /run/sshd
+      - name: Xvfb and Mesa's software OpenGL (the visual tests' virtual screen)
+        if: inputs.display
+        run: |
+          tools/ci-apt.sh --no-install-recommends xvfb xauth libgl1 libglx-mesa0 libgl1-mesa-dri libegl1 libegl-mesa0 \
+            libgles2 libx11-6 libxrandr2 libxi6 libxcursor1 libice6 libsm6
+      - name: Build the tests (every warning is an error)
+        run: dotnet build "$PROJECT" -c Release -warnaserror
+      - name: This shard's test classes
+        timeout-minutes: 60
+        env:
+          VWE_NEED_SSHD: "1"
+          # The mods the build downloaded (editor/tests/TestMods.targets) are kept until the step after.
+          VWE_KEEP_TEST_MODS: "1"
+          VWE_COVERAGE_ROOT: /tmp/coverage
+        run: |
+          if command -v Xvfb > /dev/null; then
+            # The image's keyboard layouts name keys newer than its X libraries know: those warnings are left out.
+            Xvfb :99 -screen 0 1600x1000x24 -nolisten tcp 2>&1 \
+              | grep --line-buffered -v -E 'Could not resolve keysym|^The XKEYBOARD keymap compiler \(xkbcomp\) reports:$|^Errors from xkbcomp are not fatal to the X server$' &
+            for _ in $(seq 100); do [ -e /tmp/.X11-unix/X99 ] && break; sleep 0.1; done
+            export DISPLAY=:99
+          fi
+          bash tools/ci/list-classes.sh "$PROJECT" > /tmp/classes.txt
+          awk -v n="$SHARDS" -v i="$VWE_SHARD" '(NR - 1) % n == i' /tmp/classes.txt > /tmp/shard.txt
+          echo "$(wc -l < /tmp/shard.txt) of $(wc -l < /tmp/classes.txt) classes on shard $VWE_SHARD:"
+          cat /tmp/shard.txt
+          bash tools/ci/run-tests.sh "$SUITE" "$PROJECT" "/tmp/test-results/$SUITE-$VWE_SHARD.xml" < /tmp/shard.txt
+      - name: Delete the tests' downloaded mods
+        if: always()
+        run: rm -rf "${TMPDIR:-/tmp}/vwe-test-mods"
+      - name: Test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.suite }}-test-results-${{ matrix.shard }}
+          path: /tmp/test-results
+          if-no-files-found: ignore
+      # On main, this shard's coverage for the coverage job (the folder is made even when the shard had no class).
+      - name: This shard's coverage reports
+        if: github.ref == 'refs/heads/main'
+        run: mkdir -p "/tmp/coverage/$SUITE-$VWE_SHARD" && ls /tmp/coverage/"$SUITE-$VWE_SHARD"/*/coverage.cobertura.xml || echo "No batch ran on this shard."
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ inputs.suite }}-${{ matrix.shard }}
+          path: /tmp/coverage
+          if-no-files-found: ignore

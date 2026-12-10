@@ -1,6 +1,6 @@
 # OpenSSF Scorecard: checks the repository against security best practices (branch protection,
 # pinned dependencies, token permissions, ...) and shows the results under Security > Code scanning.
-# The tests and packages are built by CircleCI (.circleci/config.yml); this only reads the repository.
+# The tests and packages are built by CI (.github/workflows/ci.yml); this only reads the repository.
 name: Scorecard
 
 on:

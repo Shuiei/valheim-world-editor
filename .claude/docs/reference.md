@@ -8,7 +8,7 @@
 - `docs/dev/writing-docs.md`: how the user docs are written (page kinds, tool template, page map); `docs/README.md` is their contents (also the in-app Help window's).
 - `.claude/skills/valheim-build`: building style and workflow for in-game builds.
 - `VERSION` and `CHANGELOG.md` at repo root; one bump per PR.
-- CI: CircleCI (tests, releases via approval). Required checks: CodeRabbit approval, CodeQL.
+- CI: GitHub Actions, `.github/workflows/ci.yml` (tests; releases via the `release` environment's approval). Required checks: CodeRabbit approval, CodeQL.
 
 ## Game and modding
 - BepInEx 5 + HarmonyX. Plugin entry: `[BepInPlugin]` class deriving `BaseUnityPlugin`.

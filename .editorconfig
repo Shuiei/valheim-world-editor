@@ -1,8 +1,8 @@
 # The code's conventions, for editors, `dotnet format` and the build: the .NET community's (Microsoft's
 # C# coding conventions, dotnet/runtime's .editorconfig). Each preference is `true:warning` when every
 # file follows it (the build fails otherwise: EnforceCodeStyleInBuild, warnings as errors, see
-# Directory.Build.props), `silent` when it is only the editor's hint. CI checks it (.circleci/config.yml,
-# job code-analysis). Rules: https://learn.microsoft.com/dotnet/fundamentals/code-analysis/code-style-rule-options
+# Directory.Build.props), `silent` when it is only the editor's hint. CI checks it (.github/workflows/ci.yml,
+# jobs code-analysis and formatting). Rules: https://learn.microsoft.com/dotnet/fundamentals/code-analysis/code-style-rule-options
 root = true
 
 [*]
