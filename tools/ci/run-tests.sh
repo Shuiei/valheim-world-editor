@@ -44,7 +44,7 @@ if [ "${#classes[@]}" -eq 0 ]; then
 fi
 
 dotnet test --project "$project" -c Release --no-build --no-ansi --no-progress --output Detailed \
-    --results-directory "$runs" "${coverage[@]}" --report-spekt-junit --report-spekt-junit-filename "$junit" \
+    --results-directory "$runs" "${coverage[@]}" --report-spekt-junit --report-spekt-junit-filename "$junit" --report-xunit --report-xunit-filename xunit.xml \
     "${classes[@]/#/--filter-class=}" \
   2>&1 | tee "$log"
 rc=${PIPESTATUS[0]}

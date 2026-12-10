@@ -82,6 +82,14 @@ jobs:
           echo "$(wc -l < /tmp/shard.txt) of $(wc -l < /tmp/classes.txt) classes on shard $VWE_SHARD:"
           cat /tmp/shard.txt
           bash tools/ci/run-tests.sh "$SUITE" "$PROJECT" "/tmp/test-results/$SUITE-$VWE_SHARD.xml" < /tmp/shard.txt
+      # Cache check (#732): xUnit's own report, with each test's start and finish, to see where the time goes.
+      - name: xUnit reports (start and finish of each test)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.suite }}-xunit-${{ matrix.shard }}
+          path: /tmp/test-runs/**/xunit.xml
+          if-no-files-found: warn
       - name: Delete the tests' downloaded mods
         if: always()
         run: rm -rf "${TMPDIR:-/tmp}/vwe-test-mods"
