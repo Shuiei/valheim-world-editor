@@ -217,8 +217,7 @@ GitHub Actions makes the release once you approve it (`.github/workflows/ci.yml`
      and one zip for each add-on (`tools/addons.sh`, `ValheimWorldEditor-addon-<Name>-<its version>.zip`).
      **sign-release** then signs the files (`.github/workflows/sign-release.yml`, Sigstore): each gets a
      `<file>.sigstore.json`.
-   - **publish-thunderstore**, **publish-hexium** and **publish-nexus** wait for one more approval
-     (Review deployments again: the three together), then publish side by side
+   - The same job then publishes on each site in turn, each tried even when another failed
      (`tools/release/publish.cs`, with the sites' settings in `tools/release/sites.json`): the
      plugin, and only the plugin, on Thunderstore and Hexium (team `Tie`); on the Nexus Mods page, a
      new version of each of its files (the plugin, the Windows editor as signed for the GitHub
@@ -229,8 +228,9 @@ GitHub Actions makes the release once you approve it (`.github/workflows/ci.yml`
      new version when the add-on's own version changed, not downloadable by mod managers: it goes in
      the editor's addons folder, not the game's).
 
-A version already on a site fails its job: no site takes a version twice. A failed job can be run
-again alone (Re-run failed jobs); the others are done. Still by hand: **unhide** the new version on
+A version already on a site fails its job: no site takes a version twice. A site that failed is published by
+hand afterwards (`dotnet run tools/release/publish.cs -- <site> <folder>`, with the GitHub release's files in the
+folder and the site's token in the environment): running the job again stops, the version being tagged. Still by hand: **unhide** the new version on
 Hexium (its Versions page on hexium.gg; uploads arrive hidden and the API cannot unhide them), and
 the Nexus page's description and pictures (no API changes them).
 

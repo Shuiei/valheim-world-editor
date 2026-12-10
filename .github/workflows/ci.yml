@@ -22,10 +22,10 @@
 #   github-release      waits for the maintainer's approval (the release environment, which holds the secrets), then
 #                       builds the plugin's zip against a Valheim dedicated server (SteamCMD) and BepInExPack_Valheim,
 #                       the SDK's and the add-ons', signs the Windows program and every DLL built here (Authenticode,
-#                       tools/sign-windows.sh), tags the commit and makes the GitHub release
+#                       tools/sign-windows.sh), tags the commit and makes the GitHub release,
+#                       and the same job publishes: the plugin on Thunderstore and Hexium, the plugin, the editor,
+#                       WorldEditorDrawnWorlds and every add-on on Nexus Mods (tools/release/publish.cs)
 #   sign-release        Sigstore signatures of the release's files (.github/workflows/sign-release.yml)
-#   publish             the plugin on Thunderstore and Hexium, the plugin, the editor, WorldEditorDrawnWorlds and every
-#                       add-on on Nexus Mods (tools/release/publish.cs), side by side, after one more approval
 # How to release: docs/development.md#releasing.
 name: CI
 
@@ -410,6 +410,8 @@ jobs:
     permissions:
       # Tag the commit and make the release.
       contents: write
+    outputs:
+      released: ${{ steps.release.outcome == 'success' }}
     env:
       VERSION: ${{ needs.setup.outputs.version }}
     steps:
@@ -489,6 +491,7 @@ jobs:
           last=$(git tag -l 'v*' --sort=-v:refname | head -1)
           dotnet run tools/release/publish.cs -- notes CHANGELOG.md "$VERSION" "${last:--}" /tmp/dist/notes.md "docs/releases/v$VERSION.md"
       - name: Tag and GitHub release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -498,62 +501,41 @@ jobs:
             /tmp/dist/ValheimWorldEditor-v$VERSION-macos-arm64-experimental.zip \
             /tmp/dist/WorldEditorBridge-$VERSION.zip /tmp/dist/WorldEditorDrawnWorlds-$VERSION.zip /tmp/dist/ValheimWorldEditor.Sdk-$VERSION.zip \
             /tmp/dist/ValheimWorldEditor-addon-*.zip
-      # For the publish jobs: the plugin, WorldEditorDrawnWorlds, the add-ons, the notes, and the editor's packages as
-      # GitHub has them (WorldEditorDrawnWorlds in both, the Windows one signed), so Nexus Mods gets those.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # The mod sites, once the GitHub release is made: each tried even when another failed (a version already on a site
+      # fails its step: no site takes a version twice). One that failed is published by hand afterwards
+      # (dotnet run tools/release/publish.cs -- <site> <folder>, docs/development.md#releasing): running the job again
+      # stops at "Still to be released". Nexus Mods gets the editor's packages as GitHub has them (WorldEditorDrawnWorlds
+      # in both, the Windows one signed).
+      - name: Publish on Thunderstore
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        env:
+          THUNDERSTORE_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
+        run: dotnet run tools/release/publish.cs -- thunderstore /tmp/dist
+      - name: Publish on Hexium
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        env:
+          HEXIUM_TOKEN: ${{ secrets.HEXIUM_TOKEN }}
+        run: dotnet run tools/release/publish.cs -- hexium /tmp/dist
+      - name: Publish on Nexus Mods
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
+        run: dotnet run tools/release/publish.cs -- nexus /tmp/dist --notes /tmp/dist/notes.md
+      - name: The release notes, kept
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release
-          path: |
-            /tmp/dist/ValheimWorldEditor-v*-win-x64.zip
-            /tmp/dist/ValheimWorldEditor-v*-linux-x64.tar.gz
-            /tmp/dist/WorldEditorBridge-*.zip
-            /tmp/dist/WorldEditorDrawnWorlds-*.zip
-            /tmp/dist/ValheimWorldEditor-addon-*.zip
-            /tmp/dist/notes.md
+          name: release-notes
+          path: /tmp/dist/notes.md
 
-  # A release made with the workflow's own token starts no other workflow, so Sign release is called here.
+  # A release made with the workflow's own token starts no other workflow, so Sign release is called here: once the
+  # release is made, even when a mod site failed.
   sign-release:
     needs: [setup, github-release]
+    if: ${{ !cancelled() && needs.github-release.outputs.released == 'true' }}
     permissions:
       contents: write
       id-token: write
     uses: ./.github/workflows/sign-release.yml
     with:
       tag: v${{ needs.setup.outputs.version }}
-
-  # The plugin on Thunderstore and Hexium, and the plugin, the editor, WorldEditorDrawnWorlds and every add-on on Nexus
-  # Mods (tools/release/publish.cs), side by side: the three wait together for one approval, and a failed one is run
-  # again alone (Re-run failed jobs).
-  publish:
-    needs: github-release
-    runs-on: ubuntu-latest
-    container: mcr.microsoft.com/dotnet/sdk:10.0
-    environment: release
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - site: thunderstore
-          - site: hexium
-          - site: nexus
-            options: --notes /tmp/dist/notes.md
-    name: publish-${{ matrix.site }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: release
-          path: /tmp/dist
-      - name: Publish on ${{ matrix.site }}
-        env:
-          SITE: ${{ matrix.site }}
-          OPTIONS: ${{ matrix.options }}
-          THUNDERSTORE_TOKEN: ${{ matrix.site == 'thunderstore' && secrets.THUNDERSTORE_TOKEN || '' }}
-          HEXIUM_TOKEN: ${{ matrix.site == 'hexium' && secrets.HEXIUM_TOKEN || '' }}
-          NEXUS_API_KEY: ${{ matrix.site == 'nexus' && secrets.NEXUS_API_KEY || '' }}
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          # shellcheck disable=SC2086
-          dotnet run tools/release/publish.cs -- "$SITE" /tmp/dist $OPTIONS
