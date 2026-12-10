@@ -4,6 +4,7 @@
 #   code-analysis, formatting, core-tests, app-tests, addon-tests   every push to main and every pull request
 #   windows-tests       main, and the pull requests whose branch has "windows" in its name
 #   packages, windows-smoke                                           main only
+#   tests               the one check main's ruleset requires: every job above passed or was skipped
 #   coverage            main only, once both test jobs passed; sends to Codecov only when the repository variable
 #                       VWE_CODECOV_FROM_ACTIONS is "true" (CircleCI sends it until then: one upload a commit)
 # A release pull request's branch (release/v<VERSION>, changing only VERSION, CHANGELOG.md and docs/releases/) skips
@@ -226,6 +227,23 @@ jobs:
           name: windows-test-results
           path: ${{ runner.temp }}/test-results
           if-no-files-found: ignore
+
+  # The one check main's ruleset requires of a pull request: passes when every test job passed, or was skipped (a
+  # release pull request, windows-tests off main). A matrix or reusable job that is skipped reports under another
+  # name than when it runs, so the ruleset names this job, never them.
+  tests:
+    needs: [setup, code-analysis, formatting, core-tests, app-tests, addon-tests, windows-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every test job passed or was skipped
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "Results: $RESULTS"
+          if printf '%s' "$RESULTS" | grep -Eq '"(failure|cancelled)"'; then
+            echo "A test job failed or was cancelled."; exit 1
+          fi
 
   # On main only: the release packages build, hold what they should, and the Linux one starts and draws the test world.
   packages:
