@@ -357,6 +357,8 @@ jobs:
           fi
           echo "$sessions" > /tmp/codecov-sessions
           echo "Codecov has $sessions report(s) of $GITHUB_SHA so far."
+      - name: gpg, which Codecov's action needs to check its uploader
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends gnupg
       - name: Send to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
