@@ -127,7 +127,7 @@ jobs:
           dotnet build sdk/WorldEditorBridge.Api/WorldEditorBridge.Api.csproj -c Release -warnaserror
       # Saved from main only: branches reuse main's.
       - name: Save the NuGet cache
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.head_ref == 'ci/cache-check'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
@@ -345,7 +345,7 @@ jobs:
   # Actions cache for the next runs' split (tools/ci/split-classes.sh): pull requests read main's caches.
   timings:
     needs: [core-tests, app-tests]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.head_ref == 'ci/cache-check'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
