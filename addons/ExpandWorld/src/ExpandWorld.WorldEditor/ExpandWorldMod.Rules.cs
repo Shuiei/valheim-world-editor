@@ -66,8 +66,9 @@ public static partial class ExpandWorldMod
             // The Ashlands' and the Deep North's circles, laid out from the radius: by Data (from 1.86) when it is
             // installed, from its ring settings; else by Size (from 1.47), from the game's fractions.
             SwapPoles = Bool(P("Swap poles"), v.SwapPoles),
-            // Data's wobble settings follow the radius; Size's (from 1.48) swing the game's 100 m unless set to.
-            PoleWobbleFollowsRadius = found.Data || Bool(S("Scale wobble with world size"), false),
+            // Data's wobble settings follow the radius; Size's (from 1.48) swing the game's 100 m unless set to. Neither
+            // installed: the game's own value.
+            PoleWobbleFollowsRadius = found.Data || (sizeInstalled ? Bool(S("Scale wobble with world size"), false) : v.PoleWobbleFollowsRadius),
             DeepNorthRadius = Float(R("Deep North radius"), v.DeepNorthRadius),
             DeepNorthOffset = Float(R("Deep North offset"), v.DeepNorthOffset),
             DeepNorthWobble = Float(R("Deep North wobble"), v.DeepNorthWobble),
