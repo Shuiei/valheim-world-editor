@@ -3,7 +3,7 @@
 Changes to the ValheimRAFT add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
-## v0.3.0 — unreleased
+## v0.3.0 — 2026-12-27
 
 ### Added
 - **ValheimRAFT 6.0.4.** Checked on a server running it: vehicles are drawn where 6.0.4 builds them, as with 5.1.3.

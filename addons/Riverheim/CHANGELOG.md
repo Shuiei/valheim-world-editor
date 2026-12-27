@@ -3,7 +3,7 @@
 Changes to the Riverheim add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
-## v0.2.2 — unreleased
+## v0.2.2 — 2026-12-27
 
 ### Fixed
 - **Forests of a stretched Riverheim world.** With Riverheim 1.3 or later and Expand World Size's "Stretch world", the
