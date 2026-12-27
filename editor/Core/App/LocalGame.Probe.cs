@@ -42,19 +42,32 @@ public static partial class LocalGame
             using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
             string world = doc.RootElement.TryGetProperty("world", out var w) ? w.GetString() ?? "" : "";
             int players = doc.RootElement.TryGetProperty("players", out var pl) && pl.TryGetInt32(out int n) ? n : 0;
-            ProbeFailures.TryRemove(b.Port, out _);
+            ProbeAnswered(b.Port);
             return new Running(b, world, players);
         }
         catch (Exception e)
         {
             // A bridge that does not answer is not running here. Said when it changes, not every 2.5 seconds.
             string why = e.GetType().FullName + ": " + e.Message;
-            if (!ProbeFailures.TryGetValue(b.Port, out string? last) || last != why)
+            if (IsNewFailure(b.Port, why))
             {
-                ProbeFailures[b.Port] = why;
                 Log.CaughtBrief(e, $"asking the bridge on port {b.Port} whether the game runs (not running there; said again only when this changes)");
             }
             return null;
         }
     }
+
+    /// <summary>Whether a port's probe failed for another reason than its last one (none after an answer); the reason is kept.</summary>
+    internal static bool IsNewFailure(int port, string why)
+    {
+        if (ProbeFailures.TryGetValue(port, out string? last) && last == why)
+        {
+            return false;
+        }
+        ProbeFailures[port] = why;
+        return true;
+    }
+
+    /// <summary>A port's probe was answered: its next failure is a new one, whatever its reason.</summary>
+    internal static void ProbeAnswered(int port) => ProbeFailures.TryRemove(port, out _);
 }
