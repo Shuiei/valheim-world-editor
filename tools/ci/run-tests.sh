@@ -20,7 +20,7 @@ mkdir -p "$runs"
 log=$runs/output.log
 
 # On main only, the coverage of this batch: it makes the tests several times slower, so a test is stuck
-# after 10 minutes there (the world generator's tests share the container's two cores with the others
+# after 10 minutes there (the world generator's tests share the runner's cores with the others
 # for minutes; one took 300 s on main). VWE_COVERAGE tells the tests so: the editor's pictures may wait
 # longer (EditorProcess), speeds are not checked (SeedPreviewTests).
 coverage=()
