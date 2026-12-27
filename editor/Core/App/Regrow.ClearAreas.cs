@@ -91,8 +91,8 @@ public static partial class Regrow
     /// The game's last check of a spot, ZoneSystem.InsideClearArea: Expand World Data's own distance check (part of its
     /// replacement of it), then the clear areas of the zone.
     /// </summary>
-    private static bool PassesClearAreas(Pass pass, Rule veg, float px, float py, float pz) =>
-        PassesOwnDistance(veg, px, py, pz) && !InsideClearArea(pass, veg, px, pz);
+    private static bool PassesClearAreas(Pass pass, Rule veg, float px, float pz) =>
+        PassesOwnDistance(veg, px, pz) && !InsideClearArea(pass, veg, px, pz);
 
     /// <summary>
     /// Whether a spot lies in a clear area of its zone (ZoneSystem.InsideClearArea): within the square of half-width

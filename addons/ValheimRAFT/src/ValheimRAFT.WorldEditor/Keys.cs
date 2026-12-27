@@ -45,7 +45,7 @@ internal static class Keys
     /// <summary>The rope ladder, its rope and rungs hung by the mod while the game runs.</summary>
     public const string RopeLadder = "MBRopeLadder";
 
-    /// <summary>Int: a swivel's mode (0 none, 1 turns, 2 moves, 3 follows the wind).</summary>
+    /// <summary>Int: a swivel's mode (0 none, 1 turns, 2 moves, 3 follows the wind, 4 turns and moves).</summary>
     public const string SwivelMode = "swivel_mode";
 
     /// <summary>Int: where a swivel is (0 at its start, 1 going back to it, 2 at its target, 3 going to it).</summary>
@@ -59,6 +59,12 @@ internal static class Keys
 
     /// <summary>Float: how far a moving swivel moves along each axis, in metres (the name with X, Y or Z in place of the #).</summary>
     public const string SwivelOffset = "swivel_offset#";
+
+    /// <summary>Vec3: where a swivel's platform rests, in the swivel's frame (6.0.4; none: at its middle).</summary>
+    public const string SwivelStart = "ValheimVehicles_Swivel_StartPosition";
+
+    /// <summary>Vec3: how a swivel's platform is turned at rest, in degrees (6.0.4; none: not turned).</summary>
+    public const string SwivelStartTurn = "ValheimVehicles_Swivel_StartEuler";
 
     /// <summary>A custom sail's corner key (1 to 4).</summary>
     public static string SailCornerKey(int corner) => SailCorner.Replace("#", corner.ToString(System.Globalization.CultureInfo.InvariantCulture));

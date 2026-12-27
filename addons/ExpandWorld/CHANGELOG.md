@@ -3,7 +3,16 @@
 Changes to the Expand World add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
-## v0.5.0 — unreleased
+## v0.6.0 — unreleased
+
+### Added
+- **Follows Expand World Data 1.87.** A vegetation rule's "groundOffsetJitter" is read: each object goes up or down as
+  the mod works it out from where it stands. Needs the editor 1.138.0, which also follows the mod's other changes: a
+  vegetation rule's distance from a centre of its own is measured along the ground, and the sea past a moved Ashlands'
+  edge boils where the biome ends.
+- **Follows Expand World Size 1.51.** With Worldhalla, a stretched world's forests are where Size (from 1.49) puts them.
+
+## v0.5.0 — 2026-12-10
 
 ### Added
 - **Follows Expand World Size 1.47.** Its "Swap poles" setting is read, from the world's keys as its other settings:

@@ -38,6 +38,9 @@ public sealed class ZoneDb
     /// <summary>The tail's bytes before the persistent events' block; null when the tail has none the editor reads.</summary>
     private byte[]? _eventHead;
 
+    /// <summary>What mods keep beside the persistent events' list, written back with it.</summary>
+    private IReadOnlyList<EventField> _eventOthers = [];
+
     /// <summary>Whether <see cref="Events"/> differs from the tail's (the tail is then written from it).</summary>
     private bool _eventsChanged;
 
@@ -74,10 +77,11 @@ public sealed class ZoneDb
             r.BaseStream.CopyTo(rest);
             db._tail = rest.ToArray();
         }
-        if (PersistentEvents.Read(db._tail) is var (head, events))
+        if (PersistentEvents.Read(db._tail) is var (head, events, others))
         {
             db._eventHead = head;
             db._events = events;
+            db._eventOthers = others;
         }
         db.ReadPackage(CheckedReads.Gunzip(packed, MaxPackage));
         return db;
@@ -189,7 +193,7 @@ public sealed class ZoneDb
         w.Write(NetTime);
         w.Write((int)packed.Length);
         w.Write(packed.ToArray());
-        w.Write(_eventsChanged && _eventHead != null && _events != null ? PersistentEvents.Write(_eventHead, _events) : _tail);
+        w.Write(_eventsChanged && _eventHead != null && _events != null ? PersistentEvents.Write(_eventHead, _events, _eventOthers) : _tail);
         w.Flush();
         fs.Flush(flushToDisk: true);
     }

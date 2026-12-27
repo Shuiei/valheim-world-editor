@@ -7,7 +7,7 @@ public static partial class Regrow
 {
     /// <summary>The game's last checks of a spot, in its order: the surround check, then the clear areas.</summary>
     private static bool PassesLastChecks(Pass pass, Rule veg, Zone hm, System.Numerics.Vector3 p) =>
-        PassesSurround(pass, veg, hm, p.X, p.Z) && PassesClearAreas(pass, veg, p.X, p.Y, p.Z);
+        PassesSurround(pass, veg, hm, p.X, p.Z) && PassesClearAreas(pass, veg, p.X, p.Z);
 
     /// <summary>
     /// PlaceVegetation's surround check, for a rule that asks for it: the vegetation mask summed on rings of six points

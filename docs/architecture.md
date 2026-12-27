@@ -38,7 +38,7 @@ game's data (`TerrainModifiers`, `PrefabCatalog`, `PieceCatalog`, `PieceCost`,
 
 A world is a folder in Valheim's chunked save format (world version 40 and up, the Deep North save):
 `_main.<n>.chunks` (the index of chunk files), `XX_YY__<size>_<version>.chunk` (the objects, ZDOs),
-`_main.<n>.db2` (generated zones, locations, and at its end the random events' state and the active persistent events, `PersistentEvents`: a length and brotli-compressed JSON, rewritten only when an edit starts or stops one, `EventEdit`), `_main.<n>.fwl2` (name, seed) and `_main.<n>.ok`, the
+`_main.<n>.db2` (generated zones, locations, and at its end the random events' state and the active persistent events, `PersistentEvents`: a length and brotli-compressed JSON, rewritten only when an edit starts or stops one, `EventEdit`, with the fields a mod keeps beside the list as they were), `_main.<n>.fwl2` (name, seed) and `_main.<n>.ok`, the
 marker the game writes last. Each file names its save format at its head: 41 up to Valheim 1.0.17, 42 since 1.0.20, laid
 out the same (only the number differs). The game writes the index, `.db2`, `.fwl2` and `.ok` in its own format at
 every save but only the chunk files whose objects changed, so a world it migrated holds a 42 index with 41 chunk
@@ -400,7 +400,9 @@ settings. The world list asks the generator's quick `Problem` and marks
 the world; opening it (`WorldSession.TakeGenerator`) gives `WorldRules.Generator` (`GeneratorRules`, from the
 generator's `Open`), and the world generator asks the laid-out world (an SDK `IGroundLayout`) in place of the bodies
 of the game's GetBiome, GetBiomeHeight, GetAshlandsHeight and GetForestFactor, and lays out no water. Expand World
-Size's stretch stays before it, its depth and forest after, as the mods' patches meet in the game. New worlds take
+Size's stretch stays before it, its depth and forest after, as the mods' patches meet in the game. A ground the game
+asks Worldhalla for (`IWorldhallaGround`) is asked for its forest at the point over the stretch, and gives Expand World
+Data's world rules their altitudes, since both mods know Worldhalla. New worlds take
 the first generator that makes them (`WorldGenerators.ForNewWorld`); `WorldCreator` writes its header.
 
 Riverheim's generator comes as an add-on (`addons/Riverheim`, net10.0): its header (its own and Worldhalla's), and the

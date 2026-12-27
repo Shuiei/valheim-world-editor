@@ -16,7 +16,7 @@ keeps).
 
 ## Install
 
-1. The Valheim World Editor 1.137.0 or later.
+1. The Valheim World Editor 1.138.0 or later.
 2. From the editor's [Releases](https://github.com/Shuiei/valheim-world-editor/releases) page,
    `ValheimWorldEditor-addon-ExpandWorld-<version>.zip`: unpack it into the `addons` folder next to the editor (on
    macOS, next to `ValheimWorldEditor.app`), so that you have `addons/ExpandWorld/worldeditor.json`.
@@ -63,7 +63,7 @@ A world made with Expand World Size shows "Expand World" on its card on the star
 - **The predictions** (the New world page, Regrow nature, a new world's generated zones): the location
   kinds of the location file (clones, blueprints, groups, "away from" and "close to" rules, a location
   wider than a zone at its zone's middle, the start temple forced into the middle zone), the vegetation
-  file's rules (several prefabs, a scale by axis, a centre of the rule's own, the world's global keys, the
+  file's rules (several prefabs, a scale by axis, a centre of the rule's own, an offset by a jitter, the world's global keys, the
   ground an object keeps clear and the rule's wider clear areas, the check of the vegetation round a spot, the
   "data" and "drops" its objects get, a blueprint grown in place of a prefab with its parts made by chance and
   the blueprints it nests), the location file's clear areas, the clear
@@ -139,7 +139,7 @@ A world made with Expand World Size shows "Expand World" on its card on the star
 - **The mods' quirks** are mirrored as they are (a few are listed in the architecture notes), so that
   what the editor predicts is what the mod does.
 
-Followed: Expand World Size 1.48, Expand World Rivers 1.11, Expand World Data 1.86. A later version that
+Followed: Expand World Size 1.51, Expand World Rivers 1.11, Expand World Data 1.87. A later version that
 adds a setting or a field is read with its defaults until the editor follows it. Data 1.81 lets a blueprint's
 chance name a group (`0.5_a`: one of the group is made, by their chances as weights), and 1.82 lets a location's
 `clearArea` be a radius in metres instead of its exterior radius; both are followed. Data 1.80 adds persistent events
@@ -158,7 +158,14 @@ size" (1.47 always did), and boils the sea past a moved Ashlands' edge where the
 pole's radius, offset, wobble (fractions of the radius) and wobble frequency (rounded to a whole number; at 20 the
 "Wiggle frequency" stays). Both mods' "Fix pole shaders" settings change only how the game draws the snow and the
 water, not the ground, and so does the world file's new `snow` field (more snow circles): the editor does not read
-them.
+them. Data 1.87 adds a vegetation rule's `groundOffsetJitter` (each object up or down by as much as that, worked out
+from where it stands), measures a rule's distance from its own centre along the ground (it took the centre's second
+number for a height before), boils the sea past an Ashlands' edge it moved where the biome ends, as Size does, and, on a
+Worldhalla world, looks at that world's ground for the altitudes of the world file's rules. It also keeps its running
+events in the world's save, beside the persistent ones: starting or stopping one of those with the editor leaves them as
+they were. Size 1.49 stretches the forests of a Worldhalla world with the rest of it. The rest of Size 1.49 to 1.51
+(Yggdrasil's branch in the sky, warnings) and of Data 1.87 (event times, caches) changes nothing the editor shows.
+These were checked by comparing the versions' code, not on a server.
 
 ## The Persistent event tool
 

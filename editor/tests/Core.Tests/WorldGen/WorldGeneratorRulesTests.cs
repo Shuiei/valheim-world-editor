@@ -199,10 +199,10 @@ public class WorldGeneratorRulesTests
     }
 
     [Fact]
-    public void TheSeaBoilsWhereSizeMovedTheAshlandsEdge()
+    public void TheSeaBoilsWhereTheModsMovedTheAshlandsEdge()
     {
-        // Expand World Size 1.48: past an Ashlands' edge it moved, the sea's heat starts where the biome does. Expand
-        // World Data keeps the game's formula, whose wave is taken elsewhere and misses the edge.
+        // Expand World Size 1.48, and Expand World Data 1.87 when it is installed: past an Ashlands' edge it moved, the
+        // sea's heat starts where the biome does.
         static int Misses(WorldGenerator g)
         {
             int misses = 0;
@@ -216,7 +216,7 @@ public class WorldGeneratorRulesTests
             return misses;
         }
         Assert.Equal(0, Misses(Generator(new WorldRules { Radius = 20000f, SizeInstalled = true })));
-        Assert.True(Misses(Generator(new WorldRules { Radius = 20000f, SizeInstalled = true, DataInstalled = true })) > 0);
+        Assert.Equal(0, Misses(Generator(new WorldRules { Radius = 20000f, SizeInstalled = true, DataInstalled = true })));
     }
 
     [Fact]

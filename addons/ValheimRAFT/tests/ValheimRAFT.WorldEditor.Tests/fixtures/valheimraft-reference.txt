@@ -4,6 +4,8 @@
 # loaded again: where the mod drew each piece then, against the ship's saved place (tilted: it had sunk).
 # ValheimRAFT 5.1.1 and 5.1.3 build the same pieces from the same values to within 0.04 mm (the same build, saved and
 # loaded again on a 5.1.1 and a 5.1.3 server; 5.1.1 does not tie these two ropes, 5.1.3 ties and loads them as here).
+# ValheimRAFT 6.0.4 no longer has the old hull (ValheimVehicles_Ship_Hull_Wood): the same build on a new one, saved and
+# loaded again on a 6.0.4 server, stands to within 0.06 mm of where the add-on puts it.
 # R <PersistentID> <x y z> <qx qy qz qw>  the ship (the root), as saved
 # P <prefab> <parent key> <parent id> <PersistentID or 0> <MBPosition x y z> <MBRotationVec x y z> <drawn x y z> <drawn qx qy qz qw>
 # T <prefab> <x y z>  a rope anchor's tie point ("attachpoint") in its frame

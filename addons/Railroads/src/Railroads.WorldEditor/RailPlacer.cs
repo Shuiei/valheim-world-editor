@@ -38,7 +38,7 @@ public sealed class RailPlacer(ModelLibrary models, bool canTurn = true) : IObje
     public static string[] Prefabs => [.. RailroadsMod.Pieces.Select(p => p.Prefab)];
 
     /// <summary>A sent train's trip and the lines its wagons stood on: they go when it is put somewhere else.</summary>
-    private static readonly string[] Trip = [Keys.Trail, Keys.Route, Keys.After, Keys.Legs];
+    private static readonly string[] Trip = [Keys.Trail, Keys.Lead, Keys.Route, Keys.After, Keys.Legs];
 
     /// <inheritdoc/>
     public void Place(IReadOnlyList<ICopy> placed, IAreaView area)
@@ -82,8 +82,9 @@ public sealed class RailPlacer(ModelLibrary models, bool canTurn = true) : IObje
     /// <summary>
     /// A pasted train's turned wagons (<see cref="Keys.Flips"/>) named again by the copy's own ids: the copy keeps the
     /// originals', which the copy's wagons no longer have (the train's tie gave them new ones), so the mod would lay them
-    /// out facing the train's way. A wagon is turned when it faces away from the vehicle ahead of it, as the mod turns
-    /// it as it couples (Railroads 0.4.4). A train whose turned wagons are all its own (moved, not pasted) keeps them.
+    /// out facing the train's way. A wagon is turned when it faces the train's back, as the mod turns it as it couples
+    /// (Railroads 0.4.4): away from the vehicle ahead of it, or towards the one behind it for a wagon the locomotive
+    /// pushes (0.5.10). A train whose turned wagons are all its own (moved, not pasted) keeps them.
     /// </summary>
     private static void Reflip(ICopy locomotive, IReadOnlyList<ICopy> placed)
     {
@@ -91,8 +92,9 @@ public sealed class RailPlacer(ModelLibrary models, bool canTurn = true) : IObje
         {
             return;
         }
-        var wagons = locomotive.TryGetBytes(Keys.Wagons, out byte[] wagonBytes) ? ObjectIds.Read(wagonBytes) ?? [] : [];
-        if (flips.All(wagons.Contains))
+        var pulled = Coupled(locomotive, Keys.Wagons);
+        var pushed = Coupled(locomotive, Keys.Front);
+        if (flips.All(id => pulled.Contains(id) || pushed.Contains(id)))
         {
             return;
         }
@@ -105,21 +107,31 @@ public sealed class RailPlacer(ModelLibrary models, bool canTurn = true) : IObje
             }
         }
         var turned = new List<(long User, uint Id)>();
-        IObjectView ahead = locomotive;
-        foreach (var id in wagons)
+        // From the locomotive outwards, each wagon by where the vehicle it is coupled to stands: ahead of it, or behind.
+        void Turned(List<(long User, uint Id)> wagons, float towards)
         {
-            if (!byId.TryGetValue(id, out var wagon))
+            IObjectView last = locomotive;
+            foreach (var id in wagons)
             {
-                continue;
+                if (!byId.TryGetValue(id, out var wagon))
+                {
+                    continue;
+                }
+                if (Vector3.Dot(Vector3.Transform(Vector3.UnitZ, wagon.Orientation), last.Position - wagon.Position) * towards < 0)
+                {
+                    turned.Add(id);
+                }
+                last = wagon;
             }
-            if (Vector3.Dot(Vector3.Transform(Vector3.UnitZ, wagon.Orientation), ahead.Position - wagon.Position) < 0)
-            {
-                turned.Add(id);
-            }
-            ahead = wagon;
         }
+        Turned(pulled, 1);
+        Turned(pushed, -1);
         locomotive.SetBytes(Keys.Flips, turned.Count > 0 ? ObjectIds.Write(turned) : null);
     }
+
+    /// <summary>The wagons a locomotive names under a key, the nearest first (none when it names none).</summary>
+    private static List<(long User, uint Id)> Coupled(ICopy locomotive, string key) =>
+        locomotive.TryGetBytes(key, out byte[] bytes) ? ObjectIds.Read(bytes) ?? [] : [];
 
     /// <summary>A vehicle on the track nearest it (or on none), stopped.</summary>
     private static void PutOnTrack(ICopy copy, TrackNetwork network)

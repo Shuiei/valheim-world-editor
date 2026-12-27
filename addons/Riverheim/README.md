@@ -11,8 +11,7 @@ carries none of the mod; this repository holds none of its code.
 
 ## Install
 
-1. The Valheim World Editor 1.104.0 or later; 1.119.3 or later for the worlds Riverheim 1.3 and later save (in
-   Worldhalla's own header).
+1. The Valheim World Editor 1.138.0 or later.
 2. From the editor's [Releases](https://github.com/Shuiei/valheim-world-editor/releases) page,
    `ValheimWorldEditor-addon-Riverheim-<version>.zip`: unpack it into the `addons` folder next to the editor (on
    macOS, next to `ValheimWorldEditor.app`), so that you have `addons/Riverheim/worldeditor.json`.
@@ -67,17 +66,18 @@ at a time.
 ## With Expand World
 
 Riverheim's world can be played with the Expand World mods. With the [Expand World add-on](../ExpandWorld/README.md) too, the editor
-does what the game does with both, setting by setting (checked on a server running both):
+does what the game does with both, setting by setting (checked on a server running both, but for what Size 1.49 and Data
+1.87 changed, followed from their code):
 
 | Expand World setting | On a Riverheim world |
 |---|---|
-| Size: Stretch world | Applies: Riverheim's world is stretched. |
+| Size: Stretch world | Applies: Riverheim's world is stretched, its forests too with Riverheim 1.3 or later (Size 1.49 or later). |
 | Size: World radius and edge | Riverheim's world ends at 10500 m times the stretch whatever they say; they still size the map, the save grid and where locations go. Riverheim asks for radius + edge = 10500 × stretch (its README's example: radius 20500, edge 500, stretch 2, biomes 2). |
 | Size: Stretch biomes | No effect on Riverheim's biomes. |
 | Size: Water depth multiplier, Forest multiplier | Apply, on Riverheim's ground and forests. |
 | Size: Altitude multiplier and delta, Offset X/Y, Height variation seed | No effect. |
 | Size: Locations, save grid, minimap | As without Riverheim. |
-| Data: World data, Biome data | Off (their default): no effect. On: Data's world rules choose the biomes over Riverheim's, on Riverheim's ground (Riverheim advises turning them off). |
+| Data: World data, Biome data | Off (their default): no effect. On: Data's world rules choose the biomes over Riverheim's, on Riverheim's ground, whose heights are the rules' altitudes with Riverheim 1.3 or later (Data 1.87 or later) (Riverheim advises turning them off). |
 | Data: locations, vegetation, alt biomes, dungeons, rooms, blueprints | As without Riverheim. |
 | Rivers: lakes, rivers, streams | Not laid out: Riverheim has its own. |
 | Rivers: water level | Applies (and is the level Size's water depth works from). |
@@ -91,7 +91,7 @@ editor's SDK (`IWorldGenerator`, see the editor's [modding guide](../../docs/mod
 Riverheim's own id and Worldhalla's (`worldhalla:dev.gurebu.riverheim`): the header Riverheim keeps in a world file
 (or the settings it keeps in Worldhalla's), and your Riverheim.dll loaded in a context of its own (with BepInEx's core,
 Worldhalla and the game's Managed folder for the assemblies its plugin classes name) to lay each world out. Its tests
-(`tests/Riverheim.WorldEditor.Tests`) download the real Riverheim 1.3.1 with Worldhalla 1.0.1, and Riverheim 1.2.1, and
+(`tests/Riverheim.WorldEditor.Tests`) download the real Riverheim 1.3.1 with Worldhalla 1.0.2, and Riverheim 1.2.1, and
 compare their ground with values recorded on a server running each (`fixtures/riverheim-reference.txt`,
 `fixtures/riverheim-reference-1.2.1.txt`), to the bit. The add-on's version is `VERSION` here, its changes
 `CHANGELOG.md`: it goes out with every editor release, under its own version.

@@ -23,7 +23,7 @@ public sealed class PastedCopies : ICopyRewriter
     /// <summary>Every key a copy has rewritten or taken away: the copy rewriter handles objects holding one.</summary>
     public static readonly string[] Keys =
     [
-        RailroadsMod.Keys.Line, RailroadsMod.Keys.At, RailroadsMod.Keys.Dir, RailroadsMod.Keys.Trail, RailroadsMod.Keys.Route,
+        RailroadsMod.Keys.Line, RailroadsMod.Keys.At, RailroadsMod.Keys.Dir, RailroadsMod.Keys.Trail, RailroadsMod.Keys.Lead, RailroadsMod.Keys.Route,
         RailroadsMod.Keys.After, RailroadsMod.Keys.Legs, RailroadsMod.Keys.Moving, RailroadsMod.Keys.Speed, RailroadsMod.Keys.Driver,
         RailroadsMod.Keys.Destination, RailroadsMod.Keys.Switch, RailroadsMod.Keys.Gear, RailroadsMod.Keys.Way, RailroadsMod.Keys.Stop,
         RailroadsMod.Keys.Front, RailroadsMod.Keys.Back, RailroadsMod.Keys.DeckPos, RailroadsMod.Keys.DeckRot, RailroadsMod.Keys.TrainNumber,
@@ -31,7 +31,7 @@ public sealed class PastedCopies : ICopyRewriter
     ];
 
     /// <summary>The lines a vehicle keeps (bytes now; text in the mod's first versions): set again where it lands.</summary>
-    private static readonly string[] Lines = [RailroadsMod.Keys.Line, RailroadsMod.Keys.Trail, RailroadsMod.Keys.Route, RailroadsMod.Keys.After];
+    private static readonly string[] Lines = [RailroadsMod.Keys.Line, RailroadsMod.Keys.Trail, RailroadsMod.Keys.Lead, RailroadsMod.Keys.Route, RailroadsMod.Keys.After];
 
     /// <inheritdoc/>
     public void Rewrite(ICopy copy, IIdMap ids)
@@ -59,6 +59,7 @@ public sealed class PastedCopies : ICopyRewriter
         {
             copy.SetInt(key, null);
         }
+        // The hand cart's holder: a locomotive keeps the wagons it pushes under the same name, as bytes, the train's tie.
         foreach (string key in new[] { RailroadsMod.Keys.Driver, RailroadsMod.Keys.Front, RailroadsMod.Keys.Back, RailroadsMod.Keys.SentBy, RailroadsMod.Keys.StationId })
         {
             copy.SetLong(key, null);

@@ -14,8 +14,11 @@ namespace Riverheim.WorldEditor;
 /// </summary>
 /// <param name="calls">The renderer's calls.</param>
 /// <param name="renderer">Riverheim's renderer of the world.</param>
-internal sealed class RiverheimGround(RiverheimGround.Calls calls, object renderer) : IGroundLayout
+internal sealed class RiverheimGround(RiverheimGround.Calls calls, object renderer) : IWorldhallaGround
 {
+    /// <inheritdoc/>
+    public bool ThroughWorldhalla => calls.ThroughWorldhalla;
+
     /// <summary>What the mod's game side adds to Riverheim's heights: the game's water level, metres.</summary>
     private const float HeightOffset = 30f;
 

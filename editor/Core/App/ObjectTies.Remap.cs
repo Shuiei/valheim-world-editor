@@ -28,21 +28,22 @@ public static partial class ObjectTies
     public static NewObject[] Remap(IReadOnlyList<NewObject> copy, IReadOnlyList<TieRule> rules)
     {
         var data = copy.Select(o => o.Data?.ToList()).ToArray();
-        foreach (var rule in rules)
+        // Rules of one member key together: a member any of their roots names is still a member.
+        foreach (var same in rules.GroupBy(r => r.MemberKey))
         {
-            RemapRule(data, rule);
+            RemapRules(data, [.. same]);
         }
         return [.. copy.Select((o, i) => data[i] is { } d && o.Data != null && !d.SequenceEqual(o.Data) ? o with { Data = d } : o)];
     }
 
-    /// <summary>One rule's ids made the copy's own, in place.</summary>
-    private static void RemapRule(List<ObjectField>?[] data, TieRule rule)
+    /// <summary>The ids of the rules of one member key made the copy's own, in place.</summary>
+    private static void RemapRules(List<ObjectField>?[] data, TieRule[] rules)
     {
         // Each member's id, by its value.
         var members = new Dictionary<string, List<(int Object, int Field)>>(StringComparer.Ordinal);
         for (int i = 0; i < data.Length; i++)
         {
-            if (Field(data[i], rule.MemberKey) is var (f, id))
+            if (Field(data[i], rules[0].MemberKey) is var (f, id))
             {
                 string k = Convert.ToBase64String(id);
                 (members.TryGetValue(k, out var list) ? list : members[k] = []).Add((i, f));
@@ -64,9 +65,9 @@ public static partial class ObjectTies
             }
             return id;
         }
-        for (int i = 0; i < data.Length; i++)
+        foreach (var (rule, i) in rules.SelectMany(r => Enumerable.Range(0, data.Length).Select(i => (r, i))))
         {
-            if (Field(data[i], rule.RootKey) is not var (f, value))
+            if (Field(data[i], rule.RootKey) is not var (f, value) || !IsId(rule, data[i]![f].Section, value))
             {
                 continue;
             }
@@ -91,6 +92,12 @@ public static partial class ObjectTies
             }
         }
     }
+
+    /// <summary>
+    /// Whether a root's value holds ids of the rule: a number of another size than the rule's ids is some other value the
+    /// mod keeps under the same name (the player holding a hand cart, where a locomotive names its wagons).
+    /// </summary>
+    private static bool IsId(TieRule rule, string section, byte[] value) => section == "bytes" || IsNumberId(rule, value.Length);
 
     /// <summary>The field of a key in an id section, and its value's bytes; null when there is none (or it cannot be read).</summary>
     private static (int Field, byte[] Value)? Field(List<ObjectField>? data, int key)

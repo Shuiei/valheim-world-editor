@@ -181,6 +181,64 @@ public sealed class PieceShapesTests : IDisposable
         }
     }
 
+    // What the train workshop did to a vehicle (Railroads 0.5.7 on).
+    [Fact]
+    public void AVehiclesWoodIsPainted()
+    {
+        _mod.Put("wagon", ModelBytes.Write([
+            ("wood", [Vector3.Zero, Vector3.UnitZ, Vector3.UnitX], [0, 1, 2]),
+            ("iron", [Vector3.Zero, Vector3.UnitZ, Vector3.UnitX], [0, 1, 2]),
+        ]));
+        var red = new FakeObject("bf_wagon");
+        red.Ints[RailroadsMod.Keys.Paint] = 1;
+
+        var shapes = Shapes("bf_wagon", red);
+
+        Assert.Equal([VehicleLook.WoodOf(red), PieceShapes.Iron], shapes.Select(s => s.Color));
+        Assert.NotEqual(PieceShapes.Wood, shapes[0].Color);
+        Assert.Equal(PieceShapes.Wood, Shapes("bf_wagon")[0].Color);
+    }
+
+    [Fact]
+    public void ALocomotiveShowsWhatWasBoughtForIt()
+    {
+        _mod.Put("locomotive", ModelBytes.Triangle("wood", Vector3.Zero));
+        foreach (string part in new[] { "axle", "axle_small", "axle_big", RailroadsMod.Catcher, RailroadsMod.BellArms, RailroadsMod.Bell })
+        {
+            _mod.Put(part, ModelBytes.Triangle("iron", Vector3.Zero));
+        }
+        var bought = new FakeObject(RailroadsMod.Locomotive);
+        int plain = Shapes(RailroadsMod.Locomotive, bought).Count;
+
+        bought.Ints[RailroadsMod.Keys.UpgradeCatcher] = 2;
+        Assert.Equal(plain + 1, Shapes(RailroadsMod.Locomotive, bought).Count);
+
+        bought.Ints[RailroadsMod.Keys.UpgradeBells] = 1;
+        var shapes = Shapes(RailroadsMod.Locomotive, bought);
+        Assert.Equal(RailroadsMod.BellsAt, shapes.Where(s => s.Color == RailroadsMod.BellColour).Select(s => s.Vertices[0]));
+        Assert.Equal(8, RailroadsMod.BellsAt.Distinct().Count());
+        Assert.Empty(_log);
+    }
+
+    [Theory]
+    [InlineData("bf_wagon", "wagon")]
+    [InlineData("bf_wagon_flat", "flatbed")]
+    public void StringLightsHaveTheirWireAndTheirColouredBulbs(string prefab, string model)
+    {
+        _mod.Put(model, ModelBytes.Triangle("wood", Vector3.Zero));
+        _mod.Put($"lights_{model}", ModelBytes.Triangle("wood", Vector3.Zero));
+        for (int i = 0; i < 4; i++)
+        {
+            _mod.Put($"lights_{model}_{i}", ModelBytes.Triangle("iron", Vector3.Zero));
+        }
+        var lit = new FakeObject(prefab);
+        lit.Ints[RailroadsMod.Keys.UpgradeLights] = 1;
+
+        Assert.Equal([PieceShapes.Wood, RailroadsMod.WireColour, .. RailroadsMod.BulbColours], Shapes(prefab, lit).Select(s => s.Color));
+        Assert.Single(Shapes(prefab));
+        Assert.Empty(_log);
+    }
+
     // The fitted track: the 1 m straight bent along its line; without a far end, its own model as the game shows it.
     [Fact]
     public void AFittedTrackIsDrawnBentAlongItsLine()

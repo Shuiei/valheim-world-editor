@@ -3,6 +3,22 @@
 Changes to the ValheimRAFT add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
+## v0.3.0 — unreleased
+
+### Added
+- **ValheimRAFT 6.0.4.** Checked on a server running it: vehicles are drawn where 6.0.4 builds them, as with 5.1.3.
+- **Swivels with a start place and turn, and swivels that turn and move.** Both new in 6.0.4, they are drawn as the mod
+  leaves them, with what is built on them.
+- **The new pieces** are listed in the Build panel: the rail vehicle, the vehicle station, relay spire and rail
+  controller, the 4 logistics crates, the harness, the power pylon, the water mask cubes and the small hull floors and
+  walls. The new erasers and the water mask edit toggle, which delete themselves once placed, are not offered. The
+  inspector names the new values.
+
+### Fixed
+- **A pasted vehicle does not claim the original's pieces.** ValheimRAFT 6.0.4 keeps a list of a vehicle's pieces: a
+  copy leaves it out, and the mod lists the copy's own again. Copied rail vehicles, stations, relay spires and crates
+  get ids of their own, and a copied rail vehicle is not on the original's trip.
+
 ## v0.2.0 — 2026-10-26
 
 ### Added

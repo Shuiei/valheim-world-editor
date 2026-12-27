@@ -47,8 +47,8 @@ public sealed partial class WorldGenerator
             AshlandsWobble = ashlandsMoved ? ashlands.Wobble : GameWobble;
             AshlandsFrequency = FrequencyOf(ashlands);
             AshlandsGapWidth = ashlandsMoved || gapMoved ? gap : GameGap;
-            // Size 1.48 boils the sea past an Ashlands edge it moved where the biome ends (Data leaves the game's formula).
-            AshlandsSeaFollowsEdge = ashlandsMoved && !r.DataInstalled;
+            // The sea past an Ashlands edge the mods moved boils where the biome ends (Size since 1.48, Data since 1.87).
+            AshlandsSeaFollowsEdge = ashlandsMoved;
             // The Deep North's circle as IsDeepnorth has it (doubles), and as its gap has it (its middle a float).
             DeepNorthShift = deepNorthMoved ? deepNorth.Offset : GameOffset;
             DeepNorthRadius = deepNorthMoved ? deepNorth.Radius : GameRadius;
@@ -96,7 +96,7 @@ public sealed partial class WorldGenerator
         /// <summary>How far from the Ashlands' edge the ground sinks (400.0).</summary>
         public double AshlandsGapWidth { get; private set; }
         /// <summary>
-        /// Whether the boiling sea is worked out as Expand World Size 1.48 has it past a moved Ashlands' edge (in double,
+        /// Whether the boiling sea is worked out as Expand World Size and Data have it past a moved Ashlands' edge (in double,
         /// its wave at the point itself, as the biome's edge) instead of the game's (its wave at the point moved to the
         /// circle's middle).
         /// </summary>

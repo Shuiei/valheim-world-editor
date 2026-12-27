@@ -53,6 +53,39 @@ public sealed class VehiclePlacerTests
     }
 
     [Fact]
+    public void ASwivelRestsAtItsStartPlaceAndTurn()
+    {
+        // ValheimRAFT 6.0.4: whatever it does, its platform starts from there; one following the wind is drawn there.
+        var swivel = new FakeObject(Keys.Swivel);
+        swivel.Vectors[Keys.SwivelStart] = new Vector3(0, 1, 0);
+        swivel.Vectors[Keys.SwivelStartTurn] = new Vector3(0, 90, 0);
+        foreach (var (mode, state) in new[] { (1, 0), (2, 1), (4, 0), (3, 2) })
+        {
+            (swivel.Ints[Keys.SwivelMode], swivel.Ints[Keys.SwivelState]) = (mode, state);
+            var rest = new VehiclePlacer().FrameOf(swivel)!;
+            Assert.Equal(new Vector3(0, 1, 0), rest.Offset);
+            Same(Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2), rest.Turn);
+        }
+    }
+
+    [Fact]
+    public void ASwivelThatTurnsAndMovesDoesBothFromItsStart()
+    {
+        var swivel = new FakeObject(Keys.Swivel);
+        (swivel.Ints[Keys.SwivelMode], swivel.Ints[Keys.SwivelState], swivel.Ints[Keys.SwivelHinges]) = (4, 2, 1);
+        swivel.Floats["swivel_maxX"] = 30;
+        swivel.Floats["swivel_offsetZ"] = 2;
+        swivel.Vectors[Keys.SwivelStart] = new Vector3(0, 1, 0);
+        swivel.Vectors[Keys.SwivelStartTurn] = new Vector3(0, 90, 0);
+
+        var frame = new VehiclePlacer().FrameOf(swivel)!;
+
+        // Moved along the swivel's own axes, turned about the turned platform's.
+        Assert.Equal(new Vector3(0, 1, 2), frame.Offset);
+        Same(Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2) * Quaternion.CreateFromAxisAngle(Vector3.UnitX, MathF.PI / 6), frame.Turn);
+    }
+
+    [Fact]
     public void AParkedLandVehicleStandsAtItsShipsPlaceWithItsOwnTurn()
     {
         var land = _ship.Single(b => b.Saved.Prefab == Keys.LandVehicle);
