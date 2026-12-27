@@ -6,7 +6,8 @@ namespace Railroads.WorldEditor;
 /// <summary>
 /// One of the mod's pieces drawn as the mod builds it while the game runs, from its own models (<see cref="ModelLibrary"/>):
 /// its body, and for a vehicle its wheels under each axle (the locomotive's big driving wheels too), its couplers
-/// standing straight out and the hand cart's pump handle as it leans, for the old station its legs unless it was built
+/// standing straight out, the look the train workshop gave it (<see cref="VehicleLook"/>), its cow catcher, sleigh bells
+/// and string lights once bought, and the hand cart's pump handle as it leans, for the old station its legs unless it was built
 /// without, for the drawbridge its leaves, chains and weights raised or lowered (<see cref="DrawbridgeParts"/>), the
 /// fitted track's rails bent along its line (<see cref="FittedTrack"/>), the crossing barrier's arm raised with its red
 /// stripes and the crossing lights' 2 lamps unlit, as with no train coming. Each part in its material's colour. The
@@ -64,7 +65,79 @@ public sealed class PieceShapes(RailPiece piece, ModelLibrary models) : IShapePr
         {
             shapes.AddRange(Bridge(DrawbridgeParts.IsUp(obj)));
         }
+        if (piece.Kind == RailKind.Vehicle)
+        {
+            if (piece.Prefab == RailroadsMod.Locomotive)
+            {
+                Has(obj, RailroadsMod.Keys.UpgradeCatcher, () => Add(shapes, RailroadsMod.Catcher, Vector3.Zero));
+                Has(obj, RailroadsMod.Keys.UpgradeBells, () => AddBells(shapes));
+            }
+            Paint(shapes, VehicleLook.WoodOf(obj));
+            Has(obj, RailroadsMod.Keys.UpgradeLights, () => AddLights(shapes));
+        }
         return shapes;
+    }
+
+    /// <summary>Does what an upgrade adds to a vehicle that has it (any tier).</summary>
+    private static void Has(IObjectView vehicle, string upgrade, Action add)
+    {
+        if (vehicle.TryGetInt(upgrade, out int tier) && tier > 0)
+        {
+            add();
+        }
+    }
+
+    /// <summary>A vehicle's wood in the colour the workshop gave it.</summary>
+    private static void Paint(List<Shape> shapes, Vector4 wood)
+    {
+        if (wood == Wood)
+        {
+            return;
+        }
+        for (int i = 0; i < shapes.Count; i++)
+        {
+            if (shapes[i].Color == Wood)
+            {
+                shapes[i] = new Shape(shapes[i].Vertices, shapes[i].Triangles, wood);
+            }
+        }
+    }
+
+    /// <summary>A model added at a place, in one colour (null: each part its material's); nothing when the mod's copy lacks it.</summary>
+    private void Add(List<Shape> shapes, string name, Vector3 at, Vector4? colour = null)
+    {
+        if (models.Get(name) is { } model)
+        {
+            shapes.AddRange(Placed(model, at, Quaternion.Identity, colour));
+        }
+    }
+
+    /// <summary>The locomotive's sleigh bells on their arms, hanging still.</summary>
+    private void AddBells(List<Shape> shapes)
+    {
+        Add(shapes, RailroadsMod.BellArms, Vector3.Zero);
+        if (models.Get(RailroadsMod.Bell) is { } bell)
+        {
+            shapes.AddRange(from at in RailroadsMod.BellsAt
+                            from part in bell.Parts
+                            select new Shape([.. part.Positions.Select(p => at + p)], part.Triangles,
+                                part.Slot == "wood" ? RailroadsMod.CordColour : RailroadsMod.BellColour));
+        }
+    }
+
+    /// <summary>The vehicle's string lights, every bulb in its colour (the hand cart takes none).</summary>
+    private void AddLights(List<Shape> shapes)
+    {
+        if (piece.Prefab == RailroadsMod.Handcart)
+        {
+            return;
+        }
+        string wire = RailroadsMod.StringLights + piece.Model;
+        Add(shapes, wire, Vector3.Zero, RailroadsMod.WireColour);
+        for (int i = 0; i < RailroadsMod.BulbColours.Count; i++)
+        {
+            Add(shapes, FormattableString.Invariant($"{wire}_{i}"), Vector3.Zero, RailroadsMod.BulbColours[i]);
+        }
     }
 
     /// <summary>The body and its wheels (or a crossing's arm or lamps), made again only when one of their models was read again.</summary>

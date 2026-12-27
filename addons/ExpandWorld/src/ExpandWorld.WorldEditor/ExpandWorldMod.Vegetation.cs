@@ -133,6 +133,7 @@ public static partial class ExpandWorldMod
             minTerrainDelta = f.F("minTerrainDelta", 0f),
             snapToWater = Flag(f, "snapToWater"),
             groundOffset = f.F("groundOffset", 0f),
+            groundOffsetJitter = f.F("groundOffsetJitter", 0f) is > 0f and < float.PositiveInfinity and var jitter ? jitter : 0f,
             groupSizeMin = f.I("groupSizeMin", 1),
             groupSizeMax = f.I("groupSizeMax", 1),
             groupRadius = f.F("groupRadius", 0f),

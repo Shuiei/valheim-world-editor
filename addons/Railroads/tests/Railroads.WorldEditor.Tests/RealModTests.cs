@@ -10,7 +10,8 @@ namespace Railroads.WorldEditor.Tests;
 /// 16 m straight's; each piece is drawn, a vehicle on its wheels and with its couplers (apart from its body since 0.3.0),
 /// the locomotive with its name boards (0.2.7), the portal wagon without posts on its open side (0.2.8), the drawbridge
 /// with its leaves, chains and weights, the crossing barrier with its arm and the crossing lights with their lamps (0.4.7);
-/// the buffer stop's track (0.4.15) runs up to its beam; the train workshop (0.5.0) is drawn whole.
+/// the buffer stop's track (0.4.15) runs up to its beam; the train workshop (0.5.0) is drawn whole; the cow catcher
+/// (0.5.8) and the string lights and sleigh bells (0.6.0) are where their vehicles are.
 /// </summary>
 public class RealModTests
 {
@@ -23,7 +24,16 @@ public class RealModTests
         [.. RailroadsMod.Pieces.Select(p => p.Model)
             .Concat([RailroadsMod.StationLegs, RailroadsMod.Axle, RailroadsMod.SmallAxle, RailroadsMod.BigAxle, RailroadsMod.Beam, RailroadsMod.Coupler])
             .Concat([RailroadsMod.CrossingArm, RailroadsMod.CrossingStripes, RailroadsMod.CrossingLamp])
+            .Concat([RailroadsMod.Catcher, RailroadsMod.BellArms, RailroadsMod.Bell])
+            .Concat(Lit.SelectMany(p => Lights(p.Model)))
             .Concat(DrawbridgeParts.Models)];
+
+    /// <summary>The vehicles string lights are sold for: every one but the hand cart.</summary>
+    private static IEnumerable<RailPiece> Lit => RailroadsMod.Pieces.Where(p => p.Kind == RailKind.Vehicle && p.Prefab != RailroadsMod.Handcart);
+
+    /// <summary>The models of a vehicle's string lights: their wire, then their bulbs by colour.</summary>
+    private static IEnumerable<string> Lights(string vehicle) =>
+        RailroadsMod.BulbColours.Select((_, i) => $"{RailroadsMod.StringLights}{vehicle}_{i}").Prepend(RailroadsMod.StringLights + vehicle);
 
     [Theory]
     [MemberData(nameof(Models))]
@@ -42,11 +52,13 @@ public class RealModTests
         var known = Models().Select(m => m.Data).ToHashSet();
         var files = Directory.GetFiles(Path.Combine(Folder, RailroadsMod.MeshFolder), "*.bfm").Select(Path.GetFileNameWithoutExtension).ToList();
 
-        // The levers, rods, coal and loads the add-on leaves out, and the locomotive's 2 gauges (Railroads 0.4.1).
+        // The levers, rods, coal and loads the add-on leaves out, the locomotive's 2 gauges (Railroads 0.4.1), and what
+        // decorates the train workshop from 1 December to 14 January (0.6.0).
         string[] notDrawn =
         [
             "cargo_1", "cargo_2", "cargo_3", "cargo_4", "coal", "crosshead", "lever", "rod_eccentric", "rod_main", "rod_valve", "whistle_lever",
             "gauge_cap", "gauge_face", "gauge_icon_load", "gauge_icon_speed", "gauge_marks", "gauge_marks_end", "gauge_needle", "gauge_rim",
+            "workshop_garland", "workshop_bulbs_0", "workshop_bulbs_1", "workshop_bulbs_2", "workshop_bulbs_3",
         ];
         Assert.Equal(files.Order(StringComparer.Ordinal), known.Concat(notDrawn).Order(StringComparer.Ordinal));
     }
@@ -119,17 +131,35 @@ public class RealModTests
         {
             var model = Model(piece.Model);
             var couplers = model.Boxes.Where(b => (b.Size - RailroadsMod.CouplerBox).LengthSquared() < 1e-4f).ToList();
-            // The locomotive is coupled at its back only; the hand cart never.
-            int expected = piece.Prefab switch
-            {
-                RailroadsMod.Locomotive => 1,
-                RailroadsMod.Handcart => 0,
-                _ => 2,
-            };
+            // Coupled at both ends, the locomotive at its front too since 0.5.10; the hand cart never.
+            int expected = piece.Prefab == RailroadsMod.Handcart ? 0 : 2;
             Assert.True(expected == couplers.Count, $"{piece.Prefab}: {couplers.Count} couplers");
-            // The body ends where its couplers begin.
-            Assert.All(couplers, c => Assert.True(model.Parts.SelectMany(p => p.Positions).Max(v => v.Z * Math.Sign(c.Center.Z)) < Math.Abs(c.Center.Z), piece.Prefab));
+            // The body holds none of them: nothing of it where a coupler's outer half is (the locomotive's buffers reach
+            // as far, beside it).
+            Assert.All(couplers, c => Assert.DoesNotContain(model.Parts.SelectMany(p => p.Positions), v =>
+                Math.Abs(v.X - c.Center.X) < 0.11f && Math.Abs(v.Y - c.Center.Y) < 0.11f && v.Z * Math.Sign(c.Center.Z) > Math.Abs(c.Center.Z)));
         }
+    }
+
+    // What the train workshop adds is modelled in its vehicle's own frame.
+    [Fact]
+    public void TheWorkshopsPartsAreWhereTheirVehicleIs()
+    {
+        var locomotive = Model("locomotive").Parts.SelectMany(p => p.Positions).ToList();
+        var catcher = Model(RailroadsMod.Catcher).Parts.SelectMany(p => p.Positions).ToList();
+
+        // Ahead of the locomotive, from its front beam on, above the rails.
+        Assert.InRange(catcher.Min(v => v.Z), 2.8f, locomotive.Max(v => v.Z));
+        Assert.True(catcher.Max(v => v.Z) > locomotive.Max(v => v.Z) && catcher.Min(v => v.Y) > 0.3f);
+        // Each bell hangs from an arm: its place is within an arm's reach of the arms' own model.
+        var arms = Model(RailroadsMod.BellArms).Parts.SelectMany(p => p.Positions).ToList();
+        Assert.All(RailroadsMod.BellsAt, at => Assert.True(arms.Min(v => Vector3.Distance(v, at)) < 0.06f, at.ToString()));
+        Assert.All(Lit, piece =>
+        {
+            var body = Model(piece.Model).Parts.SelectMany(p => p.Positions).ToList();
+            var lights = Lights(piece.Model).SelectMany(m => Model(m).Parts).SelectMany(p => p.Positions).ToList();
+            Assert.All(lights, v => Assert.True(Math.Abs(v.X) < body.Max(b => Math.Abs(b.X)) + 0.15f && Math.Abs(v.Z) < body.Max(b => Math.Abs(b.Z)) + 0.15f, $"{piece.Model}: {v}"));
+        });
     }
 
     [Fact]

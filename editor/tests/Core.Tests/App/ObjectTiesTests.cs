@@ -32,6 +32,9 @@ public sealed class ObjectTiesTests : ModManifestsTestBase
     private static readonly TieRule Train = new("train", StableHash.Of("Wagons"), StableHash.Of("Self"), 12);
     private static readonly TieRule Deck = new(LinkRule.DefaultName, StableHash.Of("DeckKey"), StableHash.Of("OnDeck"), 0);
 
+    // The wagons a train pushes, named apart from those it pulls: the same members.
+    private static readonly TieRule Pushed = new("train", StableHash.Of("Pushed"), StableHash.Of("Self"), 12);
+
     private static byte[] Id(byte n) => [n, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0];
 
     private static ObjectField Bytes(string key, params byte[][] ids) => new("bytes", StableHash.Of(key), Convert.ToBase64String([.. ids.SelectMany(i => i)]));
@@ -129,6 +132,41 @@ public sealed class ObjectTiesTests : ModManifestsTestBase
         Assert.Equal("5", Value(made[1], "Coal"));
         // A wagon of another train, not copied with it: no longer one.
         Assert.Null(Value(made[3], "Self"));
+    }
+
+    [Fact]
+    public void TwoTiesOfOneMemberKeyKeepEachOthersMembers()
+    {
+        NewObject[] copy =
+        [
+            Made(Bytes("Wagons", Id(1)), Bytes("Pushed", Id(2), Id(3))),
+            Made(Bytes("Self", Id(1))),
+            Made(Bytes("Self", Id(2))),
+            Made(Bytes("Self", Id(8))),
+        ];
+
+        var made = ObjectTies.Remap(copy, [Train, Pushed]);
+
+        Assert.Equal(Value(made[1], "Self"), Value(made[0], "Wagons"));
+        Assert.Equal(Value(made[2], "Self"), Value(made[0], "Pushed"));
+        Assert.NotEqual(Convert.ToBase64String(Id(1)), Value(made[1], "Self"));
+        Assert.NotEqual(Convert.ToBase64String(Id(2)), Value(made[2], "Self"));
+        // Named by neither: let go.
+        Assert.Null(Value(made[3], "Self"));
+        var (group, _) = Assert.Single(ObjectTies.Groups([.. copy.Select((o, i) => (i, Data(o)))], [Train, Pushed]));
+        Assert.Equal([0, 1, 2], group.Order());
+    }
+
+    [Fact]
+    public void ANumberOfAnotherSizeThanTheIdsIsNoRoot()
+    {
+        // A cart keeps the player holding it where a train names the wagons it pushes.
+        NewObject[] copy = [Made(Long("Pushed", 77)), Made(Bytes("Self", Id(1)))];
+
+        var made = ObjectTies.Remap(copy, [Pushed]);
+
+        Assert.Equal("77", Value(made[0], "Pushed"));
+        Assert.Empty(ObjectTies.Groups([.. copy.Select((o, i) => (i, Data(o)))], [Pushed]));
     }
 
     [Fact]

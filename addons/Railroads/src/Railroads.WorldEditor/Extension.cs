@@ -16,12 +16,13 @@ public sealed class Extension : IWorldEditorExtension
             registry.AddShapes(new PieceShapes(piece, models), piece.Prefab);
         }
         var lines = new TrackLines();
-        foreach (string key in new[] { RailroadsMod.Keys.Line, RailroadsMod.Keys.Trail, RailroadsMod.Keys.Route, RailroadsMod.Keys.After })
+        foreach (string key in new[] { RailroadsMod.Keys.Line, RailroadsMod.Keys.Trail, RailroadsMod.Keys.Lead, RailroadsMod.Keys.Route, RailroadsMod.Keys.After })
         {
             registry.AddDecoder(key, lines);
         }
         var ids = new ObjectIds();
         registry.AddDecoder(RailroadsMod.Keys.Wagons, ids);
+        registry.AddDecoder(RailroadsMod.Keys.Front, ids);
         registry.AddDecoder(RailroadsMod.Keys.Self, ids);
         registry.AddDecoder(RailroadsMod.Keys.Flips, ids);
         registry.AddDecoder(RailroadsMod.Keys.Legs, new TripLegs());

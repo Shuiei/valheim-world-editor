@@ -5,6 +5,31 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.138.0 — unreleased
+
+### Added
+- **Mods' manifests: several ties to one member.** A mod whose root names its members under more than one key (the
+  wagons a train pulls and those it pushes) gives a tie for each: a pasted copy keeps them all.
+
+### Fixed
+- **Starting or stopping a persistent event keeps what a mod saved beside them.** Expand World Data 1.87 keeps its
+  running events in the same place of the world's save: a save from the editor that started or stopped a persistent
+  event would have dropped them.
+
+### Mods
+- **Railroads 0.5.7 to 0.6.3** (Railroads add-on 0.9.0): the wagons a locomotive pushes are part of its train, in the
+  editor and in a pasted copy. Vehicles are drawn in their paint, dark wood or iron, with the cow catcher, sleigh bells
+  and string lights bought at the train workshop, and the inspector shows and changes them. The add-on needs this
+  version of the editor.
+- **ValheimRAFT 6.0.4** (ValheimRAFT add-on 0.3.0): its new pieces are in the Build panel, swivels with a start place
+  and turn, or that turn and move, are drawn as the mod leaves them, and a pasted vehicle no longer claims the
+  original's pieces. Checked on a server running it.
+- **Expand World Data 1.87 and Expand World Size 1.49 to 1.51** (Expand World add-on 0.6.0): a vegetation rule's
+  "groundOffsetJitter" is followed, its distance from its own centre is measured along the ground, and the sea past an
+  Ashlands' edge Data moved boils where the biome ends.
+- **Worldhalla 1.0.2** (Riverheim add-on 0.2.2): on a Riverheim world stretched with Expand World Size, the forests are
+  where Size now puts them, and Expand World Data's world rules look at Riverheim's ground for their altitudes.
+
 ## v1.137.0 — 2026-12-10
 
 ### Added

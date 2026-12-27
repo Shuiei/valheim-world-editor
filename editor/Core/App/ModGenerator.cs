@@ -137,8 +137,10 @@ public sealed class ModGenerator(IWorldGenerator generator, Action<Exception>? f
     /// off, said in the log), then thrown as <c>InvalidOperationException</c> with why for the player: there is no answer
     /// to give instead. No closure per point: the map asks millions.
     /// </summary>
-    private sealed class Guarded(IGroundLayout ground, ModGenerator owner) : IGroundLayout
+    private sealed class Guarded(IGroundLayout ground, ModGenerator owner) : IWorldhallaGround
     {
+        public bool ThroughWorldhalla { get; } = ground is IWorldhallaGround { ThroughWorldhalla: true };
+
         public int Biome(float x, float z)
         {
             try

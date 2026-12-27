@@ -27,18 +27,17 @@ public static partial class Regrow
 
     /// <summary>
     /// Expand World Data's own distance check, for a rule with a centre of its own (its InsideClearArea prefix, so after
-    /// the forest check, with the spot at the ground's height): the distance from the centre within the rule's range
-    /// (the most 0: no upper limit). Measured as the mod measures it: in three dimensions, the centre's second number
-    /// taken for the height (the mod turns its (x, y) centre into a (x, y, 0) point).
+    /// the forest check): the distance from the centre, along the ground, within the rule's range (the most 0: no upper
+    /// limit).
     /// </summary>
-    private static bool PassesOwnDistance(Rule veg, float px, float py, float pz)
+    private static bool PassesOwnDistance(Rule veg, float px, float pz)
     {
         if (veg.center == null || veg.distance == null)
         {
             return true;
         }
-        float dx = px - veg.center[0], dy = py - veg.center[1], dz = pz;
-        float d = (float)Math.Sqrt((double)dx * dx + (double)dy * dy + (double)dz * dz);
+        float dx = px - veg.center[0], dz = pz - veg.center[1];
+        float d = (float)Math.Sqrt((double)dx * dx + (double)dz * dz);
         float least = veg.distance[0], most = veg.distance[1];
         // Exactly 0 is the mod's sentinel for no farthest distance.
         return most == 0f ? least <= d : least <= d && d <= most;

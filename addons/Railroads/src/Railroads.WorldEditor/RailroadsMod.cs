@@ -6,7 +6,7 @@ namespace Railroads.WorldEditor;
 /// Railroads, the mod of stone track, trains and stations (by VladasZ), as the editor knows it: its plugin file, its
 /// pieces and the models it builds them from, and the data keys it keeps on them.
 /// </summary>
-/// <remarks>Followed: Railroads 0.5.6.</remarks>
+/// <remarks>Followed: Railroads 0.6.3.</remarks>
 public static class RailroadsMod
 {
     /// <summary>The mod's plugin file, under a BepInEx plugins folder; its models are in <see cref="MeshFolder"/> beside it.</summary>
@@ -175,6 +175,38 @@ public static class RailroadsMod
     /// <summary>The colour of an unlit lamp of the crossing lights, as the mod paints it.</summary>
     public static readonly Vector4 LampColour = new(0.22f, 0.14f, 0.08f, 1);
 
+    /// <summary>
+    /// The cow catcher at a locomotive's front, built on it once <see cref="Keys.UpgradeCatcher"/> is bought (0.5.8),
+    /// in the locomotive's frame.
+    /// </summary>
+    public const string Catcher = "catcher";
+
+    /// <summary>The arms the sleigh bells hang from on a locomotive with <see cref="Keys.UpgradeBells"/> (0.6.0), in its frame.</summary>
+    public const string BellArms = "bells";
+
+    /// <summary>One sleigh bell on its cord, at each of <see cref="BellsAt"/>.</summary>
+    public const string Bell = "bell";
+
+    /// <summary>Where the sleigh bells hang, in the locomotive's frame: 4 on each side of its seat.</summary>
+    public static readonly IReadOnlyList<Vector3> BellsAt =
+        [.. from x in new[] { 1f, -1f } from z in new[] { -2.65f, -2.35f, -2.05f, -1.75f } select new Vector3(x, 2.76f, z)];
+
+    /// <summary>The brass the mod paints a sleigh bell, and the leather of its cord.</summary>
+    public static readonly Vector4 BellColour = new(0.72f, 0.53f, 0.2f, 1), CordColour = new(0.22f, 0.12f, 0.06f, 1);
+
+    /// <summary>
+    /// The wire of the string lights on a vehicle with <see cref="Keys.UpgradeLights"/> (0.6.0): this then the vehicle's
+    /// model; its bulbs, one model a colour (<see cref="BulbColours"/>), have the colour's number after that.
+    /// </summary>
+    public const string StringLights = "lights_";
+
+    /// <summary>The string lights' wire, as the mod paints it.</summary>
+    public static readonly Vector4 WireColour = new(0.04f, 0.06f, 0.04f, 1);
+
+    /// <summary>The colours of the string lights' bulbs: red, amber, green and blue.</summary>
+    public static readonly IReadOnlyList<Vector4> BulbColours =
+        [new(1, 0.12f, 0.08f, 1), new(1, 0.72f, 0.15f, 1), new(0.15f, 0.9f, 0.25f, 1), new(0.2f, 0.45f, 1, 1)];
+
     /// <summary>A piece of track: its prefab, its model, and whether it is retired.</summary>
     private static RailPiece Track(string prefab, string model, bool retired = false) => new(prefab, model, RailKind.Track, retired);
 
@@ -223,6 +255,12 @@ public static class RailroadsMod
         /// <summary>A wagon's own object id as last seen (bytes, <see cref="ObjectIds"/>): how the mod finds its wagons again.</summary>
         public const string Self = "bf_self";
 
+        /// <summary>
+        /// The track lines ahead of a locomotive that the wagons it pushes stand on (bytes, <see cref="TrackLines"/>;
+        /// 0.5.10).
+        /// </summary>
+        public const string Lead = "bf_lead";
+
         /// <summary>The coal in a locomotive (int).</summary>
         public const string Coal = "bf_coal";
 
@@ -256,7 +294,10 @@ public static class RailroadsMod
         /// <summary>The hand cart's pump handle (float, leaning <see cref="BeamDegrees"/> per unit).</summary>
         public const string Beam = "bf_beam";
 
-        /// <summary>The player holding the hand cart's front handle (long).</summary>
+        /// <summary>
+        /// On the hand cart, the player holding its front handle (long). On a locomotive, the wagons coupled at its front,
+        /// which it pushes, the nearest first (bytes, <see cref="ObjectIds"/>; 0.5.10).
+        /// </summary>
         public const string Front = "bf_front";
 
         /// <summary>The player holding the hand cart's back handle (long).</summary>
@@ -289,7 +330,8 @@ public static class RailroadsMod
         /// <summary>
         /// What stands at a vehicle's first lamp (int, 0.5.0, changed at the train workshop): 0 a wood torch (also when
         /// the key is missing), 1 none, 2 a wisp torch, which burns no fuel; since 0.5.2 also 3 an iron torch (resin),
-        /// 4 a green iron torch (guck), 5 a blue iron torch (greydwarf eyes), 6 a Dvergr lantern (no fuel).
+        /// 4 a green iron torch (guck), 5 a blue iron torch (greydwarf eyes), 6 a Dvergr lantern (no fuel); since 0.6.0
+        /// also 7 a Yule tree.
         /// </summary>
         public const string Light0 = "bf_light0";
 
@@ -313,6 +355,33 @@ public static class RailroadsMod
 
         /// <summary>A locomotive's wagons upgrade tier (int, as <see cref="UpgradeEngine"/>): how many wagons it pulls.</summary>
         public const string UpgradeWagons = "bf_up_wagons";
+
+        /// <summary>A locomotive's cow catcher tier (int, 0.5.8, as <see cref="UpgradeEngine"/>): how hard it hits what is on the track.</summary>
+        public const string UpgradeCatcher = "bf_up_catcher";
+
+        /// <summary>A locomotive's sleigh bells (int, 0.6.0): 0 none (also when missing), 1 bought.</summary>
+        public const string UpgradeBells = "bf_up_bells";
+
+        /// <summary>The string lights of a locomotive or a wagon, each its own (int, 0.6.0): 0 none (also when missing), 1 bought.</summary>
+        public const string UpgradeLights = "bf_up_lights";
+
+        /// <summary>How a vehicle's string lights blink (int, 0.6.0): 0 steady (also when missing), 1 fade, 2 chase, 3 twinkle.</summary>
+        public const string LightsMode = "bf_lights_mode";
+
+        /// <summary>
+        /// The paint on a vehicle's wood (int, 0.5.7): 0 none (also when missing), 1 red, 2 blue, 3 yellow, 4 green, 5 black,
+        /// 6 white. A mixed colour (<see cref="MixedPaint"/>) takes its place.
+        /// </summary>
+        public const string Paint = "bf_paint";
+
+        /// <summary>What a vehicle's wood is covered with (int, 0.5.7): 0 plain wood (also when missing), 1 dark wood, 2 iron.</summary>
+        public const string WoodLook = "bf_wood";
+
+        /// <summary>The mixed colour on a vehicle's wood (int, 0.6.0): 0 none (also when missing), else a packed colour (<see cref="VehicleLook"/>).</summary>
+        public const string MixedPaint = "bf_color";
+
+        /// <summary>A train kept off the map of players not allowed to use it, with the server's TrainOwners setting on (bool, 0.6.0).</summary>
+        public const string MapHidden = "bf_map_hidden";
 
         /// <summary>
         /// The players besides its builder who may use a locomotive when the server's TrainOwners setting is on (string,
@@ -344,7 +413,10 @@ public static class RailroadsMod
         /// <summary>The last number the server gave a train (int), on the <see cref="Register"/>.</summary>
         public const string TrainCount = "bf_train_count";
 
-        /// <summary>What a support pole under track is made of (int).</summary>
+        /// <summary>
+        /// What a support pole under track is made of (int): 1 wood, 2 core wood, 3 iron; since 0.5.7 also 4 dark wood, 5
+        /// ashwood, 6 stone, 7 black marble.
+        /// </summary>
         public const string Leg = "bf_leg";
 
         /// <summary>Which part of a support a pole is (int).</summary>

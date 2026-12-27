@@ -89,13 +89,13 @@ public sealed partial class WorldGenerator
         {
             return null;
         }
-        // The mod's BaseHeightToAltitude of the game's GetBaseHeight (with Expand World Size's transform on it).
-        float altitude = (float)((double)Continent(wx, wy) * 200.0 - _v.WaterLevel);
+        // Worked out for the first rule that asks: it costs a mod's ground as much as a point drawn.
+        float? altitude = null;
         float baseAngle = _v.CheckSectors ? (float)(((double)worldAngle + Mathf.PI) / 2.0 / Mathf.PI) : 0f;
         float bx = (float)((double)wx / _v.BiomeStretchF), by = (float)((double)wy / _v.BiomeStretchF);
         foreach (var rule in rules)
         {
-            if (legacy ? rule.MinAltitude > altitude || rule.MaxAltitude < altitude : rule.MinAltitude >= altitude || rule.MaxAltitude <= altitude)
+            if (HasAltitude(rule) && !PassesAltitude(rule, altitude ??= Altitude(wx, wy), legacy))
             {
                 continue;
             }
@@ -121,4 +121,19 @@ public sealed partial class WorldGenerator
         }
         return null;
     }
+
+    /// <summary>Whether a rule limits the altitude: the mod looks at none for a rule left at its widest.</summary>
+    private static bool HasAltitude(BiomeRule rule) => rule.MinAltitude > -1000f || rule.MaxAltitude < 10000f;
+
+    /// <summary>Whether an altitude is within a rule's limits (the limits themselves too in the older evaluation).</summary>
+    private static bool PassesAltitude(BiomeRule rule, float altitude, bool legacy) =>
+        legacy ? rule.MinAltitude <= altitude && rule.MaxAltitude >= altitude : rule.MinAltitude < altitude && rule.MaxAltitude > altitude;
+
+    /// <summary>
+    /// The altitude the rules look at, metres above the water: Worldhalla's ground when it answers the game (Data 1.87),
+    /// else the mod's BaseHeightToAltitude of the game's GetBaseHeight (with Expand World Size's transform on it).
+    /// </summary>
+    private float Altitude(float wx, float wy) => _worldhalla
+        ? _ground!.Height(wx, wy, out _) - _v.WaterLevel
+        : (float)((double)Continent(wx, wy) * 200.0 - _v.WaterLevel);
 }

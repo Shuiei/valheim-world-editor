@@ -179,6 +179,36 @@ public sealed class RailPlacerTests : IDisposable
         Assert.Equal(new[] { (9L, 2u) }, ObjectIds.Read(locomotive.Bytes[RailroadsMod.Keys.Flips]));
     }
 
+    // Railroads 0.5.10: the wagons a locomotive pushes, ahead of it, face the train's way with their back to it.
+    [Fact]
+    public void APastedTrainsTurnedPushedWagonsAreItsOwn()
+    {
+        var (locomotive, wagon, turned) = Train((9, 1), (9, 2));
+        locomotive.Bytes[RailroadsMod.Keys.Front] = ObjectIds.Write([(9, 3), (9, 4)]);
+        locomotive.Bytes[RailroadsMod.Keys.Flips] = ObjectIds.Write([(5, 22), (5, 24)]);
+        var pushed = new FakeObject("bf_wagon") { Position = new Vector3(28, 0, 0), Orientation = Quarter };
+        pushed.Bytes[RailroadsMod.Keys.Self] = ObjectIds.Write([(9, 3)]);
+        var pushedTurned = new FakeObject("bf_wagon") { Position = new Vector3(36, 0, 0), Orientation = Quaternion.Inverse(Quarter) };
+        pushedTurned.Bytes[RailroadsMod.Keys.Self] = ObjectIds.Write([(9, 4)]);
+
+        _placer.Place([locomotive, wagon, turned, pushed, pushedTurned], new ObjectsArea());
+
+        Assert.Equal(new[] { (9L, 2u), (9L, 4u) }, ObjectIds.Read(locomotive.Bytes[RailroadsMod.Keys.Flips]));
+    }
+
+    [Fact]
+    public void AMovedTrainKeepsItsTurnedPushedWagon()
+    {
+        var (locomotive, wagon, turned) = Train((5, 21), (5, 22));
+        locomotive.Bytes[RailroadsMod.Keys.Front] = ObjectIds.Write([(5, 23)]);
+        byte[] flips = ObjectIds.Write([(5, 22), (5, 23)]);
+        locomotive.Bytes[RailroadsMod.Keys.Flips] = flips;
+
+        _placer.Place([locomotive, wagon, turned], new ObjectsArea());
+
+        Assert.Same(flips, locomotive.Bytes[RailroadsMod.Keys.Flips]);
+    }
+
     [Fact]
     public void AMovedTrainKeepsItsTurnedWagons()
     {

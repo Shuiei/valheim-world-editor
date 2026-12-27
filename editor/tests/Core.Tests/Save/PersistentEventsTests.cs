@@ -42,6 +42,38 @@ public class PersistentEventsTests
     }
 
     [Fact]
+    public void WhatAModKeepsBesideTheListIsWrittenBackAsItWas()
+    {
+        // Expand World Data 1.87 finds its running events by the text "ewdEvents":" and reads base64 up to the next quote.
+        EventField[] others = [new("ewdEvents", "\"AQ+/8A==\""), new("other", "{\"a\":[1,2.50]}")];
+
+        byte[] tail = PersistentEvents.Write(Head(), [new(0, 1, Vector3.One, 100, 0, -1)], others);
+
+        var read = PersistentEvents.Read(tail)!.Value;
+        Assert.Equal(others, read.Others);
+        byte[] json = CheckedReads.Unbrotli(tail[(Head().Length + 4)..], 1 << 16);
+        Assert.EndsWith(",\"ewdEvents\":\"AQ+/8A==\",\"other\":{\"a\":[1,2.50]}}", System.Text.Encoding.UTF8.GetString(json), StringComparison.Ordinal);
+        Assert.Equal(tail, PersistentEvents.Write(read.Head, read.Events, read.Others));
+    }
+
+    [Fact]
+    public void ASaveThatStartsAnEventKeepsWhatAModKeepsBesideTheList()
+    {
+        using var w = new TempWorld();
+        var world = w.Load();
+        string db = Path.Combine(w.Dir, $"_main.{world.SaveNumber}.db2");
+        byte[] bytes = File.ReadAllBytes(db);
+        File.WriteAllBytes(db, [.. bytes[..^PersistentEvents.Write([], []).Length], .. PersistentEvents.Write([], [], [new("ewdEvents", "\"QUJD\"")])]);
+
+        var saved = WorldWriter.Save(w.Load(), [], events: [new EventEdit(-1, false, 0, new Vector3(5, 6, 7), 80f, 0)]);
+
+        Assert.True(saved.Saved, saved.Message);
+        byte[] after = File.ReadAllBytes(Path.Combine(w.Dir, $"_main.{saved.Number}.db2"));
+        byte[] block = PersistentEvents.Write([], saved.Read!.Zones!.Events!, [new("ewdEvents", "\"QUJD\"")]);
+        Assert.Equal(block, after[^block.Length..]);
+    }
+
+    [Fact]
     public void ATailWithoutTheListHasNoEvents()
     {
         Assert.Null(PersistentEvents.Read(Head()));
