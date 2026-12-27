@@ -5,7 +5,7 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
-## v1.138.0 — unreleased
+## v1.138.0 — 2026-12-27
 
 ### Added
 - **Mods' manifests: several ties to one member.** A mod whose root names its members under more than one key (the

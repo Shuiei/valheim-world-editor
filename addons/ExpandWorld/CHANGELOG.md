@@ -3,7 +3,7 @@
 Changes to the Expand World add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
-## v0.6.0 — unreleased
+## v0.6.0 — 2026-12-27
 
 ### Added
 - **Follows Expand World Data 1.87.** A vegetation rule's "groundOffsetJitter" is read: each object goes up or down as

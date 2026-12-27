@@ -3,7 +3,7 @@
 Changes to the Railroads add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
-## v0.9.0 — unreleased
+## v0.9.0 — 2026-12-27
 
 ### Added
 - **Wagons at the front.** Follows Railroads 0.6.3: since 0.5.10 a locomotive also pushes wagons coupled at its front.
