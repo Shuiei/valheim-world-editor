@@ -80,12 +80,23 @@ public class WorldGeneratorGroundTests
         Assert.Equal(["biome 500 300", "height 500 300", "forest 1000 600"], ground.Asked);
     }
 
+    /// <summary>A world rule for a biome everywhere between two altitudes, its edges straight.</summary>
+    private static BiomeRule RuleOf(Heightmap.Biome biome, float min = -1000f, float max = 10000f) => new()
+    {
+        Biome = biome,
+        SeedBiome = biome,
+        WiggleDistanceWidth = 0f,
+        WiggleSectorWidth = 0f,
+        WiggleRectangleWidth = 0f,
+        MinAltitude = min,
+        MaxAltitude = max,
+    };
+
     [Fact]
     public void ExpandWorldDatasWorldRulesChooseTheBiomeOverIt()
     {
         // As in the game with both mods: Data's prefix answers GetBiome; the ground's height stays the mod's.
-        var swamp = new BiomeRule { Biome = Heightmap.Biome.Swamp, SeedBiome = Heightmap.Biome.Swamp, WiggleDistanceWidth = 0f, WiggleSectorWidth = 0f, WiggleRectangleWidth = 0f };
-        var (gen, ground, _) = Make(new WorldRules { DataInstalled = true, World = [swamp] });
+        var (gen, ground, _) = Make(new WorldRules { DataInstalled = true, World = [RuleOf(Heightmap.Biome.Swamp)] });
         Assert.Equal(Heightmap.Biome.Swamp, gen.GetBiome(500f, 700f));
         Assert.Equal(5f, gen.GetBiomeHeight(Heightmap.Biome.Swamp, 500f, 700f, out _));
         Assert.DoesNotContain(ground.Asked, a => a.StartsWith("biome", StringComparison.Ordinal));
@@ -106,17 +117,7 @@ public class WorldGeneratorGroundTests
     public void ThroughWorldhallaTheWorldRulesAltitudesAreItsGrounds(bool worldhalla)
     {
         // The made up ground is x / 100 metres high, 30 the water: 20 m above it at 5 000.
-        static BiomeRule Of(Heightmap.Biome biome, float min, float max) => new()
-        {
-            Biome = biome,
-            SeedBiome = biome,
-            WiggleDistanceWidth = 0f,
-            WiggleSectorWidth = 0f,
-            WiggleRectangleWidth = 0f,
-            MinAltitude = min,
-            MaxAltitude = max,
-        };
-        BiomeRule[] rules = [Of(Heightmap.Biome.Mountain, 19f, 21f), Of(Heightmap.Biome.Swamp, -1000f, 10000f)];
+        BiomeRule[] rules = [RuleOf(Heightmap.Biome.Mountain, 19f, 21f), RuleOf(Heightmap.Biome.Swamp)];
         var (gen, ground, _) = Make(new WorldRules { DataInstalled = true, World = rules }, worldhalla: worldhalla);
         int mountains = Enumerable.Range(0, 100).Count(z => gen.GetBiome(5000f, z * 40f) == Heightmap.Biome.Mountain);
         if (worldhalla)
@@ -135,8 +136,7 @@ public class WorldGeneratorGroundTests
     [Fact]
     public void ARuleWithNoAltitudeLimitAsksForNone()
     {
-        var swamp = new BiomeRule { Biome = Heightmap.Biome.Swamp, SeedBiome = Heightmap.Biome.Swamp, WiggleDistanceWidth = 0f, WiggleSectorWidth = 0f, WiggleRectangleWidth = 0f };
-        var (gen, ground, _) = Make(new WorldRules { DataInstalled = true, World = [swamp] }, worldhalla: true);
+        var (gen, ground, _) = Make(new WorldRules { DataInstalled = true, World = [RuleOf(Heightmap.Biome.Swamp)] }, worldhalla: true);
         Assert.Equal(Heightmap.Biome.Swamp, gen.GetBiome(500f, 700f));
         Assert.Empty(ground.Asked);
     }

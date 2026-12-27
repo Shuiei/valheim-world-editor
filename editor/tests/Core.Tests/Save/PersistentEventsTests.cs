@@ -56,14 +56,19 @@ public class PersistentEventsTests
         Assert.Equal(tail, PersistentEvents.Write(read.Head, read.Events, read.Others));
     }
 
+    /// <summary>The end of a world's .db2 file, its empty list of events, written over with another.</summary>
+    private static void EndWith(TempWorld w, byte[] end)
+    {
+        string db = Path.Combine(w.Dir, $"_main.{w.Load().SaveNumber}.db2");
+        byte[] bytes = File.ReadAllBytes(db);
+        File.WriteAllBytes(db, [.. bytes[..^PersistentEvents.Write([], []).Length], .. end]);
+    }
+
     [Fact]
     public void ASaveThatStartsAnEventKeepsWhatAModKeepsBesideTheList()
     {
         using var w = new TempWorld();
-        var world = w.Load();
-        string db = Path.Combine(w.Dir, $"_main.{world.SaveNumber}.db2");
-        byte[] bytes = File.ReadAllBytes(db);
-        File.WriteAllBytes(db, [.. bytes[..^PersistentEvents.Write([], []).Length], .. PersistentEvents.Write([], [], [new("ewdEvents", "\"QUJD\"")])]);
+        EndWith(w, PersistentEvents.Write([], [], [new("ewdEvents", "\"QUJD\"")]));
 
         var saved = WorldWriter.Save(w.Load(), [], events: [new EventEdit(-1, false, 0, new Vector3(5, 6, 7), 80f, 0)]);
 
@@ -155,12 +160,8 @@ public class PersistentEventsTests
     public void AWorldWithoutAnEventListRefusesEventEdits()
     {
         using var w = new TempWorld();
-        var world = w.Load();
         // The file's end cut down to the random events' state, as an older game wrote it.
-        string db = Path.Combine(w.Dir, $"_main.{world.SaveNumber}.db2");
-        byte[] bytes = File.ReadAllBytes(db);
-        int block = PersistentEvents.Write([], []).Length;
-        File.WriteAllBytes(db, bytes[..^block]);
+        EndWith(w, []);
         var old = w.Load();
         Assert.Null(old.Zones!.Events);
 
