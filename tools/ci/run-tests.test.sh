@@ -5,6 +5,7 @@
 #                       status kept with its results; a crashed or stuck test process as one failed test of
 #                       its class, in well-formed XML; an empty batch runs nothing; on main, the coverage in
 #                       <suite>-<shard>/<batch>/, and a passed batch without it fails
+#   split-classes.sh    every class on exactly one shard, the slow ones apart, with or without a time
 #   coverage-reports.sh every batch's report of both suites, and none from a suite fails
 # Run it from the repository's root: bash tools/ci/run-tests.test.sh
 # Each check takes the status of the test (often a condition) run just before it.
@@ -68,6 +69,18 @@ well_formed() {
 classes=$(bash "$here/list-classes.sh" editor/tests/Core.Tests/Core.Tests.csproj)
 [ "$classes" = "$(printf "%s\n" "WorldEditor.Tests.Outer+InnerTests" WorldEditor.Tests.SaveTests WorldEditor.Tests.ZoneTests)" ]
 check "discover lists each class once" $?
+
+# The split: every class on exactly one shard, those without a time too; the slow ones on shards of their own.
+times=$work/times.txt
+printf '%s\n' '9.00 T.Slow' '8.00 T.Slower+Inner' '0.50 T.A' '0.50 T.B' '3.00 T.Gone' > "$times"
+printf '%s\n' T.A T.B T.New T.Slow T.Slower+Inner > "$work/split.in"
+for i in 0 1 2; do bash "$here/split-classes.sh" "$times" 3 "$i" < "$work/split.in" > "$work/split.$i" || fail "split-classes.sh on shard $i"; done
+sort "$work"/split.[012] | cmp -s - <(sort "$work/split.in")
+check "every class is on exactly one shard" $?
+[ "$(cat "$work/split.0")" = T.Slow ] && [ "$(cat "$work/split.1")" = T.Slower+Inner ]
+check "the slowest classes are kept apart" $?
+! bash "$here/split-classes.sh" "$work/nowhere.txt" 3 0 < "$work/split.in" > /dev/null 2>&1
+check "a missing times file fails" $?
 
 # A batch that passes: each class a --filter-class, the results in the file given, no coverage off main.
 junit=$work/out/pass.xml

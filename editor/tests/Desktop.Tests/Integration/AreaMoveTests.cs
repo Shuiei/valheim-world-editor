@@ -82,7 +82,7 @@ public class AreaMoveTests
         r.Raise();
         var (yaw, pitch, distance, world) = r.W.View.WorldCamera!.Value;
         r.W.AreaSizeBox.SelectedIndex = 2;
-        // 49 zones to make: over 15 s under coverage on CI's two cores.
+        // 49 zones to make: over 15 s under coverage on CI's runners.
         await TestWindows.Until(() => r.W.View.Scene!.ZonesX == 7, 60000);
         Assert.Equal((-3, -3), (r.W.View.Scene!.X0, r.W.View.Scene.Z0));
         Assert.Equal(world.X, r.W.View.WorldCamera!.Value.World.X, 3);

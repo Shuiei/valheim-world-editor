@@ -28,14 +28,35 @@ public class HelpDocsTests
     private static IEnumerable<(string Page, string File)> EveryFile() =>
         [.. HelpDocs.Pages.Select(p => (p, p)), .. HelpDocs.Languages.SelectMany(l => HelpDocs.Translations(l).Select(p => (p, l + "/" + p)))];
 
+    /// <summary>Every file read once for all the tests (they run one at a time): parsing them all takes seconds.</summary>
+    private static readonly Dictionary<string, MarkdownDocument> Documents = [];
+
+    /// <summary>Each file's heading ids (Ids), once: links lead to the same pages again and again.</summary>
+    private static readonly Dictionary<string, HashSet<string>> IdsOfFile = [];
+
+    /// <summary>A file, read (HelpDocs.Read).</summary>
+    private static MarkdownDocument Document(string file)
+    {
+        if (!Documents.TryGetValue(file, out var doc))
+        {
+            Documents[file] = doc = HelpDocs.Read(file);
+        }
+        return doc;
+    }
+
     /// <summary>
     /// The heading ids that lead somewhere on a page shown from a file: the file's own, and the English ones a translation
     /// with the same headings answers to (HelpDocs.AnchorAliases).
     /// </summary>
     private static HashSet<string> Ids(string page, string file)
     {
-        var ids = HelpDocs.Read(file).Descendants<HeadingBlock>().Select(HelpText.Id).OfType<string>().ToHashSet();
+        if (IdsOfFile.TryGetValue(file, out var known))
+        {
+            return known;
+        }
+        var ids = Document(file).Descendants<HeadingBlock>().Select(HelpText.Id).OfType<string>().ToHashSet();
         ids.UnionWith(HelpDocs.AnchorAliases(page, file).Keys);
+        IdsOfFile[file] = ids;
         return ids;
     }
 
@@ -78,7 +99,7 @@ public class HelpDocsTests
         // are the English ones too then, for the topics and the English pages' links: HelpDocs.AnchorAliases).
         var differ = EveryFile()
             .Where(f => f.File != f.Page && !HelpDocs.IsOutdated(f.Page, f.File))
-            .Where(f => !HelpDocs.SameHeadings([.. HelpDocs.Read(f.Page).Descendants<HeadingBlock>()], [.. HelpDocs.Read(f.File).Descendants<HeadingBlock>()]))
+            .Where(f => !HelpDocs.SameHeadings([.. Document(f.Page).Descendants<HeadingBlock>()], [.. Document(f.File).Descendants<HeadingBlock>()]))
             .Select(f => f.File);
         Assert.Empty(differ);
     }
@@ -154,7 +175,7 @@ public class HelpDocsTests
         {
             // A translation's link to a page is shown in its language when the page has a translation there.
             string? language = file == page ? null : file[..^(page.Length + 1)];
-            foreach (var link in HelpDocs.Read(file).Descendants<LinkInline>().Where(l => !l.IsImage && l.Url != null))
+            foreach (var link in Document(file).Descendants<LinkInline>().Where(l => !l.IsImage && l.Url != null))
             {
                 switch (HelpDocs.Resolve(file, link.Url!))
                 {
@@ -184,7 +205,7 @@ public class HelpDocsTests
         var missing = new List<string>();
         foreach (var (_, file) in EveryFile())
         {
-            foreach (var pic in HelpDocs.Read(file).Descendants<LinkInline>().Where(l => l.IsImage))
+            foreach (var pic in Document(file).Descendants<LinkInline>().Where(l => l.IsImage))
             {
                 // A translation's picture not carried yet is the English one (HelpDocs.Picture).
                 using var s = HelpDocs.Open(HelpDocs.Picture(file, pic.Url ?? ""));

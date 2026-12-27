@@ -1,14 +1,13 @@
 # Valheim World Editor's CI on GitHub Actions (GitHub's standard runners, free for a public repository): the tests
 # and build checks on every pull request and push to main, and the release on main.
 #   setup               whether a release is due (main), or the branch is a release pull request's (no tests)
-#   code-analysis       the editor (Core, Desktop, Sdk) and the plugin's API build with no analyzer warning (warnings
-#                       are errors); every XML file is well formed; the test scripts pass their own checks
-#                       (tools/ci/run-tests.test.sh)
+#   code-analysis       the editor (Core, Desktop, Sdk), its tests and the plugin's API build with no analyzer warning
+#                       (warnings are errors; the test jobs build without the analyzers); every XML file is well
+#                       formed; the test scripts pass their own checks (tools/ci/run-tests.test.sh)
 #   formatting          dotnet format on two runners (tools/format-check.sh); a pull request checks only the projects
 #                       it changed, main all of them
 #   core-tests, app-tests   the test projects on 3 and 8 runners (.github/workflows/test-classes.yml), the classes split
-#                       by count; app-tests on a
-#                       virtual screen (Xvfb, Mesa's software OpenGL) for the visual tests
+#                       by time; app-tests on a virtual screen (Xvfb, Mesa's software OpenGL) for the visual tests
 #   addon-tests         every add-on loaded by the editor, each add-on's own tests, and the add-ons' zips
 #   windows-tests       Core.Tests on Windows: main, and the pull requests whose branch has "windows" in its name
 #   tests               the one check main's ruleset requires: every job above passed or was skipped
@@ -117,6 +116,8 @@ jobs:
       - name: Analyzers (every warning is an error)
         run: |
           dotnet build editor/Desktop/ValheimWorldEditor.Desktop.csproj -c Release -warnaserror
+          dotnet build editor/tests/Core.Tests/Core.Tests.csproj -c Release -warnaserror
+          dotnet build editor/tests/Desktop.Tests/Desktop.Tests.csproj -c Release -warnaserror
           dotnet build sdk/WorldEditorBridge.Api/WorldEditorBridge.Api.csproj -c Release -warnaserror
 
   # dotnet format on two runners: Desktop (with Core and Sdk) and Sdk on one, the rest on the other.
