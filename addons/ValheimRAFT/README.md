@@ -11,20 +11,23 @@ with it. ValheimRAFT itself is unchanged and stays in `BepInEx/plugins`; this re
 
 - **Draws vehicles whole.** The game saves every piece of a vehicle at the vehicle's place and the mod builds it again
   from where it sits on the vehicle; the editor draws each piece there, turned and tilted with the vehicle:
-  - the pieces on a **swivel** on its platform, as the mod left it: turned by its angles, or moved by its offset;
+  - the pieces on a **swivel** on its platform, as the mod left it: turned by its angles,
+    moved by its offset or both, from the place and turn it starts at;
   - a **sail on a custom mast** on the mast's yard, where the mod hangs it;
   - a **land vehicle parked on a ship** where the mod builds it when the world loads: at the ship's place, with its
     own turn;
   - what a vehicle **carries** (a cart, an animal) where it was saved.
 
-  Checked on a server running ValheimRAFT 5.1.3, as on 5.1.1 and 5.0.9 before it: on tilted ships, every piece the
+  Checked on a server running ValheimRAFT 6.0.4, as on 5.1.3, 5.1.1 and 5.0.9 before it (on tilted ships): every piece the
   editor draws stands where the mod built it, to a few hundredths of a millimetre.
 - **Moves, copies and deletes them whole.** Selecting any piece takes the whole vehicle, as with any
   [linked objects](../../docs/select.md#ships-and-other-linked-objects): moving, turning, deleting (from the
   Region tool's selection too), copies and blueprints. What a vehicle carries goes with it. Each pasted vehicle gets ids of its own;
   its ropes, sails, switches and plants follow the copy, and a rope to something that was not copied is let go. A
   pasted vehicle is not docked (the mod would hold it at the original's dock clamp) and the mod works out its hull
-  shape again (a mirrored copy's would be the original's).
+  shape again (a mirrored copy's would be the original's) and lists its pieces again (the original's list would claim
+  the original's pieces). Pasted rail vehicles, stations, relay spires and logistics crates get ids of their own from
+  the mod, and keep their names and settings.
 - **Live too.** Connected to a game or server, moving, turning, pasting and deleting a vehicle reach the game as any
   other change. Checked on a server running the mod: it builds a moved or pasted ship where the editor draws it, the
   pasted ship's ropes tied to its own pieces and what it carries with it; a deleted ship leaves nothing behind. Needs
@@ -37,8 +40,9 @@ with it. ValheimRAFT itself is unchanged and stays in `BepInEx/plugins`; this re
   a sail's corners, mast and colours, a vehicle's build mode, hull shape and the dock clamp it is docked at), with a
   rope anchor's ropes and a sail's colours in words. Values the mod sets itself are read-only.
 - **Sorts the mod's pieces** in the Build dock's **Mod pieces** tab (in a world and in the Workshop) under the vehicle hammer's own headings:
-  Hull, Structure, Propulsion, Power and mechanisms, Vehicles, Tools and Old hull pieces. The hull boundary tools and
-  the build mode toggle, which delete themselves once placed, are not offered.
+  Hull, Structure, Propulsion, Power and mechanisms, Vehicles, Storage, Rail system, Tools and Old hull pieces. The
+  hull boundary tools, the erasers and the build mode and water mask toggles, which delete themselves once placed, are
+  not offered.
 
 ## Limits
 
@@ -60,6 +64,11 @@ What the game's saved data cannot tell:
 - **Live, with a player near the vehicle**: not checked (there was no game client). The bridge then makes the objects
   again where they go instead of moving them, as for a paste; with ValheimRAFT 5.1.3, that was checked on a server
   holding the vehicle's area loaded: the mod built the moved ship where the editor draws it.
+
+- **Rails** are not drawn: the mod works their beams out between stations and relay spires while the game runs. A pasted
+  station or spire keeps the name of the original's line and network.
+- **Old hull pieces.** ValheimRAFT 6 removed most of the hull pieces of its older versions (all but the iron slabs and
+  walls): place them only for a world whose mod still has them.
 
 The first rafts (`MBRaft`, removed from the mod in 3.0) are not loaded by the mod any more. Pieces whose turn older
 versions kept as a quaternion are read.
@@ -95,5 +104,9 @@ unchanged. The first ship's ropes were not tied: 5.1.1 saves and loads ropes as 
 from an anchor on a vehicle to a piece on a vehicle. On 5.1.3, which ties them again (it refuses only a dock clamp's
 rope between two vehicles), the same two ships and a copy the editor pasted were built and loaded again the same way,
 every piece within 0.07 mm of where the editor draws it, saved and live; the first ship's ropes were tied to the chest
-and the other anchor, where the add-on draws them, and the copy's to its own pieces. The add-on's version is `VERSION`
+and the other anchor, where the add-on draws them, and the copy's to its own pieces. On 6.0.4, which no longer has the
+first ship's old hull, the same two ships were built on its new hull floors and loaded again the same way: every piece
+within 0.06 mm of the add-on's place, on the swivels' platforms and the sail on its mast's yard too, and the prefab
+values unchanged. Swivels with a start place or turn, or that turn and move, rail vehicles, stations and crates were
+not built there: the add-on follows the mod's code for them, and no copy the editor pasted was tried on 6.0.4. The add-on's version is `VERSION`
 here, its changes `CHANGELOG.md`: it goes out with every editor release, under its own version.

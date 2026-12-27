@@ -41,7 +41,8 @@ public class ManifestTests
     {
         var ties = Manifest["ties"]!.AsArray().Select(t => ((string?)t!["root"], (string?)t["member"], (int?)t["idBytes"])).ToList();
 
-        Assert.Equal([(RailroadsMod.Keys.Wagons, RailroadsMod.Keys.Self, ObjectIds.IdBytes), (RailroadsMod.Keys.DeckKey, RailroadsMod.Keys.Deck, null)], ties);
+        Assert.Equal([(RailroadsMod.Keys.Wagons, RailroadsMod.Keys.Self, ObjectIds.IdBytes),
+            (RailroadsMod.Keys.Front, RailroadsMod.Keys.Self, ObjectIds.IdBytes), (RailroadsMod.Keys.DeckKey, RailroadsMod.Keys.Deck, null)], ties);
     }
 
     [Fact]

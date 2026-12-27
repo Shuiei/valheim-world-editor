@@ -3,6 +3,23 @@
 Changes to the Railroads add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
+## v0.9.0 — unreleased
+
+### Added
+- **Wagons at the front.** Follows Railroads 0.6.3: since 0.5.10 a locomotive also pushes wagons coupled at its front.
+  They are part of the train: selected, moved, copied and deleted with it, and a pasted train pushes the copy's own
+  wagons, those turned to face its back still turned. The locomotive's front coupler is drawn.
+- **Paint, dark wood and iron.** A vehicle painted, or covered in dark wood or iron, at the train workshop (0.5.7; any
+  colour since 0.6.0) is drawn in its colour, and the inspector shows and changes both.
+- **Cow catcher, sleigh bells and string lights.** The locomotive's cow catcher (0.5.8), its sleigh bells and each
+  vehicle's string lights (0.6.0) are drawn once bought, and the inspector shows and changes them, with the lights'
+  blinking.
+- The dark wood, ashwood, stone and black marble supports (0.5.7), the Yule tree at a lamp and whether a train is
+  hidden on the map (0.6.0) are named in the inspector.
+
+### Changed
+- Needs the Valheim World Editor 1.138.0 or later: an older one would uncouple a pasted train.
+
 ## v0.8.0 — 2026-11-29
 
 ### Added

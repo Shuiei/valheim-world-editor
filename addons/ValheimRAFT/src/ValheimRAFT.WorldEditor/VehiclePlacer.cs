@@ -26,27 +26,33 @@ internal sealed class VehiclePlacer : ILinkPlacer
         part.Prefab == Keys.LandVehicle ? new LinkFrame(Vector3.Zero, Quaternion.Inverse(parent.Orientation) * part.Orientation) : null;
 
     /// <summary>
-    /// The frame a swivel's pieces hang in: its platform as the mod leaves it. A turning swivel at its target (or going
-    /// there) is turned by its largest turn about each of its axes, a moving one moved by its offset; at its start (or
-    /// going back), or following the wind, its platform is drawn at rest.
+    /// The frame a swivel's pieces hang in: its platform as the mod leaves it, null when that is the swivel's own. At its
+    /// start (or going back), or following the wind, its platform is drawn at rest: at its start place and turn. At its
+    /// target (or going there), a turning swivel is turned from there by its largest turn about each of its axes, a
+    /// moving one moved by its offset, one that does both (6.0.4) both.
     /// </summary>
     public static LinkFrame? SwivelFrame(IObjectView swivel)
     {
         int mode = swivel.TryGetInt(Keys.SwivelMode, out int m) ? m : DefaultMode;
         bool atTarget = swivel.TryGetInt(Keys.SwivelState, out int s) && s is 2 or 3;
-        if (!atTarget)
-        {
-            return null;
-        }
-        if (mode == 1)
+        var place = Start(swivel, Keys.SwivelStart);
+        var turn = Euler(Start(swivel, Keys.SwivelStartTurn));
+        if (atTarget && (mode is 1 or 4))
         {
             int hinges = swivel.TryGetInt(Keys.SwivelHinges, out int h) ? h : DefaultHinges;
             var max = Axes(swivel, Keys.SwivelMax, DefaultMax);
             var euler = new Vector3((hinges & 1) != 0 ? max.X : 0, (hinges & 2) != 0 ? max.Y : 0, (hinges & 4) != 0 ? max.Z : 0);
-            return new LinkFrame(Vector3.Zero, Euler(euler));
+            turn *= Euler(euler);
         }
-        return mode == 2 ? new LinkFrame(Axes(swivel, Keys.SwivelOffset, Vector3.Zero), Quaternion.Identity) : null;
+        if (atTarget && (mode is 2 or 4))
+        {
+            place += Axes(swivel, Keys.SwivelOffset, Vector3.Zero);
+        }
+        return place == Vector3.Zero && turn == Quaternion.Identity ? null : new LinkFrame(place, turn);
     }
+
+    /// <summary>One of a swivel's start values, zero when it keeps none.</summary>
+    private static Vector3 Start(IObjectView swivel, string key) => swivel.TryGetVector3(key, out var value) ? value : Vector3.Zero;
 
     /// <summary>A swivel's three values of a kind (x, y, z), each its default when it keeps none.</summary>
     private static Vector3 Axes(IObjectView swivel, string key, Vector3 fallback)

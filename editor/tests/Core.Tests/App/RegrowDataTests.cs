@@ -103,12 +103,29 @@ public class RegrowDataTests
         near.distance = [0f, 50f];
         var spots = Spots(w, [near]);
         Assert.NotEmpty(spots);
-        // Three dimensions, the centre's second number for the height, nothing for z: as the mod computes it.
-        Assert.All(spots, s => Assert.True(Math.Sqrt((s.X - 40f) * (s.X - 40f) + (s.Y - 30f) * (s.Y - 30f) + s.Z * s.Z) <= 50.01, $"{s.X}, {s.Y}, {s.Z}"));
+        // Along the ground, whatever the height, as the mod measures it since 1.87.
+        Assert.All(spots, s => Assert.True(Math.Sqrt((s.X - 40f) * (s.X - 40f) + (s.Z - 30f) * (s.Z - 30f)) <= 50.01, $"{s.X}, {s.Y}, {s.Z}"));
         Assert.True(spots.Count < Spots(w, [Open("Pine")]).Count);
         var far = Open("Pine");
         far.center = [40f, 30f];
         far.distance = [50f, 0f];
-        Assert.All(Spots(w, [far]), s => Assert.True(Math.Sqrt((s.X - 40f) * (s.X - 40f) + (s.Y - 30f) * (s.Y - 30f) + s.Z * s.Z) >= 49.99));
+        Assert.All(Spots(w, [far]), s => Assert.True(Math.Sqrt((s.X - 40f) * (s.X - 40f) + (s.Z - 30f) * (s.Z - 30f)) >= 49.99));
+    }
+
+    [Fact]
+    public void AJitterMovesEachObjectUpOrDownAndNoDraw()
+    {
+        using var w = new TempWorld();
+        var plain = Spots(w, [Open("Pine")]);
+        var rule = Open("Pine");
+        rule.groundOffsetJitter = 0.5f;
+
+        var moved = Spots(w, [rule]);
+
+        Assert.Equal(plain.Select(s => (s.X, s.Z, s.Scale, s.Ry)), moved.Select(s => (s.X, s.Z, s.Scale, s.Ry)));
+        Assert.All(plain.Zip(moved), p => Assert.Equal(p.First.Y + Regrow.OffsetJitter(p.First.X, p.First.Z, 0.5f), p.Second.Y, 1e-3f));
+        Assert.Contains(plain.Zip(moved), p => p.Second.Y > p.First.Y + 0.1f);
+        Assert.Contains(plain.Zip(moved), p => p.Second.Y < p.First.Y - 0.1f);
+        Assert.All(plain, s => Assert.InRange(Regrow.OffsetJitter(s.X, s.Z, 0.5f), -0.5f, 0.5f));
     }
 }

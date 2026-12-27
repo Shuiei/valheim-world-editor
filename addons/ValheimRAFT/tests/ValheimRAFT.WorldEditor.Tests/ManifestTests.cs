@@ -8,6 +8,10 @@ public sealed class ManifestTests
 {
     private readonly JsonNode _manifest = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "worldeditor.json")))!;
 
+    /// <summary>The keys a copy leaves out.</summary>
+    private List<string?> DropsOnCopy() =>
+        [.. Assert.Single(_manifest["links"]!.AsArray())!["dropOnCopy"]!.AsArray().Select(p => (string?)p)];
+
     [Fact]
     public void ItServesTheModAndNamesTheExtension()
     {
@@ -33,15 +37,45 @@ public sealed class ManifestTests
     {
         // ValheimRAFT 5.1: a docked vehicle names its dock clamp by the game's object id (two longs), and keeps the hull
         // shape it worked out with its revision; a copy keeps neither (a mirrored copy's hull would be the original's).
-        var drops = Assert.Single(_manifest["links"]!.AsArray())!["dropOnCopy"]!.AsArray().Select(p => (string?)p).ToList();
+        var drops = DropsOnCopy();
         Assert.All(["vehicle_dockZdoId_u", "vehicle_dockZdoId_i", "VehicleConvexHullData", "VehicleConvexHullDataVersionHash"], k => Assert.Contains(k, drops));
     }
+
+    [Fact]
+    public void ACopyDoesNotClaimTheOriginalsPiecesNorItsRailAndCrateIds()
+    {
+        // ValheimRAFT 6.0.4 lists a vehicle's pieces by the game's object ids and takes them all for the vehicle's; rail
+        // vehicles, stations, spires and crates name each other by ids the mod makes when there is none. A name is kept.
+        var drops = DropsOnCopy();
+        Assert.All(["VehiclePieceZdoIds", "RailCarId", "RailCarStationId", "RailCarTripState", "RailStationId", "RailPoleId", "LogisticsCrateId"],
+            k => Assert.Contains("ValheimVehicles_" + k, drops));
+        Assert.All(["VV_RailCarId", "VV_RailStationId", "VV_RailPoleId", "VV_LogisticsCrateId"], k => Assert.Contains(k, drops));
+        Assert.DoesNotContain("ValheimVehicles_RailStationName", drops);
+        Assert.Equal(drops.Count, drops.Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData("hull_floor_2x2_wood", "Hull")]
+    [InlineData("hull_wall_4x4_iron", "Hull")]
+    [InlineData("RailVehicle", "Vehicles")]
+    [InlineData("VehicleStation", "Vehicles")]
+    [InlineData("RailRelaySpire", "Rail system")]
+    [InlineData("LogisticsCrate_Collector", "Storage")]
+    [InlineData("HarnessMechanism", "Propulsion")]
+    [InlineData("CustomWaterMaskCube_4x4", "Tools")]
+    public void TheNewPiecesAreUnderTheHammersHeadings(string piece, string group) =>
+        Assert.Equal(group, (string?)_manifest["prefabs"]!["ValheimVehicles_" + piece]?["group"]);
+
+    [Fact]
+    public void TheNewToolsThatDeleteThemselvesAreNotOffered() =>
+        Assert.All(["ShipSailEraser", "ShipWaterMaskEraser", "WaterMaskEditModeToggle", "DeletionChest"],
+            p => Assert.True((bool)_manifest["prefabs"]!["ValheimVehicles_" + p]!["hidden"]!));
 
     [Fact]
     public void TheKeysTheExtensionReadsAreLabelled()
     {
         var data = _manifest["data"]!.AsObject();
-        Assert.All(new[] { Keys.Id, Keys.Ropes, Keys.SailCorners, Keys.SailColour, Keys.PatternColour, Keys.LogoColour }.Concat(Enumerable.Range(1, 4).Select(Keys.SailCornerKey)),
+        Assert.All(new[] { Keys.Id, Keys.Ropes, Keys.SailCorners, Keys.SailColour, Keys.PatternColour, Keys.LogoColour, Keys.SwivelStart, Keys.SwivelStartTurn }.Concat(Enumerable.Range(1, 4).Select(Keys.SailCornerKey)),
             k => Assert.True(data.ContainsKey(k), k));
     }
 

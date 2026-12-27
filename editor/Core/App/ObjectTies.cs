@@ -30,11 +30,11 @@ public static partial class ObjectTies
     public static List<byte[]> RootIds(ZdoData z, TieRule rule)
     {
         var ids = new List<byte[]>();
-        if (z.GetInt(rule.RootKey) is int i)
+        if (IsNumberId(rule, sizeof(int)) && z.GetInt(rule.RootKey) is int i)
         {
             ids.Add(BitConverter.GetBytes(i));
         }
-        if (z.GetLong(rule.RootKey) is long l)
+        if (IsNumberId(rule, sizeof(long)) && z.GetLong(rule.RootKey) is long l)
         {
             ids.Add(BitConverter.GetBytes(l));
         }
@@ -133,6 +133,9 @@ public static partial class ObjectTies
     /// <summary>Whether data holds a key any rule reads.</summary>
     public static bool HoldsAny(ZdoData z, IReadOnlyList<TieRule> rules) =>
         rules.Any(r => RootIds(z, r).Count > 0 || MemberId(z, r) != null);
+
+    /// <summary>Whether a number of <paramref name="size"/> bytes can be an id of the rule: one of its size, or any when it gives none.</summary>
+    private static bool IsNumberId(TieRule rule, int size) => rule.IdBytes == 0 || rule.IdBytes == size;
 
     /// <summary>A byte array cut into ids of <paramref name="size"/> bytes (0: one id); a part left over is no id.</summary>
     internal static IEnumerable<byte[]> Split(byte[] bytes, int size)

@@ -101,6 +101,11 @@ public sealed class VegetationRule
 
     // ---- Expand World Data's vegetation file.
     /// <summary>
+    /// How far each object may go above or below its <see cref="groundOffset"/>, metres: how much is worked out from
+    /// where it stands, with no draw. 0: none.
+    /// </summary>
+    public float groundOffsetJitter { get; set; }
+    /// <summary>
     /// The prefabs the rule draws one of for each object, when it names several (the mod's "prefab" list; one draw
     /// before the object is made); null for the one <see cref="prefab"/>.
     /// </summary>
@@ -116,8 +121,8 @@ public sealed class VegetationRule
     /// <summary>0: each axis drawn apart (three draws); 1: one draw for all three.</summary>
     public int scaleUniform { get; set; } = 1;
     /// <summary>
-    /// The mod's own centre (x, then what it writes as the centre's y), when the rule has one: its distance check is
-    /// then measured from it, in place of the game's from the middle. Null: none.
+    /// The mod's own centre (x, then z), when the rule has one: its distance check is then measured from it, along the
+    /// ground, in place of the game's from the middle. Null: none.
     /// </summary>
     public float[]? center { get; set; }
     /// <summary>The least and most distance from <see cref="center"/>, metres (most 0: no limit); null: no check.</summary>

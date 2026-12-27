@@ -66,11 +66,30 @@ public static partial class Regrow
             py = WorldGenerator.LiteralWaterLevel;
         }
         py += veg.groundOffset;
+        if (veg.groundOffsetJitter > 0f)
+        {
+            py += OffsetJitter(px, pz, veg.groundOffsetJitter);
+        }
         NVector3 euler = SpotRotation(veg, normal, draw);
         pass.KeepClear(veg, px, pz);
         string name = veg.prefabs == null ? veg.prefab : DrawPrefab(veg);
         Grow(veg, name, new NVector3(px, py, pz), euler, draw.Scale, hm.Biome(px, pz), spots);
         return true;
+    }
+
+    /// <summary>
+    /// How far a spot's object goes above or below its rule's offset (Expand World Data 1.87's groundOffsetJitter): from
+    /// minus to plus <paramref name="amount"/>, by a hash of the spot's centimetres, so that no draw moves.
+    /// </summary>
+    internal static float OffsetJitter(float px, float pz, float amount)
+    {
+        unchecked
+        {
+            uint hash = (uint)((Mathf.FloorToInt(px * 100f) * (int)0x9E3779B1) ^ (Mathf.FloorToInt(pz * 100f) * (int)0x85EBCA77));
+            hash = (hash ^ (hash >> 16)) * 0x7FEB352Du;
+            hash ^= hash >> 15;
+            return amount * (((hash & 0xFFFF) * (2f / 65535f)) - 1f);
+        }
     }
 
     /// <summary>

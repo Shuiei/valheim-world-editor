@@ -3,6 +3,17 @@
 Changes to the Riverheim add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
+## v0.2.2 — unreleased
+
+### Fixed
+- **Forests of a stretched Riverheim world.** With Riverheim 1.3 or later and Expand World Size's "Stretch world", the
+  forests are drawn and predicted where Size (from 1.49) puts them: it now stretches the point Worldhalla is asked at.
+  And with Expand World Data's world rules on, their altitudes are those of Riverheim's ground, as Data 1.87 takes them.
+  Needs the editor 1.138.0.
+
+### Changed
+- Follows Worldhalla 1.0.2, which changes nothing the add-on reads.
+
 ## v0.2.1 — 2026-11-09
 
 ### Fixed

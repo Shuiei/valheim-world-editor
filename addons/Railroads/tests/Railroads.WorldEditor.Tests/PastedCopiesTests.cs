@@ -20,7 +20,7 @@ public class PastedCopiesTests
         new("float", RailroadsMod.Keys.Speed), new("long", RailroadsMod.Keys.Driver), new("string", RailroadsMod.Keys.Destination),
         new("int", RailroadsMod.Keys.Switch), new("int", RailroadsMod.Keys.Gear), new("int", RailroadsMod.Keys.Way),
         new("float", RailroadsMod.Keys.Stop), new("int", RailroadsMod.Keys.TrainNumber), new("long", RailroadsMod.Keys.SentBy),
-        new("float", RailroadsMod.Keys.TripCoal),
+        new("float", RailroadsMod.Keys.TripCoal), new("bytes", RailroadsMod.Keys.Lead),
     ];
 
     [Fact]
@@ -58,6 +58,21 @@ public class PastedCopiesTests
         Assert.Equal(new[] { RailroadsMod.Keys.Coal, RailroadsMod.Keys.Odometer, RailroadsMod.Keys.Trips }.Order(StringComparer.Ordinal),
             copy.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(40, copy.Ints[RailroadsMod.Keys.Coal]);
+    }
+
+    [Fact]
+    public void ThePushedWagonsAreLeftToTheTieAndTheHandCartIsLetGo()
+    {
+        var train = new FakeObject(RailroadsMod.Locomotive);
+        train.Bytes[RailroadsMod.Keys.Front] = ObjectIds.Write([(77, 5)]);
+        var cart = new FakeObject(RailroadsMod.Handcart);
+        cart.Longs[RailroadsMod.Keys.Front] = 1234567L;
+
+        Rewrite(train);
+        Rewrite(cart);
+
+        Assert.Equal([RailroadsMod.Keys.Front], train.Keys);
+        Assert.Empty(cart.Keys);
     }
 
     [Fact]

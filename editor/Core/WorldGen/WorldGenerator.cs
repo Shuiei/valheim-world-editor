@@ -70,6 +70,7 @@ public sealed partial class WorldGenerator
             // A world generation mod lays its own world out instead (Riverheim's prefix skips the game's Pregenerate).
             _land = world.Menu ? null : world.Rules.Generator?.Land;
             _ground = _land == null ? GroundOf(world) : null;
+            _worldhalla = _ground is ValheimWorldEditor.Sdk.IWorldhallaGround { ThroughWorldhalla: true };
             if (!world.Menu && _ground == null)
             {
                 LayOutWater();
@@ -167,6 +168,9 @@ public sealed partial class WorldGenerator
     /// the game's own.
     /// </summary>
     private readonly ValheimWorldEditor.Sdk.IGroundLayout? _ground;
+
+    /// <summary>Whether <see cref="_ground"/> answers the game through Worldhalla, which Expand World's mods know.</summary>
+    private readonly bool _worldhalla;
 
     /// <summary>
     /// The land a player drew (<see cref="GeneratorRules.Land"/>), or null: the continents and the biomes come from it,

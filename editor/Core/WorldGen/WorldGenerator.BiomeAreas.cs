@@ -17,7 +17,7 @@ public sealed partial class WorldGenerator
         }
         if (_v.AshlandsSeaFollowsEdge)
         {
-            // Expand World Size 1.48's prefix: the sea boils where the biome's edge is.
+            // Expand World Size's and Data's prefix: the sea boils where the biome's edge is.
             double swing = (double)AshlandsWave(x, z) * _v.AshlandsWobble;
             double middle = (double)z + (double)_v.AshlandsYOffset;
             return (float)((Math.Sqrt((double)x * (double)x + middle * middle) - ((double)_v.AshlandsMinDistance + swing)) / 300.0);

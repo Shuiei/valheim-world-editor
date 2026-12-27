@@ -183,6 +183,9 @@ group: a train whose flatbed is a deck's root takes what is built on the deck al
   the ids of the members copied, a single id is always new, and a member whose root was not copied loses its id.
 - **Live and saved.** The new ids are your mod's to resolve: it finds a pasted root's members by the ids they hold, as
   it does after the game loads a world (the game gives every object a new object id at each load).
+- **Several roots for one member key.** Ties may share a `member` key, when a root names its members under more than one
+  key (the wagons a train pulls and those it pushes): a member any of them names is in the group and keeps its tie in a
+  copy. A whole number under `root` that is not as long as `idBytes` says is not an id: the editor leaves it as it is.
 - A rule with the same `root` and `member` keys in a newer file replaces an older one's, in its place in the order.
 
 ## Extensions
@@ -333,7 +336,9 @@ settings of Worldhalla's own) is refused with why. Your `IWorldGenerator` gives:
 - `LayOut(seed)` gives an `IGroundLayout`: the biome (the game's value), the height with its mask and the forest
   factor at a point, in place of the bodies of the game's GetBiome, GetBiomeHeight, GetAshlandsHeight and
   GetForestFactor (asked from many threads). Expand World's stretch still comes before your answers, its depth and
-  forest multipliers after, as the mods' patches meet in the game; the editor lays out no water of the game's;
+  forest multipliers after, as the mods' patches meet in the game; the editor lays out no water of the game's. When the game asks Worldhalla for your ground, give an
+  `IWorldhallaGround` (`ThroughWorldhalla` true): Expand World Size and Data treat such a ground their own way, and the
+  editor follows them;
 - `NewWorldSettings()`: the settings a new world gets (the New world page offers your generator, chosen first), or
   null;
 - `Notes(settings, expandWorld)`: what Expand World's settings (`ExpandWorldSettings`) do otherwise to your worlds, for
