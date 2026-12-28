@@ -21,7 +21,7 @@ public class DrawbridgePartsTests
         var weights = Parts(raised).Where(p => p.Model == DrawbridgeParts.Weight).ToList();
 
         Assert.Equal(4, weights.Count);
-        Assert.All(weights, w => Assert.Equal(high, w.At.Y, 3));
+        Assert.All(weights, w => Assert.Equal(high, w.At.Y, 3), throwIfEmpty: true);
         // Below the sheaves' far side, 1.7 m before each hinge.
         Assert.Equal([-1.7f, -1.7f, 17.7f, 17.7f], weights.Select(w => w.At.Z).Order());
     }

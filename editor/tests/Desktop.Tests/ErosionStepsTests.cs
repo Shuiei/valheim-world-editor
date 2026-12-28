@@ -37,7 +37,7 @@ public class ErosionStepsTests
     {
         float[] h = new float[9];
         Erosion.Thermal(h, [.. Enumerable.Repeat(1f, 9)], 3, 3, 0.5f, 1, 3);
-        Assert.All(h, x => Assert.Equal(0f, x));
+        Assert.All(h, x => Assert.Equal(0f, x), throwIfEmpty: true);
     }
 
     [Fact]

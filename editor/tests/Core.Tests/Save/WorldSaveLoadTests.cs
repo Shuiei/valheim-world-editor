@@ -30,7 +30,7 @@ public class WorldSaveLoadTests
         // Valheim 1.0.20 saves worlds in format 42: the same objects, ground and names as format 41 come back.
         WorldSave old = WorldSave.Load(Fixtures.World), world = WorldSave.Load(Fixtures.World42);
         Assert.Equal((42, 3), (world.SaveVersion, world.SaveNumber));
-        Assert.All(world.Chunks, c => Assert.Equal(42, c.WorldVersion));
+        Assert.All(world.Chunks, c => Assert.Equal(42, c.WorldVersion), throwIfEmpty: true);
         Assert.Equal((old.Name, old.SeedName, old.Seed, old.WorldGenVersion), (world.Name, world.SeedName, world.Seed, world.WorldGenVersion));
         Assert.Equal(old.Objects, world.Objects);
         Assert.Equal(old.Zones!.Generated, world.Zones!.Generated);

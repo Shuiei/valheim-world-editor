@@ -30,6 +30,6 @@ public class ZoneCensusTests
         WorldSave world = w.Load();
         var edits = new EditStore(world);
         var (pieces, objects) = ZoneCensus.Count(world, edits);
-        Assert.All(pieces, p => Assert.True(p.Value <= objects[p.Key]));
+        Assert.All(pieces, p => Assert.True(p.Value <= objects[p.Key]), throwIfEmpty: true);
     }
 }

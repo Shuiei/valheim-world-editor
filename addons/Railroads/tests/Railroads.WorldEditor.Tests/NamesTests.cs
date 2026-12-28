@@ -29,7 +29,7 @@ public class NamesTests
         var handcart = Assert.Single(Reference.Names, r => r.Object.Prefab == RailroadsMod.Handcart).Object;
 
         Assert.Equal(4, Trains.Count);
-        Assert.All(Trains, t => Assert.True(Number(t) > 0));
+        Assert.All(Trains, t => Assert.True(Number(t) > 0), throwIfEmpty: true);
         Assert.Equal(Vector3.Zero, register.Position);
         Assert.Equal(Trains.Max(Number), register.Ints[RailroadsMod.Keys.TrainCount]);
         // The hand cart is no train.
@@ -60,6 +60,6 @@ public class NamesTests
         var named = typeof(RailroadsMod.Keys).GetFields(BindingFlags.Public | BindingFlags.Static).Select(f => (string)f.GetRawConstantValue()!)
             .Concat(["creator", "creatorIndex"]).ToHashSet();
 
-        Assert.All(Reference.Names.SelectMany(r => r.Object.Keys), k => Assert.Contains(k, named));
+        Assert.All(Reference.Names.SelectMany(r => r.Object.Keys), k => Assert.Contains(k, named), throwIfEmpty: true);
     }
 }

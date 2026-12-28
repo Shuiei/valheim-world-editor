@@ -31,7 +31,7 @@ public sealed class GameDataTests : IDisposable
         GameHome.Caches(valheim, bundles);
         var read = GameData.Load(bundles, cache: true)!;
         Assert.Equal(GameData.KindNames.Order(), read.Keys.Order());
-        Assert.All(GameData.KindNames, k => Assert.Equal(GameHome.Copy(k), read[k]));
+        Assert.All(GameData.KindNames, k => Assert.Equal(GameHome.Copy(k), read[k]), throwIfEmpty: true);
         // The caches live in the user's data folder (XDG_DATA_HOME, or LOCALAPPDATA on Windows).
         string data = OperatingSystem.IsWindows() ? Path.Combine(_sandbox.Folder, "AppData", "Local") : Path.Combine(_sandbox.Folder, ".local", "share");
         Assert.StartsWith(data, GameData.CacheFile("prefabs"));

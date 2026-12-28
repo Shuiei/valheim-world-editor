@@ -50,7 +50,7 @@ public class ReferenceTests
         Assert.NotNull(wagons);
         var named = wagons.Select(id => Assert.Single(Reference.Objects, r => r.Id == id)).ToList();
         Assert.Equal(["bf_wagon", "bf_wagon_flat"], named.Select(w => w.Object.Prefab));
-        Assert.All(named, w => Assert.Equal([w.Id], ObjectIds.Read(w.Object.Bytes[RailroadsMod.Keys.Self])!));
+        Assert.All(named, w => Assert.Equal([w.Id], ObjectIds.Read(w.Object.Bytes[RailroadsMod.Keys.Self])!), throwIfEmpty: true);
     }
 
     [Fact]

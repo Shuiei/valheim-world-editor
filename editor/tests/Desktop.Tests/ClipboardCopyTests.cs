@@ -30,7 +30,7 @@ public class ClipboardCopyTests
         Assert.Equal(H(s, 40, 40) - H(s, 39, 40), c.Rel[mid] - c.Rel[mid - 1], 2);
         Assert.InRange(c.Wt[9 * c.W + 13], 0.01f, 0.99f);
         Assert.True(float.IsNaN(c.Rel[9 * c.W + 1]));
-        Assert.All(CopyData.FromArea(Box(32, 32, 48, 48), s.Ground, s.Scene, [0], _ => "Beech1")!.Rel, r => Assert.True(float.IsNaN(r)));
+        Assert.All(CopyData.FromArea(Box(32, 32, 48, 48), s.Ground, s.Scene, [0], _ => "Beech1")!.Rel, r => Assert.True(float.IsNaN(r)), throwIfEmpty: true);
 
         var (ox, oz) = GridOrigin(s);
         var sel = CopyData.FromThings(s.Scene, [1], _ => "woodwall", (x, z) => H(s, (int)MathF.Round(x - ox), (int)MathF.Round(z - oz)))!;

@@ -70,14 +70,14 @@ public class ObjectLinksRemapTests
             int root = IntOf(copy[0]!, IdKey)!.Value, swivel = IntOf(copy[1]!, IdKey)!.Value;
             int mast = IntOf(copy[3]!, IdKey)!.Value;
             Assert.DoesNotContain(root, new[] { Root, Swivel, Mast, AnchorA, AnchorB, 999 });
-            Assert.All(copy.Skip(1).Take(7), o => Assert.Equal(root, IntOf(o!, ParentKey)));
+            Assert.All(copy.Skip(1).Take(7), o => Assert.Equal(root, IntOf(o!, ParentKey)), throwIfEmpty: true);
             Assert.Equal(swivel, IntOf(copy[2]!, SwivelKey));
             Assert.Equal(mast, IntOf(copy[4]!, SailParentKey));
             Assert.Equal(swivel, IntOf(copy[5]!, SwivelTargetKey));
             // The ropes name the anchors in bytes the editor cannot rewrite: the copy has none.
             Assert.Null(copy[6]!.Data!.Single(f => f.Key == RopesKey).Value);
             // The parts are stored at the root, as the game saves them; their offsets stay.
-            Assert.All(copy.Skip(1).Take(7), o => Assert.Equal(new Vector3(50, 30, 50), o!.Position));
+            Assert.All(copy.Skip(1).Take(7), o => Assert.Equal(new Vector3(50, 30, 50), o!.Position), throwIfEmpty: true);
             Assert.Equal("3 0 0", copy[3]!.Data!.Single(f => f.Key == OffsetKey).Value);
             // What was aboard is pasted standing on its own; the tree comes as it was.
             Assert.Null(copy[8]!.Data!.Single(f => f.Key == AboardKey).Value);

@@ -34,7 +34,7 @@ public class DungeonToolTests
         r.P.Filter.Text = "endcap_painting";
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         Assert.NotEmpty(r.P.Rooms.Items);
-        Assert.All(r.P.Rooms.Items.Cast<ListBoxItem>(), i => Assert.Contains("endcap_painting", (string)i.Tag!));
+        Assert.All(r.P.Rooms.Items.Cast<ListBoxItem>(), i => Assert.Contains("endcap_painting", (string)i.Tag!), throwIfEmpty: true);
     }
 
     [AvaloniaFact]
@@ -112,7 +112,7 @@ public class DungeonToolTests
         Click(r.P.CloseEnds);
         Assert.Equal(4, r.Rooms.Count);
         Assert.Empty(r.T.FreeEnds);
-        Assert.All(r.Rooms.Skip(1), p => Assert.True(p.Room!.EndCap));
+        Assert.All(r.Rooms.Skip(1), p => Assert.True(p.Room!.EndCap), throwIfEmpty: true);
         Assert.Equal(steps + 1, r.Scene.Session.UndoList.Count);
         Assert.False(r.P.CloseEnds.IsEnabled);
         Assert.Contains("Closed 3 open end(s)", r.Said);

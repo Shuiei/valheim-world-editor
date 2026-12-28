@@ -44,7 +44,7 @@ public class WorldGeneratorRulesTests
         var plain = Generator();
         var stretched = Generator(new WorldRules { Radius = 20000f, Stretch = 2f });
         var points = GeneratorPoints.Rings(200, 9800, 400, 36).ToList();
-        Assert.All(points, p => Assert.Equal(plain.GetBiome(p.X, p.Z), stretched.GetBiome(2 * p.X, 2 * p.Z)));
+        Assert.All(points, p => Assert.Equal(plain.GetBiome(p.X, p.Z), stretched.GetBiome(2 * p.X, 2 * p.Z)), throwIfEmpty: true);
         Assert.Contains(points, p => plain.GetBiome(p.X, p.Z) == Heightmap.Biome.Plains);
     }
 
@@ -275,10 +275,10 @@ public class WorldGeneratorRulesTests
         // differ from twenty at most of them; the Deep North keeps the game's.
         var edge = Enumerable.Range(-5, 11).Select(k => k * 7.0 * Math.PI / 180.0).Select(a => (X: (float)(12000.0 * Math.Sin(a)), Z: (float)(4000.0 - 12000.0 * Math.Cos(a)))).ToList();
         Assert.Contains(edge, p => plain.IsAshlands(p.X, p.Z) != waved.IsAshlands(p.X, p.Z));
-        Assert.All(edge, p => Assert.Equal(plain.CreateDeepNorthGap(p.X, -p.Z), waved.CreateDeepNorthGap(p.X, -p.Z)));
+        Assert.All(edge, p => Assert.Equal(plain.CreateDeepNorthGap(p.X, -p.Z), waved.CreateDeepNorthGap(p.X, -p.Z)), throwIfEmpty: true);
         // 39.6 is rounded to 40.
         var forty = Generator(new WorldRules { AshlandsWobbleFrequency = 40f });
-        Assert.All(edge, p => Assert.Equal(forty.IsAshlands(p.X, p.Z), waved.IsAshlands(p.X, p.Z)));
+        Assert.All(edge, p => Assert.Equal(forty.IsAshlands(p.X, p.Z), waved.IsAshlands(p.X, p.Z)), throwIfEmpty: true);
     }
 
     [Fact]

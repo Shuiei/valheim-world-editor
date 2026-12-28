@@ -4,6 +4,9 @@ using TerrainEditor.App;
 using TerrainEditor.Editing;
 using TerrainEditor.Save;
 
+// A test with a time limit should watch xUnit's cancellation: the readers and writers tested here take no token.
+#pragma warning disable xUnit1069
+
 namespace WorldEditor.Tests;
 
 /// <summary>
@@ -13,6 +16,12 @@ namespace WorldEditor.Tests;
 /// </summary>
 public class FuzzPropertiesTests
 {
+    /// <summary>
+    /// Each property's time limit, in milliseconds (all of them take a few seconds together): an input that hangs a reader
+    /// fails its own property, by name, instead of stopping the whole run after 5 minutes (editor/tests/testconfig.json).
+    /// </summary>
+    internal const int TimeLimit = 60_000;
+
     /// <summary>Whether reading succeeded or was refused with one of the "damaged input" exceptions.</summary>
     private static bool ReadsOrRefuses(Action read)
     {
@@ -36,10 +45,10 @@ public class FuzzPropertiesTests
 
     private static string World(string name) => Path.Combine(Fixtures.World, name);
 
-    [Property(MaxTest = 300)]
+    [Property(MaxTest = 300, Timeout = TimeLimit)]
     public bool AnyBytesAreReadOrRefusedAsAnObject(byte[] data) => ReadsOrRefuses(() => ZdoData.Parse(data));
 
-    [Property(MaxTest = 300)]
+    [Property(MaxTest = 300, Timeout = TimeLimit)]
     public bool AnyBytesAreReadOrRefusedAsContainerContents(byte[] data) => ReadsOrRefuses(() =>
     {
         try
@@ -52,38 +61,38 @@ public class FuzzPropertiesTests
         }
     });
 
-    [Property(MaxTest = 300)]
+    [Property(MaxTest = 300, Timeout = TimeLimit)]
     public bool AnyBytesAreReadOrRefusedAsADungeon(byte[] data) => ReadsOrRefuses(() => Dungeons.Read(data));
 
-    [Property(MaxTest = 300)]
+    [Property(MaxTest = 300, Timeout = TimeLimit)]
     public bool AnyBytesAreReadOrRefusedAsAZoneList(byte[] data) => ReadsOrRefuses(() => ZoneDb.Load(new MemoryStream(data)));
 
-    [Property(MaxTest = 300)]
+    [Property(MaxTest = 300, Timeout = TimeLimit)]
     public bool AnyBytesAreReadOrRefusedAsAChunk(byte[] data) => ReadsOrRefuses(() => WorldSave.ReadChunk(new MemoryStream(data)));
 
-    [Property(MaxTest = 300)]
+    [Property(MaxTest = 300, Timeout = TimeLimit)]
     public bool AnyBytesAreReadOrRefusedAsALiveSnapshot(byte[] data) => ReadsOrRefuses(() => WorldSave.LoadLive(data, "test"));
 
-    [Property(MaxTest = 300)]
+    [Property(MaxTest = 300, Timeout = TimeLimit)]
     public bool AnyBytesAreReadOrRefusedAsAPicture(byte[] data) => ReadsOrRefuses(() => Png.Read(data));
 
-    [Property(MaxTest = 300)]
+    [Property(MaxTest = 300, Timeout = TimeLimit)]
     public bool AnyTextIsReadOrRefusedAsABlueprint(NonNull<string> text, bool vbuild) =>
         ReadsOrRefuses(() => BlueprintFormats.Parse(vbuild ? "x.vbuild" : "x.blueprint", text.Get));
 
-    [Property(MaxTest = 300)]
+    [Property(MaxTest = 300, Timeout = TimeLimit)]
     public bool AnyTextIsReadOrRefusedAsAHomesteadBlueprint(NonNull<string> text) =>
         ReadsOrRefuses(() => Homestead.Read("x.blueprint", text.Get.Split('\n')));
 
-    [Property(MaxTest = 100)]
+    [Property(MaxTest = 100, Timeout = TimeLimit)]
     public bool ACutChunkFileIsReadOrRefused(NonNegativeInt cut) =>
         ReadsOrRefuses(() => WorldSave.ReadChunk(new MemoryStream(Cut(World("00_00__0_2.chunk"), cut))));
 
-    [Property(MaxTest = 100)]
+    [Property(MaxTest = 100, Timeout = TimeLimit)]
     public bool ACutZoneListIsReadOrRefused(NonNegativeInt cut) =>
         ReadsOrRefuses(() => ZoneDb.Load(new MemoryStream(Cut(World("_main.2.db2"), cut))));
 
-    [Property(MaxTest = 100)]
+    [Property(MaxTest = 100, Timeout = TimeLimit)]
     public bool ACutLiveSnapshotIsReadOrRefused(NonNegativeInt cut) =>
         ReadsOrRefuses(() => WorldSave.LoadLive(Cut(Fixtures.Snapshot, cut), "test"));
 }

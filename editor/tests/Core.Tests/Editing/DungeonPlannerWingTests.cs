@@ -17,7 +17,7 @@ public class DungeonPlannerWingTests
         int before = p.Plan.Spaces.Count;
         p.Call("PlaceWings", l0, 3);
         Assert.True(p.Plan.Spaces.Count > before);
-        Assert.All(p.Plan.Spaces.Where(s => s != entrance), s => Assert.False(s.Main));
+        Assert.All(p.Plan.Spaces.Where(s => s != entrance), s => Assert.False(s.Main), throwIfEmpty: true);
     }
 
     [Fact]

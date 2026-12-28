@@ -24,7 +24,7 @@ public class TerrainModifiersTests
         Assert.Equal(30f, At(h, 2, 0));
         Assert.Equal(30f, At(h, 2, 2));
         // The saved edits are clamped against the ground before the players' modifiers.
-        Assert.All(before, v => Assert.Equal(30f, v));
+        Assert.All(before, v => Assert.Equal(30f, v), throwIfEmpty: true);
     }
 
     [Fact]

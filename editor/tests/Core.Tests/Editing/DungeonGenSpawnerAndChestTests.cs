@@ -20,7 +20,7 @@ public class DungeonGenSpawnerAndChestTests
         var items = Spawners("Spawner_Greydwarf");
         PrivateCall.Static(typeof(DungeonGen), "AdjustSpawners", items, new DungeonGen.Settings(Monsters: 2), new Random(1));
         Assert.Equal(2, items.Count);
-        Assert.All(items, i => Assert.Equal("Spawner_Greydwarf", i.Prefab));
+        Assert.All(items, i => Assert.Equal("Spawner_Greydwarf", i.Prefab), throwIfEmpty: true);
         Assert.Equal(Vector3.Zero, items[0].Position);
     }
 

@@ -50,7 +50,7 @@ public class CopyFormatBranchesTests
         var c = new CopyData { W = 2, H = 1, Rel = [float.NaN, float.NaN], Wt = [0f, 0], Pnt = [.. Enumerable.Repeat(-1f, 8)], Objects = [], Poly = [] };
         using var bmp = Decoded(CopyFormat.Thumb(c, 32));
         Assert.Equal(32, bmp.Width);
-        Assert.All(bmp.Pixels, p => Assert.Equal(new SKColor(0x1e, 0x23, 0x2b), p));
+        Assert.All(bmp.Pixels, p => Assert.Equal(new SKColor(0x1e, 0x23, 0x2b), p), throwIfEmpty: true);
     }
 
     [Fact]

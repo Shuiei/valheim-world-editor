@@ -35,7 +35,7 @@ public class PlaceToolTests
         t.Spacing = 3;
         var p = t.Preview(new Vector2(64, 64));
         Assert.InRange(p.Count, 10, 40);
-        Assert.All(p, o => Assert.True(Vector2.Distance(o.G, new Vector2(64, 64)) <= 15.01f));
+        Assert.All(p, o => Assert.True(Vector2.Distance(o.G, new Vector2(64, 64)) <= 15.01f), throwIfEmpty: true);
         for (int i = 0; i < p.Count; i++)
         {
             for (int j = i + 1; j < p.Count; j++)
@@ -43,9 +43,9 @@ public class PlaceToolTests
                 Assert.True(Vector2.Distance(p[i].G, p[j].G) >= 3 - 1e-3f);
             }
         }
-        Assert.All(p, o => Assert.InRange(o.Scale, 0.8f, 1.2f));
+        Assert.All(p, o => Assert.InRange(o.Scale, 0.8f, 1.2f), throwIfEmpty: true);
         // On the ground (a little sunk, like the game places them).
-        Assert.All(p, o => Assert.Equal(29.95f, o.Position.Y, 3));
+        Assert.All(p, o => Assert.Equal(29.95f, o.Position.Y, 3), throwIfEmpty: true);
         // The layout stays the same while the cursor moves.
         var q = t.Preview(new Vector2(70, 64));
         Assert.Equal(p.Count, q.Count);
@@ -82,10 +82,10 @@ public class PlaceToolTests
         t.Points.Add(new Vector2(60, 64));
         var p = t.Preview(null);
         Assert.Equal(11, p.Count);
-        Assert.All(p, o => Assert.Equal(90, Yaw(o), 2));
+        Assert.All(p, o => Assert.Equal(90, Yaw(o), 2), throwIfEmpty: true);
         t.Along = false;
         t.RandomYaw = false;
-        Assert.All(t.Preview(null), o => Assert.Equal(0, Yaw(o), 2));
+        Assert.All(t.Preview(null), o => Assert.Equal(0, Yaw(o), 2), throwIfEmpty: true);
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public class PlaceToolTests
             Assert.Equal(e.Len, Vector2.Distance(p[i].G, p[i - 1].G), 2);
         }
         Assert.Equal(21 - n * e.Len, t.SnapGap, 2);
-        Assert.All(p, o => Assert.Equal(0, o.Scale));
+        Assert.All(p, o => Assert.Equal(0, o.Scale), throwIfEmpty: true);
         t.Layers = 2;
         var two = t.Preview(null);
         Assert.Equal(2 * n, two.Count);

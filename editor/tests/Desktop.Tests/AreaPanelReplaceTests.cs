@@ -27,7 +27,7 @@ public class AreaPanelReplaceTests
         Assert.Equal(ToolMode.Select, r.W.Tools.Mode);
         Assert.Equal($"Selected {count} object(s): Delete removes them, Replace the selection turns them into another kind.", r.Said);
         Assert.Equal(count, r.W.View.Selected.Count);
-        Assert.All(r.W.View.Selected, i => Assert.Equal(name, r.W.NameOfPrefab(r.S.Scene.Things[i].Prefab)));
+        Assert.All(r.W.View.Selected, i => Assert.Equal(name, r.W.NameOfPrefab(r.S.Scene.Things[i].Prefab)), throwIfEmpty: true);
         // Replace the selection (the Select panel's): one undo step, as the panel's Replace made it.
         int other = r.S.Scene.World.Creatable.First(k => r.W.NameOfPrefab(k) is string n && n != name);
         r.W.SelectPanel.UsePicked(other);
@@ -67,16 +67,16 @@ public class AreaPanelReplaceTests
         r.P.Replace(r.S, [ship[0]], beech);
         Assert.StartsWith("Replaced 1 object(s) with ", r.Said);
         Assert.EndsWith(". Their 4 linked part(s) went with them.", r.Said);
-        Assert.All(ship, i => Assert.True(r.S.Scene.Things[i].Gone));
+        Assert.All(ship, i => Assert.True(r.S.Scene.Things[i].Gone), throwIfEmpty: true);
         Assert.Equal(beech, r.S.Scene.Things[^1].Prefab);
         Assert.Equal(beeches + 1, r.S.Scene.Things.Count(t => !t.Gone && t.Prefab == beech));
         // One undo step brings the whole ship back. The root and a part given together: the four parts are counted.
         r.S.Undo();
-        Assert.All(ship, i => Assert.False(r.S.Scene.Things[i].Gone));
+        Assert.All(ship, i => Assert.False(r.S.Scene.Things[i].Gone), throwIfEmpty: true);
         r.P.Replace(r.S, [ship[0], ship[1]], beech);
         Assert.StartsWith("Replaced 2 object(s) with ", r.Said);
         Assert.EndsWith(". Their 4 linked part(s) went with them.", r.Said);
-        Assert.All(ship, i => Assert.True(r.S.Scene.Things[i].Gone));
+        Assert.All(ship, i => Assert.True(r.S.Scene.Things[i].Gone), throwIfEmpty: true);
         // A part replaced alone leaves the rest of the ship.
         r.S.Undo();
         r.P.Replace(r.S, [ship[1]], beech);

@@ -95,7 +95,7 @@ public sealed class RopeLinesTests
     public void ARopeStraightDownIsStillARope()
     {
         var shape = RopeLines.Line(new Vector3(0, 10, 0), Vector3.Zero)!;
-        Assert.All(shape.Vertices, v => Assert.False(float.IsNaN(v.X + v.Y + v.Z)));
+        Assert.All(shape.Vertices, v => Assert.False(float.IsNaN(v.X + v.Y + v.Z)), throwIfEmpty: true);
         Assert.Null(RopeLines.Line(Vector3.One, Vector3.One));
     }
 }

@@ -19,8 +19,8 @@ public class RockMesherTests
         grid.EnsureColumn(0, 0);
         var m = RockMesher.Build(grid, 0, 2, 0);
         Assert.NotEmpty(m.Triangles);
-        Assert.All(m.Positions, p => Assert.Equal(40.25f - 32f, p.Y, 3));
-        Assert.All(m.Normals, n => Assert.Equal((0f, 1f, 0f), (Math.Abs(n.X), n.Y, Math.Abs(n.Z))));
+        Assert.All(m.Positions, p => Assert.Equal(40.25f - 32f, p.Y, 3), throwIfEmpty: true);
+        Assert.All(m.Normals, n => Assert.Equal((0f, 1f, 0f), (Math.Abs(n.X), n.Y, Math.Abs(n.Z))), throwIfEmpty: true);
         Assert.DoesNotContain(true, m.Dug);
     }
 

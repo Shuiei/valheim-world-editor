@@ -18,48 +18,42 @@ public class DungeonCorridorKindTests
     public void BonesLieAlongTheWallsOfACatacomb()
     {
         var items = DungeonCorridorSupport.Dress("bones", Seeds);
-        Assert.NotEmpty(items);
-        Assert.All(items, i => Assert.Contains(i.Prefab, Expected4));
+        Assert.All(items, i => Assert.Contains(i.Prefab, Expected4), throwIfEmpty: true);
     }
 
     [Fact]
     public void VinesHangOnTheWalls()
     {
         var items = DungeonCorridorSupport.Dress("vines", Seeds);
-        Assert.NotEmpty(items);
-        Assert.All(items, i => Assert.Equal("vines", i.Prefab));
+        Assert.All(items, i => Assert.Equal("vines", i.Prefab), throwIfEmpty: true);
     }
 
     [Fact]
     public void SpikesStandOnTheAshlandsWalls()
     {
         var items = DungeonCorridorSupport.Dress("spikes", Seeds);
-        Assert.NotEmpty(items);
-        Assert.All(items, i => Assert.Equal("Ashlands_Fortress_Wall_Spikes", i.Prefab));
+        Assert.All(items, i => Assert.Equal("Ashlands_Fortress_Wall_Spikes", i.Prefab), throwIfEmpty: true);
     }
 
     [Fact]
     public void RootsGrowOnTheWoodsWalls()
     {
         var items = DungeonCorridorSupport.Dress("roots", Seeds);
-        Assert.NotEmpty(items);
-        Assert.All(items, i => Assert.Contains(i.Prefab, Expected3));
+        Assert.All(items, i => Assert.Contains(i.Prefab, Expected3), throwIfEmpty: true);
     }
 
     [Fact]
     public void StakesLineTheGoblinWarrensWalls()
     {
         var items = DungeonCorridorSupport.Dress("stakes", Seeds);
-        Assert.NotEmpty(items);
-        Assert.All(items, i => Assert.Equal("piece_sharpstakes", i.Prefab));
+        Assert.All(items, i => Assert.Equal("piece_sharpstakes", i.Prefab), throwIfEmpty: true);
     }
 
     [Fact]
     public void CreepHasItsEggsAndAFloorEgg()
     {
         var items = DungeonCorridorSupport.Dress("creep", Seeds);
-        Assert.NotEmpty(items);
-        Assert.All(items, i => Assert.Contains(i.Prefab, Expected2));
+        Assert.All(items, i => Assert.Contains(i.Prefab, Expected2), throwIfEmpty: true);
     }
 
     [Fact]
@@ -68,6 +62,6 @@ public class DungeonCorridorKindTests
         // Every corridor at least four metres across gets at least one icicle from the ceiling.
         var items = DungeonCorridorSupport.Dress("icicles", Seeds);
         Assert.Contains(items, i => i.Prefab == "caverock_ice_stalagtite");
-        Assert.All(items, i => Assert.Contains(i.Prefab, Expected1));
+        Assert.All(items, i => Assert.Contains(i.Prefab, Expected1), throwIfEmpty: true);
     }
 }

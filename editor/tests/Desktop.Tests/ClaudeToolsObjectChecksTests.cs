@@ -133,7 +133,6 @@ public class ClaudeToolsObjectChecksTests
         await r.OpenArea();
         var scene = r.W.Session!.Scene;
         var map = ClaudeTools.AreaIdsOf(scene);
-        Assert.NotEmpty(map);
-        Assert.All(map, kv => Assert.Equal(kv.Key, scene.Things[kv.Value].Id));
+        Assert.All(map, kv => Assert.Equal(kv.Key, scene.Things[kv.Value].Id), throwIfEmpty: true);
     }
 }

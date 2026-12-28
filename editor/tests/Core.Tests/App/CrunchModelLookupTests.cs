@@ -33,18 +33,18 @@ public class CrunchModelLookupTests
     [Fact]
     public void AOneBitCodeFillsHalfTheTable()
     {
-        Assert.All(Model().Lookup[..32], entry => Assert.Equal(0x10000u, entry));
+        Assert.All(Model().Lookup[..32], entry => Assert.Equal(0x10000u, entry), throwIfEmpty: true);
     }
 
     [Fact]
     public void ATwoBitCodeFillsItsQuarterOfTheTable()
     {
-        Assert.All(Model().Lookup[32..48], entry => Assert.Equal(0x20001u, entry));
+        Assert.All(Model().Lookup[32..48], entry => Assert.Equal(0x20001u, entry), throwIfEmpty: true);
     }
 
     [Fact]
     public void TheLastQuarterIsTheOtherTwoBitCode()
     {
-        Assert.All(Model().Lookup[48..], entry => Assert.Equal(0x20002u, entry));
+        Assert.All(Model().Lookup[48..], entry => Assert.Equal(0x20002u, entry), throwIfEmpty: true);
     }
 }

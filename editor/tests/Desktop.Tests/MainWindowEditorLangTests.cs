@@ -68,7 +68,7 @@ public sealed class MainWindowEditorLangTests
             await r.W.ConfirmOverGame([(1, 2), (3, 4)]);
         }
         Assert.Equal(5 * 4, asked.Count);
-        Assert.All(asked, text => Assert.True(PseudoLang.Translated(text, []), text));
+        Assert.All(asked, text => Assert.True(PseudoLang.Translated(text, []), text), throwIfEmpty: true);
 
         var w = new MainWindow(load: false) { Width = 1200, Height = 900 };
         w.Show();

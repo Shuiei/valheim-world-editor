@@ -88,7 +88,7 @@ public sealed class ClaudeToolsLangTests
         await r.W.History.TakeBackClaudes();
         var claudes = s.UndoList.Where(HistoryPanel.ByClaude).ToList();
         Assert.Equal(9, claudes.Count(c => c.RevertOf == null));
-        Assert.All(claudes.Where(c => c.RevertOf == null), c => Assert.True(c.Removed, c.Label));
+        Assert.All(claudes.Where(c => c.RevertOf == null), c => Assert.True(c.Removed, c.Label), throwIfEmpty: true);
         Assert.Contains(s.UndoList, c => c.Label == "mine" && !c.Removed);
         Assert.False(r.W.History.TakeBackClaude.IsVisible);
     }

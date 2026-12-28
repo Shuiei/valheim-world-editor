@@ -25,7 +25,7 @@ public class WorldWriterCommitTests
         Assert.Equal(expectedNumber, plan.NewNumber);
         Assert.Equal(4, plan.NewFiles.Count);
         Assert.EndsWith($"_main.{plan.NewNumber}.ok", plan.NewFiles[3]);
-        Assert.All(plan.NewFiles, f => Assert.True(File.Exists(f), f));
+        Assert.All(plan.NewFiles, f => Assert.True(File.Exists(f), f), throwIfEmpty: true);
         Assert.NotNull(plan.Read);
         Assert.Equal(world.ObjectCount, plan.Read!.ObjectCount);
     }

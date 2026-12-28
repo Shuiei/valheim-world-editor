@@ -59,6 +59,6 @@ public class DungeonPlannerGeometryTests
         Assert.Equal("Corridor", corridor.Name);
         Assert.Equal((0, 0, 3, 2), (corridor.X0, corridor.Z0, corridor.W, corridor.H));
         Assert.True(corridor.Tiles.SetEquals(tiles));
-        Assert.All(tiles, t => Assert.Same(corridor, level1.Owner[t]));
+        Assert.All(tiles, t => Assert.Same(corridor, level1.Owner[t]), throwIfEmpty: true);
     }
 }

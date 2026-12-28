@@ -75,7 +75,7 @@ public sealed class HomesteadHammerTests : IDisposable
         // The marks are header lines: the pieces read as before, and the mark is no object field.
         var parsed = BlueprintFormats.Parse("Shrine.blueprint", text);
         Assert.Equal([Wall, Prop, "Boar"], parsed.Pieces.Select(p => p.Name));
-        Assert.All(parsed.Pieces, p => Assert.True(p.Data is null or { Count: 0 }));
+        Assert.All(parsed.Pieces, p => Assert.True(p.Data is null or { Count: 0 }), throwIfEmpty: true);
     }
 
     [Fact]

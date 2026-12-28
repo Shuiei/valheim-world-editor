@@ -98,8 +98,7 @@ public class MapPageZonesTests
         Assert.True(r.M.KeepBox.IsChecked);
         await r.M.MarkMatching();
         var marks = r.W.World!.Edits.Resets;
-        Assert.NotEmpty(marks);
-        Assert.All(marks, m => Assert.True(m.KeepBuildings && !m.Ground));
+        Assert.All(marks, m => Assert.True(m.KeepBuildings && !m.Ground), throwIfEmpty: true);
         Assert.Contains("(your buildings and players' tombstones stay)", asked);
         Assert.DoesNotContain("ground edits are undone", asked);
         // Both switched the other way: the zones are marked again with those choices.
@@ -107,7 +106,7 @@ public class MapPageZonesTests
         r.M.GroundBox.IsChecked = true;
         await r.M.MarkMatching();
         marks = r.W.World.Edits.Resets;
-        Assert.All(marks, m => Assert.True(!m.KeepBuildings && m.Ground));
+        Assert.All(marks, m => Assert.True(!m.KeepBuildings && m.Ground), throwIfEmpty: true);
         Assert.Contains("your buildings too", asked);
         Assert.Contains("ground edits are undone", asked);
     }

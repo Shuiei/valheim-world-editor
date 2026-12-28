@@ -57,7 +57,7 @@ public sealed class RiverGridCellTests
         PrivateMember.Call(typeof(WorldGenerator), "AddToCells", null, cells, new Vector2(0f, 0f), 64f);
 
         Assert.Equal(9, cells.Count);
-        Assert.All(cells.Values, list => Assert.Single(list));
+        Assert.All(cells.Values, list => Assert.Single(list), throwIfEmpty: true);
     }
 
     /// <summary>A narrow river point is added to its own cell only.</summary>

@@ -21,7 +21,7 @@ public class SeedLocationsRulesTests
         Assert.Equal(copy.ToJson(), again.ToJson());
         Assert.Equal("StartTemple", SeedLocations.Ordered[0].Prefab);
         // The tests' copy keeps only what the editor shows, and trimming it again changes nothing.
-        Assert.All(copy.Locations, l => Assert.True(l.Prioritized != 0 && l.Enable != 0 && l.Quantity != 0, l.Prefab));
+        Assert.All(copy.Locations, l => Assert.True(l.Prioritized != 0 && l.Enable != 0 && l.Quantity != 0, l.Prefab), throwIfEmpty: true);
         Assert.Equal(copy.ToJson(), SeedLocations.Prioritized(copy).ToJson());
     }
 

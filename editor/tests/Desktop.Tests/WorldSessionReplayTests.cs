@@ -39,7 +39,7 @@ public sealed class WorldSessionReplayTests
         Assert.StartsWith($"Your changes are on the game's save #{game} now", o.Message);
         Assert.Contains("History: 2 step(s) kept", o.Message);
         Assert.Equal(files.Keys.Order(), Directory.GetFiles(w.Dir).Order());
-        Assert.All(files, f => Assert.True(f.Value.AsSpan().SequenceEqual(File.ReadAllBytes(f.Key)), f.Key));
+        Assert.All(files, f => Assert.True(f.Value.AsSpan().SequenceEqual(File.ReadAllBytes(f.Key)), f.Key), throwIfEmpty: true);
         Assert.Equal(game, world.World.SaveNumber);
         Assert.Null(world.GameSaveSince());
         Assert.Equal((1, 1, 0, 0), world.Pending);
@@ -48,7 +48,7 @@ public sealed class WorldSessionReplayTests
         // The area opened again has the steps, fitted to the game's save: undoing the deletion keeps the object.
         var again = WorldScene.Load(world, 0, 0, 1).Session!;
         Assert.Equal(2, again.UndoList.Count);
-        Assert.All(again.UndoList, c => Assert.True(c.Earlier));
+        Assert.All(again.UndoList, c => Assert.True(c.Earlier), throwIfEmpty: true);
         Assert.True(again.Undo());
         Assert.Equal((1, 0, 0, 0), world.Pending);
         // Saved from the game's save.

@@ -25,7 +25,7 @@ public class SmolvOpcodesSwapTests
     [Fact]
     public void NoOpIsSwappedWithItself()
     {
-        Assert.All(Swaps(), s => Assert.NotEqual(s.Key, s.Value));
+        Assert.All(Swaps(), s => Assert.NotEqual(s.Key, s.Value), throwIfEmpty: true);
     }
 
     [Fact]
@@ -33,6 +33,6 @@ public class SmolvOpcodesSwapTests
     {
         var swaps = Swaps();
 
-        Assert.All(swaps, s => Assert.Equal(s.Key, swaps[s.Value]));
+        Assert.All(swaps, s => Assert.Equal(s.Key, swaps[s.Value]), throwIfEmpty: true);
     }
 }

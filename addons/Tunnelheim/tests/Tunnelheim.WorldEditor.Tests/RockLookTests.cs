@@ -124,13 +124,13 @@ public class RockLookTests
         var host = new FakeHost { Settings = { [("Biomes", "AshlandsLavaOnRock")] = "false" } };
         var layer = new TunnelScene(host, _ => { }).Build(new FakeArea(40, record) { Ashlands = true })!;
         var mask = RockLook.Mask(RockLook.Palette.AshlandsPlain);
-        Assert.All(layer.Meshes, m => Assert.Same(mask, m.Mask));
-        Assert.All(mask.Texels, t => Assert.Equal(0u, t >> 24));
+        Assert.All(layer.Meshes, m => Assert.Same(mask, m.Mask), throwIfEmpty: true);
+        Assert.All(mask.Texels, t => Assert.Equal(0u, t >> 24), throwIfEmpty: true);
         // The plain mask's places: the pit's dug rock as dirt, the ground around it natural.
         var uvs = layer.Meshes.SelectMany(m => m.MaskUvs!).ToList();
         Assert.Contains(new Vector2(0.75f, 0.25f), uvs);
         Assert.Contains(new Vector2(0.25f, 0.25f), uvs);
-        Assert.All(uvs, uv => Assert.Contains(uv, new[] { new Vector2(0.75f, 0.25f), new Vector2(0.25f, 0.25f) }));
+        Assert.All(uvs, uv => Assert.Contains(uv, new[] { new Vector2(0.75f, 0.25f), new Vector2(0.25f, 0.25f) }), throwIfEmpty: true);
     }
 
     [Fact]
@@ -152,14 +152,14 @@ public class RockLookTests
         var layer = new TunnelScene(new FakeHost(), _ => { }).Build(area)!;
         var natural = layer.Meshes.SelectMany(m => m.Positions.Zip(m.MaskUvs!)).Where(v => v.Second.X == 0.375f && v.First.X is >= 0f and <= 16f).ToList();
         Assert.Contains(natural, v => v.First.X != MathF.Floor(v.First.X));
-        Assert.All(natural, v => Assert.Equal(((v.First.X * 15f / 255f) + 0.5f) / 2f, v.Second.Y, 4));
+        Assert.All(natural, v => Assert.Equal(((v.First.X * 15f / 255f) + 0.5f) / 2f, v.Second.Y, 4), throwIfEmpty: true);
     }
 
     /// <summary>The mask uvs of an area's tunnels, each chunk checked to have the palette's mask.</summary>
     private static List<Vector2> Uvs(FakeArea area, RockLook.Palette palette)
     {
         var layer = new TunnelScene(new FakeHost(), _ => { }).Build(area)!;
-        Assert.All(layer.Meshes, m => Assert.Same(RockLook.Mask(palette), m.Mask));
+        Assert.All(layer.Meshes, m => Assert.Same(RockLook.Mask(palette), m.Mask), throwIfEmpty: true);
         return [.. layer.Meshes.SelectMany(m => m.MaskUvs!)];
     }
 }

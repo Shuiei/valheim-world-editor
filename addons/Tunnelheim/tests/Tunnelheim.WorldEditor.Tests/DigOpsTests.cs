@@ -61,7 +61,7 @@ public class DigOpsTests
     {
         var ops = DigOps.Bore(Vector3.Zero, new Vector3(10, 0, 0), 2f);
         Assert.Equal(11, ops.Count);
-        Assert.All(ops, o => Assert.Equal((DigKind.Sphere, 2f), (o.Kind, o.Value)));
+        Assert.All(ops, o => Assert.Equal((DigKind.Sphere, 2f), (o.Kind, o.Value)), throwIfEmpty: true);
         Near(Vector3.Zero, ops[0].Position);
         Near(new Vector3(10, 0, 0), ops[^1].Position);
         Assert.Equal(401, DigOps.Bore(Vector3.Zero, new Vector3(1000, 0, 0), 0.5f).Count);
@@ -72,14 +72,14 @@ public class DigOpsTests
     {
         var room = DigOps.Room(new Vector3(0, 10, 0), 6, 4, 4);
         Assert.Equal(3 * 2 * 2, room.Count);
-        Assert.All(room, o => Assert.Equal((DigKind.Box, 1f), (o.Kind, o.Value)));
+        Assert.All(room, o => Assert.Equal((DigKind.Box, 1f), (o.Kind, o.Value)), throwIfEmpty: true);
         // Centred across, from the floor up: exactly the size asked for.
         Assert.Equal((new Vector3(-3, 10, -2), new Vector3(3, 14, 2)), DigOps.Extent(room));
         // An odd size is rounded up to whole 2 m cubes, still centred.
         Assert.Equal((new Vector3(-4, 10, -4), new Vector3(4, 14, 4)), DigOps.Extent(DigOps.Room(new Vector3(0, 10, 0), 7, 7, 3)));
 
         var shaft = DigOps.Shaft(new Vector3(5, 20, 5), 1.5f, 9f);
-        Assert.All(shaft, o => Assert.Equal((DigKind.Box, 1.5f, 5f, 5f), (o.Kind, o.Value, o.Position.X, o.Position.Z)));
+        Assert.All(shaft, o => Assert.Equal((DigKind.Box, 1.5f, 5f, 5f), (o.Kind, o.Value, o.Position.X, o.Position.Z)), throwIfEmpty: true);
         Assert.Equal(12.5f, shaft.Min(o => o.Position.Y));
         // Its top box reaches the mouth, no higher.
         Assert.Equal(20f, shaft.Max(o => o.Position.Y) + 1.5f);

@@ -82,7 +82,6 @@ public class DungeonShellWallsTests
         DungeonShell.Walls(plan, level, 0, mat, o);
 
         var allowed = mat.Walls.Select(p => p.Prefab).Concat(mat.Post is { } post ? [post.Prefab] : []).ToHashSet();
-        Assert.NotEmpty(o.Items);
-        Assert.All(o.Items, i => Assert.Contains(i.Prefab, allowed));
+        Assert.All(o.Items, i => Assert.Contains(i.Prefab, allowed), throwIfEmpty: true);
     }
 }

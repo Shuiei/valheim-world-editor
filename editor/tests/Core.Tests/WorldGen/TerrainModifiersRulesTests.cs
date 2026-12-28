@@ -80,8 +80,8 @@ public class TerrainModifiersRulesTests
         Assert.Equal(0, m.Count);
         Assert.Equal(0, m.LocationsWithModifiers);
         float[] h = Flat();
-        Assert.All(m.Apply(0, 0, h), v => Assert.Equal(30f, v));
-        Assert.All(h, v => Assert.Equal(30f, v));
+        Assert.All(m.Apply(0, 0, h), v => Assert.Equal(30f, v), throwIfEmpty: true);
+        Assert.All(h, v => Assert.Equal(30f, v), throwIfEmpty: true);
     }
 
     [Fact]

@@ -21,7 +21,7 @@ public class UpliftDiscNodesTests
         nodes.AddNear(Middle);
 
         Assert.Equal(5, nodes.Count);
-        Assert.All(nodes.Discs(), d => Assert.Equal(5f, d.Y));
+        Assert.All(nodes.Discs(), d => Assert.Equal(5f, d.Y), throwIfEmpty: true);
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public class UpliftDiscNodesTests
         cover.Place(need);
 
         Assert.InRange(cover.Count, 1, grid.Count - 1);
-        Assert.All(cover.Discs(), d => Assert.Equal(20f, d.Y));
+        Assert.All(cover.Discs(), d => Assert.Equal(20f, d.Y), throwIfEmpty: true);
     }
 
     [Fact]

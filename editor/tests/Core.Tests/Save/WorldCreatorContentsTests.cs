@@ -56,8 +56,8 @@ public class WorldCreatorContentsTests
         Assert.Equal(own.Count(o => o.Prefab == first || o.Prefab == "Pickable_Stone"), changed.Count(o => o.Prefab == "Pickable_Stone"));
         // Raised with the location: all but those that snap to the ground (the swapped stone is one of them by name).
         var snapping = Temple.Contents.Where(c => c.Snap != null).Select(c => c.Prefab).ToHashSet();
-        Assert.All(changed.Where(o => !snapping.Contains(o.Prefab)), o => Assert.Contains(own, m => Vector3.Distance(m.At + new Vector3(0, 2, 0), o.At) < 1e-3f));
-        Assert.All(changed, o => Assert.Contains((mark, 5), ZdoData.Parse(o.Zdo).IntList));
+        Assert.All(changed.Where(o => !snapping.Contains(o.Prefab)), o => Assert.Contains(own, m => Vector3.Distance(m.At + new Vector3(0, 2, 0), o.At) < 1e-3f), throwIfEmpty: true);
+        Assert.All(changed, o => Assert.Contains((mark, 5), ZdoData.Parse(o.Zdo).IntList), throwIfEmpty: true);
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public class WorldCreatorContentsTests
         });
         // Where the first of its objects stood, one of the two choices; the second is gone.
         var at = own.Where(o => o.Prefab == own[0].Prefab).Select(o => o.At).ToHashSet();
-        Assert.All(drawn.Where(o => at.Contains(o.At)), o => Assert.True(o.Prefab is "Pickable_Stone" or "Bush01", o.Prefab));
+        Assert.All(drawn.Where(o => at.Contains(o.At)), o => Assert.True(o.Prefab is "Pickable_Stone" or "Bush01", o.Prefab), throwIfEmpty: true);
         Assert.Equal(at.Count, drawn.Count(o => at.Contains(o.At)));
         Assert.DoesNotContain(drawn, o => o.Prefab == own[1].Prefab);
         // The same draws every time.
@@ -129,7 +129,7 @@ public class WorldCreatorContentsTests
         Assert.Equal(50f, damaged[1]);
         // Damage over data ("all"): both drawn, the same draws every time.
         float?[] all = FenceHealths(w, WorldCreator.Damage.RandomOverData);
-        Assert.All(all, h => Assert.InRange(h!.Value, 20f, 120f));
+        Assert.All(all, h => Assert.InRange(h!.Value, 20f, 120f), throwIfEmpty: true);
         Assert.Equal(all, FenceHealths(w, WorldCreator.Damage.RandomOverData));
     }
 

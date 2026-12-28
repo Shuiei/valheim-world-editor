@@ -23,7 +23,7 @@ public class ExpandWorldModDefaultWorldTests
         var plain = Generator();
         Assert.False(sectors);
         var points = GeneratorPoints.Rings(200, 9800, 400, 24).ToList();
-        Assert.All(points, p => Assert.Equal(plain.GetBiome(p.X, p.Z), g.GetBiome(p.X, p.Z)));
+        Assert.All(points, p => Assert.Equal(plain.GetBiome(p.X, p.Z), g.GetBiome(p.X, p.Z)), throwIfEmpty: true);
         Assert.Contains(points, p => g.GetBiome(p.X, p.Z) == Heightmap.Biome.Mountain);
         Assert.Contains(points, p => g.GetBiome(p.X, p.Z) == Heightmap.Biome.Swamp);
         // The Ashlands' rule: 12 000 to 16 000 m from a middle 4 000 m north, first in the list.

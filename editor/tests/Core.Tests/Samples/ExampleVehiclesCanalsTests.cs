@@ -65,7 +65,7 @@ public class ExampleVehiclesCanalsTests
         Assert.Contains(layer.Holes, h => h.X0 == 5 && h.Z0 == -1);
         Assert.DoesNotContain(layer.Holes, h => h.Z0 is >= 4 or < -4);
         // Faces up are wound clockwise seen from above (Unity's front): their normals point up.
-        Assert.All(mesh.Normals, n => Assert.True(n.Y > 0));
+        Assert.All(mesh.Normals, n => Assert.True(n.Y > 0), throwIfEmpty: true);
     }
 
     [Fact]

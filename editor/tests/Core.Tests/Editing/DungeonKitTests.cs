@@ -18,7 +18,7 @@ public class DungeonKitTests
         {
             foreach (var e in b.Elites)
             {
-                Assert.All(pairs.Where(f => f.Spawner == e.Spawner), f => Assert.Equal(e.Creature, f.Creature));
+                Assert.All(pairs.Where(f => f.Spawner == e.Spawner), f => Assert.Equal(e.Creature, f.Creature), throwIfEmpty: true);
             }
         }
     }

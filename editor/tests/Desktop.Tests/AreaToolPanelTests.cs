@@ -114,7 +114,7 @@ public class AreaToolPanelTests
         Assert.True(s.Scene.Things[0].Gone);
         var added = s.Scene.Things.Skip(5).ToList();
         Assert.Equal(2, added.Count);
-        Assert.All(added, t => Assert.Equal(Rock, t.Prefab));
+        Assert.All(added, t => Assert.Equal(Rock, t.Prefab), throwIfEmpty: true);
         Assert.Equal(new Vector3(28, 30, 28), added[0].Position);
         Assert.Equal((0, 2, 2, 0), s.Pending);
         s.Undo();

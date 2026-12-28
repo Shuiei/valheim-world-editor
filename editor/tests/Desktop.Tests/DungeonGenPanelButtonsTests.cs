@@ -47,7 +47,7 @@ public class DungeonGenPanelButtonsTests
         Assert.True(levels.Count > 1);
         levels[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.True(levels[1].IsChecked);
-        Assert.All(levels.Where(b => b != levels[1]), b => Assert.False(b.IsChecked));
+        Assert.All(levels.Where(b => b != levels[1]), b => Assert.False(b.IsChecked), throwIfEmpty: true);
     }
 
     [AvaloniaFact]

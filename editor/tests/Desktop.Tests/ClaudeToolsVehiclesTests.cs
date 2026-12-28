@@ -29,7 +29,7 @@ public class ClaudeToolsVehiclesTests
         int part = moved.GetProperty("moved")[0].GetProperty("id").GetInt32();
 
         Assert.StartsWith("Took 5 away, with 1 whole vehicle(s).", await r.T.RemoveObjects([part]));
-        Assert.All(moved.GetProperty("moved").EnumerateArray(), m => Assert.True(s.Scene.Things[m.GetProperty("id").GetInt32()].Gone));
+        Assert.All(moved.GetProperty("moved").EnumerateArray(), m => Assert.True(s.Scene.Things[m.GetProperty("id").GetInt32()].Gone), throwIfEmpty: true);
     }
 
     // replace_objects: a ship's root takes its parts away with it (they would hang on nothing); a part goes alone.
@@ -45,6 +45,6 @@ public class ClaudeToolsVehiclesTests
         Assert.False(s.Scene.Things[ship[2]].Gone);
         var root = ClaudeRun.J(await r.T.ReplaceObjects([ship[0]], "Birch1"));
         Assert.Equal(3, root.GetProperty("partsTakenAway").GetInt32());
-        Assert.All(ship.Skip(2), i => Assert.True(s.Scene.Things[i].Gone));
+        Assert.All(ship.Skip(2), i => Assert.True(s.Scene.Things[i].Gone), throwIfEmpty: true);
     }
 }

@@ -22,7 +22,7 @@ public class SeedLocationsPlacementTests
         var crypts = placed.Where(p => p.Rule.Prefab == "SunkenCrypt4").Select(p => (p.X, p.Z)).ToHashSet();
         Assert.NotEmpty(crypts);
         Assert.Equal(crypts, [.. dungeons.Where(d => d.Name == "Sunken crypts").Select(d => (d.X, d.Z))]);
-        Assert.All(dungeons, d => Assert.Equal("dungeon", d.Kind));
+        Assert.All(dungeons, d => Assert.Equal("dungeon", d.Kind), throwIfEmpty: true);
         Assert.Contains(dungeons, d => d.Name == "Infested mines");
         Assert.DoesNotContain(dungeons, d => d.Name == "Haldor");
     }
@@ -58,7 +58,7 @@ public class SeedLocationsPlacementTests
         Assert.Equal(10, placed.Count(p => p.Rule.Prefab == "BogWitch_Camp"));
         Assert.Equal(10, placed.Count(p => p.Rule.Prefab == "Vendor_BlackForest"));
         // Only the kinds laid out first, none an alt biome decides.
-        Assert.All(placed, p => Assert.True(p.Rule.Prioritized != 0, p.Rule.Prefab));
+        Assert.All(placed, p => Assert.True(p.Rule.Prioritized != 0, p.Rule.Prefab), throwIfEmpty: true);
         // Unity's Random is put back as it was.
         ValheimGen.UnityEngine.Random.InitState(42);
         float before = ValheimGen.UnityEngine.Random.Value;

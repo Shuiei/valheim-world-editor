@@ -167,7 +167,7 @@ public class MapPageSearchTests
             m.OnlyGenBox.IsChecked = false;
             m.RMaxBox.Text = "0";
             await m.ShowMatching();
-            Assert.All(m.Matches, z => Assert.Equal((0, 0), z));
+            Assert.All(m.Matches, z => Assert.Equal((0, 0), z), throwIfEmpty: true);
             int near = m.Matches.Count;
             // Emptied (no text at all): no limit, so no fewer zones than within 0 m.
             m.RMaxBox.Text = null;

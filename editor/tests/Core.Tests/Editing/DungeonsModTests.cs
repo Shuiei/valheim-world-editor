@@ -84,7 +84,7 @@ public class DungeonsModTests
         var rocks = plain.Where(m => m.Prefab != "Pickable_MountainCaveCrystal").ToList();
         Assert.NotEmpty(rocks);
         Assert.Equal(rocks.Select(m => ("Rock_3", m.Position)), made.SkipLast(1).Select(m => (m.Prefab, m.Position)));
-        Assert.All(made.SkipLast(1), m => Assert.Equal(marked, m.Data!));
+        Assert.All(made.SkipLast(1), m => Assert.Equal(marked, m.Data!), throwIfEmpty: true);
         // The added object: the file's data for all, then its own.
         Assert.Equal("GlowingMushroom", made[^1].Prefab);
         Assert.Equal([.. marked, .. own], made[^1].Data!);

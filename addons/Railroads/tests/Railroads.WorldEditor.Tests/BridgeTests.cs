@@ -126,6 +126,6 @@ public class BridgeTests
         var named = typeof(RailroadsMod.Keys).GetFields(BindingFlags.Public | BindingFlags.Static).Select(f => (string)f.GetRawConstantValue()!)
             .Concat(["creator", "creatorIndex", "InUse", "addedDefaultItems", "StartTime"]).ToHashSet();
 
-        Assert.All(Reference.Bridge.SelectMany(r => r.Object.Keys), k => Assert.Contains(k, named));
+        Assert.All(Reference.Bridge.SelectMany(r => r.Object.Keys), k => Assert.Contains(k, named), throwIfEmpty: true);
     }
 }

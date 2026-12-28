@@ -24,7 +24,7 @@ public class DungeonShellTests
         DungeonShell.Stack(new DungeonKit.Column("pillar", segment, segment / 2), o, 0, 0, 0, top);
 
         Assert.Equal(count, o.Items.Count);
-        Assert.All(o.Items, i => Assert.True(i.Position.Y + segment / 2 <= top + DungeonShell.RoofSlab + 0.01f));
+        Assert.All(o.Items, i => Assert.True(i.Position.Y + segment / 2 <= top + DungeonShell.RoofSlab + 0.01f), throwIfEmpty: true);
     }
 
     [Fact]

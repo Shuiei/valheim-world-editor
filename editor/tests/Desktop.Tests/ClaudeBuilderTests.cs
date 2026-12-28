@@ -15,7 +15,7 @@ public class ClaudeBuilderTests
     {
         var floor = ClaudeBuilder.Floor(4, 4, 0, 0, 35, "Stone");
         Assert.Equal(4, floor.Count);
-        Assert.All(floor, p => Assert.Equal("stone_floor_2x2", p.Prefab));
+        Assert.All(floor, p => Assert.Equal("stone_floor_2x2", p.Prefab), throwIfEmpty: true);
         Assert.Equal([1f, 3f], floor.Select(p => p.X).Distinct().Order());
         Assert.Single(floor.Select(p => p.Y).Distinct());
         Assert.Equal("A floor is wood or stone.", Assert.Throws<ArgumentException>(() => ClaudeBuilder.Floor(0, 0, 4, 4, 35, "glass")).Message);
@@ -31,7 +31,7 @@ public class ClaudeBuilderTests
         Assert.Equal((0f, 3f, 90f), (door.X, door.Z, door.Yaw));
         Assert.Single(walls, p => p.Prefab == "stone_wall_2x1" && p.X == 0 && p.Z == 3);
         Assert.Equal(3, walls.Where(p => p.Prefab == "stone_wall_2x1").Select(p => p.Y).Distinct().Count());
-        Assert.All(walls.Where(p => p.X is 0 or 4 && p.Z is 1 or 3), p => Assert.Equal(90, p.Yaw));
+        Assert.All(walls.Where(p => p.X is 0 or 4 && p.Z is 1 or 3), p => Assert.Equal(90, p.Yaw), throwIfEmpty: true);
         Assert.Equal("Walls are wood or stone.", Assert.Throws<ArgumentException>(() => ClaudeBuilder.Walls(0, 0, 4, 4, 34, 3, "mud", [])).Message);
     }
 
@@ -42,12 +42,12 @@ public class ClaudeBuilderTests
     {
         var roof = ClaudeBuilder.Roof(-3, -5, 3, 5, 38, 26, "Shingle", gables: true);
         Assert.Equal(5, roof.Count(p => p.Prefab == "darkwood_roof_top"));
-        Assert.All(roof.Where(p => p.Prefab == "darkwood_roof_top"), p => Assert.Equal((0f, 90f), (p.X, p.Yaw)));
+        Assert.All(roof.Where(p => p.Prefab == "darkwood_roof_top"), p => Assert.Equal((0f, 90f), (p.X, p.Yaw)), throwIfEmpty: true);
         Assert.Equal(10, roof.Count(p => p.Prefab == "darkwood_roof"));
         Assert.Equal([90f, 270f], roof.Where(p => p.Prefab == "darkwood_roof").Select(p => p.Yaw).Distinct().Order());
         Assert.Equal(2, roof.Count(p => p.Prefab == "wood_wall_half"));
         Assert.Equal(4, roof.Count(p => p.Prefab == "wood_wall_roof"));
-        Assert.All(roof.Where(p => p.Prefab.StartsWith("wood_wall", StringComparison.Ordinal)), p => Assert.Equal(5, MathF.Abs(p.Z)));
+        Assert.All(roof.Where(p => p.Prefab.StartsWith("wood_wall", StringComparison.Ordinal)), p => Assert.Equal(5, MathF.Abs(p.Z)), throwIfEmpty: true);
         Assert.Equal(21, roof.Count);
         // Without gables: the slopes and ridges only.
         Assert.Equal(15, ClaudeBuilder.Roof(-3, -5, 3, 5, 38, 26, "shingle", gables: false).Count);
@@ -118,7 +118,7 @@ public class ClaudeBuilderTests
         var list = new List<ClaudeTools.PieceSpec>();
         ClaudeBuilder.Gables(list, new ClaudeBuilder.Ridge(true, 0, 0, 4, 2), 38f, 0.5f, "wood_wall_roof");
         Assert.Equal(4, list.Count);
-        Assert.All(list, p => Assert.Equal("wood_wall_roof", p.Prefab));
+        Assert.All(list, p => Assert.Equal("wood_wall_roof", p.Prefab), throwIfEmpty: true);
     }
 
     [Fact]

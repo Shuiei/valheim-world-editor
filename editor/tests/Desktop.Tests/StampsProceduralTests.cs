@@ -46,14 +46,14 @@ public class StampsProceduralTests
     {
         float[] data = Render((u, v) => 0.5);
 
-        Assert.All(data, value => Assert.Equal(0.5f, value));
+        Assert.All(data, value => Assert.Equal(0.5f, value), throwIfEmpty: true);
     }
 
     [Fact]
     public void ARenderedStampClampsValuesToZeroAndOne()
     {
-        Assert.All(Render((u, v) => 2.0), value => Assert.Equal(1f, value));
-        Assert.All(Render((u, v) => -1.0), value => Assert.Equal(0f, value));
+        Assert.All(Render((u, v) => 2.0), value => Assert.Equal(1f, value), throwIfEmpty: true);
+        Assert.All(Render((u, v) => -1.0), value => Assert.Equal(0f, value), throwIfEmpty: true);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class StampsProceduralTests
         float[] data = Render((u, v) => v);
         int size = Stamps.Size;
 
-        Assert.All(data.Take(size), value => Assert.Equal(1f, value));
-        Assert.All(data.Skip(size * (size - 1)), value => Assert.Equal(0f, value));
+        Assert.All(data.Take(size), value => Assert.Equal(1f, value), throwIfEmpty: true);
+        Assert.All(data.Skip(size * (size - 1)), value => Assert.Equal(0f, value), throwIfEmpty: true);
     }
 }

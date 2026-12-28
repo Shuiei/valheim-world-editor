@@ -30,7 +30,7 @@ public class BundlePrimitivesTests
         }
         // Each triangle wound both ways.
         var both = Enumerable.Range(0, tris.Length / 3).Select(t => (tris[t * 3], tris[t * 3 + 1], tris[t * 3 + 2])).ToList();
-        Assert.All(both, t => Assert.Contains((t.Item1, t.Item3, t.Item2), both));
+        Assert.All(both, t => Assert.Contains((t.Item1, t.Item3, t.Item2), both), throwIfEmpty: true);
     }
 
     [Theory]

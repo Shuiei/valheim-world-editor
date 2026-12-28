@@ -102,7 +102,7 @@ public class WorldWriterTests
         Assert.True(r.Saved, r.Message);
         Assert.Equal(1, WorldWriter.TemplateReads - before);
         var saved = WorldSave.Load(w.Dir);
-        Assert.All(zones, q => Assert.Equal(1.5f, saved.TerrainZones.Single(t => t.ZoneX == q.X && t.ZoneZ == q.Z).LevelDelta[100], 4));
+        Assert.All(zones, q => Assert.Equal(1.5f, saved.TerrainZones.Single(t => t.ZoneX == q.X && t.ZoneZ == q.Z).LevelDelta[100], 4), throwIfEmpty: true);
         before = WorldWriter.TemplateReads;
         Assert.True(WorldWriter.Save(saved, [Raised(zones[0].X, zones[0].Z, 2f, 100)]).Saved);
         Assert.Equal(before, WorldWriter.TemplateReads);

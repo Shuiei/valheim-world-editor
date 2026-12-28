@@ -82,9 +82,9 @@ public class ZdoToolsTests
         var o = world.ObjectRefs[id];
         var z = ZdoData.Parse(ZdoBuilder.Build(src, o, o.File.WorldVersion, Vector3.One, Vector3.Zero, 0f, fresh: true));
         int creator = StableHash.Of("creator"), scale = StableHash.Of("scale"), scalar = StableHash.Of("scaleScalar");
-        Assert.All(z.LongList, i => Assert.Equal(creator, i.Key));
-        Assert.All(z.Vec3List, i => Assert.Equal(scale, i.Key));
-        Assert.All(z.FloatList, i => Assert.Equal(scalar, i.Key));
+        Assert.All(z.LongList, i => Assert.Equal(creator, i.Key), throwIfEmpty: true);
+        Assert.All(z.Vec3List, i => Assert.Equal(scale, i.Key), throwIfEmpty: true);
+        Assert.All(z.FloatList, i => Assert.Equal(scalar, i.Key), throwIfEmpty: true);
         Assert.Empty(z.IntList);
         Assert.Empty(z.StringList);
         Assert.Empty(z.ByteList);

@@ -35,7 +35,7 @@ public sealed class WorldCreatorZonesTests : WorldCreatorTestBase
         Assert.DoesNotContain(w.Objects, o => (int)MathF.Floor((o.Position.X + 32) / 64) == fx && (int)MathF.Floor((o.Position.Z + 32) / 64) == fz && o.Prefab != StableHash.Of("_TerrainCompiler") && o.Prefab != StableHash.Of("_ZoneCtrl"));
         Assert.DoesNotContain(w.Locations, l => (int)MathF.Floor((l.Position.X + 32) / 64) == fx && (int)MathF.Floor((l.Position.Z + 32) / 64) == fz);
         Assert.True(w.ObjectCount > 100);
-        Assert.All(w.TerrainZones, z => Assert.DoesNotContain(true, z.ModifiedHeight));
+        Assert.All(w.TerrainZones, z => Assert.DoesNotContain(true, z.ModifiedHeight), throwIfEmpty: true);
         // Without generated zones around it, no bare zone (and nothing written).
         Assert.Throws<ArgumentException>(() => WorldCreator.Create(Folder("TooSmall"), "Small", Seed, radius: 1, flat: true));
         Assert.False(Directory.Exists(Folder("TooSmall")) && Directory.EnumerateFileSystemEntries(Folder("TooSmall")).Any());
@@ -55,12 +55,12 @@ public sealed class WorldCreatorZonesTests : WorldCreatorTestBase
         Assert.Equal(made.Objects, w.Chunks.Sum(c => c.IndexCount));
         Assert.Equal(Enumerable.Range(-1, 3).SelectMany(z => Enumerable.Range(-1, 3).Select(x => ((short)x, (short)z))).Order(), w.Zones!.Generated.Order());
         // Base chunk files (size 0, version 1), never the portals' chunk.
-        Assert.All(w.Chunks, c => Assert.Equal((0, 1u), (c.Size, c.Version)));
+        Assert.All(w.Chunks, c => Assert.Equal((0, 1u), (c.Size, c.Version)), throwIfEmpty: true);
         Assert.DoesNotContain(w.Chunks, c => c.Chunk == ChunkMath.PortalChunk);
         // Known kinds only, in or just around the generated zones (groups reach 20 m past theirs).
-        Assert.All(w.Objects, o => Assert.NotNull(TerrainEditor.Terrain.PrefabCatalog.Get(o.Prefab)));
-        Assert.All(w.Objects, o => Assert.InRange(o.Position.X, -96 - 20, 96 + 20));
-        Assert.All(w.Objects, o => Assert.InRange(o.Position.Z, -96 - 20, 96 + 20));
+        Assert.All(w.Objects, o => Assert.NotNull(TerrainEditor.Terrain.PrefabCatalog.Get(o.Prefab)), throwIfEmpty: true);
+        Assert.All(w.Objects, o => Assert.InRange(o.Position.X, -96 - 20, 96 + 20), throwIfEmpty: true);
+        Assert.All(w.Objects, o => Assert.InRange(o.Position.Z, -96 - 20, 96 + 20), throwIfEmpty: true);
         // The same seed grows the same world.
         WorldCreator.Create(Folder("Again"), "Grown", Seed, radius: 1, uid: 1);
         foreach (var c in w.Chunks)

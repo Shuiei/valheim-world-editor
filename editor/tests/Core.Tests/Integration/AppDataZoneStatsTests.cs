@@ -53,12 +53,12 @@ public class AppDataZoneStatsTests
         Assert.Equal(2, at[3]);
         Assert.Equal(0, at[6]);
         // Every other zone: as many zones away as the larger of the x and z steps.
-        Assert.All(rows.Where(r => r != at), r => Assert.Equal(Math.Max(Math.Abs(r[0] - zoneX), Math.Abs(r[1] - zoneZ)), r[6]));
+        Assert.All(rows.Where(r => r != at), r => Assert.Equal(Math.Max(Math.Abs(r[0] - zoneX), Math.Abs(r[1] - zoneZ)), r[6]), throwIfEmpty: true);
         // Deleted walls are not buildings any more.
         edits.SetDeleted(world.Pieces.Select(p => p.Id), true);
         int[][] after = Rows(ZoneStats.Compute(world, edits, (_, _) => 1));
-        Assert.All(after, r => Assert.Equal(0, r[3]));
-        Assert.All(after, r => Assert.Equal(-1, r[6]));
+        Assert.All(after, r => Assert.Equal(0, r[3]), throwIfEmpty: true);
+        Assert.All(after, r => Assert.Equal(-1, r[6]), throwIfEmpty: true);
     }
 
     [Fact]

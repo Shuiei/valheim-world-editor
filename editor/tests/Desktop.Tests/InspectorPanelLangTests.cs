@@ -125,7 +125,7 @@ public sealed class InspectorPanelLangTests
             ins.Items![^1].X = 99;
             await ins.Apply();
             Assert.Equal(3, asked.Count);
-            Assert.All(asked, a => Assert.True(PseudoLang.Translated(a, []), a));
+            Assert.All(asked, a => Assert.True(PseudoLang.Translated(a, []), a), throwIfEmpty: true);
         }
         finally
         {

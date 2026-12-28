@@ -23,7 +23,7 @@ public class RegrowProbe
         var a = Regrow.Zones(terrain, new EditStore(world), 12345, 0, 0, 1, 1);
         var b = Regrow.Zones(terrain, new EditStore(world), 12345, 0, 0, 1, 1);
         Assert.Equal(a, b);   // the same draws every time
-        Assert.All(a, s => Assert.InRange(s.X, -32f - 20f, 96f + 20f));
+        Assert.All(a, s => Assert.InRange(s.X, -32f - 20f, 96f + 20f), throwIfEmpty: true);
     }
 
     [Fact]
