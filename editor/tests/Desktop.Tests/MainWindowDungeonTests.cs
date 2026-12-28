@@ -92,7 +92,7 @@ public class MainWindowDungeonTests
             Assert.True(placed.Arrival.Y > 5000 && placed.Entrance.Y < 3000);
             Assert.Equal(placed.Entrance.X, drawn.Position.X, 0.01f);
             Assert.Null(placed.Dungeon);
-            Assert.All(added.Where(t => t.Position.Y > 3000), t => Assert.True(MathF.Abs(t.Position.X - placed.Arrival.X) < 160 && MathF.Abs(t.Position.Z - placed.Arrival.Z) < 160));
+            Assert.All(added.Where(t => t.Position.Y > 3000), t => Assert.True(MathF.Abs(t.Position.X - placed.Arrival.X) < 160 && MathF.Abs(t.Position.Z - placed.Arrival.Z) < 160), throwIfEmpty: true);
             // The view stays at the entrance, nothing cut; Go to the dungeon takes it up and cuts; Go to the entrance back.
             Assert.True(w.View.Camera.Target.Y < 3000);
             Assert.Null(w.View.CutY);
@@ -110,7 +110,7 @@ public class MainWindowDungeonTests
             Assert.Equal(before, s.Scene.Things.Count);
             // Ctrl+Z takes it all back, the proxy too.
             Assert.True(s.Undo());
-            Assert.All(s.Scene.Things.Skip(things), t => Assert.True(t.Gone));
+            Assert.All(s.Scene.Things.Skip(things), t => Assert.True(t.Gone), throwIfEmpty: true);
             Assert.Empty(LocationParts.Of(s.Scene));
         }
         finally

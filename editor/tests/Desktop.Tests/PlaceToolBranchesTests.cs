@@ -80,13 +80,13 @@ public class PlaceToolBranchesTests
         // Flat pieces are never stacked: one each, five 2 m slabs in 10 m.
         var ground = t.Preview(null);
         Assert.Equal(5, ground.Count);
-        Assert.All(ground, o => Assert.Equal(30, o.Position.Y, 3));
+        Assert.All(ground, o => Assert.Equal(30, o.Position.Y, 3), throwIfEmpty: true);
         t.Elevation = PlaceTool.Elevations.At;
         t.Elev = 40;
-        Assert.All(t.Preview(null), o => Assert.Equal(40, o.Position.Y, 3));
+        Assert.All(t.Preview(null), o => Assert.Equal(40, o.Position.Y, 3), throwIfEmpty: true);
         t.Elevation = PlaceTool.Elevations.Above;
         t.Elev = 2;
-        Assert.All(t.Preview(null), o => Assert.Equal(32, o.Position.Y, 3));
+        Assert.All(t.Preview(null), o => Assert.Equal(32, o.Position.Y, 3), throwIfEmpty: true);
         // Tall pieces stack three high.
         Run(t, "Post", new(20, 64), new(30, 64));
         Assert.Equal(15, t.Preview(null).Count);
@@ -96,8 +96,7 @@ public class PlaceToolBranchesTests
         t.Mask = () => null;
         Run(t, "Post", new(-6, 64), new(6, 64));
         var edge = t.Preview(null);
-        Assert.NotEmpty(edge);
-        Assert.All(edge, o => Assert.True(o.G.X >= 1));
+        Assert.All(edge, o => Assert.True(o.G.X >= 1), throwIfEmpty: true);
     }
 
     [Fact]
@@ -149,7 +148,7 @@ public class PlaceToolBranchesTests
         var along = t.Preview(null);
         // (The first, where the points meet, has no direction to follow.)
         Assert.Equal(5, along.Count);
-        Assert.All(along.Skip(1), o => Assert.Equal(0, o.Rotation.Y, 2));
+        Assert.All(along.Skip(1), o => Assert.Equal(0, o.Rotation.Y, 2), throwIfEmpty: true);
         // A rectangle always faces along its sides, Along or not.
         t.Along = false;
         t.LineShape = PlaceTool.LineShapes.Rect;

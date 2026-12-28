@@ -43,6 +43,6 @@ public class GroundCutsTests
         Assert.Equal([1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], edge);
         float[] none = new float[4 * 4];
         GroundCuts.Mark(none, 4, 4, [new(0, 0), new(3, 3)]);
-        Assert.All(none, v => Assert.Equal(0, v));
+        Assert.All(none, v => Assert.Equal(0, v), throwIfEmpty: true);
     }
 }

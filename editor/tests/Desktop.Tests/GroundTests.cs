@@ -20,7 +20,7 @@ public class GroundTests
         // 50 bytes a point, and no copy of them as loaded.
         Assert.True(made < 55L * W * W, $"{made / (W * W)} bytes a point");
         // An edit store's zone of it: as made, unchanged.
-        Assert.All(g.ZoneEdit(0, 0).Modified, Assert.False);
+        Assert.All(g.ZoneEdit(0, 0).Modified, Assert.False, throwIfEmpty: true);
     }
 
     [Fact]

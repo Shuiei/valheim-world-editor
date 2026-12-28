@@ -37,8 +37,8 @@ public sealed class FittedTrackTests : IDisposable
         Assert.Equal(33, line.Length);
         Assert.Equal(Vector3.Zero, line[0]);
         Assert.Equal(new Vector3(0, 0, 8), line[^1]);
-        Assert.All(line, p => Assert.Equal(0, p.X, 4));
-        Assert.All(Steps(line), s => Assert.Equal(0.25f, s, 3));
+        Assert.All(line, p => Assert.Equal(0, p.X, 4), throwIfEmpty: true);
+        Assert.All(Steps(line), s => Assert.Equal(0.25f, s, 3), throwIfEmpty: true);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class FittedTrackTests : IDisposable
         Assert.True(Vector3.Dot(first, Vector3.UnitZ) > 0.99f, $"leaves along {first}");
         Assert.True(Vector3.Dot(last, Vector3.UnitX) > 0.99f, $"arrives along {last}");
         var steps = Steps(line);
-        Assert.All(steps, s => Assert.True(s <= 0.25f + 1e-3f, $"a step of {s}"));
+        Assert.All(steps, s => Assert.True(s <= 0.25f + 1e-3f, $"a step of {s}"), throwIfEmpty: true);
         // Equal steps along the curve (the last as the rest, to the far end exactly).
         Assert.True(steps.Max() - steps.Min() < 0.01f);
     }

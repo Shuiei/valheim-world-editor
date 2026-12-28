@@ -21,7 +21,7 @@ public class AppDataHeightmapTests
         Assert.Equal(30.01f, max, 4);
         var p = Heightmaps.Read(png, 2, 2);
         Assert.Equal((2, 2, 30f, "flat"), (p.Width, p.Height, p.Min!.Value, p.Area));
-        Assert.All(p.Values, v => Assert.Equal(0f, v));
+        Assert.All(p.Values, v => Assert.Equal(0f, v), throwIfEmpty: true);
     }
 
     [Fact]

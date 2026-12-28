@@ -65,10 +65,10 @@ public class GameBundlesTextureTests
 
         var top = bundles.LoadTexture(new("textures", kept), 1024)!;
         Assert.Equal(("levels", Alpha8, 4, 2), (top.Name, top.Format, top.Width, top.Height));
-        Assert.All(top.Data, x => Assert.Equal(0, x));
+        Assert.All(top.Data, x => Assert.Equal(0, x), throwIfEmpty: true);
         var mid = bundles.LoadTexture(new("textures", kept), 2)!;
         Assert.Equal((2, 1), (mid.Width, mid.Height));
-        Assert.All(mid.Data, x => Assert.Equal(1, x));
+        Assert.All(mid.Data, x => Assert.Equal(1, x), throwIfEmpty: true);
         // None small enough: the smallest there is.
         var least = bundles.LoadTexture(new("textures", streamed), 0)!;
         Assert.Equal((1, 1), (least.Width, least.Height));

@@ -57,7 +57,7 @@ public class SeedLocationsPlacerZonesTests
         static float Metres((int X, int Y) zone) => MathF.Sqrt(MathF.Pow(zone.X * 64f, 2) + MathF.Pow(zone.Y * 64f, 2));
         Assert.All(Enumerable.Range(0, 50).Select(_ => plain.ZoneNearMiddle(15000f)), zone => Assert.True(Metres(zone) < 10000f));
         var far = Enumerable.Range(0, 200).Select(_ => wide.ZoneNearMiddle(15000f)).ToList();
-        Assert.All(far, zone => Assert.True(Metres(zone) < 20000f));
+        Assert.All(far, zone => Assert.True(Metres(zone) < 20000f), throwIfEmpty: true);
         Assert.Contains(far, zone => Metres(zone) >= 10000f);
     }
 

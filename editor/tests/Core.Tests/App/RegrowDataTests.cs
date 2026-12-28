@@ -44,9 +44,8 @@ public class RegrowDataTests
     {
         using var w = new TempWorld();
         var own = Spots(w, [Open("Pine")]);
-        Assert.NotEmpty(own);
-        Assert.All(own, s => Assert.Equal("Pine", s.Name));
-        Assert.All(own, s => Assert.Null(s.Axes));
+        Assert.All(own, s => Assert.Equal("Pine", s.Name), throwIfEmpty: true);
+        Assert.All(own, s => Assert.Null(s.Axes), throwIfEmpty: true);
         // The game's rules place other things; and the same again, rules or no rules.
         Assert.Contains(Spots(w, null), s => s.Name != "Pine");
         Assert.Equal(own, Spots(w, [Open("Pine")]));
@@ -73,24 +72,23 @@ public class RegrowDataTests
         var uniform = Open("Pine");
         (uniform.scaleMin, uniform.scaleMax, uniform.scaleMinAxes, uniform.scaleMaxAxes) = (0.5f, 2f, [0.5f, 0.5f, 0.5f], [2f, 2f, 2f]);
         var spots = Spots(w, [uniform]);
-        Assert.NotEmpty(spots);
         Assert.All(spots, s =>
         {
             Assert.NotNull(s.Axes);
             Assert.Equal(s.Axes[0], s.Scale);
             Assert.Equal(s.Axes[0], s.Axes[1]);
             Assert.InRange(s.Scale, 0.5f, 2f);
-        });
+        }, throwIfEmpty: true);
         var byAxis = Open("Pine");
         (byAxis.scaleMin, byAxis.scaleMax, byAxis.scaleMinAxes, byAxis.scaleMaxAxes, byAxis.scaleUniform) = (0.5f, 2f, [0.5f, 1f, 1.5f], [1f, 2f, 3f], 0);
         var apart = Spots(w, [byAxis]);
         Assert.Contains(apart, s => s.Axes![0] != s.Axes[1]);
-        Assert.All(apart, s => Assert.InRange(s.Axes![2], 1.5f, 3f));
+        Assert.All(apart, s => Assert.InRange(s.Axes![2], 1.5f, 3f), throwIfEmpty: true);
         // The game's own uniform scale: the draw after the object's is the mod's, so the spots after it move.
         var plain = Open("Pine");
         (plain.scaleMin, plain.scaleMax) = (0.5f, 2f);
         var game = Spots(w, [plain]);
-        Assert.All(game, s => Assert.Null(s.Axes));
+        Assert.All(game, s => Assert.Null(s.Axes), throwIfEmpty: true);
         Assert.NotEqual(game.Select(s => s.Scale), spots.Select(s => s.Scale));
     }
 
@@ -104,12 +102,12 @@ public class RegrowDataTests
         var spots = Spots(w, [near]);
         Assert.NotEmpty(spots);
         // Along the ground, whatever the height, as the mod measures it since 1.87.
-        Assert.All(spots, s => Assert.True(Math.Sqrt((s.X - 40f) * (s.X - 40f) + (s.Z - 30f) * (s.Z - 30f)) <= 50.01, $"{s.X}, {s.Y}, {s.Z}"));
+        Assert.All(spots, s => Assert.True(Math.Sqrt((s.X - 40f) * (s.X - 40f) + (s.Z - 30f) * (s.Z - 30f)) <= 50.01, $"{s.X}, {s.Y}, {s.Z}"), throwIfEmpty: true);
         Assert.True(spots.Count < Spots(w, [Open("Pine")]).Count);
         var far = Open("Pine");
         far.center = [40f, 30f];
         far.distance = [50f, 0f];
-        Assert.All(Spots(w, [far]), s => Assert.True(Math.Sqrt((s.X - 40f) * (s.X - 40f) + (s.Z - 30f) * (s.Z - 30f)) >= 49.99));
+        Assert.All(Spots(w, [far]), s => Assert.True(Math.Sqrt((s.X - 40f) * (s.X - 40f) + (s.Z - 30f) * (s.Z - 30f)) >= 49.99), throwIfEmpty: true);
     }
 
     [Fact]
@@ -123,9 +121,9 @@ public class RegrowDataTests
         var moved = Spots(w, [rule]);
 
         Assert.Equal(plain.Select(s => (s.X, s.Z, s.Scale, s.Ry)), moved.Select(s => (s.X, s.Z, s.Scale, s.Ry)));
-        Assert.All(plain.Zip(moved), p => Assert.Equal(p.First.Y + Regrow.OffsetJitter(p.First.X, p.First.Z, 0.5f), p.Second.Y, 1e-3f));
+        Assert.All(plain.Zip(moved), p => Assert.Equal(p.First.Y + Regrow.OffsetJitter(p.First.X, p.First.Z, 0.5f), p.Second.Y, 1e-3f), throwIfEmpty: true);
         Assert.Contains(plain.Zip(moved), p => p.Second.Y > p.First.Y + 0.1f);
         Assert.Contains(plain.Zip(moved), p => p.Second.Y < p.First.Y - 0.1f);
-        Assert.All(plain, s => Assert.InRange(Regrow.OffsetJitter(s.X, s.Z, 0.5f), -0.5f, 0.5f));
+        Assert.All(plain, s => Assert.InRange(Regrow.OffsetJitter(s.X, s.Z, 0.5f), -0.5f, 0.5f), throwIfEmpty: true);
     }
 }

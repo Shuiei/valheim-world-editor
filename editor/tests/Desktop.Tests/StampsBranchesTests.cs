@@ -30,7 +30,7 @@ public class StampsBranchesTests
         using var png = SKImage.FromBitmap(bmp).Encode(SKEncodedImageFormat.Png, 100);
         float[] data = Stamps.FromPicture(png.ToArray())!;
         Assert.Equal(Stamps.Size * Stamps.Size, data.Length);
-        Assert.All(data, v => Assert.Equal(0, v, 3));
+        Assert.All(data, v => Assert.Equal(0, v, 3), throwIfEmpty: true);
     }
 
     [Fact]

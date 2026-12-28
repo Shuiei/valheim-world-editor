@@ -158,7 +158,7 @@ public class GroundOpsTests
 
         Assert.NotEmpty(touched);
         // Every point changed is within the line's half width (6 m) and the half metre its hard edge shares.
-        Assert.All(touched, p => Assert.InRange(p / g.W, 57, 71));
+        Assert.All(touched, p => Assert.InRange(p / g.W, 57, 71), throwIfEmpty: true);
         // The foot of the cliff was filled and its top worn down, on the line.
         Assert.True(g.HeightOf(64 * g.W + 63) > 30f);
         Assert.True(g.HeightOf(64 * g.W + 64) < 36f);

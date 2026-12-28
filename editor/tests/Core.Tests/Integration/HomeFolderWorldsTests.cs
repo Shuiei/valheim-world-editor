@@ -19,7 +19,7 @@ public sealed class HomeFolderWorldsTests : HomeFolderTestBase
         var roots = Places.WorldRoots().ToList();
         Assert.Contains(Local(".config", "unity3d", "IronGate", "Valheim", "worlds_local"), roots);
         Assert.Contains(Local(".config", "unity3d", "IronGate", "Valheim", "worlds"), roots);
-        Assert.All(roots, r => Assert.StartsWith(Home, r));
+        Assert.All(roots, r => Assert.StartsWith(Home, r), throwIfEmpty: true);
         // Valheim through Proton keeps its folder inside Steam's prefix (Flatpak's Steam too).
         Assert.Contains(roots, r => r.Contains(Path.Combine("compatdata", "892970")));
         Assert.Contains(roots, r => r.Contains(Path.Combine("com.valvesoftware.Steam", ".local", "share", "Steam")));

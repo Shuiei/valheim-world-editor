@@ -30,7 +30,7 @@ public class BuildingPictureAddBoxesTests
     {
         var tris = Boxes(new BuildingPicture.Piece("no_such_piece_for_test", Vector3.Zero, Vector3.Zero, 1f));
 
-        Assert.All(tris, t => Assert.Equal(new Vector3(130, 130, 130), t.Colour));
+        Assert.All(tris, t => Assert.Equal(new Vector3(130, 130, 130), t.Colour), throwIfEmpty: true);
     }
 
     [Fact]
@@ -47,6 +47,6 @@ public class BuildingPictureAddBoxesTests
     {
         var tris = Boxes(new BuildingPicture.Piece("no_such_piece_for_test", new Vector3(5, 0, 0), Vector3.Zero, 1f));
 
-        Assert.All(tris, t => Assert.InRange(t.A.X, 4.5f, 5.5f));
+        Assert.All(tris, t => Assert.InRange(t.A.X, 4.5f, 5.5f), throwIfEmpty: true);
     }
 }

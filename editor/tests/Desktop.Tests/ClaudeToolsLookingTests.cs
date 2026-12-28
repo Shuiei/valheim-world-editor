@@ -64,15 +64,14 @@ public class ClaudeToolsLookingTests
         Assert.NotEmpty(all);
         string name = all[0].GetProperty("name").GetString()!;
         var named = ClaudeRun.J(await r.T.ListObjects(name: name.ToUpperInvariant(), limit: 2000)).EnumerateArray().ToList();
-        Assert.NotEmpty(named);
-        Assert.All(named, o => Assert.Contains(name, o.GetProperty("name").GetString()!, StringComparison.OrdinalIgnoreCase));
+        Assert.All(named, o => Assert.Contains(name, o.GetProperty("name").GetString()!, StringComparison.OrdinalIgnoreCase), throwIfEmpty: true);
         Assert.True(named.Count <= all.Count);
 
         float x = all[0].GetProperty("x").GetSingle(), z = all[0].GetProperty("z").GetSingle();
         var near = ClaudeRun.J(await r.T.ListObjects(x: x, z: z, radius: 15, limit: 2000)).EnumerateArray().ToList();
         var distances = near.Select(o => MathF.Sqrt(MathF.Pow(o.GetProperty("x").GetSingle() - x, 2) + MathF.Pow(o.GetProperty("z").GetSingle() - z, 2))).ToList();
         Assert.Equal(all[0].GetProperty("id").GetInt32(), near[0].GetProperty("id").GetInt32());
-        Assert.All(distances, d => Assert.True(d <= 15.01f, $"{d} m away"));
+        Assert.All(distances, d => Assert.True(d <= 15.01f, $"{d} m away"), throwIfEmpty: true);
         Assert.True(distances[0] <= distances.Min() + 0.02f);
         Assert.Single(ClaudeRun.J(await r.T.ListObjects(x: x, z: z, radius: 15, limit: 0)).EnumerateArray());
         Assert.StartsWith("Give x and z together", await r.T.ListObjects(x: x));
@@ -96,7 +95,7 @@ public class ClaudeToolsLookingTests
         Assert.InRange(wall.GetProperty("size").GetProperty("x").GetSingle(), 1.8f, 2.3f);
         Assert.InRange(wall.GetProperty("size").GetProperty("y").GetSingle(), 1.8f, 2.3f);
         Assert.NotEmpty(wall.GetProperty("cost").GetString()!);
-        Assert.All(walls, p => Assert.True(p.TryGetProperty("tool", out _)));
+        Assert.All(walls, p => Assert.True(p.TryGetProperty("tool", out _)), throwIfEmpty: true);
 
         var beech = ClaudeRun.J(await ClaudeTools.FindPrefabs("beech1")).EnumerateArray().ToList();
         Assert.Contains(beech, p => p.GetProperty("prefab").GetString() == "Beech1" && p.GetProperty("kind").GetString() == "Trees");
@@ -110,7 +109,7 @@ public class ClaudeToolsLookingTests
         Assert.Equal("Boar · 0–2 ★ · spawns once", spawner.GetProperty("spawns").GetString());
         var nest = Assert.Single(ClaudeRun.J(await ClaudeTools.FindPrefabs("greydwarf_shaman")).EnumerateArray(), p => p.GetProperty("prefab").GetString() == "Spawner_GreydwarfNest");
         Assert.Equal("Nests", nest.GetProperty("kind").GetString());
-        Assert.All(beech, p => Assert.False(p.TryGetProperty("spawns", out _)));
+        Assert.All(beech, p => Assert.False(p.TryGetProperty("spawns", out _)), throwIfEmpty: true);
 
         var coins = ClaudeRun.J(await ClaudeTools.FindPrefabs("coins", items: true)).EnumerateArray().ToList();
         Assert.Contains(coins, i => i.GetProperty("item").GetString() == "Coins");

@@ -58,7 +58,7 @@ public sealed class PlaceInputLangTests
         {
             Assert.StartsWith(PseudoLang.Open.ToString(), t.Shown);
             Assert.DoesNotContain(PseudoLang.Open, t.English);
-        });
+        }, throwIfEmpty: true);
         string[] english = [.. r.Told.Select(t => t.English)];
         Assert.Contains(english, e => e.StartsWith("Nothing picked", StringComparison.Ordinal));
         Assert.Contains("Picking cancelled.", english);

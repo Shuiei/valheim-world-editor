@@ -64,7 +64,7 @@ public class PlacePanelTests
         int all = Ticks(r).Count;
         r.P.Search.Text = "beech";
         Assert.InRange(Ticks(r).Count, 1, all - 1);
-        Assert.All(Ticks(r), b => Assert.Contains("beech", ((string)b.Tag!).ToLowerInvariant()));
+        Assert.All(Ticks(r), b => Assert.Contains("beech", ((string)b.Tag!).ToLowerInvariant()), throwIfEmpty: true);
         r.P.Search.Text = "no kind is called this";
         Assert.Empty(Ticks(r));
         r.P.Search.Text = "Beech1";
@@ -169,7 +169,7 @@ public class PlacePanelTests
             {
                 Assert.Equal(PlacePanel.MaxShare(kinds.Length), s.Maximum);
                 Assert.InRange(s.Value - (s.Maximum + s.Minimum) / 2, -1, 1);
-            });
+            }, throwIfEmpty: true);
         }
     }
 

@@ -86,7 +86,7 @@ public class RockGridReferenceTests
             var bytes = Enumerable.Range(0, RockGrid.ChunkSamples).SelectMany(i => BitConverter.GetBytes(c.Raw(i)))
                 .Concat(Enumerable.Range(0, RockGrid.ChunkSamples).Select(c.PaintAt));
             Assert.Equal(kv.Value, Hash(bytes));
-        });
+        }, throwIfEmpty: true);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class RockGridReferenceTests
             var bytes = m.Positions.Concat(m.Normals).SelectMany(v => new[] { v.X, v.Y, v.Z }).SelectMany(BitConverter.GetBytes)
                 .Concat(m.Triangles.SelectMany(BitConverter.GetBytes));
             Assert.Equal(kv.Value, (m.Positions.Length, m.Triangles.Length / 3, Hash(bytes)));
-        });
+        }, throwIfEmpty: true);
     }
 
     [Fact]

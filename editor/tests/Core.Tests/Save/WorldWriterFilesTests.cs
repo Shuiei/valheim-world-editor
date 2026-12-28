@@ -43,7 +43,7 @@ public class WorldWriterFilesTests
             Assert.Equal(world.SaveNumber + 1, again.SaveNumber);
             // Only the new save number's files, and each chunk file once (the replaced version is gone).
             var names = Directory.GetFiles(w.Dir).Select(Path.GetFileName).ToList();
-            Assert.All(names.Where(f => f!.StartsWith("_main.", StringComparison.Ordinal)), f => Assert.StartsWith($"_main.{again.SaveNumber}.", f));
+            Assert.All(names.Where(f => f!.StartsWith("_main.", StringComparison.Ordinal)), f => Assert.StartsWith($"_main.{again.SaveNumber}.", f), throwIfEmpty: true);
             Assert.Equal(4, names.Count(f => f!.StartsWith("_main.", StringComparison.Ordinal)));
             var chunks = names.Where(f => f!.EndsWith(".chunk", StringComparison.Ordinal)).Select(f => f![..f!.LastIndexOf('_')]).ToList();
             Assert.Equal(chunks.Distinct().Count(), chunks.Count);
@@ -84,7 +84,7 @@ public class WorldWriterFilesTests
         WorldWriter.Prune(w.Dir);
         var names = Directory.GetFiles(w.Dir).Select(Path.GetFileName).ToList();
         Assert.Equal(4, names.Count(f => f!.StartsWith("_main.", StringComparison.Ordinal)));
-        Assert.All(names.Where(f => f!.StartsWith("_main.", StringComparison.Ordinal)), f => Assert.StartsWith($"_main.{b + 3}.", f));
+        Assert.All(names.Where(f => f!.StartsWith("_main.", StringComparison.Ordinal)), f => Assert.StartsWith($"_main.{b + 3}.", f), throwIfEmpty: true);
         var after = WorldSave.Load(w.Dir);
         Assert.Equal(after.Chunks.Count, names.Count(f => f!.EndsWith(".chunk", StringComparison.Ordinal)));
     }

@@ -136,7 +136,7 @@ public class ClaudeToolsPicturesTests
             Assert.True(c.Blue > 180 && c.Green > 150, $"view {c}");
         }
         Assert.Equal(1 + 1 + 4, written.Count);
-        Assert.All(written, p => Assert.False(File.Exists(p)));
+        Assert.All(written, p => Assert.False(File.Exists(p)), throwIfEmpty: true);
     }
 
     // A look at the 3D view moves the camera for its picture only: the user's camera is as it was after the picture.

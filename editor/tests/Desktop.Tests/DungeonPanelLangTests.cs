@@ -108,12 +108,11 @@ public sealed class DungeonPanelLangTests
         var s = r.W.Session!;
         var settings = new DungeonGen.Settings(Biome: "Black Forest", Size: 1, Levels: 1, Seed: 12345);
         var made = DungeonGen.Make(settings);
-        Assert.NotEmpty(made.Notes);
         Assert.All(made.Notes, n =>
         {
             Assert.StartsWith(PseudoLang.Open.ToString(), n.Shown);
             Assert.DoesNotContain(PseudoLang.Open, n.English);
-        });
+        }, throwIfEmpty: true);
         r.W.PlaceGenerated(settings, made);
         Assert.StartsWith(PseudoLang.Open + "Generated " + made.Name + ":", r.W.MessageText.Text);
         Assert.StartsWith($"Generated {made.Name}: ", r.W.LastMessageEn);

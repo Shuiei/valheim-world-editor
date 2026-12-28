@@ -68,7 +68,6 @@ public sealed class BuildingPictureBranchesTests : IDisposable
         using var drawn = SKBitmap.Decode(BuildingPicture.Draw([new BuildingPicture.Piece("wood_floor", Vector3.Zero, Vector3.Zero, 2)], store, 64));
         // The square's texture, green.
         var opaque = drawn.Pixels.Where(p => p.Alpha > 200).ToList();
-        Assert.NotEmpty(opaque);
-        Assert.All(opaque, p => Assert.True(p.Green > p.Red && p.Green > p.Blue, $"{p} is not green"));
+        Assert.All(opaque, p => Assert.True(p.Green > p.Red && p.Green > p.Blue, $"{p} is not green"), throwIfEmpty: true);
     }
 }

@@ -37,7 +37,7 @@ public class DungeonCatalogTests
     {
         var rooms = Cave();
         Assert.Equal(30, rooms.Count);
-        Assert.All(rooms, r => Assert.NotNull(r.Room));
+        Assert.All(rooms, r => Assert.NotNull(r.Room), throwIfEmpty: true);
         Assert.Equal("cave_new_entrance02", rooms[0].Name);
         Assert.Equal(new Vector3(0, 5165.023f, -2642), rooms[0].Position, new Vector3Comparer(1e-3f));
         var again = Dungeons.Read(Dungeons.Write(rooms));

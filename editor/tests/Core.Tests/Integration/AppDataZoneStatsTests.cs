@@ -47,18 +47,20 @@ public class AppDataZoneStatsTests
         Assert.Equal(2, world.Pieces.Count);
         var (zoneX, zoneZ) = world.ObjectRefs[world.Pieces[0].Id].Zone;
         var edits = new EditStore(world);
+        // The test world's objects are all in one zone: a tree three zones east, for a distance other than none.
+        edits.AddObjects([new NewObject(-1, Beech, position + new Vector3(3 * 64, 0, 0), Vector3.Zero, 0f)]);
         int[][] rows = Rows(ZoneStats.Compute(world, edits, (x, z) => x == zoneX && z == zoneZ ? 8 : 1));
         int[] at = rows.Single(r => r[0] == zoneX && r[1] == zoneZ);
         Assert.Equal(8, at[2]);
         Assert.Equal(2, at[3]);
         Assert.Equal(0, at[6]);
         // Every other zone: as many zones away as the larger of the x and z steps.
-        Assert.All(rows.Where(r => r != at), r => Assert.Equal(Math.Max(Math.Abs(r[0] - zoneX), Math.Abs(r[1] - zoneZ)), r[6]));
+        Assert.All(rows.Where(r => r != at), r => Assert.Equal(Math.Max(Math.Abs(r[0] - zoneX), Math.Abs(r[1] - zoneZ)), r[6]), throwIfEmpty: true);
         // Deleted walls are not buildings any more.
         edits.SetDeleted(world.Pieces.Select(p => p.Id), true);
         int[][] after = Rows(ZoneStats.Compute(world, edits, (_, _) => 1));
-        Assert.All(after, r => Assert.Equal(0, r[3]));
-        Assert.All(after, r => Assert.Equal(-1, r[6]));
+        Assert.All(after, r => Assert.Equal(0, r[3]), throwIfEmpty: true);
+        Assert.All(after, r => Assert.Equal(-1, r[6]), throwIfEmpty: true);
     }
 
     [Fact]

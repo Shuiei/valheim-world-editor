@@ -58,7 +58,7 @@ public class PlaceToolShapeTests
         }
         var all = t.Preview(null);
         Assert.InRange(all.Count, 60, 80);
-        Assert.All(all, o => Assert.InRange(o.G.X, 30, 70));
+        Assert.All(all, o => Assert.InRange(o.G.X, 30, 70), throwIfEmpty: true);
         t.Clump = 100;
         Assert.True(t.Preview(null).Count < all.Count / 2);
     }

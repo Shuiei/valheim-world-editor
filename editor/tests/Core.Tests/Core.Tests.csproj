@@ -17,12 +17,12 @@
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --config-file $(MSBuildThisFileDirectory)../testconfig.json</TestingPlatformCommandLineArguments>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Property-based tests of the file readers (FuzzPropertiesTests); 3.4 needs xUnit 4. -->
-    <PackageReference Include="FsCheck.Xunit.v3" Version="3.3.4" />
+    <!-- Property-based tests of the file readers (FuzzPropertiesTests). -->
+    <PackageReference Include="FsCheck.Xunit.v3" Version="3.6.1" />
     <!-- The tests run on Microsoft.Testing.Platform (global.json): xUnit's runner for it, the JUnit
          results CI shows (with the test platform's object model, which the logger needs but does not
          bring), the coverage on main and a dump of a stuck test (tools/ci/run-tests.sh). -->
-    <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2" />
+    <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.4" />
     <PackageReference Include="JunitXml.TestLogger" Version="8.1.0" />
     <PackageReference Include="Microsoft.TestPlatform.ObjectModel" Version="18.13.0" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />

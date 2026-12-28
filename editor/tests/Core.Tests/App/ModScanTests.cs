@@ -63,7 +63,7 @@ public sealed class ModScanTests : IDisposable
         ModScan.Take(data, Bundle(), "Zeta Mod");
 
         Assert.Equal(["zz_wall", "zz_dome"], data.Mods.Keys.Order(StringComparer.Ordinal).Reverse());
-        Assert.All(data.Mods.Values, m => Assert.Equal("Zeta Mod", m));
+        Assert.All(data.Mods.Values, m => Assert.Equal("Zeta Mod", m), throwIfEmpty: true);
         Assert.Equal("hammer", data.Entries["pieces"]["zz_wall"]["tool"]!.GetValue<string>());
         Assert.Null(data.Entries["pieces"]["zz_dome"]["loose"]);
         // Without a Piece: saved as any piece, placed by its snap points and their box.

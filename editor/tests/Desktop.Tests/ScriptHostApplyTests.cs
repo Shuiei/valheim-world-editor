@@ -18,9 +18,9 @@ public class ScriptHostApplyTests
         var ch = new ScriptHost.Changes();
         ch.Remove.Add(ship[1]);
         ScriptHost.Apply(s, ch, "Script: test");
-        Assert.All(ship, i => Assert.True(s.Scene.Things[i].Gone));
+        Assert.All(ship, i => Assert.True(s.Scene.Things[i].Gone), throwIfEmpty: true);
         Assert.True(s.Undo());
-        Assert.All(ship, i => Assert.False(s.Scene.Things[i].Gone));
+        Assert.All(ship, i => Assert.False(s.Scene.Things[i].Gone), throwIfEmpty: true);
     }
 
     // Objects.Move of one floor of a ship moved that floor alone; the whole ship moves with it now, in its shape.
@@ -34,10 +34,10 @@ public class ScriptHostApplyTests
         var ch = new ScriptHost.Changes();
         ch.Moves[ship[1]] = (floor.Position + new Vector3(5, 0, 0), floor.Rotation, floor.Scale);
         ScriptHost.Apply(s, ch, "Script: test");
-        Assert.All(ship, i => Assert.True(s.Scene.Things[i].Gone));
+        Assert.All(ship, i => Assert.True(s.Scene.Things[i].Gone), throwIfEmpty: true);
         var now = s.Scene.Things.Skip(ship.Max() + 1).Where(t => !t.Gone).Select(t => t.Position).ToList();
         Assert.Equal(ship.Count, now.Count);
-        Assert.All(was, p => Assert.Contains(now, q => Vector3.Distance(p + new Vector3(5, 0, 0), q) < 1e-3f));
+        Assert.All(was, p => Assert.Contains(now, q => Vector3.Distance(p + new Vector3(5, 0, 0), q) < 1e-3f), throwIfEmpty: true);
     }
 
     // A part both moved and taken away is only taken away, with its group.
@@ -52,7 +52,7 @@ public class ScriptHostApplyTests
         ch.Remove.Add(ship[1]);
         ch.Moves[ship[2]] = (floor.Position + new Vector3(5, 0, 0), floor.Rotation, floor.Scale);
         ScriptHost.Apply(s, ch, "Script: test");
-        Assert.All(ship, i => Assert.True(s.Scene.Things[i].Gone));
+        Assert.All(ship, i => Assert.True(s.Scene.Things[i].Gone), throwIfEmpty: true);
         Assert.Equal(count, s.Scene.Things.Count);
     }
 }

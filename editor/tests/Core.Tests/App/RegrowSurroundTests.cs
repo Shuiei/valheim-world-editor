@@ -42,7 +42,7 @@ public class RegrowSurroundTests
         Assert.NotEmpty(some);
         Assert.True(some.Count < all.Count);
         // Every spot kept is one the rule would place without the check (the check draws nothing).
-        Assert.All(some, s => Assert.Contains(s, all));
+        Assert.All(some, s => Assert.Contains(s, all), throwIfEmpty: true);
     }
 
     [Fact]

@@ -23,7 +23,7 @@ public class DungeonGenFurnishLoftsTests
             .Where(items => items.Any(i => i.Prefab == "stone_fence") && items.Any(i => i.Prefab == "stone_stair" && MathF.Abs(i.Position.Y % 6 - 3.05f) < 0.1f || i.Prefab == "stone_stair" && MathF.Abs(i.Position.Y % 6 + 6 - 3.05f) < 0.1f)).ToList();
         Assert.True(lofts.Count >= 2, $"{lofts.Count} lofts");
         // A loft's rail runs the room's width less the stairs' tile: at least 3 pieces of fence, 4 m up.
-        Assert.All(lofts, items => Assert.True(items.Count(i => i.Prefab == "stone_fence") >= 3));
+        Assert.All(lofts, items => Assert.True(items.Count(i => i.Prefab == "stone_fence") >= 3), throwIfEmpty: true);
         var pits = crypts.SelectMany(r => r.Map!.Where(m => m.Name is "Shrine" or "Arena").Select(m => In(r, m).Count(i => i.Prefab == "stone_floor_2x2" && MathF.Abs(i.Position.Y - m.Y - 0.55f) < 0.05f))).ToList();
         Assert.True(pits.Any(n => n >= 8), $"ledges: {string.Join(",", pits)}");
         var vaults = crypts.SelectMany(r => r.Map!.Where(m => m.Name == "Burial chamber").Select(m => In(r, m, 1.2f).Count(i => i.Prefab.StartsWith("stone_wall_", StringComparison.Ordinal) && !i.Prefab.EndsWith("_ruin", StringComparison.Ordinal)))).ToList();

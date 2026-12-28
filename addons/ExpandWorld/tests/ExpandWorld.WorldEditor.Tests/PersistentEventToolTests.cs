@@ -83,8 +83,8 @@ public class PersistentEventToolTests
         Assert.NotEmpty(ice);
         Assert.Equal(40, placed.Objects.Count + placed.NoRoom);
         // On land, on the ground, within the group's distance; in the water, at its surface, within the event's radius.
-        Assert.All(rocks, o => Assert.True(o.Position.X >= 0 && o.Position.Y == 35f && new Vector2(o.Position.X, o.Position.Z).Length() <= 30.01f));
-        Assert.All(ice, o => Assert.True(o.Position.X < 0 && o.Position.Y == PersistentEventTool.Water && new Vector2(o.Position.X, o.Position.Z).Length() <= 60.01f));
+        Assert.All(rocks, o => Assert.True(o.Position.X >= 0 && o.Position.Y == 35f && new Vector2(o.Position.X, o.Position.Z).Length() <= 30.01f), throwIfEmpty: true);
+        Assert.All(ice, o => Assert.True(o.Position.X < 0 && o.Position.Y == PersistentEventTool.Water && new Vector2(o.Position.X, o.Position.Z).Length() <= 60.01f), throwIfEmpty: true);
         Assert.False(placed.Outside);
     }
 
@@ -114,7 +114,7 @@ public class PersistentEventToolTests
         var placed = PersistentEventTool.Scatter(e, new Vector3(0, 35, 0), 300, new Shore(20), n => n == "Rock", new Random(3));
 
         Assert.Equal(["FimbulLocation01", "MyBlueprint"], placed.Unknown);
-        Assert.All(placed.Objects, o => Assert.True(o.Prefab == "Rock" && Math.Abs(o.Position.X) < 20 && Math.Abs(o.Position.Z) < 20));
+        Assert.All(placed.Objects, o => Assert.True(o.Prefab == "Rock" && Math.Abs(o.Position.X) < 20 && Math.Abs(o.Position.Z) < 20), throwIfEmpty: true);
         Assert.True(placed.Outside);
         Assert.True(placed.NoRoom > 0);
     }
@@ -128,6 +128,6 @@ public class PersistentEventToolTests
         var whole = PersistentEventTool.Ring(area, new Vector3(10, 0, 0), 20, Vector4.One)!;
         var part = PersistentEventTool.Ring(area, new Vector3(40, 0, 0), 20, Vector4.One)!;
         Assert.True(part.Triangles.Length < whole.Triangles.Length);
-        Assert.All(whole.Vertices, v => Assert.True(v.Y is > 20f and < 36f));
+        Assert.All(whole.Vertices, v => Assert.True(v.Y is > 20f and < 36f), throwIfEmpty: true);
     }
 }

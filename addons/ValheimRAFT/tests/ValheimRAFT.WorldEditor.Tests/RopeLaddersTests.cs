@@ -40,7 +40,7 @@ public sealed class RopeLaddersTests
 
         // 5 m: ten rungs, and the two ropes down to the last.
         Assert.Equal(12, shapes.Count);
-        Assert.All(shapes, s => Assert.False(s.WorldSpace));
+        Assert.All(shapes, s => Assert.False(s.WorldSpace), throwIfEmpty: true);
         Assert.Equal(-5, shapes.Take(2).SelectMany(s => s.Vertices).Min(v => v.Y), 3);
         // The ropes 0.8 m apart, across the ladder.
         Assert.Equal(0.8f, shapes[0].Vertices.Average(v => v.X) - shapes[1].Vertices.Average(v => v.X), 3);
@@ -50,6 +50,6 @@ public sealed class RopeLaddersTests
     public void ALadderIsShapedInItsOwnFrame()
     {
         Shape rope = new RopeLadders().ShapesOf(Ladder(33), new FakeGround(10)).First();
-        Assert.All(rope.Vertices, v => Assert.InRange(v.Y, -5.1f, 0.1f));
+        Assert.All(rope.Vertices, v => Assert.InRange(v.Y, -5.1f, 0.1f), throwIfEmpty: true);
     }
 }

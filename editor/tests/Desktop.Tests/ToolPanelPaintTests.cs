@@ -35,7 +35,7 @@ public class ToolPanelPaintTests
     {
         var t = new ToolPanel();
         var button = t.ButtonOf(BrushTool.PaintDirt);
-        Assert.All(ToolPanel.Paints, p => Assert.Same(button, t.ButtonOf(p)));
+        Assert.All(ToolPanel.Paints, p => Assert.Same(button, t.ButtonOf(p)), throwIfEmpty: true);
         Assert.NotSame(button, t.ButtonOf(BrushTool.Restore));
         Assert.Equal(["Paint", "6-9"], Texts(button));
         Assert.StartsWith("Paint (6 to 9)", ToolTip.GetTip(button) as string);
@@ -50,7 +50,7 @@ public class ToolPanelPaintTests
             Assert.True(t.Key(key));
             Assert.Equal((ToolMode.Brush, (BrushTool?)paint, paint), (t.Mode, t.Tool, t.Paint));
             Assert.Contains("on", t.ButtonOf(paint).Classes);
-            Assert.All(ToolPanel.Paints, p => Assert.Equal(p == paint, t.PaintButtons[p].Classes.Contains("on")));
+            Assert.All(ToolPanel.Paints, p => Assert.Equal(p == paint, t.PaintButtons[p].Classes.Contains("on")), throwIfEmpty: true);
             Assert.Equal(key, ToolPanel.KeyOf(paint));
         }
     }

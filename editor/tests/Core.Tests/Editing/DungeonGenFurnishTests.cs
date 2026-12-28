@@ -17,9 +17,9 @@ public class DungeonGenFurnishTests
         var made = Enumerable.Range(1, 6).Select(seed => DungeonGen.Make(new DungeonGen.Settings(Biome: "Black Forest", Style: "Catacombs", Size: 3, Levels: 1, Seed: seed))).ToList();
         var shaped = made.SelectMany(r => r.Map!).Where(m => !m.Corridor && m.Parts != null).ToList();
         Assert.True(shaped.Count >= 5, $"{shaped.Count} shaped rooms");
-        Assert.All(shaped, m => Assert.All(m.Parts!, p => Assert.True(p.X0 >= m.X0 && p.X1 <= m.X1 && p.Z0 >= m.Z0 && p.Z1 <= m.Z1 && p.X1 > p.X0 && p.Z1 > p.Z0)));
+        Assert.All(shaped, m => Assert.All(m.Parts!, p => Assert.True(p.X0 >= m.X0 && p.X1 <= m.X1 && p.Z0 >= m.Z0 && p.Z1 <= m.Z1 && p.X1 > p.X0 && p.Z1 > p.Z0), throwIfEmpty: true), throwIfEmpty: true);
         // A shaped room's floor is less than its box, never empty.
-        Assert.All(shaped, m => Assert.InRange(m.Parts!.Sum(p => (p.X1 - p.X0) * (p.Z1 - p.Z0)), 16f, (m.X1 - m.X0) * (m.Z1 - m.Z0) - 3.9f));
+        Assert.All(shaped, m => Assert.InRange(m.Parts!.Sum(p => (p.X1 - p.X0) * (p.Z1 - p.Z0)), 16f, (m.X1 - m.X0) * (m.Z1 - m.Z0) - 3.9f), throwIfEmpty: true);
         var bent = made.SelectMany(r => r.Map!).Where(m => m.Corridor && m.Parts is { Count: > 1 }).ToList();
         Assert.True(bent.Count >= 2, $"{bent.Count} bent corridors");
         // A room without parts floors its whole box.

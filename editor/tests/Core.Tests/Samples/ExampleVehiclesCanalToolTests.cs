@@ -36,7 +36,7 @@ public class ExampleVehiclesCanalToolTests
         tool.OnPointer(ed, new PointerInput(PointerAction.Move, KeyModifiers.None, default, default) { Target = PointerTarget.Ground, Point = new Vector3(10, 40, 5) });
         Assert.Equal("2 point(s) laid out.", ed.Texts["points"]);
         Assert.Equal(2, ed.Shown.Count);
-        Assert.All(ed.Shown, s => Assert.True(s.WorldSpace && s.Vertices.All(v => v.Y == 40.2f)));
+        Assert.All(ed.Shown, s => Assert.True(s.WorldSpace && s.Vertices.All(v => v.Y == 40.2f)), throwIfEmpty: true);
         Assert.True(tool.OnKey(ed, "Enter", KeyModifiers.None));
         var (label, edit) = Assert.Single(ed.Commits);
         Assert.Equal("Dig a canal", label);

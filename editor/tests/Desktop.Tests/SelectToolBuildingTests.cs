@@ -56,9 +56,9 @@ public class SelectToolBuildingTests
         v.Tool.Drop();
         Assert.Equal("Nothing to drop: a vehicle keeps its height.", said);
         v.Tool.Cancel();
-        Assert.All(ship, i => Assert.False(v.S.Scene.Things[i].Gone));
+        Assert.All(ship, i => Assert.False(v.S.Scene.Things[i].Gone), throwIfEmpty: true);
         v.Drag(KeyModifiers.None, (40, 38), (43, 38), (45, 38));
-        Assert.All(ship, i => Assert.True(v.S.Scene.Things[i].Gone));
+        Assert.All(ship, i => Assert.True(v.S.Scene.Things[i].Gone), throwIfEmpty: true);
         Assert.StartsWith("Moved 5 object(s) (a whole vehicle", said);
         var copies = Enumerable.Range(ship[^1] + 1, 5).ToList();
         Assert.Equal(copies, v.Selected.Order());
@@ -66,12 +66,12 @@ public class SelectToolBuildingTests
         Assert.Equal(45, root.Position.X, 1);
         Assert.Equal(40, root.Position.Z, 1);
         Assert.Equal(30, root.Position.Y, 3);
-        Assert.All(copies, i => Assert.Equal(root.Position, v.S.Edits.FindAdded(v.S.Scene.Things[i].Id)!.Position));
+        Assert.All(copies, i => Assert.Equal(root.Position, v.S.Edits.FindAdded(v.S.Scene.Things[i].Id)!.Position), throwIfEmpty: true);
         Assert.Contains(copies, i => Vector3.Distance(v.S.Scene.Things[i].Position, root.Position + new Vector3(4, 1, -1)) < 1e-3f);
         // One part deleted: the whole ship goes.
         v.W.View.Select([copies[0]]);
         v.Tool.Delete();
-        Assert.All(copies, i => Assert.True(v.S.Scene.Things[i].Gone));
+        Assert.All(copies, i => Assert.True(v.S.Scene.Things[i].Gone), throwIfEmpty: true);
         Assert.StartsWith("Deleted 5 object(s) (a whole vehicle: a vehicle's parts never go alone)", said);
     }
 

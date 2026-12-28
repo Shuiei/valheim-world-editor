@@ -51,8 +51,8 @@ public class SeedPreviewTests
         var start = Assert.Single(p.Landmarks!, m => m.Kind == "start");
         Assert.Equal((start.X, start.Z), p.Stats.Start);
         Assert.Equal(3, p.Landmarks!.Count(m => m.Name == "Eikthyr"));
-        Assert.All(p.Landmarks!.Where(m => m.Kind == "trader"), m => Assert.True(m.OneOf));
-        Assert.All(p.Landmarks!.Where(m => m.Kind == "boss"), m => Assert.False(m.OneOf));
+        Assert.All(p.Landmarks!.Where(m => m.Kind == "trader"), m => Assert.True(m.OneOf), throwIfEmpty: true);
+        Assert.All(p.Landmarks!.Where(m => m.Kind == "boss"), m => Assert.False(m.OneOf), throwIfEmpty: true);
         // The nearest Eikthyr altar (110, 206 from the temple at 0.4, -6.9): about 239 m.
         Assert.InRange(p.Stats.Nearest!["Eikthyr"], 235, 245);
         Assert.True(p.Stats.Nearest["Haldor"] >= 1000, "Haldor keeps away from the middle");
@@ -81,7 +81,7 @@ public class SeedPreviewTests
         Assert.Equal(6, told);
         Assert.True(found[0].Score >= found[1].Score && found[1].Score >= found[2].Score);
         // Results are kept light (no generator or biome map: made again when one is looked at).
-        Assert.All(found, f => Assert.True(f.Preview.Generator == null && f.Preview.Layout == null));
+        Assert.All(found, f => Assert.True(f.Preview.Generator == null && f.Preview.Layout == null), throwIfEmpty: true);
         // Stopped at once: what was found so far (nothing), no error.
         Assert.Empty(SeedPreview.Search(wishes, 50, 3, cancel: new CancellationToken(true)));
     }

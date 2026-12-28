@@ -93,7 +93,7 @@ public sealed class StartupTests : IDisposable
         Assert.Equal("Data folder: " + Path.Combine(_dir, "logdata"), lines[1]);
         // Each line with its time, like the game's LogOutput.log; a line written in parts gets one.
         Assert.Equal(["hello log", "an error", "!tail"], lines[2..].Select(l => System.Text.RegularExpressions.Regex.Replace(l, @"^\d\d:\d\d:\d\d ", "")));
-        Assert.All(lines[2..], l => Assert.Matches(@"^\d\d:\d\d:\d\d \S", l));
+        Assert.All(lines[2..], l => Assert.Matches(@"^\d\d:\d\d:\d\d \S", l), throwIfEmpty: true);
     }
 
     [Fact]

@@ -62,6 +62,6 @@ public class OverlayBuilderTests
     {
         var lines = new OverlayBuilder(TestScenes.FlatScene()).Finish();
         Assert.Equal(Overlays.All.Length, lines.Count);
-        Assert.All(lines.Values, Assert.Empty);
+        Assert.All(lines.Values, Assert.Empty, throwIfEmpty: true);
     }
 }

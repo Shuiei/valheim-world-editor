@@ -109,7 +109,7 @@ public sealed class MainWindowLangTests
         // The offer twice, the object's question, the earlier step's question.
         Assert.Equal(4 * 4, asked.Count);
         Assert.Empty(answers);
-        Assert.All(asked, t => Assert.True(PseudoLang.Translated(t, data), t));
+        Assert.All(asked, t => Assert.True(PseudoLang.Translated(t, data), t), throwIfEmpty: true);
         string told = Assert.Single(r.Told);
         Assert.True(PseudoLang.Translated(told, data), told);
         Assert.True(PseudoLang.Translated(r.Said, data), r.Said);
@@ -225,7 +225,7 @@ public sealed class MainWindowLangTests
         // Nothing to save, the save's question, then three questions of four parts each.
         Assert.Equal(14, asked.Count);
         string folder = Ui.Tilde(r.W.World!.World.Directory);
-        Assert.All(asked, t => Assert.True(PseudoLang.Translated(t, [folder]), t));
+        Assert.All(asked, t => Assert.True(PseudoLang.Translated(t, [folder]), t), throwIfEmpty: true);
         Assert.True(r.W.IsVisible);
     }
 

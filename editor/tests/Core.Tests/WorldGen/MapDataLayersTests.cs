@@ -54,7 +54,7 @@ public class MapDataLayersTests
         Assert.Equal((int)terrain.BiomeAt(5 * 64 - 32, 5 * 64 - 32), vb[0]);
         Assert.Equal(4, terrain.CornerBiomes(5, 5).Length);
         // Corners beyond the world's edge are ocean.
-        Assert.All(terrain.CornerBiomes(170, 170), b => Assert.Equal((int)Heightmap.Biome.Ocean, b));
+        Assert.All(terrain.CornerBiomes(170, 170), b => Assert.Equal((int)Heightmap.Biome.Ocean, b), throwIfEmpty: true);
         Assert.Equal(65 * 65 * 4, terrain.BaseMask(5, 5).Length);
     }
 }

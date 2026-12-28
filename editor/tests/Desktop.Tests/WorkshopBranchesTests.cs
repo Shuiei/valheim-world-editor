@@ -48,7 +48,7 @@ public sealed class WorkshopBranchesTests : IDisposable
         var (placed, _, lift, terrain, _) = Workshop.Open(scene.Session!, f);
         Assert.Equal(2, placed);
         // The walls' bottoms (1 m below their middles, at their own size) on the ground.
-        Assert.All(scene.Things.Where(t => !t.Gone), t => Assert.Equal(Workshop.Ground + 1, t.Position.Y, 3));
+        Assert.All(scene.Things.Where(t => !t.Gone), t => Assert.Equal(Workshop.Ground + 1, t.Position.Y, 3), throwIfEmpty: true);
         Assert.Equal(0, lift, 3);
         Assert.True(Workshop.Buildable(PrefabCatalog.NameOf(scene.Things[0].Prefab)!));
         Assert.NotEmpty(terrain);

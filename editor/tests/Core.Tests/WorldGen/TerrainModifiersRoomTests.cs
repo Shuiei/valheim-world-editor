@@ -50,7 +50,7 @@ public class TerrainModifiersRoomTests
         var m = new TerrainModifiers(World(new PlacedObject(StableHash.Of("DG_MeadowsVillage"), 0, new Vector3(0, 33, 0), Vector3.Zero, 0)));
         float[] h = Flat();
         m.Apply(0, 0, h);
-        Assert.All(h, v => Assert.Equal(30f, v));
+        Assert.All(h, v => Assert.Equal(30f, v), throwIfEmpty: true);
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public class TerrainModifiersRoomTests
         var m = new TerrainModifiers(World(Net("meadowsvillage_house1", 0, 33, 0)));
         float[] h = Flat();
         m.Apply(0, 0, h);
-        Assert.All(h, v => Assert.Equal(30f, v));
+        Assert.All(h, v => Assert.Equal(30f, v), throwIfEmpty: true);
         Assert.DoesNotContain(StableHash.Of("meadowsvillage_house1"), TerrainModifiers.NetworkPrefabHashes);
         Assert.Contains(StableHash.Of("DG_MeadowsVillage"), TerrainModifiers.NetworkPrefabHashes);
     }

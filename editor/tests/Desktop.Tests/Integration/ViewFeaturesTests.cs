@@ -197,13 +197,13 @@ public class ViewFeaturesTests
         Assert.Contains(true, defaults);
         Assert.Contains(false, defaults);
         w.AllButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Assert.All(boxes, b => Assert.True(b.IsChecked));
-        Assert.All(ObjectKinds.All, k => Assert.True(w.View.IsShown(k)));
+        Assert.All(boxes, b => Assert.True(b.IsChecked), throwIfEmpty: true);
+        Assert.All(ObjectKinds.All, k => Assert.True(w.View.IsShown(k)), throwIfEmpty: true);
         Assert.True(w.View.ShowWater);
-        Assert.All(w.OverlayBoxes.Keys, l => Assert.True(w.View.IsOverlayShown(l)));
+        Assert.All(w.OverlayBoxes.Keys, l => Assert.True(w.View.IsOverlayShown(l)), throwIfEmpty: true);
         w.GroundButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Assert.All(boxes, b => Assert.False(b.IsChecked));
-        Assert.All(ObjectKinds.All, k => Assert.False(w.View.IsShown(k)));
+        Assert.All(boxes, b => Assert.False(b.IsChecked), throwIfEmpty: true);
+        Assert.All(ObjectKinds.All, k => Assert.False(w.View.IsShown(k)), throwIfEmpty: true);
         Assert.False(w.View.ShowWater);
         w.DefaultsButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.Equal(defaults, [.. boxes.Select(b => b.IsChecked == true)]);

@@ -39,7 +39,7 @@ public class LiveTests
         Assert.Equal("All applied", s.PendingText);
         // The history stays, every change tagged as applied.
         Assert.Equal(2, s.UndoList.Count);
-        Assert.All(s.UndoList, c => Assert.True(c.Applied));
+        Assert.All(s.UndoList, c => Assert.True(c.Applied), throwIfEmpty: true);
 
         // Undone after applying: the tree is waiting to come back; applying sends it.
         s.Undo();
@@ -103,7 +103,7 @@ public class LiveTests
         Assert.False(o.Done);
         Assert.StartsWith("Could not apply live", o.Message);
         Assert.Equal(1, world.Pending.Deleted);
-        Assert.All(s.UndoList, c => Assert.False(c.Applied));
+        Assert.All(s.UndoList, c => Assert.False(c.Applied), throwIfEmpty: true);
         game.Fail.Clear();
         o = await s.ApplyLive();
         Assert.True(o.Done, o.Message);

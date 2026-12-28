@@ -51,7 +51,7 @@ public class DungeonPlannerLoopTests
         Assert.Same(corridor, p.Plan.Doors[doors].B);
         Assert.Same(corridor, p.Plan.Doors[doors + 1].A);
         Assert.Same(b, p.Plan.Doors[doors + 1].B);
-        Assert.All(p.Plan.Doors.Skip(doors), d => Assert.True(d.Loop));
+        Assert.All(p.Plan.Doors.Skip(doors), d => Assert.True(d.Loop), throwIfEmpty: true);
     }
 
     [Fact]

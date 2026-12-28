@@ -351,8 +351,8 @@ public class ClaudeToolsTransportTests
         Assert.Equal(McpUrl("my-pc.home.arpa:5731"), ClaudeServer.RemoteUrl(5731, "my-pc.home.arpa"));
         // This computer's addresses for other computers: no loopback, no 169.254.x.x (no network answered), once each.
         var local = ClaudeServer.LocalAddresses();
-        Assert.All(local, a => Assert.False(IPAddress.IsLoopback(a.Address)));
-        Assert.All(local, a => Assert.False(ClaudeServer.InNetwork(a.Address, IPAddress.Parse("169.254.0.0"), 16)));
+        Assert.All(local, a => Assert.False(IPAddress.IsLoopback(a.Address)), throwIfEmpty: true);
+        Assert.All(local, a => Assert.False(ClaudeServer.InNetwork(a.Address, IPAddress.Parse("169.254.0.0"), 16)), throwIfEmpty: true);
         Assert.Equal(local.Count, local.Select(a => a.Address).Distinct().Count());
         // And by each network address, for networks that do not answer the name.
         Assert.Equal(local.Select(a => McpUrl($"{a.Address}:5731")), ClaudeServer.RemoteAddressUrls(5731));

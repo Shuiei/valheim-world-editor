@@ -78,6 +78,6 @@ public sealed class EditSessionTiesTests : IDisposable
         var places = moved.Select(i => s.Scene.Things[i].Position).ToList();
         Assert.Contains(places, p => Vector3.Distance(p, new Vector3(20, 30, 3)) < 1e-3f);
         Assert.Contains(places, p => Vector3.Distance(p, new Vector3(20, 30, 1)) < 1e-3f);
-        Assert.All(moved.Skip(1), i => Assert.Equal(90, s.Scene.Things[i].Rotation.Y, 3));
+        Assert.All(moved.Skip(1), i => Assert.Equal(90, s.Scene.Things[i].Rotation.Y, 3), throwIfEmpty: true);
     }
 }

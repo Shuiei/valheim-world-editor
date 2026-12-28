@@ -102,12 +102,12 @@ public class RegrowClearAreasTests
         (dense.min, dense.max) = (200f, 200f);
         var circle = Spots(w, Rules([Kind("Temple", 20f)], data: true), dense, ("Temple", 10f, 5f)).Where(s => Regrow.ClearAreas.ZoneOf(s) == (0, 0)).ToList();
         // A circle: nothing within it, and the square's corners grow.
-        Assert.All(circle, s => Assert.True(Distance(s) >= 20f));
+        Assert.All(circle, s => Assert.True(Distance(s) >= 20f), throwIfEmpty: true);
         Assert.Contains(circle, InSquare);
         Assert.DoesNotContain(Spots(w, Rules([Kind("Temple", 20f)]), dense, ("Temple", 10f, 5f)), InSquare);
         // Widened by the rule's own clear radius.
         dense.clearRadius = 5f;
-        Assert.All(Spots(w, Rules([Kind("Temple", 20f)], data: true), dense, ("Temple", 10f, 5f)).Where(s => Regrow.ClearAreas.ZoneOf(s) == (0, 0)), s => Assert.True(Distance(s) >= 25f));
+        Assert.All(Spots(w, Rules([Kind("Temple", 20f)], data: true), dense, ("Temple", 10f, 5f)).Where(s => Regrow.ClearAreas.ZoneOf(s) == (0, 0)), s => Assert.True(Distance(s) >= 25f), throwIfEmpty: true);
     }
 
     [Fact]

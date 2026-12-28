@@ -71,7 +71,7 @@ public class DungeonGenSkyTests
         Assert.Equal(0.15f, DungeonGen.Make(new DungeonGen.Settings(Biome: "Black Forest", Walls: "Wood", Seed: 1)).Arrival.Y, 0.001f);
         // Stone has none, but grand rooms get marble tiles (0.19 m) half the time.
         float[] heights = [.. Enumerable.Range(1, 8).Select(seed => DungeonGen.Make(new DungeonGen.Settings(Biome: "Black Forest", Size: 1, Seed: seed)).Arrival.Y)];
-        Assert.All(heights, y => Assert.True(MathF.Abs(y - 0.05f) < 0.001f || MathF.Abs(y - 0.24f) < 0.001f, $"arrival at {y}"));
+        Assert.All(heights, y => Assert.True(MathF.Abs(y - 0.05f) < 0.001f || MathF.Abs(y - 0.24f) < 0.001f, $"arrival at {y}"), throwIfEmpty: true);
         Assert.Contains(heights, y => MathF.Abs(y - 0.24f) < 0.001f);
     }
 }

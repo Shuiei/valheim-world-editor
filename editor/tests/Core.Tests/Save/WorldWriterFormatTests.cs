@@ -43,10 +43,10 @@ public class WorldWriterFormatTests
         var r = WorldWriter.Save(world, [Raised(t.ZoneX, t.ZoneZ, 1.5f, 500)], deleted: [id], added: [tree]);
 
         Assert.True(r.Saved, r.Message);
-        Assert.All(r.Files, f => Assert.Equal(format, Format(f)));
+        Assert.All(r.Files, f => Assert.Equal(format, Format(f)), throwIfEmpty: true);
         var again = WorldSave.Load(w.Dir);
         Assert.Equal((format, world.SaveNumber + 1), (again.SaveVersion, again.SaveNumber));
-        Assert.All(again.Chunks, c => Assert.Equal(format, c.WorldVersion));
+        Assert.All(again.Chunks, c => Assert.Equal(format, c.WorldVersion), throwIfEmpty: true);
         Assert.Equal(1.5f, again.TerrainZones.Single(q => q.ZoneX == t.ZoneX && q.ZoneZ == t.ZoneZ).LevelDelta[500], 4);
         Assert.DoesNotContain(again.Objects, o => o.Prefab == prefab && Vector3.Distance(o.Position, position) < 0.01f);
         Assert.Contains(again.Objects, o => o.Prefab == prefab && Vector3.Distance(o.Position, tree.Position) < 0.01f);
@@ -70,7 +70,7 @@ public class WorldWriterFormatTests
         var again = WorldSave.Load(w.Dir);
         Assert.Equal(42, again.SaveVersion);
         Assert.Equal(41, again.TerrainZones[0].Source!.File.WorldVersion);
-        Assert.All(again.Chunks.Where(c => c.Chunk != ground.Chunk), c => Assert.Equal(42, c.WorldVersion));
+        Assert.All(again.Chunks.Where(c => c.Chunk != ground.Chunk), c => Assert.Equal(42, c.WorldVersion), throwIfEmpty: true);
         Assert.Equal(1.5f, again.TerrainZones[0].LevelDelta[500], 4);
     }
 

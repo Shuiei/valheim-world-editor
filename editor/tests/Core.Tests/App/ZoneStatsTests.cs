@@ -34,9 +34,9 @@ public class ZoneStatsTests
         Assert.True(rows.Count > 0);
         // Zones generated far outside the world (around an empty server's reference point, as in this
         // test world) are left out; zones with objects are in, generated or not.
-        Assert.All(rows, r => Assert.True(Math.Abs(r[0]) < 170 && Math.Abs(r[1]) < 170));
+        Assert.All(rows, r => Assert.True(Math.Abs(r[0]) < 170 && Math.Abs(r[1]) < 170), throwIfEmpty: true);
         Assert.True(world.Zones!.Generated.All(g => Math.Abs(g.X) > 170));
-        Assert.All(rows, r => Assert.Equal(0, r[7]));
+        Assert.All(rows, r => Assert.Equal(0, r[7]), throwIfEmpty: true);
         // The edited zone is marked, and every zone counts its objects.
         Assert.Contains(rows, r => r[4] == 1);
         Assert.Equal(world.ObjectRefs.Count(o => !o.IsTerrain && Math.Abs(o.Zone.X) < 170), rows.Sum(r => r[5]));
@@ -49,7 +49,7 @@ public class ZoneStatsTests
         var (world, rows) = ZoneTable(w);
         if (world.Pieces.Count == 0)
         {
-            Assert.All(rows, r => Assert.Equal(-1, r[6]));
+            Assert.All(rows, r => Assert.Equal(-1, r[6]), throwIfEmpty: true);
             return;
         }
         foreach (int[]? r in rows)

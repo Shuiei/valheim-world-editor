@@ -36,10 +36,10 @@ public class SupportsTests
         var poles = Reference.Supports.Select(r => r.Object).Where(o => o.Ints.ContainsKey(RailroadsMod.Keys.Leg)).ToList();
 
         Assert.Equal(64, poles.Count);
-        Assert.All(poles, p => Assert.False(p.Prefab.StartsWith("bf_", StringComparison.Ordinal)));
-        Assert.All(poles, p => Assert.InRange(p.Ints[RailroadsMod.Keys.Leg], 1, 3));
+        Assert.All(poles, p => Assert.False(p.Prefab.StartsWith("bf_", StringComparison.Ordinal)), throwIfEmpty: true);
+        Assert.All(poles, p => Assert.InRange(p.Ints[RailroadsMod.Keys.Leg], 1, 3), throwIfEmpty: true);
         // A post (part 0) is a pole, a knee (part 5) a 45° beam.
-        Assert.All(poles, p => Assert.Equal(p.Prefab.EndsWith("_45", StringComparison.Ordinal) ? 5 : 0, p.Ints[RailroadsMod.Keys.LegPart]));
+        Assert.All(poles, p => Assert.Equal(p.Prefab.EndsWith("_45", StringComparison.Ordinal) ? 5 : 0, p.Ints[RailroadsMod.Keys.LegPart]), throwIfEmpty: true);
         Assert.Contains(poles, p => p.Ints.GetValueOrDefault(RailroadsMod.Keys.LegFree) == 1);
     }
 
@@ -48,8 +48,7 @@ public class SupportsTests
     {
         var paid = Reference.Supports.Select(r => r.Object).Where(o => o.Ints.ContainsKey(RailroadsMod.Keys.Paid)).ToList();
 
-        Assert.NotEmpty(paid);
-        Assert.All(paid, t => Assert.Equal((1, 8, 16), (t.Ints[RailroadsMod.Keys.Paid], t.Ints[RailroadsMod.Keys.PaidWood], t.Ints[RailroadsMod.Keys.PaidStone])));
+        Assert.All(paid, t => Assert.Equal((1, 8, 16), (t.Ints[RailroadsMod.Keys.Paid], t.Ints[RailroadsMod.Keys.PaidWood], t.Ints[RailroadsMod.Keys.PaidStone])), throwIfEmpty: true);
         Assert.Single(paid, t => t.Ints.GetValueOrDefault(RailroadsMod.Keys.PaidCoreWood) == 8);
     }
 

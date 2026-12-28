@@ -79,8 +79,8 @@ public class DungeonGenRoomsTests
         var first = r.Rooms![0];
         Assert.True(first.Room!.Entrance);
         Assert.True(Vector3.Distance(pose.Position, first.At(first.Room.Openings.First(o => o.Entrance)).Position) < 0.01f);
-        Assert.All(r.Rooms, p => Assert.True(Dungeons.Inside(r.Kind!, pose.Position, p), p.Name));
-        Assert.All(r.Items, i => Assert.True(i.Position.Y > 5000));
+        Assert.All(r.Rooms, p => Assert.True(Dungeons.Inside(r.Kind!, pose.Position, p), p.Name), throwIfEmpty: true);
+        Assert.All(r.Items, i => Assert.True(i.Position.Y > 5000), throwIfEmpty: true);
         Assert.True(Vector3.Distance(r.Arrival, pose.Position) < 20, r.Arrival.ToString());
         // From the origin: no dungeon object, the first room there, facing +z.
         var plain = DungeonGen.Make(new DungeonGen.Settings(Made: DungeonGen.Made.Rooms, Biome: "Mountain", Size: 2, Seed: 3));

@@ -40,7 +40,7 @@ public sealed class PieceShapesTests : IDisposable
 
         Assert.Equal([PieceShapes.Wood, PieceShapes.Stone], shapes.Select(s => s.Color));
         Assert.Equal([Vector3.UnitY, new Vector3(0, 1, 1), new Vector3(1, 1, 0)], shapes[1].Vertices);
-        Assert.All(shapes, s => Assert.False(s.WorldSpace || s.BothSides));
+        Assert.All(shapes, s => Assert.False(s.WorldSpace || s.BothSides), throwIfEmpty: true);
         Assert.Equal(PieceShapes.Iron, PieceShapes.ColourOf("iron"));
         Assert.Empty(_log);
     }
@@ -126,7 +126,7 @@ public sealed class PieceShapesTests : IDisposable
         Assert.Equal(1.605f + 1, shapes[1].Vertices[1].Z, 4);
         Assert.True(Vector3.Distance(new Vector3(0, 1.14f, -1.605f), shapes[2].Vertices[0]) < 1e-5f, shapes[2].Vertices[0].ToString());
         Assert.Equal(-1.605f - 1, shapes[2].Vertices[1].Z, 4);
-        Assert.All(shapes.Skip(1), s => Assert.Equal(PieceShapes.Iron, s.Color));
+        Assert.All(shapes.Skip(1), s => Assert.Equal(PieceShapes.Iron, s.Color), throwIfEmpty: true);
     }
 
     [Fact]

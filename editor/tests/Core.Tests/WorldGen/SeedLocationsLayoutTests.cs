@@ -27,8 +27,7 @@ public class SeedLocationsLayoutTests
 
         var placed = new SeedLocations.Layout(Seed()).PlaceKinds(["StartTemple"], TestContext.Current.CancellationToken);
 
-        Assert.NotEmpty(placed);
-        Assert.All(placed, p => Assert.Equal("StartTemple", p.Rule.Prefab));
+        Assert.All(placed, p => Assert.Equal("StartTemple", p.Rule.Prefab), throwIfEmpty: true);
     }
 
     [Fact]

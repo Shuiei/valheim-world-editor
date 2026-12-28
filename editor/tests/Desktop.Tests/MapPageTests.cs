@@ -212,7 +212,7 @@ public class MapPageTests
         // The filter follows its boxes once shown.
         Assert.NotEmpty(r.M.Matches);
         r.M.RMaxBox.Text = "0";
-        Assert.All(r.M.Matches, z => Assert.Equal((0, 0), z));
+        Assert.All(r.M.Matches, z => Assert.Equal((0, 0), z), throwIfEmpty: true);
         // A distance that is no number (or not a finite one) is said, not taken as no limit; spaces between thousands
         // are fine.
         foreach (string bad in new[] { "abc", "NaN", "Infinity" })

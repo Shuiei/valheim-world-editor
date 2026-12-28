@@ -20,7 +20,7 @@ public class WorldSearchTests
         var r = WorldSearch.Search(world, edits, "beech", "kinds");
         int beeches = world.Objects.Count(o => o.Prefab == Fixtures.Hash("Beech1"));
         Assert.Equal(beeches, r.Counts["Beech1"]);
-        Assert.All(r.Hits, h => Assert.Contains("eech", h.Name));
+        Assert.All(r.Hits, h => Assert.Contains("eech", h.Name), throwIfEmpty: true);
         // Deleted objects are not found, new ones are.
         edits.SetDeleted([r.Hits[0].Id], true);
         edits.AddObjects([new NewObject(-5, Fixtures.Hash("Beech1"), new Vector3(1, 2, 3), Vector3.Zero, 0f)]);

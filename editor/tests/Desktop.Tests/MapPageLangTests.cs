@@ -68,7 +68,7 @@ public sealed class MapPageLangTests
         m.GroundBox.IsChecked = true;
         await m.MarkMatching();
         Assert.Equal(4, told.Count);
-        Assert.All(told, t => Assert.True(PseudoLang.Translated(t, data), t));
+        Assert.All(told, t => Assert.True(PseudoLang.Translated(t, data), t), throwIfEmpty: true);
     }
 
     [AvaloniaFact]

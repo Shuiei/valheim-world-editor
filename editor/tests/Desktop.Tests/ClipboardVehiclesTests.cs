@@ -39,9 +39,9 @@ public class ClipboardVehiclesTests
         var clip = CopyData.FromThings(s.Scene, [ship[1]], _ => "wood_floor", (_, _) => 30)!;
         Assert.Equal(5, clip.Objects.Count);
         // As one block, its height its own (not following the ground), and no ground.
-        Assert.All(clip.Objects, o => Assert.False(o.Follow));
-        Assert.All(clip.Rel, r => Assert.True(float.IsNaN(r)));
-        Assert.All(clip.Objects, o => Assert.Contains(o.Data!, f => ObjectLinks.IsLinkKey(f.Key)));
+        Assert.All(clip.Objects, o => Assert.False(o.Follow), throwIfEmpty: true);
+        Assert.All(clip.Rel, r => Assert.True(float.IsNaN(r)), throwIfEmpty: true);
+        Assert.All(clip.Objects, o => Assert.Contains(o.Data!, f => ObjectLinks.IsLinkKey(f.Key)), throwIfEmpty: true);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public class ClipboardVehiclesTests
             int id = IntOf(s, root, IdKey)!.Value;
             roots.Add(id);
             var parts = added.Where(i => i != root).ToList();
-            Assert.All(parts, i => Assert.Equal(id, IntOf(s, i, StableHash.Of(ExampleMod.VehicleKey))));
+            Assert.All(parts, i => Assert.Equal(id, IntOf(s, i, StableHash.Of(ExampleMod.VehicleKey))), throwIfEmpty: true);
             int swivel = Assert.Single(parts, i => IntOf(s, i, IdKey) != null);
             Assert.NotEqual(TestScenes.SwivelId, IntOf(s, swivel, IdKey));
             Assert.Equal(IntOf(s, swivel, IdKey), IntOf(s, Assert.Single(parts, i => IntOf(s, i, SwivelKey) != null), SwivelKey));
@@ -69,7 +69,7 @@ public class ClipboardVehiclesTests
             {
                 Assert.Contains(parts, i => Vector3.Distance(s.Scene.Things[i].Position, r + d) < 1e-3f);
             }
-            Assert.All(parts, i => Assert.Equal(r, s.Edits.FindAdded(s.Scene.Things[i].Id)!.Position));
+            Assert.All(parts, i => Assert.Equal(r, s.Edits.FindAdded(s.Scene.Things[i].Id)!.Position), throwIfEmpty: true);
         }
         Assert.Equal(3, roots.Append(TestScenes.ShipId).Distinct().Count());
         // The original stays as it was.

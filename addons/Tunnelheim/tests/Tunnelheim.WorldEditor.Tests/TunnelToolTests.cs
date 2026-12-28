@@ -55,8 +55,7 @@ public class TunnelToolTests
         tool.OnPointer(ed, Click(8, 40, 8));
         var (committed, edit) = Assert.Single(ed.Commits);
         Assert.Equal(label, committed);
-        Assert.NotEmpty(edit.Added);
-        Assert.All(edit.Added, a => Assert.Equal(TunnelheimMod.RecordPrefabName, a.Prefab));
+        Assert.All(edit.Added, a => Assert.Equal(TunnelheimMod.RecordPrefabName, a.Prefab), throwIfEmpty: true);
         Assert.StartsWith(label + ": ", ed.Said);
         Assert.NotEmpty(ed.Shown);
     }

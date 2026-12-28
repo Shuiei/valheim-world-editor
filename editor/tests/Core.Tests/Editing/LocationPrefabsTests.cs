@@ -21,7 +21,7 @@ public class LocationPrefabsTests
         Assert.Equal(("StartTemple", StableHash.Of("StartTemple"), false, true), (temple.Name, temple.Hash, temple.Interior, temple.ClearArea));
         // Its boss stones are networked objects of their own, standing around it.
         Assert.Contains(temple.Contents, c => c.Prefab == "BossStone_Eikthyr");
-        Assert.All(temple.Contents, c => Assert.InRange(c.Position.Length(), 0f, 40f));
+        Assert.All(temple.Contents, c => Assert.InRange(c.Position.Length(), 0f, 40f), throwIfEmpty: true);
         Assert.Equal(temple.Nodes.Length, temple.Nodes.Count(n => n >= -1));
         Assert.Null(LocationPrefabs.Get("NoSuchPlace"));
         Assert.Contains(LocationPrefabs.All, p => p.Name == "StartTemple");
@@ -52,7 +52,7 @@ public class LocationPrefabsTests
         Assert.InRange(made.Count, 1, temple.Contents.Length);
         // The same seed makes the same again; every object is one of the prefab's contents, moved and turned with it.
         Assert.Equal(made, LocationPrefabs.Made(temple, at, turn, 1234));
-        Assert.All(made, m => Assert.Contains(temple.Contents, c => c.Prefab == m.Prefab && Vector3.Distance(at + Vector3.Transform(c.Position, turn), m.Position) < 0.001f));
+        Assert.All(made, m => Assert.Contains(temple.Contents, c => c.Prefab == m.Prefab && Vector3.Distance(at + Vector3.Transform(c.Position, turn), m.Position) < 0.001f), throwIfEmpty: true);
         // A part no random part decides over is always there.
         foreach (var c in temple.Contents.Where(c => c.Node < 0))
         {

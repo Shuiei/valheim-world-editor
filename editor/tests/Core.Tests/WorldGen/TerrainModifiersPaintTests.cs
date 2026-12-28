@@ -22,7 +22,7 @@ public class TerrainModifiersPaintTests
 
         TerrainModifiers.PaintCleared(0, 0, new float[N * N], mask, TerrainModifierSupport.Make(Vector3.Zero, paintCleared: true, paintRadius: 0));
 
-        Assert.All(mask, v => Assert.Equal(0f, v));
+        Assert.All(mask, v => Assert.Equal(0f, v), throwIfEmpty: true);
     }
 
     [Fact]

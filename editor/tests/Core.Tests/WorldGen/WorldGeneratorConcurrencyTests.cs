@@ -40,6 +40,6 @@ public class WorldGeneratorConcurrencyTests
         double[] reference = Ground(new TerrainService(save));
         var made = new TerrainService[8];
         Parallel.For(0, made.Length, i => made[i] = new TerrainService(save));
-        Assert.All(made, t => Assert.Equal(reference, Ground(t)));
+        Assert.All(made, t => Assert.Equal(reference, Ground(t)), throwIfEmpty: true);
     }
 }

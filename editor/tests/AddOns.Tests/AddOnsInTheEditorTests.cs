@@ -58,6 +58,7 @@ public sealed class AddOnsInTheEditorTests : IDisposable
 
         ModManifests.Refresh(_sandbox.Settings);
         Assert.True(Assert.Single(ModManifests.InstalledAddOns).Served);
+        // Not every add-on has data holders, nor (below) tools.
         Assert.All(RepositoryAddOns.DataPrefabs(name), p => Assert.True(ModManifests.IsData(StableHash.Of(p)), p + " is not a data holder"));
         if (RepositoryAddOns.Dll(name) is not { } dll)
         {

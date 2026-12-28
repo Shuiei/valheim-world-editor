@@ -112,10 +112,10 @@ public sealed class TunnelheimInTheEditorTests : IDisposable
         var layer = Assert.Single(ModExtensions.ScenesOf(new ReferenceArea(r)));
         Assert.Equal(ModExtensions.Status.Running, Assert.Single(ModExtensions.Offered).State);
         Assert.Equal(r.Columns.Order(), layer.Holes.Select(h => (h.X0 / 16, h.Z0 / 16)).Order());
-        Assert.All(layer.Holes, h => Assert.Equal((16, 16), (h.X1 - h.X0, h.Z1 - h.Z0)));
+        Assert.All(layer.Holes, h => Assert.Equal((16, 16), (h.X1 - h.X0, h.Z1 - h.Z0)), throwIfEmpty: true);
         // Every chunk the game meshed is drawn: the editor kept every mesh the add-on gave.
         Assert.Equal(r.Meshes, layer.Meshes.Count);
-        Assert.All(layer.Meshes, m => Assert.NotNull(m.BiomeColors));
+        Assert.All(layer.Meshes, m => Assert.NotNull(m.BiomeColors), throwIfEmpty: true);
     }
 
     [Fact]
@@ -144,9 +144,8 @@ public sealed class TunnelheimInTheEditorTests : IDisposable
         var edits = ModExtensions.PasteArea(new PlainArea(-4096, -4096, 4096, 4096, 30), kept, [new CopyPlacement(new Vector3(1000, 30, 1000), 90, false)], unread);
         Assert.Empty(unread);
         var edit = Assert.Single(edits);
-        Assert.NotEmpty(edit.Added);
-        Assert.All(edit.Added, a => Assert.Equal("TunnelColumnData", a.Prefab));
-        Assert.All(edit.Added, a => Assert.InRange(a.Position.X, 900, 1100));
+        Assert.All(edit.Added, a => Assert.Equal("TunnelColumnData", a.Prefab), throwIfEmpty: true);
+        Assert.All(edit.Added, a => Assert.InRange(a.Position.X, 900, 1100), throwIfEmpty: true);
         Assert.Equal(ModExtensions.Status.Running, Assert.Single(ModExtensions.Offered).State);
     }
 

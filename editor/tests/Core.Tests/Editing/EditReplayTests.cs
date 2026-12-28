@@ -45,7 +45,7 @@ public class EditReplayTests
         Assert.Equal((1, 2, 2, 0), (r.Zones, r.Deleted, r.Added, r.Resets));
         // Nothing written: the folder is as the game left it.
         Assert.Equal(before.Keys.Order(), Files(w.Dir).Keys.Order());
-        Assert.All(Files(w.Dir), f => Assert.True(f.Value.AsSpan().SequenceEqual(before[f.Key]), f.Key));
+        Assert.All(Files(w.Dir), f => Assert.True(f.Value.AsSpan().SequenceEqual(before[f.Key]), f.Key), throwIfEmpty: true);
         Assert.Throws<InvalidOperationException>(() => replay.Apply(_ => true, edits, ids));
 
         // Saved on the game's save: the editor's changes and the game's are both there.

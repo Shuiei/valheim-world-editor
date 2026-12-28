@@ -22,8 +22,7 @@ public class DungeonDresserCorridorWallsTests
     {
         var items = Dress(DungeonDresserSupport.ClearRoom("Crypt"), "spikes");
 
-        Assert.NotEmpty(items);
-        Assert.All(items, i => Assert.Equal("Ashlands_Fortress_Wall_Spikes", i.Prefab));
+        Assert.All(items, i => Assert.Equal("Ashlands_Fortress_Wall_Spikes", i.Prefab), throwIfEmpty: true);
     }
 
     [Fact]
@@ -33,11 +32,10 @@ public class DungeonDresserCorridorWallsTests
         var stakes = Dress(room, "stakes");
         var across = stakes.Select(i => room.Frame.Local(i.Position.X, i.Position.Z).U).ToList();
 
-        Assert.NotEmpty(stakes);
-        Assert.All(stakes, i => Assert.Equal("piece_sharpstakes", i.Prefab));
+        Assert.All(stakes, i => Assert.Equal("piece_sharpstakes", i.Prefab), throwIfEmpty: true);
         Assert.Contains(across, u => u < 0);
         Assert.Contains(across, u => u > 0);
-        Assert.All(across, u => Assert.InRange(MathF.Abs(u), room.Frame.HalfA - 0.91f, room.Frame.HalfA - 0.89f));
+        Assert.All(across, u => Assert.InRange(MathF.Abs(u), room.Frame.HalfA - 0.91f, room.Frame.HalfA - 0.89f), throwIfEmpty: true);
     }
 
     [Fact]
@@ -47,8 +45,7 @@ public class DungeonDresserCorridorWallsTests
         var bones = Dress(room, "bones");
         string[] names = ["skull_pile", "bone_stack", "LargeBone"];
 
-        Assert.NotEmpty(bones);
-        Assert.All(bones, i => Assert.Contains(i.Prefab, names));
-        Assert.All(bones, i => Assert.InRange(MathF.Abs(room.Frame.Local(i.Position.X, i.Position.Z).U), room.Frame.HalfA - 0.56f, room.Frame.HalfA - 0.54f));
+        Assert.All(bones, i => Assert.Contains(i.Prefab, names), throwIfEmpty: true);
+        Assert.All(bones, i => Assert.InRange(MathF.Abs(room.Frame.Local(i.Position.X, i.Position.Z).U), room.Frame.HalfA - 0.56f, room.Frame.HalfA - 0.54f), throwIfEmpty: true);
     }
 }

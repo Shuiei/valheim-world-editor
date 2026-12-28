@@ -49,7 +49,7 @@ public class WorldGeneratorTests
         var points = Enumerable.Range(0, 2000).Select(i => ((i % 50) * 200f - 5000, (i / 50) * 200f - 4000)).ToList();
         var biomes = points.Select(p => menu.GetBiome(p.Item1, p.Item2)).ToHashSet();
         Assert.True(biomes.SetEquals([Heightmap.Biome.BlackForest, Heightmap.Biome.Mountain]), string.Join(", ", biomes));
-        Assert.All(points, p => Assert.True(float.IsFinite(menu.GetHeight(p.Item1, p.Item2))));
+        Assert.All(points, p => Assert.True(float.IsFinite(menu.GetHeight(p.Item1, p.Item2))), throwIfEmpty: true);
         // Its mountains have their own shape.
         Assert.NotEqual(menu.GetBiomeHeight(Heightmap.Biome.Meadows, 100, 100, out _), menu.GetBiomeHeight(Heightmap.Biome.Mountain, 100, 100, out _));
     }

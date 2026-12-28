@@ -23,11 +23,11 @@ public class TunnelSceneTests
         Assert.Equal((16, 0, 32, 16), (hole.X0, hole.Z0, hole.X1, hole.Z1));
         Assert.NotEmpty(layer.Meshes);
         var all = layer.Meshes.SelectMany(m => m.Positions).ToList();
-        Assert.All(all, p => Assert.InRange(p.X, 15f, 33f));
+        Assert.All(all, p => Assert.InRange(p.X, 15f, 33f), throwIfEmpty: true);
         // The pit goes down two metres at its middle, and the flat ground around is drawn at 40 m.
         Assert.InRange(all.Min(p => p.Y), 37.9f, 38.2f);
         Assert.Contains(all, p => Math.Abs(p.Y - 40) < 0.01f);
-        Assert.All(layer.Meshes, m => Assert.All(m.BiomeColors!, c => Assert.Equal(0x01020304u, c)));
+        Assert.All(layer.Meshes, m => Assert.All(m.BiomeColors!, c => Assert.Equal(0x01020304u, c), throwIfEmpty: true), throwIfEmpty: true);
         // Dug rock is drawn as dirt, the untouched ground around it as it is.
         var uvs = layer.Meshes.SelectMany(m => m.MaskUvs!).ToList();
         Assert.Contains(new Vector2(0.75f, 0.25f), uvs);

@@ -35,6 +35,6 @@ public class SeedLandmassesTests
         Array.Fill(biome, SeedPreview.Ocean);
         var (mass, sizes) = SeedLandmasses.Find(biome, 2);
         Assert.Empty(sizes);
-        Assert.All(mass, m => Assert.Equal(-1, m));
+        Assert.All(mass, m => Assert.Equal(-1, m), throwIfEmpty: true);
     }
 }

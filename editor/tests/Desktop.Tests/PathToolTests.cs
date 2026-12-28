@@ -124,7 +124,7 @@ public class PathToolTests
         p.Natural = true;
         Apply(s, p);
         var middle = Enumerable.Range(30, 60).Select(x => H(s, x, 64)).ToList();
-        Assert.All(middle, h => Assert.True(h > 30));
+        Assert.All(middle, h => Assert.True(h > 30), throwIfEmpty: true);
         Assert.True(middle.Max() - middle.Min() > 0.1f, "bumps");
     }
 }

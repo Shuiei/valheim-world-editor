@@ -41,7 +41,7 @@ public class CopyFormatTests
         Assert.Equal(c.Objects, back.Objects);
         Assert.Equal(c.Poly, back.Poly);
         // Elsewhere, the source ids are dropped.
-        Assert.All(CopyFormat.FromJson(CopyFormat.ToJson(c), keepSources: false).Objects, o => Assert.Null(o.SourceId));
+        Assert.All(CopyFormat.FromJson(CopyFormat.ToJson(c), keepSources: false).Objects, o => Assert.Null(o.SourceId), throwIfEmpty: true);
         Assert.StartsWith("data:image/png;base64,", CopyFormat.Thumb(c));
     }
 

@@ -178,7 +178,7 @@ public class LogicEdgeTests
         Assert.True(Overlays.Style(Overlays.Layer.Markers).Hidden);
         Assert.False(Overlays.Style(Overlays.Layer.Wards).Hidden);
         // Visible, the zone borders faintest.
-        Assert.All(styles, s => Assert.InRange(s.Color.W, 0.2f, 1f));
+        Assert.All(styles, s => Assert.InRange(s.Color.W, 0.2f, 1f), throwIfEmpty: true);
     }
 
     [Fact]
