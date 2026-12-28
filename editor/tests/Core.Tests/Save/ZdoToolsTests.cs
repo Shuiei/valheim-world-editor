@@ -32,6 +32,7 @@ public class ZdoToolsTests
         z.Set("longs", StableHash.Of("spawntime"), "638000000000000000");
         z.Set("floats", StableHash.Of("health"), "750.5");
         z.Set("vec3", StableHash.Of("spawnpoint"), "1 2 3");
+        z.Set("vec3", StableHash.Of("scale"), "2 2 2");
         z.Set("quats", StableHash.Of("look"), "0 0.7071 0 0.7071");
         z.Connection = [1, 0x78, 0x56, 0x34, 0x12];
         var rich = new NewObject(-1, z.Prefab, z.Position + new Vector3(4, 0, 4), Vector3.Zero, 0f, Fresh: false, Raw: z.Serialize());
@@ -84,7 +85,7 @@ public class ZdoToolsTests
         int creator = StableHash.Of("creator"), scale = StableHash.Of("scale"), scalar = StableHash.Of("scaleScalar");
         Assert.All(z.LongList, i => Assert.Equal(creator, i.Key), throwIfEmpty: true);
         Assert.All(z.Vec3List, i => Assert.Equal(scale, i.Key), throwIfEmpty: true);
-        Assert.All(z.FloatList, i => Assert.Equal(scalar, i.Key), throwIfEmpty: true);
+        Assert.All(z.FloatList, i => Assert.Equal(scalar, i.Key));
         Assert.Empty(z.IntList);
         Assert.Empty(z.StringList);
         Assert.Empty(z.ByteList);

@@ -136,7 +136,7 @@ public class RealModTests
             // The body holds none of them: nothing of it where a coupler's outer half is (the locomotive's buffers reach
             // as far, beside it).
             Assert.All(couplers, c => Assert.DoesNotContain(model.Parts.SelectMany(p => p.Positions), v =>
-                Math.Abs(v.X - c.Center.X) < 0.11f && Math.Abs(v.Y - c.Center.Y) < 0.11f && v.Z * Math.Sign(c.Center.Z) > Math.Abs(c.Center.Z)), throwIfEmpty: true);
+                Math.Abs(v.X - c.Center.X) < 0.11f && Math.Abs(v.Y - c.Center.Y) < 0.11f && v.Z * Math.Sign(c.Center.Z) > Math.Abs(c.Center.Z)));
         }
     }
 

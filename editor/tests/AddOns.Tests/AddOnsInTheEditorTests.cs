@@ -58,7 +58,8 @@ public sealed class AddOnsInTheEditorTests : IDisposable
 
         ModManifests.Refresh(_sandbox.Settings);
         Assert.True(Assert.Single(ModManifests.InstalledAddOns).Served);
-        Assert.All(RepositoryAddOns.DataPrefabs(name), p => Assert.True(ModManifests.IsData(StableHash.Of(p)), p + " is not a data holder"), throwIfEmpty: true);
+        // Not every add-on has data holders, nor (below) tools.
+        Assert.All(RepositoryAddOns.DataPrefabs(name), p => Assert.True(ModManifests.IsData(StableHash.Of(p)), p + " is not a data holder"));
         if (RepositoryAddOns.Dll(name) is not { } dll)
         {
             return;
@@ -74,7 +75,7 @@ public sealed class AddOnsInTheEditorTests : IDisposable
         // that throws turns its extension off).
         var area = new PlainArea(-64, -64, 64, 64, 30);
         ModExtensions.ScenesOf(area);
-        Assert.All(ModExtensions.Tools, t => Assert.False(string.IsNullOrWhiteSpace(t.Info.Name)), throwIfEmpty: true);
+        Assert.All(ModExtensions.Tools, t => Assert.False(string.IsNullOrWhiteSpace(t.Info.Name)));
         ModExtensions.CopyArea(area, new CopyRegion(Vector3.Zero, [new(-8, -8), new(8, -8), new(8, 8)], (_, _) => true));
         WorldGenerators.ForNewWorld(_sandbox.Settings);
         Assert.Equal(ModExtensions.Status.Running, Assert.Single(ModExtensions.Offered).State);

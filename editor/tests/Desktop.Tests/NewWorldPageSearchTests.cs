@@ -39,8 +39,8 @@ public class NewWorldPageSearchTests
         Assert.Equal(best.Seed, r.P.SeedBox.Text);
         await TestWindows.Until(() => r.P.Shown?.Seed == best.Seed && !r.P.Loading.IsVisible, SeedWait);
         Assert.Equal(new Thickness(2), buttons[0].BorderThickness);
-        // The others as thick, unseen: the chosen one no wider than they are.
-        Assert.All(buttons.Skip(1), b => Assert.Equal((new Thickness(2), Brushes.Transparent), (b.BorderThickness, b.BorderBrush)), throwIfEmpty: true);
+        // The others (none, when the search was stopped at its first) as thick, unseen: the chosen one no wider than they are.
+        Assert.All(buttons.Skip(1), b => Assert.Equal((new Thickness(2), Brushes.Transparent), (b.BorderThickness, b.BorderBrush)));
     }
 
     // Leaving the page while a search reads the location rules: its source was disposed under it, and the search

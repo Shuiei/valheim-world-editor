@@ -125,7 +125,7 @@ public class RegrowClearAreasTests
             var list = zone.ToList();
             for (int i = 0; i < list.Count; i++)
             {
-                Assert.All(list.Skip(i + 1), s => Assert.True(Math.Sqrt((s.X - list[i].X) * (s.X - list[i].X) + (s.Z - list[i].Z) * (s.Z - list[i].Z)) >= 8f), throwIfEmpty: true);
+                Assert.All(list.Skip(i + 1), s => Assert.True(Math.Sqrt((s.X - list[i].X) * (s.X - list[i].X) + (s.Z - list[i].Z) * (s.Z - list[i].Z)) >= 8f));
             }
         }
         Assert.True(spots.Count < Spots(w, rules, Open()).Count);

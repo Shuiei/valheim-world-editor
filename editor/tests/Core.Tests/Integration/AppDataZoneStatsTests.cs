@@ -47,6 +47,8 @@ public class AppDataZoneStatsTests
         Assert.Equal(2, world.Pieces.Count);
         var (zoneX, zoneZ) = world.ObjectRefs[world.Pieces[0].Id].Zone;
         var edits = new EditStore(world);
+        // The test world's objects are all in one zone: a tree three zones east, for a distance other than none.
+        edits.AddObjects([new NewObject(-1, Beech, position + new Vector3(3 * 64, 0, 0), Vector3.Zero, 0f)]);
         int[][] rows = Rows(ZoneStats.Compute(world, edits, (x, z) => x == zoneX && z == zoneZ ? 8 : 1));
         int[] at = rows.Single(r => r[0] == zoneX && r[1] == zoneZ);
         Assert.Equal(8, at[2]);
