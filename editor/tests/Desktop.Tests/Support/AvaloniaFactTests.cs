@@ -26,12 +26,14 @@ public sealed class AvaloniaFactTests : IDisposable
         }
     }
 
+    private static void NoteTheUiThread() => _uiThread = Environment.CurrentManagedThreadId;
+
     private void IsOnTheUiThread()
     {
         _onUi = true;
         Assert.NotNull(Avalonia.Application.Current);
         Dispatcher.UIThread.VerifyAccess();
-        _uiThread = Environment.CurrentManagedThreadId;
+        NoteTheUiThread();
         Assert.Equal(_madeOn, _uiThread);
     }
 
