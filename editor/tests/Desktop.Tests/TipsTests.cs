@@ -1,7 +1,6 @@
 using System.Numerics;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.Threading;
 using TerrainEditor.App;
 using TerrainEditor.Save;
 using WorldEditor.Tests;
@@ -147,8 +146,7 @@ public class TipsTests
         owner.Show();
         var settings = new AppSettings { BepInExFolders = { "/b" }, WorldFolders = { "/w" } };
         _ = SettingsDialog.Show(owner, settings);
-        Dispatcher.UIThread.RunJobs();
-        var dialog = Assert.Single(owner.OwnedWindows);
+        var dialog = TestWindows.Shown(owner);
         var missing = new HashSet<string>();
         Check(missing, dialog);
         dialog.Close();
