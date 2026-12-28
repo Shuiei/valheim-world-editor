@@ -1,27 +1,27 @@
-# Dependabot: weekly pull requests for outdated dependencies. Updates of the same kind are grouped
-# into one pull request; CI runs the tests on each.
+# Dependabot: one weekly pull request for every outdated dependency, whatever its kind (NuGet, GitHub
+# Actions, Docker); CI runs the tests on it.
 version: 2
+
+multi-ecosystem-groups:
+  dependencies:
+    schedule:
+      interval: weekly
+
 updates:
-  # The app (Core, Desktop: Avalonia, SkiaSharp, SSH.NET), the developer checks (WorldCheck) and the
-  # documentation's pictures (DocsScreenshots: SkiaSharp, kept with the app's).
+  # One entry for all the projects, so that a package the app and the tests share moves in both at once.
   - package-ecosystem: nuget
+    multi-ecosystem-group: dependencies
+    patterns: ["*"]
     directories:
       # Directory.Build.props: the analyzers every project uses (Roslynator).
       - /
+      # The app (Avalonia, SkiaSharp, SSH.NET), the developer checks (WorldCheck) and the
+      # documentation's pictures (DocsScreenshots: SkiaSharp, kept with the app's).
       - /editor/Core
       - /editor/Desktop
       - /tools/WorldCheck
       - /tools/DocsScreenshots
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      app:
-        patterns: ["*"]
-
-  # The C# tests (xUnit, JUnit logger, coverage and hang dump; SkiaSharp for Core's, YamlDotNet for Expand World's).
-  - package-ecosystem: nuget
-    directories:
+      # The C# tests (xUnit, JUnit logger, coverage and hang dump; SkiaSharp for Core's, YamlDotNet for Expand World's).
       - /editor/tests/Core.Tests
       - /editor/tests/Desktop.Tests
       - /editor/tests/AddOns.Tests
@@ -30,12 +30,6 @@ updates:
       - /addons/ExpandWorld/tests/ExpandWorld.WorldEditor.Tests
       - /addons/Railroads/tests/Railroads.WorldEditor.Tests
       - /addons/ValheimRAFT/tests/ValheimRAFT.WorldEditor.Tests
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 3
-    groups:
-      tests:
-        patterns: ["*"]
     ignore:
       # The window tests run through Avalonia.Headless.XUnit, built against xUnit 3 (12.1.3 needs
       # xunit.v3.extensibility.core 3.2.2): xUnit 4 waits until an Avalonia release supports it.
@@ -48,17 +42,12 @@ updates:
   # The GitHub Actions workflows (Scorecard, dependency review). Actions are pinned to commits;
   # Dependabot moves the pin and the version comment together.
   - package-ecosystem: github-actions
+    multi-ecosystem-group: dependencies
+    patterns: ["*"]
     directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 3
-    groups:
-      actions:
-        patterns: ["*"]
 
   # The fuzzing build image (.clusterfuzzlite/Dockerfile), pinned by digest.
   - package-ecosystem: docker
+    multi-ecosystem-group: dependencies
+    patterns: ["*"]
     directory: /.clusterfuzzlite
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 1
