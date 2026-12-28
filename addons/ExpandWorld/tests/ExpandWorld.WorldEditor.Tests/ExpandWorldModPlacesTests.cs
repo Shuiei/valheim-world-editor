@@ -164,7 +164,7 @@ public class ExpandWorldModPlacesTests : AppSettingsTestBase
         }
         Assert.Contains(more, r => r.Quantity != game.First(g => g.Prefab == r.Prefab).Quantity);
         var none = ExpandWorldMod.SizedLocations(game, new WorldRules { LocationsMultiplier = 0f });
-        Assert.All(none.Where(r => r.Prefab != "StartTemple"), r => Assert.Equal(0, r.Quantity));
+        Assert.All(none.Where(r => r.Prefab != "StartTemple"), r => Assert.Equal(0, r.Quantity), throwIfEmpty: true);
         // Without Expand World Data, Size scales the distances with the radius.
         var wide = ExpandWorldMod.SizedLocations(game, new WorldRules { SizeInstalled = true, Radius = 20000f });
         foreach (var (before, after) in game.Zip(wide))

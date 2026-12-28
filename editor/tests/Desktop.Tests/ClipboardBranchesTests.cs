@@ -120,7 +120,7 @@ public class ClipboardBranchesTests
         var c = CopyWith(Thing("a"));
         var add = new List<(NewObject, bool)>();
         new PasteTool { Clip = c }.AddObjects(g, c, new Vector2(10, 10), 0f, 30f, add);
-        Assert.All(add, a => Assert.False(a.Item2));
+        Assert.All(add, a => Assert.False(a.Item2), throwIfEmpty: true);
     }
 
     [Fact]

@@ -138,7 +138,7 @@ public sealed class MainWindowWorkshopLangTests
         await w.LeaveWorkshop();
         Assert.True(w.InWorkshop);
         Assert.Equal(1 + 3 * 4, asked.Count);
-        Assert.All(asked, text => Assert.True(PseudoLang.Translated(text, Data), text));
+        Assert.All(asked, text => Assert.True(PseudoLang.Translated(text, Data), text), throwIfEmpty: true);
     }
 
     [AvaloniaFact]
@@ -159,7 +159,7 @@ public sealed class MainWindowWorkshopLangTests
 
         Assert.True(w.IsVisible);
         Assert.Equal(4, asked.Count);
-        Assert.All(asked, text => Assert.True(PseudoLang.Translated(text, Data), text));
+        Assert.All(asked, text => Assert.True(PseudoLang.Translated(text, Data), text), throwIfEmpty: true);
     }
 
     [AvaloniaFact]
@@ -175,7 +175,7 @@ public sealed class MainWindowWorkshopLangTests
             await w.OpenWorkshop(null);
             Assert.False(w.InWorkshop);
             Assert.Equal(4, asked.Count);
-            Assert.All(asked, text => Assert.True(PseudoLang.Translated(text, []), text));
+            Assert.All(asked, text => Assert.True(PseudoLang.Translated(text, []), text), throwIfEmpty: true);
         }
         finally
         {

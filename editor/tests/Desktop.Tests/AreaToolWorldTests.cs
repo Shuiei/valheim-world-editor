@@ -93,8 +93,8 @@ public class AreaToolWorldTests
             Assert.StartsWith("Regrew", w.MessageText.Text);
             // Only trees, and only inside.
             var added = s.Scene.Things.Where(t => t.Id < 0 && !t.Gone).ToList();
-            Assert.All(added, t => Assert.Equal(ObjectKind.Trees, ObjectKinds.Of(Terrain.PrefabCatalog.DisplayName(t.Prefab), false)));
-            Assert.All(added, t => Assert.InRange(t.Position.X, -30, 30));
+            Assert.All(added, t => Assert.Equal(ObjectKind.Trees, ObjectKinds.Of(Terrain.PrefabCatalog.DisplayName(t.Prefab), false)), throwIfEmpty: true);
+            Assert.All(added, t => Assert.InRange(t.Position.X, -30, 30), throwIfEmpty: true);
             // Again: everything is standing now, so nothing is doubled.
             int before = s.Pending.Added;
             await p.Apply();

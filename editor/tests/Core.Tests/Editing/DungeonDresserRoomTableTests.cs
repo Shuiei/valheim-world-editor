@@ -30,7 +30,7 @@ public class DungeonDresserRoomTableTests
         {
             string expected = pair.Key is DungeonKit.Room.StairTop or DungeonKit.Room.StairBottom ? "Stairwell" : pair.Key.ToString();
             Assert.Equal(expected, pair.Value.Method.Name);
-        });
+        }, throwIfEmpty: true);
     }
 
     [Fact]

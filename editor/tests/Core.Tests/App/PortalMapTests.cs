@@ -50,7 +50,7 @@ public class PortalMapTests
         var r = PortalMap.Find(world, edits);
         Assert.Equal(before + 8, r.Portals.Count);
         var mine = r.Portals.Where(p => p.Id < 0).ToList();
-        Assert.All(mine, p => Assert.Equal("portal_wood", p.Name));
+        Assert.All(mine, p => Assert.Equal("portal_wood", p.Name), throwIfEmpty: true);
         Assert.Equal(["home", "home", "home", "mine", "mine", "", "", "far"], mine.Select(p => p.Tag));
         Assert.Equal(7, Assert.Single(mine, p => p.Id == -1).Link);
         Assert.Null(Assert.Single(mine, p => p.Id == -2).Link);

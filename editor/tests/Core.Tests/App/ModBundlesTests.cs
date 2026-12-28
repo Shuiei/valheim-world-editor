@@ -117,7 +117,7 @@ public sealed class ModBundlesTests : PretendHomeTestBase
         var reader = ModBundles.Reader(Settings("Default"))!;
 
         Assert.Equal(3, sources.Select(s => s.Name.ToLowerInvariant()).Distinct().Count());
-        Assert.All(sources, s => Assert.StartsWith("Mod_A.bundle-", s.Name, StringComparison.OrdinalIgnoreCase));
+        Assert.All(sources, s => Assert.StartsWith("Mod_A.bundle-", s.Name, StringComparison.OrdinalIgnoreCase), throwIfEmpty: true);
         Assert.Single(reader.Named(AssetClassID.Mesh, "space_plank"));
         Assert.Single(reader.Named(AssetClassID.Mesh, "underscore_plank"));
         Assert.Single(reader.Named(AssetClassID.Mesh, "lower_plank"));

@@ -39,7 +39,7 @@ public sealed partial class LangCatalogueTests : LangTestBase
             object?[] dummies = [.. Enumerable.Range(0, values).Select(i => (object?)(i + 0.5))];
             // A stray brace or a broken place throws here.
             Assert.NotEmpty(Lang.En(kv.Key, dummies));
-        });
+        }, throwIfEmpty: true);
     }
 
     // Stacked changes each add their own block of texts: two adding the same key would leave one text unused (the
@@ -80,7 +80,7 @@ public sealed partial class LangCatalogueTests : LangTestBase
         // through a variable: the key is still written in the code).
         var unused = Lang.English.Keys.Where(k => !k.StartsWith("tip.", StringComparison.Ordinal) && k != Lang.NameKey && !code.Contains($"\"{k}\"", StringComparison.Ordinal)).ToList();
         Assert.True(unused.Count == 0, "Texts in en.json no code asks for: " + string.Join(", ", unused));
-        Assert.All(Lang.English, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), kv.Key));
+        Assert.All(Lang.English, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), kv.Key), throwIfEmpty: true);
         // Each carried translation: only English keys, each text one the app takes (the same places for values, and
         // one they can be put in; a text that does not fit would show in English).
         foreach (string file in Directory.GetFiles(Path.Combine(editor, "Core", "Lang"), "*.json"))
@@ -88,7 +88,7 @@ public sealed partial class LangCatalogueTests : LangTestBase
             using var s = File.OpenRead(file);
             var texts = Lang.Parse(s);
             Assert.True(texts.ContainsKey(Lang.NameKey), file);
-            Assert.All(texts, kv => Assert.True(Lang.English.TryGetValue(kv.Key, out string? en) && Lang.Fits(en, kv.Value), $"{Path.GetFileName(file)}: {kv.Key}"));
+            Assert.All(texts, kv => Assert.True(Lang.English.TryGetValue(kv.Key, out string? en) && Lang.Fits(en, kv.Value), $"{Path.GetFileName(file)}: {kv.Key}"), throwIfEmpty: true);
         }
     }
 

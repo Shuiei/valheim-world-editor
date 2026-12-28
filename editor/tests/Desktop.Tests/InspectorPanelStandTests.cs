@@ -84,9 +84,8 @@ public class InspectorPanelStandTests
             Assert.True(ins.Open(stand));
             // A row per kind of slot, each empty.
             var rows = ins.Stand!;
-            Assert.NotEmpty(rows);
-            Assert.All(rows, r => Assert.Equal("", r.Name));
-            Assert.All(rows, r => Assert.NotEmpty(r.Types));
+            Assert.All(rows, r => Assert.Equal("", r.Name), throwIfEmpty: true);
+            Assert.All(rows, r => Assert.NotEmpty(r.Types), throwIfEmpty: true);
             // A helmet in the first slot that takes one, and a pose.
             var helmet = rows.First(r => r.Types.Contains(Terrain.PrefabCatalog.ItemKindOf(StableHash.Of("HelmetBronze"))!.Type));
             helmet.Name = "HelmetBronze";

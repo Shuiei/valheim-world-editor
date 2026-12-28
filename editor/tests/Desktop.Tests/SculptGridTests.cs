@@ -13,7 +13,7 @@ public class SculptGridTests
         var g = new Ground(5, 5, 0, 0, 2);
         var pts = Sculpt.Unlocked(g, 0, 0, 4, 4).ToList();
         Assert.Equal(9, pts.Count);
-        Assert.All(pts, p => Assert.InRange(p.Gx, 1, 3));
+        Assert.All(pts, p => Assert.InRange(p.Gx, 1, 3), throwIfEmpty: true);
     }
 
     [Fact]

@@ -116,7 +116,7 @@ public class WorldGeneratorBiomeRulesTests
         Assert.Contains(points, p => a.GetBiome(p.X, p.Z) != c.GetBiome(p.X, p.Z));
         // An amount of 1 passes everywhere, seed or no seed.
         var all = WithRules(false, false, some with { Amount = 1f });
-        Assert.All(points, p => Assert.Equal(Heightmap.Biome.Swamp, all.GetBiome(p.X, p.Z)));
+        Assert.All(points, p => Assert.Equal(Heightmap.Biome.Swamp, all.GetBiome(p.X, p.Z)), throwIfEmpty: true);
     }
 
     [Fact]
@@ -161,6 +161,6 @@ public class WorldGeneratorBiomeRulesTests
         Assert.Contains(edge, p => plain.IsDeepnorth(p.X, p.Z) != waved.IsDeepnorth(p.X, p.Z));
         // Twenty swings asked for are the game's own.
         var twenty = Generator(new WorldRules { WiggleFrequency = 20f });
-        Assert.All(edge, p => Assert.Equal(plain.CreateDeepNorthGap(p.X, p.Z), twenty.CreateDeepNorthGap(p.X, p.Z)));
+        Assert.All(edge, p => Assert.Equal(plain.CreateDeepNorthGap(p.X, p.Z), twenty.CreateDeepNorthGap(p.X, p.Z)), throwIfEmpty: true);
     }
 }

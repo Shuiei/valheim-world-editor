@@ -287,7 +287,7 @@ public class ClaudeToolsTests
         r.W.History.Toggle();
         Assert.True(r.W.History.TakeBackClaude.IsVisible);
         await r.W.History.TakeBackClaudes();
-        Assert.All(s.UndoList.Where(c => c.Label.StartsWith("Claude:", StringComparison.Ordinal)), c => Assert.True(c.Removed));
+        Assert.All(s.UndoList.Where(c => c.Label.StartsWith("Claude:", StringComparison.Ordinal)), c => Assert.True(c.Removed), throwIfEmpty: true);
         Assert.Contains(s.UndoList, c => c.Label == "mine" && !c.Removed);
         Assert.Contains(s.UndoList, c => c.Label == "mine too" && !c.Removed);
         Assert.False(r.W.History.TakeBackClaude.IsVisible);

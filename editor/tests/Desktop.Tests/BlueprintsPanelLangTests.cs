@@ -149,7 +149,7 @@ public sealed class BlueprintsPanelLangTests
             Assert.Single(r.Listed);
         }
         Assert.Equal(2, asked.Count);
-        Assert.All(asked, text => Assert.True(PseudoLang.Translated(text, Data), text));
+        Assert.All(asked, text => Assert.True(PseudoLang.Translated(text, Data), text), throwIfEmpty: true);
 
         // The window asks them in its dialog: its title and buttons are in the language too.
         var w = new MainWindow(load: false) { Width = 1200, Height = 900 };

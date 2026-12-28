@@ -97,7 +97,7 @@ public class MainWindowBuildWorldTests
         p.LayPlaceButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.Equal(before + 4, s.Pending.Added);
         // Built as a player builds them.
-        Assert.All(s.Scene.Things.TakeLast(4), thing => Assert.True(thing.Piece));
+        Assert.All(s.Scene.Things.TakeLast(4), thing => Assert.True(thing.Piece), throwIfEmpty: true);
         p.LayClearButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.Empty(t.Points);
 
@@ -120,14 +120,14 @@ public class MainWindowBuildWorldTests
         t.GridB = new Vector2(16, 16);
         t.Notify();
         Assert.Equal(9, w.PlaceInput.PreviewNow.Count);
-        Assert.All(w.PlaceInput.PreviewNow, o => Assert.Equal((1f, Vector3.Zero), (o.Scale, o.Rotation)));
+        Assert.All(w.PlaceInput.PreviewNow, o => Assert.Equal((1f, Vector3.Zero), (o.Scale, o.Rotation)), throwIfEmpty: true);
 
         // PgUp lifts what is laid, a line or a grid too (above the ground).
         float onGround = w.PlaceInput.PreviewNow[0].Position.Y;
         Assert.True(w.PlaceInput.Key(Avalonia.Input.Key.PageUp, false, false));
         Assert.Equal(0.5f, t.HeightNudge);
         Assert.Equal(9, w.PlaceInput.PreviewNow.Count);
-        Assert.All(w.PlaceInput.PreviewNow, o => Assert.Equal(onGround + 0.5f, o.Position.Y, 2));
+        Assert.All(w.PlaceInput.PreviewNow, o => Assert.Equal(onGround + 0.5f, o.Position.Y, 2), throwIfEmpty: true);
         w.BuildingBar.LiftReset.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.Equal(0, t.HeightNudge);
 

@@ -46,7 +46,7 @@ public class PlaceToolEdgeTests
         }
         // About 5 per 100 m² over the brush's 314 m², a little more for the rate: the brush fills up.
         Assert.InRange(all.Count, 8, 40);
-        Assert.All(all, p => Assert.True(Vector2.Distance(p.G, new Vector2(64, 64)) <= 10.01f));
+        Assert.All(all, p => Assert.True(Vector2.Distance(p.G, new Vector2(64, 64)) <= 10.01f), throwIfEmpty: true);
         for (int i = 0; i < all.Count; i++)
         {
             for (int j = i + 1; j < all.Count; j++)

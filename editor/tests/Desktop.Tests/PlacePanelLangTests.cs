@@ -166,6 +166,6 @@ public sealed class PlacePanelLangTests
         var found = ClaudeRun.J(await ClaudeTools.FindPrefabs("boar")).EnumerateArray().ToList();
         var spawner = Assert.Single(found, f => f.GetProperty("prefab").GetString() == "Spawner_Boar");
         Assert.Equal("Boar · 0–2 ★ · spawns once", spawner.GetProperty("spawns").GetString());
-        Assert.All(found, f => Assert.DoesNotContain(PseudoLang.Open, f.ToString()));
+        Assert.All(found, f => Assert.DoesNotContain(PseudoLang.Open, f.ToString()), throwIfEmpty: true);
     }
 }

@@ -25,7 +25,7 @@ public class DungeonDresserLairsTests
                 && Vector2.Distance(new(i.Position.X, i.Position.Z), new(room.Frame.Cx, room.Frame.Cz)) < 3.5f));
         }
 
-        Assert.All(ring, n => Assert.True(n is 0 or 5, $"a totem ring with {n} poles"));
+        Assert.All(ring, n => Assert.True(n is 0 or 5, $"a totem ring with {n} poles"), throwIfEmpty: true);
         Assert.Contains(5, ring);
     }
 
@@ -41,7 +41,7 @@ public class DungeonDresserLairsTests
             piles.Add(o.Items.Count(i => i.Prefab == "goblin_trashpile"));
         }
 
-        Assert.All(piles, n => Assert.True(n <= 1, $"a den with {n} trash piles"));
+        Assert.All(piles, n => Assert.True(n <= 1, $"a den with {n} trash piles"), throwIfEmpty: true);
         Assert.Contains(1, piles);
     }
 

@@ -52,7 +52,7 @@ public class ExampleVehiclesCanalCopiesTests
 
         var edit = copier.Paste(Area(), kept, [new CopyPlacement(new Vector3(-20, 30, 0), 90, false), new CopyPlacement(new Vector3(20, 30, 0), 0, true)])!;
         Assert.Equal(2, edit.Added.Count);
-        Assert.All(edit.Added, a => Assert.Equal(Keys.Canal, a.Prefab));
+        Assert.All(edit.Added, a => Assert.Equal(Keys.Canal, a.Prefab), throwIfEmpty: true);
 
         // Turned a quarter: east goes north. It stands on the ground where it lands.
         var turned = Made(edit.Added[0]);

@@ -31,9 +31,9 @@ public class ManifestTests
         var data = Manifest["data"]!.AsObject();
 
         Assert.Equal(CodeKeys().Order(StringComparer.Ordinal), data.Select(d => d.Key).Order(StringComparer.Ordinal));
-        Assert.All(data, d => Assert.False(string.IsNullOrWhiteSpace((string?)d.Value!["label"])));
+        Assert.All(data, d => Assert.False(string.IsNullOrWhiteSpace((string?)d.Value!["label"])), throwIfEmpty: true);
         // What the copies rewrite or take away is the mod's own doing: never edited in the inspector.
-        Assert.All(PastedCopies.Keys, k => Assert.True((bool?)data[k]!["readOnly"] == true, k));
+        Assert.All(PastedCopies.Keys, k => Assert.True((bool?)data[k]!["readOnly"] == true, k), throwIfEmpty: true);
     }
 
     [Fact]

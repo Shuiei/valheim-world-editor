@@ -56,9 +56,8 @@ public class PlaceToolShapePlacementsTests
         }
         var outp = new List<PlaceTool.Placement>();
         t.ZonePlacements(s, ["Beech1"], h, null, outp);
-        Assert.NotEmpty(outp);
-        Assert.All(outp, o => Assert.InRange(o.G.X, 20, 60));
-        Assert.All(outp, o => Assert.InRange(o.G.Y, 20, 60));
+        Assert.All(outp, o => Assert.InRange(o.G.X, 20, 60), throwIfEmpty: true);
+        Assert.All(outp, o => Assert.InRange(o.G.Y, 20, 60), throwIfEmpty: true);
     }
 
     [Fact]
@@ -73,8 +72,7 @@ public class PlaceToolShapePlacementsTests
     {
         var (t, s, _) = Tool();
         var outp = EndToEndLinePlacements(t, s, "woodwall");
-        Assert.NotEmpty(outp);
-        Assert.All(outp, o => Assert.Equal("woodwall", o.Name));
+        Assert.All(outp, o => Assert.Equal("woodwall", o.Name), throwIfEmpty: true);
     }
 
     [Fact]
@@ -99,7 +97,7 @@ public class PlaceToolShapePlacementsTests
         var outp = new List<PlaceTool.Placement>();
         t.LinePlacements(s, ["Beech1"], h, null, outp);
         Assert.InRange(outp.Count, 4, 6);
-        Assert.All(outp, o => Assert.InRange(o.G.Y, 19.99f, 20.01f));
+        Assert.All(outp, o => Assert.InRange(o.G.Y, 19.99f, 20.01f), throwIfEmpty: true);
     }
 
     [Fact]
@@ -111,7 +109,7 @@ public class PlaceToolShapePlacementsTests
         var outp = new List<PlaceTool.Placement>();
         t.GridPlacements(s, ["Beech1"], h, null, new Vector2(20, 20), new Vector2(30, 30), outp);
         Assert.InRange(outp.Count, 1, 4);
-        Assert.All(outp, o => Assert.InRange(o.G.X, 20, 30));
-        Assert.All(outp, o => Assert.InRange(o.G.Y, 20, 30));
+        Assert.All(outp, o => Assert.InRange(o.G.X, 20, 30), throwIfEmpty: true);
+        Assert.All(outp, o => Assert.InRange(o.G.Y, 20, 30), throwIfEmpty: true);
     }
 }

@@ -50,7 +50,7 @@ public class GizmoShapeTests
         Assert.InRange(along.Min(), 0.25f, 0.35f);
         Assert.InRange(along.Max(), 1.2f, 1.25f);
         // Thin: nothing far from the axis.
-        Assert.All(c, p => Assert.True((p - Vector3.Dot(p, axis) * axis).Length() < 0.1f));
+        Assert.All(c, p => Assert.True((p - Vector3.Dot(p, axis) * axis).Length() < 0.1f), throwIfEmpty: true);
         // The head is wider than the shaft.
         float Width(float from, float to) => c.Where(p => Vector3.Dot(p, axis) >= from && Vector3.Dot(p, axis) <= to).Max(p => (p - Vector3.Dot(p, axis) * axis).Length());
         Assert.True(Width(0.97f, 0.99f) > Width(0.3f, 0.9f) * 2);
@@ -62,7 +62,7 @@ public class GizmoShapeTests
         var colours = Enum.GetValues<Gizmo.Handle>().Select(h => Gizmo.Color(h, false)).ToList();
         Assert.Equal(colours.Count, colours.Distinct().Count());
         Assert.Equal(new Vector4(1, 0.3f, 0.37f, 1), Gizmo.Color(Gizmo.Handle.X, false));
-        Assert.All(Enum.GetValues<Gizmo.Handle>(), h => Assert.Equal(new Vector4(1, 0.88f, 0.29f, 1), Gizmo.Color(h, true)));
+        Assert.All(Enum.GetValues<Gizmo.Handle>(), h => Assert.Equal(new Vector4(1, 0.88f, 0.29f, 1), Gizmo.Color(h, true)), throwIfEmpty: true);
     }
 
     [Fact]

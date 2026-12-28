@@ -39,6 +39,6 @@ public class SeedSearchTests
         {
             Assert.Null(f.Preview.Generator);
             Assert.Null(f.Preview.Layout);
-        });
+        }, throwIfEmpty: true);
     }
 }

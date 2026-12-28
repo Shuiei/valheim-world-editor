@@ -76,7 +76,7 @@ public sealed class RiverheimGeneratorTests : IDisposable
             Assert.Equal(int.Parse(t[3], CultureInfo.InvariantCulture), ground.Biome(x, z));
             // The game's GetHeight is its GetBiomeHeight: the same ground (no other mod's patch in the way).
             Assert.Equal([t[4], t[5], t[6], t[7], t[8], t[9], t[10]], new[] { h, mask.X, mask.Y, mask.Z, mask.W, h, ground.Forest(x, z) }.Select(Hex));
-        });
+        }, throwIfEmpty: true);
     }
 
     [Fact]

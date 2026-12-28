@@ -54,6 +54,6 @@ public class SeedLocationsPlacerGenerateTests
         placer.Generate(rule);
 
         Assert.True(placer.Instances.Count <= 1);
-        Assert.All(placer.Instances.Values, p => Assert.Equal("Temple", p.Rule.Prefab));
+        Assert.All(placer.Instances.Values, p => Assert.Equal("Temple", p.Rule.Prefab), throwIfEmpty: true);
     }
 }

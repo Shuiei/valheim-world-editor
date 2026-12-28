@@ -43,7 +43,7 @@ public sealed class GameDataCopyTests : IDisposable
         }
         // The game's data cannot be read (no bundles, no code): the copies are left as they were.
         Assert.Equal(1, GameData.Export(copies));
-        Assert.All(GameData.KindNames, k => Assert.Equal(GameHome.Copy(k), File.ReadAllText(Path.Combine(copies, k + ".json"))));
+        Assert.All(GameData.KindNames, k => Assert.Equal(GameHome.Copy(k), File.ReadAllText(Path.Combine(copies, k + ".json"))), throwIfEmpty: true);
     }
 
     [Fact]

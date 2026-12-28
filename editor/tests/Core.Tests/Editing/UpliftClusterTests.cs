@@ -51,7 +51,7 @@ public class UpliftClusterTests
         Assert.Single(Uplift.Clusters(chain));
         var zones = Uplift.WorkingZones(chain);
         Assert.Equal(100 * 9, zones.Count);
-        Assert.All(zones, z => Assert.Contains(chain, c => Math.Abs(c.X - z.X) <= 1 && Math.Abs(c.Z - z.Z) <= 1));
+        Assert.All(zones, z => Assert.Contains(chain, c => Math.Abs(c.X - z.X) <= 1 && Math.Abs(c.Z - z.Z) <= 1), throwIfEmpty: true);
         // Lifts side by side fill their box: the zones worked on are the box and a zone round it, as before.
         var square = Uplift.WorkingZones([(0, 0), (1, 0), (0, 1), (1, 1), (2, 1), (2, 0)]);
         Assert.Equal([.. from z in Enumerable.Range(-1, 4) from x in Enumerable.Range(-1, 5) select (x, z)], square);

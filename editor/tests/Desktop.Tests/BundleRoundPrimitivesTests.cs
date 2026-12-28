@@ -51,6 +51,6 @@ public class BundleRoundPrimitivesTests
         Assert.True(Vector3.Distance(new Vector3(-0.5f, -half, -0.5f), min) < 1e-5f, $"lowest corner {min}");
         Assert.True(Vector3.Distance(new Vector3(0.5f, half, 0.5f), max) < 1e-5f, $"highest corner {max}");
         var both = Enumerable.Range(0, tris.Length / 3).Select(t => (tris[t * 3], tris[t * 3 + 1], tris[t * 3 + 2])).ToHashSet();
-        Assert.All(both, t => Assert.Contains((t.Item1, t.Item3, t.Item2), both));
+        Assert.All(both, t => Assert.Contains((t.Item1, t.Item3, t.Item2), both), throwIfEmpty: true);
     }
 }

@@ -83,7 +83,7 @@ public class ClaudeToolsBranchesTests
             await Png(path, 64, 48);
         };
         var shots = await Task.WhenAll(r.T.Screenshot(x: 0, z: 0, yaw: 10), r.T.Screenshot(x: 5, z: 5, yaw: 200), r.T.Screenshot(views: 4));
-        Assert.All(shots, s => Assert.NotEqual(true, s.IsError));
+        Assert.All(shots, s => Assert.NotEqual(true, s.IsError), throwIfEmpty: true);
         Assert.Equal(1, most);
         // The view's camera holds the target relative to the area's middle, z flipped.
         var scene = r.W.Session!.Scene;

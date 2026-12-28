@@ -30,6 +30,6 @@ public class GameFilesTests
         }
         var map = GameLookData.ReadMap(game);
         Assert.Equal(GameLookData.MapTextures.Count, map.Count);
-        Assert.All(map.Values, p => Assert.Equal(p.Width * p.Height * 4, p.Rgba.Length));
+        Assert.All(map.Values, p => Assert.Equal(p.Width * p.Height * 4, p.Rgba.Length), throwIfEmpty: true);
     }
 }

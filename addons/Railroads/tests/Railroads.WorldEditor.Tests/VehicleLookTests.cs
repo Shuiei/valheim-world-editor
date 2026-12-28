@@ -36,7 +36,7 @@ public class VehicleLookTests
         var looks = Enumerable.Range(0, 7).Select(p => Look(paint: p)).ToList();
 
         Assert.Equal(7, looks.Distinct().Count());
-        Assert.All(looks, c => Assert.Equal(1, c.W));
+        Assert.All(looks, c => Assert.Equal(1, c.W), throwIfEmpty: true);
         // Red: the red kept, the green and blue taken down.
         Assert.True(looks[1].X > looks[1].Y && looks[1].X > looks[1].Z);
     }

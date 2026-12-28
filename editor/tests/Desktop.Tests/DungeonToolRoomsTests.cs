@@ -33,7 +33,7 @@ public class DungeonToolRoomsTests
         // The new room is selected, and the panel lets it be deleted at once.
         Assert.True(r.P.DeleteButton.IsEnabled);
         Assert.Contains($"with {expected.Count} object(s)", r.Said);
-        Assert.All(expected, m => Assert.Contains(r.Scene.Things, t => !t.Gone && t.Prefab == StableHash.Of(m.Prefab) && Vector3.Distance(t.Position, m.Position) < 1e-3f));
+        Assert.All(expected, m => Assert.Contains(r.Scene.Things, t => !t.Gone && t.Prefab == StableHash.Of(m.Prefab) && Vector3.Distance(t.Position, m.Position) < 1e-3f), throwIfEmpty: true);
         // Switched off: the room alone.
         r.P.Contents.IsChecked = false;
         r.T.Choose("cave_new_endcap02");

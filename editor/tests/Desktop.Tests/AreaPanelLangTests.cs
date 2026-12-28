@@ -98,8 +98,8 @@ public sealed class AreaPanelLangTests
         {
             Assert.StartsWith(PseudoLang.Open.ToString(), t.Shown);
             Assert.DoesNotContain(PseudoLang.Open, t.English);
-        });
-        Assert.All(starts, start => Assert.Contains(told, t => t.English.StartsWith(start, StringComparison.Ordinal)));
+        }, throwIfEmpty: true);
+        Assert.All(starts, start => Assert.Contains(told, t => t.English.StartsWith(start, StringComparison.Ordinal)), throwIfEmpty: true);
     }
 
     /// <summary>The History step's name is in the language.</summary>

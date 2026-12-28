@@ -80,7 +80,7 @@ public class CreatureStandTests
         ch.Add.Add((Boar, "Boar", new Vector3(20, 30.5f, 20), Vector3.Zero, 0, false));
         ch.Moves[1] = (new Vector3(20.5f, 30.2f, 20), Vector3.Zero, 0);
         Assert.Equal((0, 2), ScriptHost.Apply(s, ch, "Script: test"));
-        Assert.All(s.Scene.Things.Where(t => !t.Gone && t.Prefab == Boar), t => Assert.Equal(32f, t.Position.Y, 3));
+        Assert.All(s.Scene.Things.Where(t => !t.Gone && t.Prefab == Boar), t => Assert.Equal(32f, t.Position.Y, 3), throwIfEmpty: true);
     }
 
     [Fact]

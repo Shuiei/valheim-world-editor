@@ -20,7 +20,7 @@ public class EditSessionVehiclesTests
     private static void DrawnAt(Vector3[] want, EditSession s, List<int> things)
     {
         Assert.Equal(want.Length, things.Count);
-        Assert.All(want, p => Assert.Contains(things, i => Vector3.Distance(s.Scene.Things[i].Position, p) < 1e-3f));
+        Assert.All(want, p => Assert.Contains(things, i => Vector3.Distance(s.Scene.Things[i].Position, p) < 1e-3f), throwIfEmpty: true);
     }
 
     /// <summary>Where the ship's things are drawn: root, east and west floors, swivel, floor on the swivel.</summary>
@@ -35,10 +35,10 @@ public class EditSessionVehiclesTests
     {
         var s = TestScenes.Flat(2);
         var ship = TestScenes.AddShip(s);
-        Assert.All(ShipAt(40, 40).Zip(Drawn(s, ship)), p => Near(p.First, p.Second));
+        Assert.All(ShipAt(40, 40).Zip(Drawn(s, ship)), p => Near(p.First, p.Second), throwIfEmpty: true);
         // Turned with the root; what is stored stays at the root, as the game saves it.
         Assert.Equal(90, s.Scene.Things[ship[4]].Rotation.Y, 2);
-        Assert.All(s.Edits.Added, n => Assert.Equal(new Vector3(40, 30, 40), n.Position));
+        Assert.All(s.Edits.Added, n => Assert.Equal(new Vector3(40, 30, 40), n.Position), throwIfEmpty: true);
     }
 
     [Fact]
@@ -49,11 +49,11 @@ public class EditSessionVehiclesTests
         var floor = s.Scene.Things[ship[1]];
         var copies = s.Move([(ship[1], floor.Position + new Vector3(5, 0, 0), floor.Rotation)]);
         Assert.Equal(5, copies.Count);
-        Assert.All(ship, i => Assert.True(s.Scene.Things[i].Gone));
+        Assert.All(ship, i => Assert.True(s.Scene.Things[i].Gone), throwIfEmpty: true);
         // The floor moved first; then the root and the other parts, all stored at the root's new place.
         Assert.Equal(TestScenes.ShipRoot, s.Scene.Things[copies[1]].Prefab);
-        Assert.All(ShipAt(45, 40).Zip(Drawn(s, [copies[1], copies[0], .. copies.Skip(2)])), p => Near(p.First, p.Second));
-        Assert.All(s.Edits.Added, n => Near(new Vector3(45, 30, 40), n.Position));
+        Assert.All(ShipAt(45, 40).Zip(Drawn(s, [copies[1], copies[0], .. copies.Skip(2)])), p => Near(p.First, p.Second), throwIfEmpty: true);
+        Assert.All(s.Edits.Added, n => Near(new Vector3(45, 30, 40), n.Position), throwIfEmpty: true);
         // The root turned a quarter more: the parts go round with it.
         int root = copies[1];
         var turned = s.Transform([(root, s.Scene.Things[root].Position, new Vector3(0, 180, 0), 0)]);
@@ -61,7 +61,7 @@ public class EditSessionVehiclesTests
         // Undone, twice: the ship as it was.
         s.Undo();
         s.Undo();
-        Assert.All(ShipAt(40, 40).Zip(Drawn(s, ship)), p => Near(p.First, p.Second));
+        Assert.All(ShipAt(40, 40).Zip(Drawn(s, ship)), p => Near(p.First, p.Second), throwIfEmpty: true);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public class EditSessionVehiclesTests
         var s = TestScenes.Flat(2);
         var ship = TestScenes.AddShip(s);
         s.Delete([ship[0]]);
-        Assert.All(ship, i => Assert.True(s.Scene.Things[i].Gone));
+        Assert.All(ship, i => Assert.True(s.Scene.Things[i].Gone), throwIfEmpty: true);
         s.Undo();
         s.Delete([ship[2]]);
         Assert.Equal([ship[2]], ship.Where(i => s.Scene.Things[i].Gone));
@@ -90,9 +90,9 @@ public class EditSessionVehiclesTests
         var s = TestScenes.Flat(2);
         var ship = TestScenes.AddShip(s);
         s.Commit("Root only", null, [ship[0]], []);
-        Assert.All(ship.Skip(1), i => Near(new Vector3(40, 30, 40), s.Scene.Things[i].Position));
+        Assert.All(ship.Skip(1), i => Near(new Vector3(40, 30, 40), s.Scene.Things[i].Position), throwIfEmpty: true);
         s.Undo();
-        Assert.All(ShipAt(40, 40).Zip(Drawn(s, ship)), p => Near(p.First, p.Second));
+        Assert.All(ShipAt(40, 40).Zip(Drawn(s, ship)), p => Near(p.First, p.Second), throwIfEmpty: true);
     }
 
     // Saved, and the world opened again: the parts are read from the save and drawn where they were.

@@ -23,7 +23,7 @@ public class UpliftPlanTests
         var plan = Uplift.Make(o.World, o.Terrain, o.Edits, o.NextId)!;
         Assert.True(plan.Ungenerated > 0, plan.Describe().English);
         Assert.Contains(plan.Zones, e => e.ZoneX >= 16);
-        Assert.All(plan.Zones.Where(e => e.ZoneX >= 16), e => Assert.False(e.HasLift));
+        Assert.All(plan.Zones.Where(e => e.ZoneX >= 16), e => Assert.False(e.HasLift), throwIfEmpty: true);
         Assert.Contains("not generated yet", plan.Describe().English);
     }
 
@@ -42,9 +42,9 @@ public class UpliftPlanTests
         Assert.Single(Uplift.Clusters(lifted));
         var near = Uplift.WorkingZones(lifted).ToHashSet();
         var plan = Uplift.Make(o.World, o.Terrain, o.Edits, o.NextId)!;
-        Assert.All(plan.Zones, e => Assert.Contains((e.ZoneX, e.ZoneZ), near));
+        Assert.All(plan.Zones, e => Assert.Contains((e.ZoneX, e.ZoneZ), near), throwIfEmpty: true);
         // Every hill gets its discs.
-        Assert.All(hills, h => Assert.Contains(plan.Add, n => Vector2.Distance(new(n.Position.X, n.Position.Z), new(h.X, h.Z)) < 40));
+        Assert.All(hills, h => Assert.Contains(plan.Add, n => Vector2.Distance(new(n.Position.X, n.Position.Z), new(h.X, h.Z)) < 40), throwIfEmpty: true);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public class UpliftPlanTests
             o.Lift(x, z, Bell(x, z, 20, 40));
             alone.Add(Uplift.Make(o.World, o.Terrain, o.Edits, o.NextId)!);
         }
-        Assert.All(alone, p => Assert.True(p.Discs > 0, p.Describe().English));
+        Assert.All(alone, p => Assert.True(p.Discs > 0, p.Describe().English), throwIfEmpty: true);
         Assert.Equal(alone.Sum(p => p.Discs), plan.Discs);
         Assert.Equal(alone.SelectMany(p => p.Add).Select(n => n.Position).Order(Comparer<Vector3>.Create((u, v) => (u.X, u.Z).CompareTo((v.X, v.Z)))),
             plan.Add.Select(n => n.Position).Order(Comparer<Vector3>.Create((u, v) => (u.X, u.Z).CompareTo((v.X, v.Z)))));
@@ -83,7 +83,7 @@ public class UpliftPlanTests
         var near = Uplift.WorkingZones([((int)MathF.Floor((b.X + 32) / 64), (int)MathF.Floor((b.Z + 32) / 64))]).ToHashSet();
         var plan = Uplift.Make(both.World, both.Terrain, both.Edits, both.NextId, asPlanned: (x, z) => near.Contains((x, z)))!;
         Assert.True(plan.Discs > 0, plan.Describe().English);
-        Assert.All(plan.Add, n => Assert.True(Vector2.Distance(new(n.Position.X, n.Position.Z), new(a.X, a.Z)) < 100));
+        Assert.All(plan.Add, n => Assert.True(Vector2.Distance(new(n.Position.X, n.Position.Z), new(a.X, a.Z)) < 100), throwIfEmpty: true);
         Assert.DoesNotContain(plan.Zones, e => near.Contains((e.ZoneX, e.ZoneZ)));
         // Both groups as planned: nothing to do.
         Assert.Null(Uplift.Make(both.World, both.Terrain, both.Edits, both.NextId, asPlanned: (_, _) => true));

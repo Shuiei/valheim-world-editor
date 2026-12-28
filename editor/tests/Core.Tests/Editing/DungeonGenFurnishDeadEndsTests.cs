@@ -29,7 +29,7 @@ public class DungeonGenFurnishDeadEndsTests
             }
         }
         Assert.True(deadEnds.Count >= 3, $"{deadEnds.Count} dead ends");
-        Assert.All(deadEnds, e => Assert.Contains(In(e.R, e.M), i => i.Prefab.StartsWith("TreasureChest_", StringComparison.Ordinal)));
+        Assert.All(deadEnds, e => Assert.Contains(In(e.R, e.M), i => i.Prefab.StartsWith("TreasureChest_", StringComparison.Ordinal)), throwIfEmpty: true);
         // Nearly bare: of what is not the shell (walls, slabs, columns, beams, doors) nor light, cobweb or rubble, at most five things.
         static bool Furniture(DungeonGen.Item i) =>
             !i.Prefab.StartsWith("stone_wall", StringComparison.Ordinal) && !i.Prefab.StartsWith("blackmarble", StringComparison.Ordinal) && i.Prefab != "stone_pillar"

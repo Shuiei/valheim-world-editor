@@ -1,3 +1,4 @@
+using System.Numerics;
 using TerrainEditor.App;
 using TerrainEditor.Editing;
 using TerrainEditor.Save;
@@ -29,7 +30,13 @@ public class ZoneCensusTests
         using var w = new TempWorld();
         WorldSave world = w.Load();
         var edits = new EditStore(world);
+        // The test world has no building: a fence and a tree, in zone (78, 78).
+        edits.AddObjects([
+            new NewObject(-1, Fixtures.Hash("wood_fence"), new Vector3(5000, 30, 5000), Vector3.Zero, 0f),
+            new NewObject(-2, Fixtures.Hash("Beech1"), new Vector3(5010, 30, 5000), Vector3.Zero, 0f),
+        ]);
         var (pieces, objects) = ZoneCensus.Count(world, edits);
-        Assert.All(pieces, p => Assert.True(p.Value <= objects[p.Key]));
+        Assert.Equal((1, 2), (pieces[(78, 78)], objects[(78, 78)]));
+        Assert.All(pieces, p => Assert.True(p.Value <= objects[p.Key]), throwIfEmpty: true);
     }
 }

@@ -51,7 +51,7 @@ public sealed class InspectorPanelExtensionTests : IDisposable
             var i = w.Inspector;
 
             Assert.True(i.Open(index));
-            Assert.All(i.FieldList, f => Assert.Null(i.Decoded(f)));
+            Assert.All(i.FieldList, f => Assert.Null(i.Decoded(f)), throwIfEmpty: true);
 
             ModExtensions.UseForTests(("Test", new Counting()));
             Assert.True(i.Open(index));

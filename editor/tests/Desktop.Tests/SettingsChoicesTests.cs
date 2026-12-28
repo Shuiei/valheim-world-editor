@@ -77,7 +77,7 @@ public class SettingsChoicesTests
         var unencrypted = d.GetLogicalDescendants().OfType<TextBlock>().Single(b => b.Name == "ClaudeUnencrypted");
         var choices = address.Items.Cast<object>().Select(c => c.ToString()!).ToList();
         Assert.Equal(["127.0.0.1 (this computer only)", "0.0.0.0 (every network)"], choices.Take(2));
-        Assert.All(choices.Skip(2), c => Assert.Matches(@"^\d+\.\d+\.\d+\.\d+ \(.+\)$", c));
+        Assert.All(choices.Skip(2), c => Assert.Matches(@"^\d+\.\d+\.\d+\.\d+ \(.+\)$", c), throwIfEmpty: true);
         Assert.Equal("127.0.0.1 (this computer only)", address.Text);
         Assert.False(remote.IsVisible);
         Assert.False(unencrypted.IsVisible);
@@ -112,7 +112,7 @@ public class SettingsChoicesTests
         Assert.True(unencrypted.IsVisible);
         Assert.Contains(ClaudeServer.RemoteUrl(5731), remote.Text);
         // And by address, for networks that do not answer the name: each of this computer's, ready to use.
-        Assert.All(ClaudeServer.RemoteAddressUrls(5731), u => Assert.Contains(u, remote.Text));
+        Assert.All(ClaudeServer.RemoteAddressUrls(5731), u => Assert.Contains(u, remote.Text), throwIfEmpty: true);
         Click(Buttons(d, "Save").Single());
         Assert.True(await shown);
         Assert.Equal("0.0.0.0", AppSettings.Load().ClaudeAddress);

@@ -166,7 +166,7 @@ public class PlaceKindChipsTests
         Assert.Equal(2, changed);
         // Searching opens every category with a match, and is not remembered.
         r.P.Search.Text = rocks[0];
-        Assert.All(r.P.Groups.Values, g => Assert.True(g.IsExpanded));
+        Assert.All(r.P.Groups.Values, g => Assert.True(g.IsExpanded), throwIfEmpty: true);
         r.P.Groups[ObjectKind.Rocks].IsExpanded = false;
         Assert.Contains(ObjectKind.Rocks, r.P.OpenKinds);
         Assert.Equal(2, changed);

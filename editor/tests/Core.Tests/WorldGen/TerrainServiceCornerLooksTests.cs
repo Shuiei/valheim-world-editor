@@ -27,7 +27,7 @@ public class TerrainServiceCornerLooksTests
         var ashy = Everywhere("Ashy");
         ashy.TerrainTextureOverride = (int)Heightmap.Biome.AshLands;
         var (_, looks) = Corners(w, ashy);
-        Assert.All(looks, l => Assert.Equal((int)Heightmap.Biome.AshLands, l));
+        Assert.All(looks, l => Assert.Equal((int)Heightmap.Biome.AshLands, l), throwIfEmpty: true);
     }
 
     [Fact]

@@ -72,7 +72,7 @@ public sealed class BuildingPictureModelsTests : IDisposable
         var drawn = Pixels(BuildingPicture.Draw(wall, store));
         Assert.NotEmpty(drawn);
         // Green from the texture, shaded: never the wood boxes' brown.
-        Assert.All(drawn, p => Assert.True(p.Green > p.Red && p.Green > p.Blue, $"{p} is not green"));
+        Assert.All(drawn, p => Assert.True(p.Green > p.Red && p.Green > p.Blue, $"{p} is not green"), throwIfEmpty: true);
         var boxes = Pixels(BuildingPicture.Draw(wall, null));
         Assert.Contains(boxes, p => p.Red > p.Green);
         // A piece the store has no model for: its boxes.
@@ -88,13 +88,11 @@ public sealed class BuildingPictureModelsTests : IDisposable
         // Alone: drawn, but never opaque (its front and back faces over the clear background).
         using var alone = SKBitmap.Decode(BuildingPicture.Draw([new BuildingPicture.Piece("glasscube", Vector3.Zero, Vector3.Zero, 0)], store));
         var glass = alone.Pixels.Where(p => p.Alpha > 0).ToList();
-        Assert.NotEmpty(glass);
-        Assert.All(glass, p => Assert.True(p.Alpha < 230, $"{p} is opaque"));
+        Assert.All(glass, p => Assert.True(p.Alpha < 230, $"{p} is opaque"), throwIfEmpty: true);
         // Around the green wall: the wall shows through, whitened by the glass in front of it.
         var over = Pixels(BuildingPicture.Draw(
             [new BuildingPicture.Piece("woodwall", Vector3.Zero, new Vector3(0, 30, 0), 0), new BuildingPicture.Piece("glasscube", Vector3.Zero, new Vector3(0, 30, 0), 1.2f)], store));
-        Assert.NotEmpty(over);
-        Assert.All(over, p => Assert.True(p.Green > p.Red, $"{p} is not green"));
+        Assert.All(over, p => Assert.True(p.Green > p.Red, $"{p} is not green"), throwIfEmpty: true);
         Assert.Contains(over, p => p.Red > 40);
     }
 

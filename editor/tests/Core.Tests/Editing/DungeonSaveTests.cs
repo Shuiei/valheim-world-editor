@@ -28,7 +28,7 @@ public class DungeonSaveTests
         ], _ => false, _ => false);
         var found = Dungeons.In(world).OrderBy(f => f.Position.X).ToList();
         Assert.Equal(2, found.Count);
-        Assert.All(found, f => Assert.Equal("DG_Cave", f.Kind.Name));
+        Assert.All(found, f => Assert.Equal("DG_Cave", f.Kind.Name), throwIfEmpty: true);
         Assert.Equal(at, found[0].Position);
         Assert.Equal(2, found[0].Rooms);
         Assert.Equal(0, found[1].Rooms);

@@ -55,7 +55,7 @@ public class DungeonDresserFixturesTests
             }
         }
         Assert.Contains(bases, b => b.Prefab == "MemorialStone_Large");
-        Assert.All(bases, b => Assert.Equal(bases[0].Base, b.Base, 0.001f));
+        Assert.All(bases, b => Assert.Equal(bases[0].Base, b.Base, 0.001f), throwIfEmpty: true);
     }
 
     [Fact]

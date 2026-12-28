@@ -41,9 +41,8 @@ public class RealModTests
     {
         var model = Model(name);
 
-        Assert.NotEmpty(model.Parts);
-        Assert.All(model.Parts, p => Assert.Contains(p.Slot, (string[])["wood", "stone", "iron"]));
-        Assert.All(model.Parts, p => Assert.True(p.Triangles.Length > 0 && p.Triangles.Length % 3 == 0));
+        Assert.All(model.Parts, p => Assert.Contains(p.Slot, (string[])["wood", "stone", "iron"]), throwIfEmpty: true);
+        Assert.All(model.Parts, p => Assert.True(p.Triangles.Length > 0 && p.Triangles.Length % 3 == 0), throwIfEmpty: true);
     }
 
     [Fact]
@@ -153,13 +152,13 @@ public class RealModTests
         Assert.True(catcher.Max(v => v.Z) > locomotive.Max(v => v.Z) && catcher.Min(v => v.Y) > 0.3f);
         // Each bell hangs from an arm: its place is within an arm's reach of the arms' own model.
         var arms = Model(RailroadsMod.BellArms).Parts.SelectMany(p => p.Positions).ToList();
-        Assert.All(RailroadsMod.BellsAt, at => Assert.True(arms.Min(v => Vector3.Distance(v, at)) < 0.06f, at.ToString()));
+        Assert.All(RailroadsMod.BellsAt, at => Assert.True(arms.Min(v => Vector3.Distance(v, at)) < 0.06f, at.ToString()), throwIfEmpty: true);
         Assert.All(Lit, piece =>
         {
             var body = Model(piece.Model).Parts.SelectMany(p => p.Positions).ToList();
             var lights = Lights(piece.Model).SelectMany(m => Model(m).Parts).SelectMany(p => p.Positions).ToList();
-            Assert.All(lights, v => Assert.True(Math.Abs(v.X) < body.Max(b => Math.Abs(b.X)) + 0.15f && Math.Abs(v.Z) < body.Max(b => Math.Abs(b.Z)) + 0.15f, $"{piece.Model}: {v}"));
-        });
+            Assert.All(lights, v => Assert.True(Math.Abs(v.X) < body.Max(b => Math.Abs(b.X)) + 0.15f && Math.Abs(v.Z) < body.Max(b => Math.Abs(b.Z)) + 0.15f, $"{piece.Model}: {v}"), throwIfEmpty: true);
+        }, throwIfEmpty: true);
     }
 
     [Fact]
@@ -204,7 +203,7 @@ public class RealModTests
         // The barrier's pin, across its 2 posts; each lamp under its hood on the lights' crossbar.
         Assert.Contains(Model("crossing_barrier").Boxes, b => Vector3.Distance(b.Center, RailroadsMod.ArmAt) < 1e-4f);
         var hoods = Model("crossing_lights").Boxes;
-        Assert.All(RailroadsMod.LampsAt, at => Assert.Contains(hoods, b => Vector3.Distance(b.Center, at + new Vector3(0, 0.17f, 0)) < 1e-4f));
+        Assert.All(RailroadsMod.LampsAt, at => Assert.Contains(hoods, b => Vector3.Distance(b.Center, at + new Vector3(0, 0.17f, 0)) < 1e-4f), throwIfEmpty: true);
         // The arm reaches 4.3 m from its pin, its stripes on it.
         Assert.Equal(4.3f, Model(RailroadsMod.CrossingArm).Parts.SelectMany(p => p.Positions).Max(v => v.Z), 3);
         Assert.True(Model(RailroadsMod.CrossingStripes).Parts.SelectMany(p => p.Positions).Max(v => v.Z) < 4.3f);

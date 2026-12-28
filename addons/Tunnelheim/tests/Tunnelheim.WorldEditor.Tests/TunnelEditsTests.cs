@@ -27,7 +27,7 @@ public class TunnelEditsTests
         var record = RecordCopy.Of(data!).Written;
         Assert.Equal(dig, Assert.Single(record.Ops));
         Assert.Equal(ColumnRecord.SeedCount, record.Seeds!.Length);
-        Assert.All(record.Seeds, s => Assert.Equal(40f, s));
+        Assert.All(record.Seeds, s => Assert.Equal(40f, s), throwIfEmpty: true);
         Assert.Equal(0, record.CheckpointId);
         Assert.Empty(result.Edit.Changed);
         Assert.Empty(log);

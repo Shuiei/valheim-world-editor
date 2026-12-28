@@ -47,7 +47,7 @@ public sealed class WorldCreatorTests : WorldCreatorTestBase
             .Select(i => (i % 2, Enumerable.Range(0, 3).Select(_ => Ground(saves[i % 2])).ToList())).ToList();
         foreach (var (seed, runs) in together)
         {
-            Assert.All(runs, r => Assert.Equal(alone[seed], r));
+            Assert.All(runs, r => Assert.Equal(alone[seed], r), throwIfEmpty: true);
         }
     }
 }

@@ -5,6 +5,9 @@ using TerrainEditor.App;
 using TerrainEditor.Editing;
 using TerrainEditor.Save;
 
+// A test with a time limit should watch xUnit's cancellation: the readers and writers tested here take no token.
+#pragma warning disable xUnit1069
+
 namespace WorldEditor.Tests;
 
 /// <summary>
@@ -16,7 +19,7 @@ public class FuzzRoundTripPropertiesTests
     /// <summary>The test world's first object, as saved (read once: the world is only read).</summary>
     private static readonly Lazy<byte[]> FirstObject = new(() => WorldSave.Load(Fixtures.World).ObjectBytes(0));
 
-    [Property(MaxTest = 200)]
+    [Property(MaxTest = 200, Timeout = FuzzPropertiesTests.TimeLimit)]
     public bool AnObjectsValuesReadBackAsWritten(int[] ints, long[] longs, NonNull<string>[] strings, byte[][] bytes)
     {
         var z = ZdoData.Parse(FirstObject.Value);
@@ -40,7 +43,7 @@ public class FuzzRoundTripPropertiesTests
         return ZdoData.Parse(written).Serialize().AsSpan().SequenceEqual(written);
     }
 
-    [Property(MaxTest = 300)]
+    [Property(MaxTest = 300, Timeout = FuzzPropertiesTests.TimeLimit)]
     public bool ContainerContentsReadBackAsWritten(int[] prefabs, byte[] counts, bool equipped)
     {
         InventoryData inventory = new();
@@ -55,7 +58,7 @@ public class FuzzRoundTripPropertiesTests
 
     // The save keeps rotations as Euler angles and the editor as quaternions: a rotation comes back as the
     // same rotation (to float precision), hashes and positions exactly.
-    [Property(MaxTest = 300)]
+    [Property(MaxTest = 300, Timeout = FuzzPropertiesTests.TimeLimit)]
     public bool ADungeonsRoomsReadBackAsWritten(int[] hashes, short[] numbers)
     {
         float N(int i) => numbers.Length > 0 ? numbers[i % numbers.Length] / 10f : 0f;
@@ -66,7 +69,7 @@ public class FuzzRoundTripPropertiesTests
             && Math.Abs(Quaternion.Dot(Quaternion.Normalize(p.First.Rotation), Quaternion.Normalize(p.Second.Rotation))) > 0.9999f);
     }
 
-    [Property(MaxTest = 100)]
+    [Property(MaxTest = 100, Timeout = FuzzPropertiesTests.TimeLimit)]
     public bool AZoneListReadsBackAsWritten(short[] zones, int[] locations)
     {
         string dir = Directory.CreateTempSubdirectory("vwe-db2-").FullName;

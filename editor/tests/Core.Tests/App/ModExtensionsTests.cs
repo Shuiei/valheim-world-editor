@@ -111,7 +111,7 @@ public sealed class ModExtensionsTests : IDisposable
 
         Assert.Equal(2, Refresh());
 
-        Assert.All(ModExtensions.Offered, x => Assert.Equal(ModExtensions.Status.Running, x.State));
+        Assert.All(ModExtensions.Offered, x => Assert.Equal(ModExtensions.Status.Running, x.State), throwIfEmpty: true);
         var view = new ObjectView("", default, default, new TerrainEditor.Save.ZdoData());
         Assert.Single(ModExtensions.CutsOf(TerrainEditor.Save.StableHash.Of("example_pit"), view, ModExtensions.NoWorld));
     }
@@ -131,7 +131,7 @@ public sealed class ModExtensionsTests : IDisposable
 
         Assert.Equal(0, Refresh());
 
-        Assert.All(ModExtensions.Offered, x => Assert.Equal(ModExtensions.Status.Failed, x.State));
+        Assert.All(ModExtensions.Offered, x => Assert.Equal(ModExtensions.Status.Failed, x.State), throwIfEmpty: true);
         Assert.Contains("not marked as an extension", ModExtensions.Offered.Single(x => x.Mod == "NotMarked").Error);
         Assert.NotNull(ModExtensions.Offered.Single(x => x.Mod == "Junk").Error);
     }

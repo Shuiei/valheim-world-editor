@@ -122,7 +122,7 @@ public class ExpandWorldModContentsTests
     {
         var swaps = Contents(("objectSwap", "Pickable_Stone, Bush01:0, Pickable_Branch:0")).Swaps["Pickable_Stone"];
         // No NaN: weights of 0, and the draw (any roll above 0) runs past them all to the last, as the mod's does.
-        Assert.All(swaps, s => Assert.Equal(0f, s.Weight));
+        Assert.All(swaps, s => Assert.Equal(0f, s.Weight), throwIfEmpty: true);
         Assert.Equal(["Bush01", "Pickable_Branch"], swaps.Select(s => s.Value));
     }
 }

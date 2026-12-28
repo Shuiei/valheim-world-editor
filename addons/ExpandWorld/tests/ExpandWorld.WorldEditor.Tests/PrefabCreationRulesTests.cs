@@ -131,7 +131,7 @@ public class PrefabCreationRulesTests
             E(("prefab", "Beech1"), ("type", "create"), ("spawn", L("MyBlueprint"))),
             E(("prefab", "Beech1"), ("type", "create"), ("remove", "<par>")));
 
-        Assert.All(rules, r => Assert.Null(r.Create));
+        Assert.All(rules, r => Assert.Null(r.Create), throwIfEmpty: true);
         Assert.Equal(["only the game checks environments", "it runs while the game is played",
             "it makes MyBlueprint, no object the editor can place (a blueprint, an effect or a mod's)", "\"remove: <par>\" is the game's to work out"],
             rules.Select(r => r.NotApplied));
@@ -186,7 +186,7 @@ public class PrefabCreationRulesTests
             E(("prefab", "Beech1"), ("type", "create"), ("swap", "Oak1, 1,2,<par>")),
             E(("prefab", "Beech1"), ("type", "create"), ("swap", L(new Dictionary<string, object?> { ["prefab"] = "Oak1", ["data"] = "<par>" }))));
 
-        Assert.All(rules, r => Assert.Null(r.Create));
+        Assert.All(rules, r => Assert.Null(r.Create), throwIfEmpty: true);
     }
 
     [Fact]

@@ -24,7 +24,7 @@ public class SeedMeasureCountLandTests
         var (inside, land, counts) = CountLand(allOcean, 4, Radius / 2);
         Assert.Equal(12, inside);
         Assert.Equal(0, land);
-        Assert.All(counts, c => Assert.Equal(0, c));
+        Assert.All(counts, c => Assert.Equal(0, c), throwIfEmpty: true);
     }
 
     [Fact]

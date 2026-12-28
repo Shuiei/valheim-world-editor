@@ -150,7 +150,7 @@ public class SaveSafetyTests
         Assert.True(r.Saved, r.Message);
         var both = w.Load().TerrainZones.Where(z => z.ZoneX == t.ZoneX && z.ZoneZ == t.ZoneZ).ToList();
         Assert.Equal(2, both.Count);
-        Assert.All(both, z => Assert.Equal(3f, z.LevelDelta[200], 4));
+        Assert.All(both, z => Assert.Equal(3f, z.LevelDelta[200], 4), throwIfEmpty: true);
     }
 
     // A save cut short (no commit marker, .ok) is not the world's save: it opens from the last complete

@@ -57,7 +57,7 @@ public sealed class BuildPanelLibraryTests : IDisposable
         File.WriteAllText(Path.Combine(_dir, "Gate.png"), "not a picture");
         p.RenderLibrary();
         Assert.Equal(2, p.LibraryList.Children.Count);
-        Assert.All(p.LibraryList.Children, c => Assert.IsType<Border>(c));
+        Assert.All(p.LibraryList.Children, c => Assert.IsType<Border>(c), throwIfEmpty: true);
         // By a word of the description, by a tag, by name and tag at once.
         p.LibrarySearch.Text = "lake";
         Assert.Single(p.LibraryList.Children);

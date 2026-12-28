@@ -131,8 +131,8 @@ public sealed class ExampleVehiclesExtensionTests : IDisposable
 
         Assert.True(cable.WorldSpace);
         Assert.Equal(4, cable.Vertices.Length);
-        Assert.All(cable.Vertices.Take(2), v => Assert.True(Vector3.Distance(v, new Vector3(10, 32, 10)) < 0.05f, v.ToString()));
-        Assert.All(cable.Vertices.Skip(2), v => Assert.True(Vector3.Distance(v, new Vector3(20, 34, 10)) < 0.05f, v.ToString()));
+        Assert.All(cable.Vertices.Take(2), v => Assert.True(Vector3.Distance(v, new Vector3(10, 32, 10)) < 0.05f, v.ToString()), throwIfEmpty: true);
+        Assert.All(cable.Vertices.Skip(2), v => Assert.True(Vector3.Distance(v, new Vector3(20, 34, 10)) < 0.05f, v.ToString()), throwIfEmpty: true);
         Assert.Empty(ModExtensions.ShapesOf(StableHash.Of(Keys.Post), a, ModExtensions.NoWorld));
     }
 
@@ -152,8 +152,8 @@ public sealed class ExampleVehiclesExtensionTests : IDisposable
         var cut = Assert.Single(ModExtensions.CutsOf(prefab, View(Keys.Pit, default, default, z => z.FloatList.Add((StableHash.Of(Keys.Radius), 3))), ModExtensions.NoWorld));
         Assert.False(cut.WorldSpace);
         Assert.Equal(16, cut.Outline.Length);
-        Assert.All(cut.Outline, p => Assert.Equal(3, p.Length(), 3));
+        Assert.All(cut.Outline, p => Assert.Equal(3, p.Length(), 3), throwIfEmpty: true);
         // No radius kept: the default one.
-        Assert.All(Assert.Single(ModExtensions.CutsOf(prefab, View(Keys.Pit, default, default), ModExtensions.NoWorld)).Outline, p => Assert.Equal(1.5f, p.Length(), 3));
+        Assert.All(Assert.Single(ModExtensions.CutsOf(prefab, View(Keys.Pit, default, default), ModExtensions.NoWorld)).Outline, p => Assert.Equal(1.5f, p.Length(), 3), throwIfEmpty: true);
     }
 }

@@ -14,7 +14,7 @@ public class CrunchHeaderLayoutTests
     {
         var header = new CrunchHeader(CrnFiles.Fixture("crunch-dxt5.crn"));
         Assert.Equal(header.Levels, header.LevelOfs.Length);
-        Assert.All(header.LevelOfs.Zip(header.LevelOfs.Skip(1)), pair => Assert.True(pair.First < pair.Second));
+        Assert.All(header.LevelOfs.Zip(header.LevelOfs.Skip(1)), pair => Assert.True(pair.First < pair.Second), throwIfEmpty: true);
     }
 
     [Fact]

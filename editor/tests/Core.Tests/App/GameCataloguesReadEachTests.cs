@@ -33,7 +33,7 @@ public sealed class GameCataloguesReadEachTests : IDisposable
 
         // Neither holds a piece; the file that is no bundle is not read at all, and the reading reached both.
         Assert.DoesNotContain("a.not-a-bundle", read.Keys);
-        Assert.All(read.Values, kinds => Assert.Equal("{}", kinds["pieces"]));
+        Assert.All(read.Values, kinds => Assert.Equal("{}", kinds["pieces"]), throwIfEmpty: true);
         Assert.Equal([(0, 2), (1, 2)], progress);
     }
 }

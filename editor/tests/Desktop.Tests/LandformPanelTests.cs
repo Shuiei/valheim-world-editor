@@ -105,7 +105,7 @@ public class LandformPanelTests
         ghost = p.Ghost(() => noise);
         Assert.Null(ghost.Shape);
         Assert.Equal(40, ghost.Outline(40).Count);
-        Assert.All(ghost.Outline(40), o => Assert.Equal(10, MathF.Sqrt(o.X * o.X + o.Z * o.Z), 3));
+        Assert.All(ghost.Outline(40), o => Assert.Equal(10, MathF.Sqrt(o.X * o.X + o.Z * o.Z), 3), throwIfEmpty: true);
     }
 
     [AvaloniaFact]

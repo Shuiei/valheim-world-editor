@@ -36,7 +36,7 @@ public class WorldCreatorSnapGroundTests
     public void TheCatalogueKeepsEachObjectsSnapOffset()
     {
         var temple = LocationPrefabs.Get("StartTemple")!;
-        Assert.All(temple.Contents.Where(c => c.Prefab is "Pickable_Stone" or "Pickable_Branch"), c => Assert.Equal(0f, c.Snap));
+        Assert.All(temple.Contents.Where(c => c.Prefab is "Pickable_Stone" or "Pickable_Branch"), c => Assert.Equal(0f, c.Snap), throwIfEmpty: true);
         Assert.Null(temple.Contents.First(c => c.Prefab == "BossStone_Eikthyr").Snap);
     }
 }
