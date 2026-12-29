@@ -76,6 +76,8 @@ public class MaskSoftPlaceTests
             t.Rate = 1;
             t.Density = 50;
             t.Spacing = 1;
+            // The room a beech needs to grow would thin them all out, with or without the Mask.
+            t.GrowRoom = false;
             t.Mask = () => _ => share;
             var all = new List<PlaceTool.Placement>();
             for (int i = 0; i < 150; i++)
