@@ -270,7 +270,7 @@ public static class Dialogs
     /// <summary>A dark modal window as tall as its content.</summary>
     /// <param name="title">Its title.</param>
     /// <param name="width">Its width.</param>
-    private static Window Modal(string title, double width) => new()
+    internal static Window Modal(string title, double width) => new()
     {
         Title = title,
         Width = width,
@@ -283,7 +283,7 @@ public static class Dialogs
     /// <summary>A dialog's OK button and a Cancel button that closes it, in a row on the right.</summary>
     /// <param name="dialog">The dialog Cancel closes.</param>
     /// <param name="ok">Its OK button.</param>
-    private static StackPanel OkCancel(Window dialog, Button ok)
+    internal static StackPanel OkCancel(Window dialog, Button ok)
     {
         var cancel = new Button { Content = Lang.T("common.cancel"), IsCancel = true }.Tip("dialog.cancel");
         cancel.Click += (_, _) => dialog.Close();

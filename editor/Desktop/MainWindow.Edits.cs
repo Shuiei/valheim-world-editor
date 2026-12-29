@@ -80,6 +80,10 @@ public sealed partial class MainWindow
         {
             ShowAreaInfo(session.Scene);
         }
+        if (Session == session)
+        {
+            Inspector.DropGone();
+        }
         History.Refresh();
         // The dungeon last placed may have been undone or redone.
         FollowPlaced();

@@ -133,6 +133,10 @@ wholly in another area is kept aside while this one is open ("N step(s) made in 
 back, ready to undo, when you open an area that holds it. A step only partly in the open area cannot be undone from
 here, nor can the steps before it. Saving or applying from any area marks the steps of every area as saved.
 
+A change made across the world from the map ([Change many results at once](../map.md#change-many-results-at-once)) can
+be undone from any area, and from the map itself. Only a later step that touched the same objects must go first: while
+that step is kept aside for its area, the change across the world waits with it.
+
 ### Kept after the editor closes
 
 After each **Save to world** or **Apply live**, the history is written to the editor's data folder (`history/`, one

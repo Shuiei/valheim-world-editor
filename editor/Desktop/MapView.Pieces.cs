@@ -1,6 +1,7 @@
 using Avalonia.OpenGL.Controls;
 using Avalonia.Threading;
 using TerrainEditor.App;
+using TerrainEditor.Editing;
 using TerrainEditor.Terrain;
 
 namespace TerrainEditor.Desktop;
@@ -14,6 +15,20 @@ public sealed partial class MapView : OpenGlControlBase, IDisposable
     private long _piecesTurn;
 
     /// <summary>
+    /// The saved objects the map leaves out: the deleted ones, but for those with a new object of the same kind exactly
+    /// where they stood (their data was changed, or such a change undone: the building is still there).
+    /// </summary>
+    /// <param name="world">The world.</param>
+    /// <param name="edits">Its edits.</param>
+    internal static HashSet<int> Gone(Save.WorldSave world, EditStore edits)
+    {
+        var gone = edits.Deleted;
+        var there = edits.Added.Select(n => (n.Prefab, n.Position)).ToHashSet();
+        gone.RemoveWhere(id => id < world.ObjectRefs.Count && there.Contains((world.ObjectRefs[id].Prefab, world.ObjectRefs[id].Position)));
+        return gone;
+    }
+
+    /// <summary>
     /// Reads the world's player-built pieces in the background (deleted ones left out); dropped if another world is
     /// shown or another read started meanwhile; a failure is logged.
     /// </summary>
@@ -25,7 +40,7 @@ public sealed partial class MapView : OpenGlControlBase, IDisposable
             return;
         }
         var world = s.World;
-        var deleted = s.Edits.Deleted;
+        var deleted = Gone(s.World, s.Edits);
         // Two reads can run at once (a refresh while one runs): only the latest is shown, else an older one finishing
         // last would bring back pieces deleted since.
         long turn = ++_piecesTurn;

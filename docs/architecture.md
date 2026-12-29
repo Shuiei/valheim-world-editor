@@ -219,6 +219,18 @@ no data tables. Everything is read at run time from the player's install:
   `ModToolContext` is its `IToolContext`; `ToolCommit` makes a `ToolEdit` one step (`EditSession.CommitObjects`): data
   holders are not things, so they go in the step's `Change.Hidden` by object id (`EditSession.Hidden.cs`, kept from
   format 2 of the history file), the rest as things; a changed object is a copy (`DataCopy`) whose source is the old one.
+- Bulk edits: `BulkEdits` (`editor/Core/App/BulkEdits*.cs`) works out a `BulkPlan` for many objects and changes nothing: what
+  goes, what comes, what is left and why (`BulkSkip`), and the edits it was made on (`BulkPlan.Current`: a plan of a
+  world changed since is dropped, never applied). The map's search results (`MapPage.Bulk.cs`) commit it with
+  `WorldSession.CommitWorld`, the Inspector on several objects (`InspectorPanel.Many.cs`) as a step of its area.
+- Steps across the whole world hold their objects by id in `Change.Hidden`, no ground and no things, so the history file's
+  format is as it was. Such a step (`Change.Anywhere`) can be undone from the map (`WorldSession.NextUndo`) or in any area,
+  where `EditSession.SetHiddenGone` brings the scene's things along. Never over a later step on the same objects: the
+  map passes it over, and an area keeps it aside with that step (`EditSession.KeepAsideShared`).
+- A changed object that stands for the one it was copied from says so (`NewObject.Remakes`): it is made by
+  `BulkEdits.Changed`, for one object or many, so a live game changes its own object in place (`LiveSync.SourceOf`). A call
+  of more than `LiveSync.PartSize` objects goes in parts, whole zones together and an object with what takes its place
+  (`LiveSync.Parts.cs`).
 - Mods' copies: `ModExtensions.CopyArea` and `PasteArea` (`editor/Core/App/ModExtensions.Copies.cs`) call the running
   `IAreaCopier`s. `ModCopies.Keep` asks them when `MainWindow.CopyToClipboard` makes a copy (`CopyData.Middle` and
   `Poly` are its region) and keeps their bytes in `CopyData.Kept` (`"mods"` in the clipboard format, so in blueprint

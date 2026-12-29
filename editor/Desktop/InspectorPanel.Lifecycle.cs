@@ -47,8 +47,9 @@ public sealed partial class InspectorPanel
             AddKey.Text = AddValue.Text = "";
             Render();
         };
-        RevertButton.Click += (_, _) => Reset();
-        ApplyButton.Click += async (_, _) => await Apply();
+        WireMany();
+        RevertButton.Click += (_, _) => { if (Many != null) { ResetMany(); } else { Reset(); } };
+        ApplyButton.Click += async (_, _) => { if (Many != null) { ApplyMany(); } else { await Apply(); } };
         Card = Ui.AsCard(new Border
         {
             Margin = new Thickness(10),
@@ -64,8 +65,9 @@ public sealed partial class InspectorPanel
                     Spacing = 6,
                     Children =
                     {
-                        new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { Ui.Titled(_title, () => HelpTopics.Inspector), Ui.Col(close, 1) } },
+                        new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { Ui.Titled(_title, () => Topic), Ui.Col(close, 1) } },
                         _where,
+                        ManyBox,
                         ItemsBox,
                         new TextBlock { Text = Lang.T("inspect.head.data"), FontSize = 10, Foreground = Ui.Muted, Margin = new Thickness(0, 6, 0, 0) },
                         Fields,
@@ -90,6 +92,7 @@ public sealed partial class InspectorPanel
     {
         Card.IsVisible = false;
         Index = null;
+        Many = null;
         Closed?.Invoke();
     }
 

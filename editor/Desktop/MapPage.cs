@@ -102,7 +102,8 @@ public sealed partial class MapPage : IDisposable
         WireButtons(worlds);
         WireMap();
         _liveBox = new StackPanel { Spacing = 6, IsVisible = false, Children = { LiveText, ReloadButton } };
-        _changesBox = new StackPanel { Spacing = 6, Children = { Pending, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { SaveButton, DiscardButton } } } };
+        _changesBox = new StackPanel { Spacing = 6, Children = { Pending, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { SaveButton, DiscardButton } }, UndoButton, RedoButton } };
+        WireSteps();
         var search = BuildSearch();
         var zones = BuildZones();
         // The spot picked, and its edits up close.

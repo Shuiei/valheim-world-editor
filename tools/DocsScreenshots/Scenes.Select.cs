@@ -140,6 +140,46 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// inspector-many.jpg: a hut and its torch selected and open in the Inspector together, two walls damaged and the
+    /// torch low: the builder they share, the health that differs, how many have each value, and the shortcuts.
+    /// </summary>
+    private void InspectorMany(Editor e)
+    {
+        HutToSelect(e);
+        BuildOne(e, "piece_groundtorch_wood", P(-6, 4));
+        e.Send("key E");
+        Settle(e);
+        Camera(e, -1.5, 1, 200, 24, 17);
+        // Points inside the hut: the ray to each crosses the near (north) wall's lower row.
+        GiveValue(e, P(3, 1.5), "health", "60");
+        GiveValue(e, P(-1, 1.5), "health", "85");
+        GiveValue(e, P(-6, 4), "fuel", "1.5");
+        e.Send("click All");
+        e.Send("key I");
+        e.Send("wait 500");
+        e.Shot(Out("inspector-many.jpg"));
+    }
+
+    /// <summary>A number put on the object at a point, in the Inspector's Add row, and applied.</summary>
+    /// <param name="e">The editor, with the Select tool in hand.</param>
+    /// <param name="at">Where to click the object.</param>
+    /// <param name="name">The value's name, as the game calls it.</param>
+    /// <param name="value">The number.</param>
+    private static void GiveValue(Editor e, (double X, double Z) at, string name, string value)
+    {
+        Click(e, at);
+        e.Send("key I");
+        e.Send("wait 300");
+        e.Send("choose number");
+        e.Send($"type name (text|{name}");
+        e.Send($"type value|{value}");
+        e.Send("click Add");
+        e.Send("click Apply changes");
+        e.Send("wait 300");
+        e.Send("key Escape");
+    }
+
+    /// <summary>
     /// One item put in a slot of the wood chest open in the Inspector, as a player does it: the slot clicked, the
     /// item's name typed in Find an item… (the box under the chest's two rows of slots), or a few letters of it and the
     /// first item its list offers chosen, How many set.

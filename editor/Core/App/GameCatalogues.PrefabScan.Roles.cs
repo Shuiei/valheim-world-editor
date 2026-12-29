@@ -72,12 +72,16 @@ public static partial class GameCatalogues
             /// A WearNTear (m_noRoofWear, m_noSupportWear, m_health): a building piece, or a ruin's.
             /// </summary>
             Wear = 8192,
+            /// <summary>
+            /// Something that burns fuel (m_maxFuel): a fire, a torch, a smelter, an oven, a shield generator.
+            /// </summary>
+            Fuel = 16384,
         }
 
         /// <summary>
         /// Read whole on a prefab's root.
         /// </summary>
-        private const Role OnRoot = Role.Net | Role.Plant | Role.Container | Role.Ward | Role.Station | Role.Spawner | Role.Trigger | Role.Nest | Role.Wear;
+        private const Role OnRoot = Role.Net | Role.Plant | Role.Container | Role.Ward | Role.Station | Role.Spawner | Role.Trigger | Role.Nest | Role.Wear | Role.Fuel;
 
         /// <summary>
         /// Read whole wherever they are.
@@ -103,6 +107,7 @@ public static partial class GameCatalogues
             (Role.Trigger, ["m_creaturePrefabs", "m_spawnChance"]),
             (Role.Nest, ["m_prefabs", "m_spawnIntervalSec"]),
             (Role.Wear, ["m_noRoofWear", "m_noSupportWear", "m_health"]),
+            (Role.Fuel, ["m_maxFuel"]),
         ];
 
         /// <summary>

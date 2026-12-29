@@ -70,7 +70,8 @@ public static partial class GameCatalogues
 
         /// <summary>
         /// The container's grid size ("cw" x "ch"), the ward's radius ("ward"), the crafting station's build range
-        /// ("build") and the building piece's full health ("wnt") of a component, as its role says.
+        /// ("build"), the building piece's full health ("wnt") and the most fuel it holds ("fuel") of a component, as its
+        /// role says.
         /// </summary>
         private static void ReadSettings(Role r, AssetTypeValueField c, Dict extra)
         {
@@ -91,6 +92,11 @@ public static partial class GameCatalogues
             if ((r & Role.Wear) != 0 && Num(Py(c["m_health"])) > 0)
             {
                 extra["wnt"] = Num(Py(c["m_health"]));
+            }
+            // None for a fire that burns for ever, a cooking station that needs no fuel, or one that takes none (a kiln).
+            if ((r & Role.Fuel) != 0 && Num(Py(c["m_maxFuel"])) > 0 && !Truthy(Get(c, "m_infiniteFuel", 0L)) && Truthy(Get(c, "m_useFuel", 1L)))
+            {
+                extra["fuel"] = R(Num(Py(c["m_maxFuel"])), 2);
             }
         }
 

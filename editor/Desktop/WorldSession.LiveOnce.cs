@@ -42,7 +42,12 @@ public sealed partial class WorldSession
                 Edits.MarkApplied(zones);
                 done.Add(Said.Of("save.count.zones", zones.Count));
             }
-            var objects = await LiveSync.Apply(World, Edits, live);
+            // Sent in parts when there are very many: those done before one fails are in the game.
+            var objects = await LiveSync.Apply(World, Edits, live, partly =>
+            {
+                sent = true;
+                done.Add(partly);
+            });
             objectsDone = true;
             if (objects != Said.Empty)
             {

@@ -33,6 +33,7 @@ public sealed partial class EditSession
             // Oldest first, so a removal finds the change it took out. A straddling change takes every change before
             // it aside with it; after the last one, those that fit are undoable here and the others kept aside.
             var undo = k.Undo.Select(fit.Fit).ToList();
+            KeepAsideShared(k, k.Undo, undo);
             int start = undo.FindLastIndex(u => u.Standing == Standing.Straddles) + 1;
             _undo.Clear();
             _shelvedUndo.AddRange(k.Undo.Take(start).Select(fit.Aside));
@@ -50,6 +51,7 @@ public sealed partial class EditSession
             // The redo list has the next redo last; fitted oldest first too. A straddling change takes every change
             // after it (earlier in the list) aside with it: they could only be redone after it.
             var redo = Enumerable.Reverse(k.Redo).Select(fit.Fit).Reverse().ToList();
+            KeepAsideShared(k, k.Redo, redo);
             int end = redo.FindLastIndex(u => u.Standing == Standing.Straddles);
             _redo.Clear();
             _shelvedRedo.AddRange(k.Redo.Take(end + 1).Select(fit.Aside));
@@ -69,6 +71,34 @@ public sealed partial class EditSession
             // refer to stay out (nothing here would show or undo them).
             JoinFound([.. _undo.Concat(_redo)], fit);
             return _shelvedUndo.Count + _shelvedRedo.Count;
+        }
+    }
+
+    /// <summary>
+    /// Keeps aside each step that fits but whose objects a step of the same list that comes back first (a later one of
+    /// the list), itself kept aside, has too: a change made across the whole world has objects of several areas, and
+    /// undoing it here under a step made in another area would bring back an object beside what that step made of it.
+    /// One with ground, zones or events of its own then stands as straddling: nothing before it can be undone either.
+    /// </summary>
+    /// <param name="k">The kept history.</param>
+    /// <param name="list">Its undo or redo list, the next to undo or redo last.</param>
+    /// <param name="fitted">Each step's standing and fitted copy, in the list's order; changed.</param>
+    private static void KeepAsideShared(Kept k, List<Change> list, List<(Standing Standing, Change? Fitted)> fitted)
+    {
+        var aside = new HashSet<int>();
+        for (int n = list.Count - 1; n >= 0 && fitted[n].Standing != Standing.Straddles; n--)
+        {
+            var c = list[n];
+            int[] ids = k.ObjectsOf(c);
+            if (fitted[n].Standing == Standing.Fits)
+            {
+                if (aside.Count == 0 || !ids.Any(aside.Contains))
+                {
+                    continue;
+                }
+                fitted[n] = (c.OnlyObjects ? Standing.Outside : Standing.Straddles, null);
+            }
+            aside.UnionWith(ids);
         }
     }
 

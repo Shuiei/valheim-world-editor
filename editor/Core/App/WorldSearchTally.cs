@@ -48,13 +48,14 @@ internal sealed class WorldSearchTally
     /// <param name="match">What matched; null for a kind search.</param>
     /// <param name="countKey">The count it adds to.</param>
     /// <param name="amount">How much it adds (items: the stack sizes).</param>
-    internal void Found(int id, string name, System.Numerics.Vector3 p, string? match, string countKey, int amount = 1)
+    /// <param name="item">The matched item's prefab name, when it is one the game's files name.</param>
+    internal void Found(int id, string name, System.Numerics.Vector3 p, string? match, string countKey, int amount = 1, string? item = null)
     {
         _total++;
         _counts[countKey] = _counts.GetValueOrDefault(countKey) + amount;
         if (_hits.Count < _limit)
         {
-            _hits.Add(new WorldSearch.Hit(id, name, p.X, p.Y, p.Z, match));
+            _hits.Add(new WorldSearch.Hit(id, name, p.X, p.Y, p.Z, match) { Item = item });
         }
     }
 

@@ -23,5 +23,9 @@ public class PrefabCatalogUseTests
         // A building piece's full health; 0 for anything else.
         Assert.Equal(200f, PrefabCatalog.Get(Fixtures.Hash("wood_fence"))!.WearHealth);
         Assert.Equal(0f, PrefabCatalog.Get(Fixtures.Hash("Bush01"))!.WearHealth);
+        // The most fuel what burns some holds; 0 for anything else.
+        Assert.Equal(20f, PrefabCatalog.Get(Fixtures.Hash("smelter"))!.MaxFuel);
+        Assert.Equal(0f, PrefabCatalog.Get(Fixtures.Hash("Bush01"))!.MaxFuel);
+        Assert.Equal(0f, PrefabCatalog.Get(Fixtures.Hash("wood_fence"))!.MaxFuel);
     }
 }

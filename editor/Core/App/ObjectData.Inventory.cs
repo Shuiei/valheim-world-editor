@@ -77,11 +77,19 @@ public static partial class ObjectData
         }
         if (inventory != null)
         {
-            z.SetBytes(ItemsKey, BuildInventory(inventory, notes).Write());
-            // Told it has its default items already: a chest never opened fills itself with the game's
-            // loot when it first loads (Container.Awake), over what was set here.
-            z.Set("ints", AddedDefaultItemsKey, "1");
+            SetContents(z, BuildInventory(inventory, notes));
         }
         return z;
+    }
+
+    /// <summary>Sets a container's contents.</summary>
+    /// <param name="z">The container's data.</param>
+    /// <param name="contents">Its items.</param>
+    public static void SetContents(ZdoData z, InventoryData contents)
+    {
+        z.SetBytes(ItemsKey, contents.Write());
+        // Told it has its default items already: a chest never opened fills itself with the game's
+        // loot when it first loads (Container.Awake), over what was set here.
+        z.SetInt(AddedDefaultItemsKey, 1);
     }
 }

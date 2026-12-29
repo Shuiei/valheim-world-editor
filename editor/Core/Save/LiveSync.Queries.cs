@@ -1,3 +1,4 @@
+using TerrainEditor.Editing;
 
 namespace TerrainEditor.Save;
 
@@ -11,6 +12,17 @@ public sealed partial class LiveSync
             return _liveIds.ContainsKey(id);
         }
     }
+
+    /// <summary>
+    /// What a changed object's copy comes from, so that applied live it changes the game's object in place: the object
+    /// itself when it is the world's own or one of the editor's the game already has; for one the editor added that the
+    /// game does not have yet (the copy an earlier change made, not applied), what that came from, as a moved copy's
+    /// source is (the copy itself when it came from nothing: one made in the editor).
+    /// </summary>
+    /// <param name="edits">The editor's edits.</param>
+    /// <param name="id">The changed object's id.</param>
+    public int SourceOf(EditStore edits, int id) =>
+        id >= 0 || IsLive(id) || edits.FindAdded(id)?.SourceId is not int source ? id : source;
 
     /// <summary>Whether the game no longer has this object because the editor removed it (applied).</summary>
     public bool IsDestroyed(int id)

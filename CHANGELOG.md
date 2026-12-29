@@ -5,6 +5,32 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.141.0 — unreleased
+
+### Added
+- **Change many objects at once, anywhere in the world.** Tick the map's search results, or take every match, those past
+  the 300 listed too, then delete them, replace them with another kind or change a value. Items are taken out of every
+  container found, or their stacks set to a number; a text is found and replaced in signs and portal tags. A question says
+  first how many objects, of which kinds, in how many zones, and what is left as it is. Works on saved worlds and live,
+  with the plugin as it is.
+- **Undo and Redo on the map.** A change across the world is one step, taken back from the map or in any area, also after
+  the world is saved and opened again.
+- **The Inspector on several objects.** Select several and press I: it shows the values they share and marks the others
+  "mixed"; a change goes to all of them as one step. **Repair** gives pieces their full health, **Fill fuel** fills
+  fires, torches, smelters and ovens, **Change builder** makes pieces another player's. What the game's files give no
+  maximum for is left as it is, and counted.
+
+### Fixed
+- **An apply that fails part way remembers what the game already did.** A request answered on the second try was not counted
+  when the next one failed. Changes of thousands of objects now go in parts, and applying again sends only the rest.
+- **An object changed live by the Inspector, Make player built or Claude keeps its identity when changed again.** It could be
+  made anew under another id, which mods that track objects lose sight of.
+- **Undoing an object's changed data after the world is opened again brings back the object as it was,** not the changed one
+  a second time.
+- **The map keeps showing a building whose data was changed,** instead of leaving it out until the world is saved.
+- **Steps on mods' data holders are kept right** when a step is removed from the history and when the world is read again
+  after a zone reset or a live apply.
+
 ## v1.140.0 — unreleased
 
 ### Added

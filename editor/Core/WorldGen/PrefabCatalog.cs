@@ -33,6 +33,12 @@ public static partial class PrefabCatalog
 
         /// <summary>A building piece's full health (WearNTear.m_health); 0 for an object without a WearNTear.</summary>
         public float WearHealth { get; init; }
+
+        /// <summary>
+        /// The most fuel it holds (m_maxFuel of a fire, a torch, a smelter, an oven...); 0 for an object that burns none, or
+        /// burns for ever.
+        /// </summary>
+        public float MaxFuel { get; init; }
     }
 
     /// <summary>
