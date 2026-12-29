@@ -26,14 +26,14 @@ public sealed class BookmarkList
     /// <summary>Whether the bookmarks' file was damaged or could not be read, which <see cref="Info"/> says.</summary>
     internal bool Troubled { get; private set; }
 
+    /// <summary>Asks before a bookmark is deleted.</summary>
+    internal Func<string, Task<bool>> Confirm { get; set; } = _ => Task.FromResult(true);
     /// <summary>The name of the world whose bookmarks these are; null when none is open.</summary>
     internal Func<string?> WorldName { get; set; } = () => null;
     /// <summary>The place to keep, its name still empty; null when there is none, and why is said by the host.</summary>
     internal Func<Bookmark?> Here { get; set; } = () => null;
     /// <summary>Asks for a name, given the one to start from; null when cancelled.</summary>
     internal Func<string, Task<string?>> AskName { get; set; } = Task.FromResult<string?>;
-    /// <summary>Asks before a bookmark is deleted.</summary>
-    internal Func<string, Task<bool>> Confirm { get; set; } = _ => Task.FromResult(true);
 
     /// <summary>A bookmark pressed: go there.</summary>
     public event Action<Bookmark>? Chosen;
