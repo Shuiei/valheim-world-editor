@@ -71,11 +71,12 @@ public sealed partial class MapPage
         }
     }
 
-    /// <summary>The marks, the names and the count follow the list.</summary>
+    /// <summary>The marks, the names and the count follow the list, opened when there is trouble with its file to read.</summary>
     private void ShowBookmarks()
     {
         Map.Bookmarks = [.. BookmarkRows.All.Select(b => new Vector2(b.X, b.Z))];
         ((TextBlock)_bookmarkSection.Header!).Text = BookmarkRows.All.Count == 0 ? Lang.T("bookmarks.title") : Lang.T("bookmarks.titleCount", BookmarkRows.All.Count);
+        _bookmarkSection.IsExpanded |= BookmarkRows.Troubled;
         PlaceLabels();
         Map.RequestNextFrameRendering();
     }

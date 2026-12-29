@@ -23,6 +23,8 @@ public sealed class BookmarkList
     internal TextBlock Info { get; } = Ui.Hint("");
     /// <summary>The bookmarks listed.</summary>
     internal IReadOnlyList<Bookmark> All { get; private set; } = [];
+    /// <summary>Whether the bookmarks' file was damaged or could not be read, which <see cref="Info"/> says.</summary>
+    internal bool Troubled { get; private set; }
 
     /// <summary>The name of the world whose bookmarks these are; null when none is open.</summary>
     internal Func<string?> WorldName { get; set; } = () => null;
@@ -53,6 +55,7 @@ public sealed class BookmarkList
     {
         var trouble = PerWorldFile<Bookmark>.Trouble.None;
         All = WorldName() is { } world ? Bookmarks.For(world, out trouble) : [];
+        Troubled = trouble != PerWorldFile<Bookmark>.Trouble.None;
         Rows.Children.Clear();
         Rows.Children.AddRange(All.Select(Row));
         Say(trouble switch

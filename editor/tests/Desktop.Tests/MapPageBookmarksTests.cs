@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
 using TerrainEditor.App;
 using WorldEditor.Tests;
 using Xunit;
@@ -81,6 +82,19 @@ public sealed class MapPageBookmarksTests : BookmarksFolder
         m.Forget();
         Assert.Empty(m.Map.Bookmarks);
         Assert.Empty(m.BookmarkRows.All);
+    }
+
+    // The list is closed at first: what happened to its file would not be seen.
+    [AvaloniaFact]
+    public async Task ADamagedFileOpensTheListThatSaysSo()
+    {
+        File.WriteAllText(FilePath, "not json");
+        using var r = new MapPageRun();
+        await r.Open();
+        var list = r.M.BookmarkRows;
+        Assert.True(list.Troubled);
+        Assert.Equal(Lang.T("bookmarks.msg.putAside"), list.Info.Text);
+        Assert.True(list.View.FindLogicalAncestorOfType<Expander>()!.IsExpanded);
     }
 
     // The same world, by its name, open live: the same bookmarks.
