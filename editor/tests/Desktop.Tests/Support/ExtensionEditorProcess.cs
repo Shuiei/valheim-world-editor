@@ -46,9 +46,9 @@ public sealed class ExtensionEditorProcess() : EditorProcess([], Env(), Prepared
     {
         var game = new TestGame();
         var b = game.Bundle("materials");
-        byte[] White(int n) => [.. Enumerable.Repeat((byte)255, n)];
-        byte[] Dark(int n) => [.. Enumerable.Range(0, n).Select(i => (byte)(i % 4 == 3 ? 255 : 10))];
-        long cloth = TestAssets.Texture(b, "cloth", 1, 4, Rgba32, 1, [.. White(4), .. Dark(4), .. White(4), .. Dark(4)]);
+        byte[] white = [255, 255, 255, 255];
+        byte[] dark = [10, 10, 10, 255];
+        long cloth = TestAssets.Texture(b, "cloth", 1, 4, Rgba32, 1, [.. white, .. dark, .. white, .. dark]);
         long wood = TestAssets.Texture(b, "wood", 2, 1, Rgba32, 1, [160, 110, 60, 255, 120, 80, 40, 255]);
         TestAssets.Material(b, ExampleVehicles.WorldEditor.Sails.Sailcloth, textures: [("_MainTex", Fields.Ref(cloth), (1, 1), (0, 0))]);
         TestAssets.Material(b, ExampleVehicles.WorldEditor.Posts.Wood, textures: [("_MainTex", Fields.Ref(wood), (1, 1), (0, 0))]);
