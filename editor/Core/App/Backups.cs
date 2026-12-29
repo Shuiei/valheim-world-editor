@@ -2,7 +2,7 @@ namespace TerrainEditor.App;
 
 /// <summary>
 /// A world's backups: the game's (&lt;World&gt;_backup_auto-&lt;date&gt;) and the other copies named &lt;World&gt;_backup_…
-/// (older editors made &lt;World&gt;_backup_terraineditor-&lt;date&gt;; a copy made by hand), next to the world folder. Used
+/// (the editor's own, &lt;World&gt;_backup_terraineditor-&lt;date&gt;, <see cref="SaveBackups"/>; a copy made by hand), next to the world folder. Used
 /// to restore an area from a backup.
 /// </summary>
 public static class Backups

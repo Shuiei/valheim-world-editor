@@ -19,12 +19,20 @@ public static partial class Workshop
 
     /// <summary>The plot, with nothing on it, and its edit session.</summary>
     /// <param name="title">The scene's name, shown as the title.</param>
-    public static WorldScene Create(string title)
+    public static WorldScene Create(string title) => Create(title, static _ => { });
+
+    /// <summary>The plot with what <paramref name="fill"/> puts into its edits: a building brought back after a crash.</summary>
+    /// <param name="title">The scene's name, shown as the title.</param>
+    /// <param name="fill">Puts the building's objects, and the ground changed under it, into the plot's edits.</param>
+    private static WorldScene Create(string title, Action<EditStore> fill)
     {
         int w = Zones * 64 + 1;
+        var world = new WorldSave { Directory = "", SaveNumber = 0 };
+        var edits = new EditStore(world);
+        fill(edits);
         var scene = new WorldScene
         {
-            World = new WorldSave { Directory = "", SaveNumber = 0 },
+            World = world,
             Name = title,
             X0 = -(Zones / 2),
             Z0 = -(Zones / 2),
@@ -35,7 +43,7 @@ public static partial class Workshop
             Heights = [.. Enumerable.Repeat(Ground, w * w)],
             // Meadows everywhere (biome 1: the terrain shader's plain grass).
             Biomes = [.. Enumerable.Repeat((int)ValheimGen.Heightmap.Biome.Meadows, w * w)],
-            Things = [],
+            Things = edits.AddedCount > 0 ? WorldScene.ReadThings(world, -(Zones / 2), -(Zones / 2), Zones, Zones, edits.Deleted, edits.Added) : [],
             BiomeColor = new byte[w * w * 4],
             Mask = new byte[w * w * 4],
             OceanDepth = new float[w * w],
@@ -46,7 +54,12 @@ public static partial class Workshop
         };
         var ground = new Ground(w, w, scene.X0, scene.Z0, Zones);
         Array.Fill(ground.Base, Ground);
-        scene.Session = new EditSession(scene, ground, new EditStore(scene.World));
+        if (edits.ChangedZoneCount > 0)
+        {
+            ground.TakeEdits(edits);
+            scene.Refresh(ground, 0, 0, w - 1, w - 1);
+        }
+        scene.Session = new EditSession(scene, ground, edits);
         return scene;
     }
 

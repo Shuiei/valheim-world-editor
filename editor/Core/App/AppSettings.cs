@@ -91,6 +91,21 @@ public sealed partial class AppSettings
     public int HistorySteps { get; set; }
 
     /// <summary>
+    /// Whether a world's folder is copied beside it before its first save of a session (Settings; <see cref="SaveBackups"/>).
+    /// On unless turned off.
+    /// </summary>
+    public bool BackupBeforeSave { get; set; } = true;
+
+    /// <summary>
+    /// How many of those copies are kept for each world, the oldest deleted first (Settings; at least 1).
+    /// </summary>
+    public int BackupsKept { get; set; } = 2;
+
+    /// <summary>How many copies <see cref="SaveBackups"/> keeps as these settings say: 0 when they are off.</summary>
+    [JsonIgnore]
+    public int BackupsToKeep => BackupBeforeSave ? Math.Max(1, BackupsKept) : 0;
+
+    /// <summary>
     /// The local port the MCP server for Claude listens on.
     /// </summary>
     public int ClaudePort { get; set; } = 5731;

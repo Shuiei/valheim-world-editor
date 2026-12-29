@@ -50,8 +50,10 @@ public sealed partial class WorldSession
         UseModifiers(new TerrainModifiers(Uplift.PlacedNow(World, Edits), World.Seed));
         // The game's save is the base now; the files of the session's own save may be part of it, so they stay.
         ForgetSaves();
+        // Not what the backup of this session holds: the next save makes another.
+        _backedUp = false;
         Area = null;
-        var (history, steps, dropped) = Refit(kept, plan, r);
+        var (history, steps, dropped) = Refit(kept, plan, r, c => c with { Earlier = true });
         History = history;
         Restored = history == null ? null : new HistoryFile.Restored(history, steps, true, DateTime.Now) { Replayed = true };
         EarlierAllowed = false;

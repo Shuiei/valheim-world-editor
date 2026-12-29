@@ -106,7 +106,7 @@ public static partial class HistoryFile
     /// already in world positions' frame, the generated ground at its points then, and its objects by id (those not
     /// found are left out when written).
     /// </summary>
-    private sealed record KeptStep(string Label, long Ticks, bool Removed, bool Applied, bool Earlier, int RevertOf, EditSession.Frame Frame, int[] Points,
+    internal sealed record KeptStep(string Label, long Ticks, bool Removed, bool Applied, bool Earlier, int RevertOf, EditSession.Frame Frame, int[] Points,
         float[] Bases, float[] Holds, Ground.State Before, Ground.State After, (int X, int Z)[] Zones, (int Id, bool Before, bool After)[] Things,
         (ZoneReset Reset, bool Before, bool After)[] Resets, (int Id, bool Before, bool After)[] Hidden);
 
