@@ -15,6 +15,48 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   same daylight as before. (#778)
 - The Workshop has the **View** panel, with **Game look**, **3D resolution** and **Time of day**.
 
+## v1.147.0 — unreleased
+
+### Added
+- **See what makes a place heavy.** **Object density**, on the world map, colours each zone by how many objects it holds,
+  with the numbers in a legend. Count everything, or only player-built pieces, creatures, dropped items, or lights and
+  fires. The heaviest zones are listed, and a click goes there; the picked zone shows its count, its most common kinds
+  and the total with the zones around it, about what the game loads round a player. Works in saved and live worlds, with
+  the changes not saved yet. A zone the game has not generated yet says so. The count is a hint, not a frame rate. (#777)
+
+## v1.146.0 — unreleased
+
+### Added
+- **Go to coordinates on the map.** Type or paste `812, -260`, `812 34 -260` or the whole line the game's `pos` command
+  prints: the map centres there, picks the zone, and **Edit in 3D** opens looking at that place. A place outside the
+  world is refused. `Ctrl+C`, or a right-click, copies the coordinates under the pointer. (#776)
+- **Bookmarks.** Keep a place under a name, from the map or from the 3D view with its camera, and go back to it from
+  either; outside the open area, the area moves there. They show on the map as small named marks, which can be switched
+  off. Each world has its own list, kept by the editor: the world is not changed. (#776)
+
+### Fixed
+- Making a world on the **Draw a world** page could stop the editor with an error while the new world was opening.
+
+## v1.145.0 — unreleased
+
+### Added
+- **Soft edges for the Mask's height and slope.** **Height soft edge** (metres) and **Slope soft edge** (degrees) fade a
+  tool out towards the Mask's limits, so sculpting no longer leaves a step where the matching ground stops. The fade is
+  inside the limits you typed: ground past them never changes. The brushes, paint, Path, Region, Landform and pasting
+  follow it, and the fade stays the same however long you hold the brush; Place thins the objects out. Claude can use
+  them too. At 0, the Mask works as before. (#775)
+
+## v1.144.0 — unreleased
+
+### Added
+- **Symmetry while building.** The building bar has a **Symmetry** choice: **One axis**, **Two axes**, or **Around a
+  point** 3, 4, 6 or 8 times. Build one side of a gate, a longhouse or a round tower, and the other sides go up with it.
+  It works in worlds, live, in the Workshop and in dungeons, with single pieces, rows and **Lay**. The mirror pieces show
+  before the click. Taking a piece away, moving, turning or lifting it with **Select** does the same to its mirror
+  pieces, as one undo step. Put the axis on a snap point, a piece's middle or the grid with **Place axis**, and turn it.
+  Roof corners and other pieces are turned the right way round, and the game's opposite piece is used where there is one;
+  for the few pieces with no mirror image (a portal), the status bar says so. The axis is never saved in the world. (#774)
+
 ## v1.143.1 — unreleased
 
 ### Fixed

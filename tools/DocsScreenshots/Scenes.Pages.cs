@@ -232,6 +232,36 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// map-bookmarks.jpg: three places gone to and kept on the map, their marks and their list; bookmarks.jpg: the same
+    /// list in the 3D editor, one of them gone to.
+    /// </summary>
+    private void MapBookmarks(Editor e)
+    {
+        e.Send($"world {World}");
+        e.Send($"mapview {Cx + 60} {Cz} 0.9");
+        e.Send("click Bookmarks");
+        foreach (var (name, x, z) in new[] { ("Harbour", Cx - 190, Cz + 176), ("New village", Cx, Cz), ("Portal hill", Cx + 230, Cz - 120) })
+        {
+            e.Send(FormattableString.Invariant($"type Go to|{x}, {z}"));
+            e.Send("click Go");
+            e.Send("click Keep this place…");
+            e.Send("wait 500");
+            e.Send($"type |{name}");
+            e.Send("click OK");
+            e.Send("wait 300");
+        }
+        e.Send($"mapview {Cx + 60} {Cz} 0.9");
+        e.Send("wait 1500");
+        e.Shot(Out("map-bookmarks.jpg"));
+        e.Send($"area {ZoneX} {ZoneZ} 5");
+        e.CloseLocationNote();
+        e.Send("panel bookmarks");
+        e.Send("click New village");
+        e.Send("wait 3000");
+        e.Shot(Out("bookmarks.jpg"));
+    }
+
+    /// <summary>
     /// map-bulk-summary.jpg: every birch of the world ticked in the search results, and the question before oaks take
     /// their place: how many objects, of which kinds, in how many zones; map-bulk-done.jpg: the oaks found, those put
     /// in among them, and the change's Undo on the map.
@@ -256,6 +286,23 @@ public sealed partial class Scenes
         e.Send("search Oak1");
         e.Send("wait 1500");
         e.Shot(Out("map-bulk-done.jpg"));
+    }
+
+    /// <summary>
+    /// map-density.jpg: the zones coloured by how many objects they hold, one of the heaviest picked, the side
+    /// panel scrolled down to the legend, the picked zone and the heaviest zones.
+    /// </summary>
+    private void MapDensity(Editor e)
+    {
+        e.Send($"world {World}");
+        e.Send("click Object density");
+        e.Send("wait 1500");
+        e.Send("mapview -150 0 3");
+        e.Send("mappick 4 3");
+        e.Send("wait 1500");
+        // Over the texts at the top, not over the list, which scrolls too.
+        e.Scroll(170, 75, 20);
+        e.Shot(Out("map-density.jpg"));
     }
 
     /// <summary>

@@ -194,6 +194,10 @@ public sealed partial class MapView : OpenGlControlBase, IDisposable
     /// </summary>
     public event Action<float, float>? Hovered;
     /// <summary>
+    /// A right click: the control over the map that takes the mouse, and the point (x, z) under it.
+    /// </summary>
+    public event Action<Control, float, float>? MenuAsked;
+    /// <summary>
     /// A line for the status bar; empty once the work it told of is done.
     /// </summary>
     public event Action<string>? Status;

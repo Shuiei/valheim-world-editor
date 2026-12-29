@@ -145,6 +145,7 @@ public sealed partial class GlView
         DrawPath(s, vp);
         DrawArea(s, vp);
         DrawPlace(s, vp);
+        DrawSymmetry(s, vp);
         DrawDungeon(s, vp);
         DrawModPreview(vp);
         // Over everything, the water too.

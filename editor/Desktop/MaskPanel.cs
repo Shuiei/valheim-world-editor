@@ -8,8 +8,8 @@ using TerrainEditor.App;
 namespace TerrainEditor.Desktop;
 
 /// <summary>
-/// The Mask's panel (brushes, Path, Shape and Area), like the web editor's: on or off, biomes, height and slope ranges,
-/// and paint. An empty box means no limit. Under the mask, on the same card, the ground tools' other shared setting:
+/// The Mask's panel (brushes, Path, Shape and Area), like the web editor's: on or off, biomes, height and slope ranges
+/// with their soft edges, and paint. An empty box means no limit. Under the mask, on the same card, the ground tools' other shared setting:
 /// No limit, for every tool it governs.
 /// </summary>
 public sealed class MaskPanel
@@ -47,6 +47,10 @@ public sealed class MaskPanel
     /// </summary>
     internal NumericUpDown HeightMax { get; } = Num(0.5m);
     /// <summary>
+    /// The height limits' soft edge in metres; 0 (or empty) for none.
+    /// </summary>
+    internal NumericUpDown HeightSoft { get; } = Num(0.5m, 0, 1000);
+    /// <summary>
     /// Smallest slope in degrees (0..90); empty for no limit.
     /// </summary>
     internal NumericUpDown SlopeMin { get; } = Num(1m, 0, 90);
@@ -54,6 +58,10 @@ public sealed class MaskPanel
     /// Largest slope in degrees (0..90); empty for no limit.
     /// </summary>
     internal NumericUpDown SlopeMax { get; } = Num(1m, 0, 90);
+    /// <summary>
+    /// The slope limits' soft edge in degrees; 0 (or empty) for none.
+    /// </summary>
+    internal NumericUpDown SlopeSoft { get; } = Num(1m, 0, 90);
     /// <summary>
     /// The paint rule, in the order of <c>Mask.PaintRule</c>.
     /// </summary>
@@ -129,26 +137,33 @@ public sealed class MaskPanel
         OnBox.IsCheckedChanged += (_, _) => Changed();
         HeightMin.Tip("mask.hmin");
         HeightMax.Tip("mask.hmax");
+        HeightSoft.Tip("mask.hsoft");
         SlopeMin.Tip("mask.smin");
         SlopeMax.Tip("mask.smax");
+        SlopeSoft.Tip("mask.ssoft");
         PaintBox.Tip("mask.paint");
-        foreach (var n in new[] { HeightMin, HeightMax, SlopeMin, SlopeMax })
+        foreach (var n in new[] { HeightMin, HeightMax, HeightSoft, SlopeMin, SlopeMax, SlopeSoft })
         {
             n.ValueChanged += (_, _) => Changed();
         }
         PaintBox.SelectionChanged += (_, _) => Changed();
-        static Control Pair(string label, Control a, Control b, string unit)
+        static Control Pair(string label, Control? a, Control b, string unit)
         {
-            // The same columns on every row (the unit too), so the boxes line up.
+            // The same columns on every row (the unit too), so the boxes line up. With one box, it is under the second
+            // of the row above and the label has the room of the first.
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("50,*,*,14"), ColumnSpacing = 4 };
-            g.Children.Add(new TextBlock { Text = label, FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
-            Grid.SetColumn(a, 1);
-            Grid.SetColumn(b, 2);
-            var u = new TextBlock { Text = unit, FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
-            Grid.SetColumn(u, 3);
-            g.Children.Add(a);
-            g.Children.Add(b);
-            g.Children.Add(u);
+            var l = new TextBlock { Text = label, FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            g.Children.Add(l);
+            if (a == null)
+            {
+                Grid.SetColumnSpan(l, 2);
+            }
+            else
+            {
+                g.Children.Add(Ui.Col(a, 1));
+            }
+            g.Children.Add(Ui.Col(b, 2));
+            g.Children.Add(Ui.Col(new TextBlock { Text = unit, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, 3));
             return g;
         }
         _body = new StackPanel
@@ -159,7 +174,9 @@ public sealed class MaskPanel
                 new TextBlock { Text = Lang.T("mask.hint.matches"), FontSize = 11, Foreground = Ui.Muted, TextWrapping = TextWrapping.Wrap },
                 biomes,
                 Pair(Lang.T("common.height"), HeightMin, HeightMax, Lang.T("common.metres")),
+                Pair(Lang.T("mask.label.heightSoft"), null, HeightSoft, Lang.T("common.metres")),
                 Pair(Lang.T("common.slope"), SlopeMin, SlopeMax, "°"),
+                Pair(Lang.T("mask.label.slopeSoft"), null, SlopeSoft, "°"),
                 new Grid { ColumnDefinitions = new ColumnDefinitions("50,*,14"), ColumnSpacing = 4, Children = { new TextBlock { Text = Lang.T("common.paint"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, Ui.Col(PaintBox, 1) } },
                 WarningText,
                 new TextBlock { Text = Lang.T("mask.hint.limits"), FontSize = 11, Foreground = Ui.Muted, TextWrapping = TextWrapping.Wrap },
@@ -205,8 +222,10 @@ public sealed class MaskPanel
         _mask.On = OnBox.IsChecked == true;
         _mask.HeightMin = F(HeightMin);
         _mask.HeightMax = F(HeightMax);
+        _mask.HeightSoft = F(HeightSoft) ?? 0;
         _mask.SlopeMin = F(SlopeMin);
         _mask.SlopeMax = F(SlopeMax);
+        _mask.SlopeSoft = F(SlopeSoft) ?? 0;
         _mask.Paint = (Mask.PaintRule)Math.Max(0, PaintBox.SelectedIndex);
         _body.IsVisible = _mask.On;
         WarningText.Text = _mask.Warning();
@@ -227,8 +246,10 @@ public sealed class MaskPanel
         }
         HeightMin.Value = Box(_mask.HeightMin);
         HeightMax.Value = Box(_mask.HeightMax);
+        HeightSoft.Value = Box(_mask.HeightSoft);
         SlopeMin.Value = Box(_mask.SlopeMin);
         SlopeMax.Value = Box(_mask.SlopeMax);
+        SlopeSoft.Value = Box(_mask.SlopeSoft);
         PaintBox.SelectedIndex = (int)_mask.Paint;
         _filling = false;
         Changed();

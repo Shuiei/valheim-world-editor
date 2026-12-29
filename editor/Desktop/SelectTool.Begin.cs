@@ -56,7 +56,20 @@ public sealed partial class SelectTool
             }
             return null;
         }
-        return _move = new Move { Items = items, Cx = items.Average(it => it.Thing.Position.X), Cz = items.Average(it => it.Thing.Position.Z), Groups = groups, Noun = noun, ByClaude = ClaudeTools.Acting.Value };
+        // Those of the pieces moved on their own: a linked group (a ship) goes without mirrors.
+        var alone = items.Where(it => it is { Piece: true, Linked: false }).ToDictionary(it => it.Index);
+        var mirrors = _view.Symmetry.StandingMirrors([.. alone.Keys]).Where(m => items.TrueForAll(it => it.Index != m.Piece.Index));
+        return _move = new Move
+        {
+            Mirrors = [.. mirrors.Select(m => (m, alone[m.Of]))],
+            Symmetry = _view.Symmetry.Now,
+            Items = items,
+            Cx = items.Average(it => it.Thing.Position.X),
+            Cz = items.Average(it => it.Thing.Position.Z),
+            Groups = groups,
+            Noun = noun,
+            ByClaude = ClaudeTools.Acting.Value,
+        };
     }
 
     /// <summary>

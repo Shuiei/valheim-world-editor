@@ -53,7 +53,7 @@ public sealed partial class SelectTool
     /// <param name="ground">The ground's height there.</param>
     private float? Under(Move m, Vector3 lo, Vector3 hi, float ceiling, float ground)
     {
-        m.Under ??= DropIndex(Scene!, [.. m.Items.Select(it => it.Index)]);
+        m.Under ??= DropIndex(Scene!, Taken(m));
         float cx = (lo.X + hi.X) / 2, cz = (lo.Z + hi.Z) / 2, hx = (hi.X - lo.X) * 0.35f, hz = (hi.Z - lo.Z) * 0.35f;
         float best = float.NegativeInfinity;
         foreach (var (ox, oz) in new[] { (0f, 0f), (-hx, -hz), (hx, -hz), (-hx, hz), (hx, hz) })

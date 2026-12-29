@@ -15,7 +15,7 @@ public sealed partial class SelectTool
     internal void GatherOthers(Move m, float cx, float cz)
     {
         var s = Scene!;
-        var sel = m.Items.Select(it => it.Index).ToHashSet();
+        var sel = Taken(m);
         m.Others = [];
         m.OthersAt = [];
         (m.Ox, m.Oz) = (cx, cz);
@@ -38,6 +38,10 @@ public sealed partial class SelectTool
             }
         }
     }
+
+    /// <summary>The things a move takes: the selection's and, with symmetry, their mirror pieces.</summary>
+    /// <param name="m">The move.</param>
+    private static HashSet<int> Taken(Move m) => [.. m.Items.Select(it => it.Index), .. m.Mirrors.Select(x => x.Mirror.Piece.Index)];
 
     /// <summary>The metre cell (x, z) a snap point is in, for <see cref="Move.OthersAt"/>.</summary>
     internal static (int X, int Z) SnapCell(Vector3 p) => ((int)MathF.Floor(p.X), (int)MathF.Floor(p.Z));

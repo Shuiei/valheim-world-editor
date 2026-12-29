@@ -191,7 +191,8 @@ All the editor's keys are in [Shortcuts](help/shortcuts.md).
 - **Undo:** `Ctrl+Z` takes back a click, a stroke or a shape, after saving too (then save again). See
   [Undo changes](guides/undo-changes.md).
 - At most 2000 objects per line, grid or polygon, and 400 per brush click.
-- Objects go only inside the open area, not on its outermost line of points, and where the Mask allows.
+- Objects go only inside the open area, not on its outermost line of points, and where the Mask allows (its
+  [soft edge](masks.md#soft-edges) thins them out).
 - An object on the ground is left out where the ground is more than 0.3 m under water (kelp and seaweed excepted).
   Above the ground or At one height, it may stand over water.
 - Brush and Polygon keep Spacing from what already stands. Line and Grid ignore it, except an object right on the spot,

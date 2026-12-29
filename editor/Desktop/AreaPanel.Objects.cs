@@ -45,7 +45,8 @@ public sealed partial class AreaPanel
     }
 
     /// <summary>
-    /// Whether the Mask lets the ground at a grid point through (the object actions pick only there). The Mask is
+    /// Whether the Mask lets the ground at a grid point through (the object actions pick only there), its soft edge
+    /// included: an object is picked or not, so the edge is not thinned out. The Mask is
     /// taken now, once: each snapshot copies the whole ground, so take one per action, not one per object.
     /// </summary>
     /// <returns>A test by grid point (metres from the scene's corner); always true when the Mask is off.</returns>

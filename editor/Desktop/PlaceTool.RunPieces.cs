@@ -5,7 +5,10 @@ namespace TerrainEditor.Desktop;
 // The pieces of a run: whether one is on the block, the height it stands at, and the room the pieces grow into.
 public sealed partial class PlaceTool
 {
-    /// <summary>Whether a run's piece at (px, pz) is on the block (a metre in from the edge) and not masked out.</summary>
+    /// <summary>
+    /// Whether a run's piece at (px, pz) is on the block (a metre in from the edge) and not masked out. The mask's soft
+    /// edge does not thin a run out: a wall or a fence is laid whole up to the limit, not full of holes.
+    /// </summary>
     internal static bool OnRunBlock(WorldScene s, float px, float pz, Func<int, float>? mask) =>
         px >= 1 && pz >= 1 && px <= s.W - 2 && pz <= s.H - 2 && (mask == null || mask((int)MathF.Round(pz) * s.W + (int)MathF.Round(px)) > 0);
 

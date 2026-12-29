@@ -108,6 +108,9 @@ public static partial class Ui
         r["ToolTipBackground"] = Panel2;
         r["ToolTipBorderBrush"] = Line2;
         r["ToolTipForeground"] = Text;
+        r["MenuFlyoutPresenterBackground"] = Panel2;
+        r["MenuFlyoutPresenterBorderBrush"] = Line2;
+        r["MenuFlyoutItemBackgroundPointerOver"] = Hover;
         r["ExpanderHeaderBackground"] = Brushes.Transparent;
         r["ExpanderHeaderBackgroundPointerOver"] = Hover;
         r["ExpanderHeaderBackgroundPressed"] = Hover;
@@ -127,6 +130,8 @@ public static partial class Ui
 
         var s = app.Styles;
         s.Add(new Style(x => x.OfType<Window>()) { Setters = { new Setter(TemplatedControl.BackgroundProperty, Bg), new Setter(TemplatedControl.FontSizeProperty, 13.0), new Setter(TemplatedControl.FontFamilyProperty, Font) } });
+        // A menu opens outside the window's tree: it does not get the window's font.
+        s.Add(new Style(x => x.OfType<MenuFlyoutPresenter>()) { Setters = { new Setter(TemplatedControl.FontSizeProperty, 13.0), new Setter(TemplatedControl.FontFamilyProperty, Font) } });
         s.Add(new Style(x => x.OfType<Button>()) { Setters = { new Setter(TemplatedControl.CornerRadiusProperty, ControlRadius), new Setter(TemplatedControl.PaddingProperty, new Thickness(10, 5)) } });
         // Scroll bars beside the content when they show (not drawn over it), and only then.
         s.Add(new Style(x => x.OfType<ScrollViewer>()) { Setters = { new Setter(ScrollViewer.AllowAutoHideProperty, false), new Setter(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto) } });

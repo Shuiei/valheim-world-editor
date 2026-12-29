@@ -13,11 +13,13 @@ public sealed partial class PlaceInput
             return;
         }
         var list = _preview.ToList();
-        string label = Tool.Mode == PlaceTool.Modes.Line ? Lang.T("place.undo.placedLine", list.Count)
-            : Tool.Mode == PlaceTool.Modes.Zone ? Lang.T("place.undo.placedZone", list.Count) : Lang.T("place.undo.placedGrid", list.Count);
-        Commit(session, list, label);
+        var mirrored = MirrorsOf(list);
+        int all = list.Count + mirrored.Placed.Count;
+        string label = Tool.Mode == PlaceTool.Modes.Line ? Lang.T("place.undo.placedLine", all)
+            : Tool.Mode == PlaceTool.Modes.Zone ? Lang.T("place.undo.placedZone", all) : Lang.T("place.undo.placedGrid", all);
+        Commit(session, [.. list, .. mirrored.Placed], label);
         Placed?.Invoke([.. list.Select(o => o.Name).Distinct()]);
-        Message?.Invoke(Said.Of("place.msg.placed", list.Count));
+        Message?.Invoke(Said.Of("place.msg.placed", list.Count) + Told(list, mirrored));
         Refresh();
     }
 

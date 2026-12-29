@@ -9,7 +9,7 @@ public sealed partial class PlaceTool
     /// One object's random draws, each from 0 to 1 unless said, kept so the preview stays put while the cursor moves.
     /// </summary>
     /// <param name="T">Picks the kind, by weight.</param>
-    /// <param name="K">Clumping: kept where it is under the noise pattern's density.</param>
+    /// <param name="K">Thinning out: kept where it is under the noise pattern's density (clumping) times the mask's share.</param>
     /// <param name="Rx">Tilt about x, from -1 to 1 (times Tilt).</param>
     /// <param name="Ry">Facing, as a fraction of a turn (Random facing).</param>
     /// <param name="Rz">Tilt about z, from -1 to 1 (times Tilt).</param>
@@ -35,17 +35,20 @@ public sealed partial class PlaceTool
     /// Clumping (Brush and Zone): the density follows a noise pattern in world coordinates, so objects gather in groves
     /// and leave clearings. 0: even.
     /// </summary>
-    private bool ClumpKeeps(WorldScene s, Vector2 g, float k)
+    /// <param name="s">The scene.</param>
+    /// <param name="g">The grid point.</param>
+    /// <returns>The share of the objects kept there, 0 to 1.</returns>
+    internal float ClumpShare(WorldScene s, Vector2 g)
     {
         float c = Clump / 100;
         if (c <= 0)
         {
-            return true;
+            return 1;
         }
         float ox = s.OriginX, oz = s.OriginZ;
         float n = Math.Clamp(0.5f + 0.5f * Brush.Noise.Fbm((ox + g.X) / Patch + _clumpSeed, (oz + g.Y) / Patch - _clumpSeed), 0, 1);
         float lo = c * 0.75f - 0.1f, t = Math.Clamp((n - lo) / 0.25f, 0, 1);
-        return k < t * t * (3 - 2 * t);
+        return t * t * (3 - 2 * t);
     }
 
     /// <summary>

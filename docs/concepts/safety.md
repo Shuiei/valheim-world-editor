@@ -27,7 +27,7 @@ save a blueprint. **Delete** removes both, after asking.
 
 | What | Files |
 |---|---|
-| Your settings and choices | `settings.json`, `prefs.json`, `place.json` (Place presets, favourites, recent kinds), `stamps.json`, `selections.json` |
+| Your settings and choices | `settings.json`, `prefs.json`, `place.json` (Place presets, favourites, recent kinds), `stamps.json`, `selections.json`, `bookmarks.json` |
 | Saved servers | `servers.cfg`: address, user, token, the server's identity, and the password when you ticked **Save password** (see below) |
 | History | `history/`, one file per world (see [History](saving-and-history.md#history)) |
 | Rented servers' worlds | `server-worlds/`: the working copy of each world opened by its files, its last five downloads, and the saves of yours that were never uploaded (delete those you do not need) |

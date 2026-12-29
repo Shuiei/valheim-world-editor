@@ -36,11 +36,12 @@ public sealed partial class MapPage
     /// <summary>Wires the map's events: a click picks a zone, hovering shows the point, and the status and labels follow the map.</summary>
     private void WireMap()
     {
-        Map.Picked += (x, z) => { var (zx, zz) = Save.ChunkMath.SectorOf(x, z); Pick(zx, zz); };
+        Map.Picked += (x, z) => { var (zx, zz) = Save.ChunkMath.SectorOf(x, z); Pick(zx, zz); PickedAt(x, z); };
         Map.Hovered += Hover;
         Map.Status += t => _status.Text = t;
         Map.PiecesRead += () => BuildingsBox.Content = Lang.T("map.label.buildingsCount", Map.PieceCount);
         Map.PortalsRead += () => { PortalsBox.Content = PortalsLabel(Map.Portals, Map.PortalsError); PlaceLabels(); };
+        Map.MenuAsked += OpenPointMenu;
         Map.ViewChanged += PlaceLabels;
         Map.SizeChanged += (_, _) => PlaceLabels();
     }
