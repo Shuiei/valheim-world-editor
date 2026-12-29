@@ -91,6 +91,9 @@ public static partial class GameCatalogues
                 }
                 return _frames[tr] = (t.Pos, t.Rot, children);
             }
+
+            /// <summary>A Transform's own scale (its parents' left out); 1 when it was not read.</summary>
+            public V3 ScaleOf(long tr) => _transforms.TryGetValue(tr, out var t) ? t.Scale : (1.0, 1.0, 1.0);
         }
     }
 }

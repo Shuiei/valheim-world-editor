@@ -50,7 +50,7 @@ public static partial class Regrow
     /// </summary>
     private static bool TryPlaceSpot(Pass pass, Rule veg, float px, float pz, SpotDraw draw, List<Spot> spots)
     {
-        if (!pass.Ground.Inside(px, pz))
+        if (!pass.Ground.Inside(px, pz) || veg.blockCheck != 0 && pass.Blockers?.Covers(px, pz) == true)
         {
             return false;
         }
@@ -73,7 +73,13 @@ public static partial class Regrow
         NVector3 euler = SpotRotation(veg, normal, draw);
         pass.KeepClear(veg, px, pz);
         string name = veg.prefabs == null ? veg.prefab : DrawPrefab(veg);
+        int before = spots.Count;
         Grow(veg, name, new NVector3(px, py, pz), euler, draw.Scale, hm.Biome(px, pz), spots);
+        for (int i = before; i < spots.Count && pass.Blockers != null; i++)
+        {
+            var grown = spots[i];
+            pass.Blockers.Add(grown.Name, new(grown.X, grown.Y, grown.Z), BlueprintFormats.FromEuler(new(grown.Rx, grown.Ry, grown.Rz)), grown.Scale);
+        }
         return true;
     }
 

@@ -11,89 +11,52 @@ public static partial class WorldCreator
     /// <param name="Zones">Zones marked generated.</param>
     /// <param name="Placed">Locations placed from the seed.</param>
     /// <param name="FlatZone">The bare zone, when one was asked for.</param>
-    private sealed record Growth(int Objects, int Zones, int Placed, (int X, int Z, float Span)? FlatZone);
+    /// <param name="Left">The zones left to the game, and why.</param>
+    private sealed record Growth(int Objects, int Zones, int Placed, (int X, int Z, float Span)? FlatZone, IReadOnlyList<ZoneMaker.Left> Left);
 
     /// <summary>
     /// The game's vegetation on the seed's own ground, zone by zone, in base chunk files, and the seed's locations in
-    /// those zones as the game would spawn them. A zone whose location the editor cannot make is left whole to the game:
-    /// nothing grows in it, and it is not marked generated.
+    /// those zones as the game would spawn them (ZoneMaker). A zone whose location the editor cannot make is left whole to
+    /// the game: nothing grows in it, and it is not marked generated.
     /// </summary>
     /// <param name="folder">The world's folder (its files are read back for the ground).</param>
     /// <param name="main">The world's main file name without its extension.</param>
     /// <param name="db">The world's database, which gets the locations and generated zones.</param>
     /// <param name="written">The files written so far (the chunk files are added here).</param>
-    /// <param name="seed">The seed.</param>
     /// <param name="radius">The generated radius in zones.</param>
     /// <param name="flat">Whether one zone is left bare.</param>
     /// <param name="rules">What a world generation mod changes about the world.</param>
     /// <returns>What was made.</returns>
-    private static Growth GrowVegetation(string folder, string main, ZoneDb db, List<string> written, int seed, int radius, bool flat, ValheimGen.WorldRules rules)
+    private static Growth GrowVegetation(string folder, string main, ZoneDb db, List<string> written, int radius, bool flat, ValheimGen.WorldRules rules)
     {
         var empty = WorldSave.Load(folder);
         empty.Rules = rules;
         var terrain = new ValheimGen.TerrainService(empty);
-        var laidOut = ValheimGen.SeedLocations.AvailableFor(terrain.Generator) ? ValheimGen.SeedLocations.Place(terrain.Generator, ValheimGen.SeedLocations.Which.All) : [];
-        var changedGround = new Dictionary<(int X, int Z), ZoneEdit>();
-        var sites = Sites(terrain, seed, radius, laidOut, changedGround);
-        var left = sites.Where(s => s.Objects == null).Select(s => s.Zone).ToHashSet();
-        // Every location of the seed, inside the generated zones or not: one beside them may clear ground in them.
-        var clear = new Regrow.ClearAreas(terrain.Generator, laidOut.Select(p => (StableHash.Of(p.Rule.Prefab), p.X, p.Z)));
-        // The ground Expand World Data changes round locations, which the vegetation grows on.
-        var grounds = changedGround.Values.ToList();
-        var edits = new EditStore(empty);
-        foreach (var g in grounds)
-        {
-            edits.Put(g.Clone());
-        }
-        var spots = Regrow.Zones(terrain, edits, seed, -radius, -radius, radius, radius, clear);
+        var laidOut = ValheimGen.SeedLocations.AvailableFor(terrain.Generator) ? ValheimGen.SeedLocations.Place(terrain.Generator, ValheimGen.SeedLocations.Which.All, parallel: true) : [];
+        var square = Enumerable.Range(-radius, 2 * radius + 1).SelectMany(z => Enumerable.Range(-radius, 2 * radius + 1).Select(x => (x, z)));
+        var plan = ZoneMaker.Sort(terrain, square, [.. laidOut.Select(p => (StableHash.Of(p.Rule.Prefab), new Vector3(p.X, p.Y, p.Z), false))]);
         (int X, int Z)? bare = null;
         (int X, int Z, float Span)? flatZone = null;
         if (flat)
         {
-            flatZone = FlattestZone(terrain, radius, sites.Select(s => s.Zone).ToHashSet()) ?? throw new InvalidOperationException("No zone of dry, even Meadows near the middle: try another seed or a larger radius.");
+            flatZone = FlattestZone(terrain, radius, laidOut.Select(p => ChunkMath.SectorOf(p.X, p.Z)).ToHashSet()) ?? throw new InvalidOperationException("No zone of dry, even Meadows near the middle: try another seed or a larger radius.");
             bare = (flatZone.Value.X, flatZone.Value.Z);
         }
-        // Nothing grows on the bare zone or in the zones left to the game (Regrow keeps the ground locations clear).
-        bool Grows(Regrow.Spot s)
-        {
-            var zone = ChunkMath.SectorOf(s.X, s.Z);
-            return zone != bare && !left.Contains(zone);
-        }
-        var batch = new ChunkBatch();
-        PlaceSpots(spots.Where(Grows), batch);
-        int placed = 0;
-        foreach (var site in sites)
-        {
-            if (site.Objects is { } made)
-            {
-                foreach (var (at, zdo) in made)
-                {
-                    batch.Add(at.X, at.Z, zdo);
-                }
-                db.Locations.Add((site.Hash, site.Position, true));
-                placed++;
-            }
-        }
-        int zones = PlaceZoneControls(db, batch, left, radius, terrain.Generator.Rules.ZoneSpawners);
-        // The changed zones' terrain compilers, and the middle zone's (no edit, written with its first chunk).
-        foreach (var g in grounds)
-        {
-            batch.Put(ChunkMath.BaseChunk(g.ZoneX, g.ZoneZ), TerrainObject(g));
-            batch.Objects++;
-        }
-        if (!grounds.Any(g => g.ZoneX == 0 && g.ZoneZ == 0))
-        {
-            batch.Put(ChunkMath.BaseChunk(0, 0), EmptyTerrainObject());
-            batch.Objects++;
-        }
-        WriteChunks(folder, main, db, batch, written);
-        return new Growth(batch.Objects, zones, placed, flatZone);
+        var made = ZoneMaker.Make(empty, terrain, new EditStore(empty), plan, bare);
+        // The seed's own layout is the game's to the last bit, so the game takes it as its own: what stands in the zones
+        // left to it is then where the map says. A mod that changes the world lays out its own: only what is built is listed.
+        bool whole = laidOut.Count > 0 && rules.IsVanilla;
+        db.LocationsGenerated = whole;
+        db.Locations.AddRange(plan.Instances.Select(i => (i.Hash, i.Position, Placed: made.Placed.Contains((i.Hash, i.Position)))).Where(i => whole || i.Placed));
+        db.Generated.UnionWith(made.Zones.Select(z => ((short)z.X, (short)z.Z)));
+        WriteChunks(folder, main, db, made.Batch, written);
+        return new Growth(made.Objects, made.Zones.Count, made.Placed.Count, flatZone, made.LeftToGame);
     }
 
     /// <summary>Places the vegetation of the spots that may grow, each as the prefab's blank object with its data.</summary>
     /// <param name="spots">The spots that may grow.</param>
     /// <param name="batch">The chunk batch receiving the objects.</param>
-    private static void PlaceSpots(IEnumerable<Regrow.Spot> spots, ChunkBatch batch)
+    internal static void PlaceSpots(IEnumerable<Regrow.Spot> spots, ChunkBatch batch)
     {
         foreach (var s in spots)
         {
@@ -106,36 +69,22 @@ public static partial class WorldCreator
     }
 
     /// <summary>
-    /// The game's own objects of a generated zone: a zone control in each (its creatures spawn from it; none when the
-    /// world's rules turn the spawners off), and marks the zone generated. Zones left to the game get neither.
+    /// The game's own object of a generated zone: a zone control in each, at its middle (its creatures spawn from it; none
+    /// when the world's rules turn the spawners off).
     /// </summary>
-    /// <param name="db">The world's database (the generated zones).</param>
     /// <param name="batch">The chunk batch receiving the zone controls.</param>
-    /// <param name="left">The zones left to the game.</param>
-    /// <param name="radius">The generated radius in zones.</param>
+    /// <param name="zones">The zones generated.</param>
     /// <param name="spawners">Whether each zone gets its zone control (Expand World Data's "Zone spawners").</param>
-    /// <returns>How many zones were generated.</returns>
-    private static int PlaceZoneControls(ZoneDb db, ChunkBatch batch, HashSet<(int X, int Z)> left, int radius, bool spawners = true)
+    internal static void PlaceZoneControls(ChunkBatch batch, IEnumerable<(int X, int Z)> zones, bool spawners = true)
     {
-        int zones = 0;
-        ushort ctrlFlags = Terrain.PrefabCatalog.Get(ZoneCtrl)?.Flags ?? 0x0100;
-        for (int z = -radius; z <= radius; z++)
+        ushort flags = Terrain.PrefabCatalog.Get(ZoneCtrl)?.Flags ?? 0x0100;
+        foreach (var (x, z) in zones.Where(_ => spawners))
         {
-            for (int x = -radius; x <= radius; x++)
-            {
-                if (left.Contains((x, z)))
-                {
-                    continue;
-                }
-                if (spawners)
-                {
-                    batch.Add(x * 64f, z * 64f, ZdoBuilder.Blank(ZoneCtrl, ctrlFlags, new Vector3(x * 64f, 0f, z * 64f), Vector3.Zero, 0f));
-                }
-                db.Generated.Add(((short)x, (short)z));
-                zones++;
-            }
+            // At a sector's middle, on the ground of height 0: written in the short form, as the game does.
+            var control = ZdoData.Parse(ZdoBuilder.Blank(ZoneCtrl, flags, new Vector3(x * 64f, 0f, z * 64f), Vector3.Zero, 0f));
+            control.SmallPosition = true;
+            batch.Add(x * 64f, z * 64f, control.Serialize());
         }
-        return zones;
     }
 
     /// <summary>Writes each chunk file with its objects, then the chunk index and the database.</summary>

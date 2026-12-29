@@ -43,6 +43,13 @@ public static partial class WorldWriter
                 plan.NotSaved.Add((edit.ZoneX, edit.ZoneZ));
                 continue;
             }
+            if (!anyTerrain && plan.Made != null)
+            {
+                // A world with no ground edited yet, its zones generated here: the object is made as a new world's is.
+                (plan.Additions.TryGetValue(target, out var own) ? own : plan.Additions[target] = []).Add(WorldCreator.TerrainObject(edit));
+                plan.Created++;
+                continue;
+            }
             if (template == null)
             {
                 plan.Skipped.Add(anyTerrain

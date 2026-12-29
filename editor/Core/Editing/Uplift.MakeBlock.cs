@@ -15,11 +15,11 @@ public static partial class Uplift
     internal sealed record BlockTargets(float[] Want, float[] Lift, float[] Stand, Dictionary<(int, int), ZoneEdit> Zones, bool[] Open, HashSet<(int, int)> Ungenerated);
 
     /// <summary>The plan for a group of lifted zones, worked on one block: them and the zones the discs reach from them.</summary>
-    private static Plan MakeBlock(WorldSave world, ValheimGen.TerrainService terrain, EditStore edits, Func<int> nextId, List<ZoneEdit> lifted, Shared shared)
+    private static Plan MakeBlock(ValheimGen.TerrainService terrain, EditStore edits, Func<int> nextId, List<ZoneEdit> lifted, Shared shared)
     {
         // The block of zones worked on: the lifted ones and those the discs reach from them.
         var block = new Block(WorkingZones(lifted.Select(e => (e.ZoneX, e.ZoneZ))));
-        var targets = ReadBlockTargets(world, block, terrain, edits, lifted, shared.Standing);
+        var targets = ReadBlockTargets(block, terrain, edits, lifted, shared);
 
         // Old discs near the lift are worked out again with the new ones.
         bool[] liftMask = Dilate(block, targets.Lift, l => l != 0, (int)DiscRadius + Spacing);
@@ -37,7 +37,7 @@ public static partial class Uplift
             block.Disc(position, DiscReach, p => region[p] = true);
         }
         var (final, ground) = new BlockFit(block, terrain, targets, keep, region).Run();
-        var (zones, worst) = BuildZoneEdits(world, terrain, block, targets, region, final, ground);
+        var (zones, worst) = BuildZoneEdits(shared.Room, terrain, block, targets, region, final, ground);
 
         // Natural objects on the ground where the lift moves it far from the ground they stand on (not those of a
         // dungeon high above). A lift that only makes up for discs under it (the history put back onto them) moves none.
@@ -48,13 +48,12 @@ public static partial class Uplift
     }
 
     /// <summary>Reads the ground asked for and the lift at each point of the block, and which points belong to generated zones.</summary>
-    /// <param name="world">The world (which zones are generated).</param>
     /// <param name="block">The block worked on.</param>
     /// <param name="terrain">The terrain service (the base ground and masks).</param>
     /// <param name="edits">The edits so far.</param>
     /// <param name="lifted">The lifted zones.</param>
-    /// <param name="standing">A zone's edits as the ground the world's objects stand on now has them.</param>
-    private static BlockTargets ReadBlockTargets(WorldSave world, Block block, ValheimGen.TerrainService terrain, EditStore edits, List<ZoneEdit> lifted, Func<int, int, ZoneEdit?> standing)
+    /// <param name="shared">The ground the world's objects stand on now, and which zones the save has room for.</param>
+    private static BlockTargets ReadBlockTargets(Block block, ValheimGen.TerrainService terrain, EditStore edits, List<ZoneEdit> lifted, Shared shared)
     {
         // The ground asked for, as it shows in the editor now (old discs, edits, lift), the lift, and the ground the
         // world's objects stand on now.
@@ -65,7 +64,7 @@ public static partial class Uplift
             float[] b = terrain.BaseZone(zx, zz);
             float[]? hold = terrain.HoldZone(zx, zz);
             ZoneEdit e = edits.Get(zx, zz) ?? new ZoneEdit(zx, zz);
-            ZoneEdit now = standing(zx, zz) ?? new ZoneEdit(zx, zz);
+            ZoneEdit now = shared.Standing(zx, zz) ?? new ZoneEdit(zx, zz);
             zones[(zx, zz)] = e;
             block.Each(zx, zz, (i, p) =>
             {
@@ -77,12 +76,12 @@ public static partial class Uplift
 
         // Lift in zones not generated yet is dropped (the game would generate them on the old ground).
         var ungenerated = new HashSet<(int, int)>();
-        foreach (var e in lifted.Where(e => !Generated(world, e.ZoneX, e.ZoneZ)))
+        foreach (var e in lifted.Where(e => !shared.Room(e.ZoneX, e.ZoneZ)))
         {
             ungenerated.Add((e.ZoneX, e.ZoneZ));
         }
         bool[] open = new bool[block.N];
-        foreach (var (zx, zz) in zones.Keys.Where(k => Generated(world, k.Item1, k.Item2)))
+        foreach (var (zx, zz) in zones.Keys.Where(k => shared.Room(k.Item1, k.Item2)))
         {
             block.Each(zx, zz, (_, p) => open[p] = true);
         }

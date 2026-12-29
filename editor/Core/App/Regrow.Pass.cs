@@ -15,7 +15,8 @@ public static partial class Regrow
     /// <param name="ground">The ground as it is now, one zone around the zones placed.</param>
     /// <param name="rules">The vegetation rules.</param>
     /// <param name="areas">The clear areas of the world's locations; null for none.</param>
-    private sealed class Pass(TerrainService terrain, Ground ground, IReadOnlyList<Rule> rules, ClearAreas? areas)
+    /// <param name="blockers">What stands in the way; null when nothing is checked.</param>
+    private sealed class Pass(TerrainService terrain, Ground ground, IReadOnlyList<Rule> rules, ClearAreas? areas, Blockers? blockers)
     {
         /// <summary>The world's terrain.</summary>
         public TerrainService Terrain => terrain;
@@ -40,6 +41,9 @@ public static partial class Regrow
 
         /// <summary>The surround check's sums of the rule being placed in the zone, in the order made.</summary>
         public List<float> Sums { get; } = [];
+
+        /// <summary>What stands in the way of the vegetation; null when nothing is checked.</summary>
+        public Blockers? Blockers => blockers;
 
         /// <summary>The clear areas of the zone being placed.</summary>
         public List<ClearArea> Clear { get; } = [];

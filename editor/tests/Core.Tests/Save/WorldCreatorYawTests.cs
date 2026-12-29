@@ -7,7 +7,7 @@ using Vector3 = System.Numerics.Vector3;
 namespace WorldEditor.Tests;
 
 /// <summary>
-/// The turn a spawned location gets (WorldCreator.Yaw): along the slope under it when its kind asks, else a random
+/// The turn a spawned location gets (WorldCreator.Yaw): down the slope under it when its kind asks, else a random
 /// multiple of 22.5° from the zone's seed when its kind asks, else none.
 /// </summary>
 public class WorldCreatorYawTests
@@ -42,10 +42,10 @@ public class WorldCreatorYawTests
         Assert.Equal(random, Yaw(new LocationRule { RandomRotation = 1 }, terrain, at, 5));
         Assert.Contains(Enumerable.Range(0, 64), seed => Yaw(new LocationRule { RandomRotation = 1 }, terrain, at, seed) != random);
 
-        // Along the slope: an angle, finite, that changes with the ground; the slope wins over the random turn.
+        // Down the slope: in steps of 22.5°, as the random turn; one that changes with the ground; the slope wins over the random turn.
         float slope = Yaw(new LocationRule { SlopeRotation = 1, RandomRotation = 1 }, terrain, at, 5);
-        Assert.True(float.IsFinite(slope));
-        Assert.InRange(slope, -180f, 180f);
+        Assert.InRange(slope, 0f, 337.5f);
+        Assert.Equal(0f, slope % 22.5f);
         Assert.Contains(Enumerable.Range(0, 32), i => Yaw(new LocationRule { SlopeRotation = 1 }, terrain, new Vector3(at.X + (i * 7f), 0f, at.Z - (i * 5f)), 5) != slope);
     }
 }

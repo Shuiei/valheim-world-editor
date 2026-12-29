@@ -4,44 +4,27 @@ using Xunit;
 namespace WorldEditor.Tests;
 
 /// <summary>
-/// The zone controls a generated world is given (WorldCreator.PlaceZoneControls): every zone in the radius that is not
-/// left to the game is marked generated and gets one, and a zone left to the game gets neither.
+/// The zone controls of generated zones (WorldCreator.PlaceZoneControls): one in each, at its middle, written as the game
+/// writes it; none when the world's rules turn the spawners off.
 /// </summary>
 public class WorldCreatorZoneControlTests
 {
-    private static int PlaceZoneControls(ZoneDb db, WorldCreator.ChunkBatch batch, HashSet<(int X, int Z)> left, int radius, bool spawners = true) =>
-        (int)PrivateCall.Static(typeof(WorldCreator), "PlaceZoneControls", db, batch, left, radius, spawners)!;
-
     [Fact]
-    public void WithoutSpawnersTheZonesAreGeneratedButGetNoControl()
+    public void EachZoneGetsOneAtItsMiddleInTheGamesShortForm()
     {
-        var db = new ZoneDb();
         var batch = new WorldCreator.ChunkBatch();
-        int zones = PlaceZoneControls(db, batch, [], 1, spawners: false);
-        Assert.Equal(9, zones);
-        Assert.Equal(9, db.Generated.Count);
+        WorldCreator.PlaceZoneControls(batch, [(0, 0), (-3, 2)]);
+        Assert.Equal(2, batch.Objects);
+        var made = batch.Chunks.SelectMany(c => c.Objects).Select(o => ZdoData.Parse(o)).ToList();
+        Assert.All(made, o => Assert.Equal((StableHash.Of("_ZoneCtrl"), true), (o.Prefab, o.SmallPosition)), throwIfEmpty: true);
+        Assert.Contains(made, o => o.Position == new System.Numerics.Vector3(-192, 0, 128));
+    }
+
+    [Fact]
+    public void WithoutSpawnersThereIsNone()
+    {
+        var batch = new WorldCreator.ChunkBatch();
+        WorldCreator.PlaceZoneControls(batch, [(0, 0)], spawners: false);
         Assert.Equal(0, batch.Objects);
-        PlaceZoneControls(db, batch, [], 1);
-        Assert.Equal(9, batch.Objects);
-    }
-
-    [Fact]
-    public void EveryZoneInTheRadiusIsGeneratedWhenNoneIsLeftToTheGame()
-    {
-        var db = new ZoneDb();
-        int zones = PlaceZoneControls(db, new WorldCreator.ChunkBatch(), [], 1);
-        Assert.Equal(9, zones);
-        Assert.Equal(9, db.Generated.Count);
-        Assert.Contains(((short)-1, (short)1), db.Generated);
-    }
-
-    [Fact]
-    public void AZoneLeftToTheGameGetsNoControlAndIsNotGenerated()
-    {
-        var db = new ZoneDb();
-        int zones = PlaceZoneControls(db, new WorldCreator.ChunkBatch(), [(0, 0)], 1);
-        Assert.Equal(8, zones);
-        Assert.DoesNotContain(((short)0, (short)0), db.Generated);
-        Assert.Contains(((short)1, (short)0), db.Generated);
     }
 }

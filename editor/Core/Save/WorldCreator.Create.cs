@@ -47,7 +47,7 @@ public static partial class WorldCreator
             var db = ZoneDb.Empty(SaveFileVersion, LocationVersion, Tail());
             db.Save(main + ".db2");
 
-            var growth = radius > 0 ? GrowVegetation(folder, main, db, written, seed, radius, flat, rules ?? ValheimGen.WorldRules.Vanilla) : new Growth(0, 0, 0, null);
+            var growth = radius > 0 ? GrowVegetation(folder, main, db, written, radius, flat, rules ?? ValheimGen.WorldRules.Vanilla) : new Growth(0, 0, 0, null, []);
             // Written last, like the game: only then is the save complete. Every file and its name are on disk before it
             // (a crash must not leave a marker vouching for files that are not), the marker's name after it.
             written.Add(main + ".ok");
@@ -55,7 +55,7 @@ public static partial class WorldCreator
             WorldWriter.WriteAllBytesDurable(main + ".ok", BitConverter.GetBytes(SaveFileVersion));
             DirectorySync.Flush(folder);
             var flatZone = growth.FlatZone;
-            return new Created(folder, seed, growth.Zones, growth.Objects, flatZone is var (cx, cz, _) ? (cx, cz) : null, flatZone?.Span ?? 0, growth.Placed);
+            return new Created(folder, seed, growth.Zones, growth.Objects, flatZone is var (cx, cz, _) ? (cx, cz) : null, flatZone?.Span ?? 0, growth.Placed) { Left = growth.Left };
         }
         catch
         {

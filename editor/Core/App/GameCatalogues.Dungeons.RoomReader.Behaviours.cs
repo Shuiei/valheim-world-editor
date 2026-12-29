@@ -63,10 +63,23 @@ public static partial class GameCatalogues
 
             /// <summary>
             /// A networked object's entry: its prefab, place and turn and its node, then its snap-to-ground offset when it
-            /// has a SnapToGround (the game snaps it to the ground as the location spawns).
+            /// has a SnapToGround (the game snaps it to the ground as the location spawns), then its scale when that is not 1
+            /// (a null offset before it when it has none).
             /// </summary>
-            private List<object?> ContentEntry(long gid, string name, V3 pos, Quat rot, bool root) =>
-                [PrefabName(name), .. Placement(pos, rot, root), Node(gid), .. _snap is { } snap ? [snap] : Array.Empty<object?>()];
+            private List<object?> ContentEntry(long gid, string name, V3 pos, Quat rot, bool root)
+            {
+                List<object?> entry = [PrefabName(name), .. Placement(pos, rot, root), Node(gid)];
+                bool scaled = _scale != (1.0, 1.0, 1.0);
+                if (_snap != null || scaled)
+                {
+                    entry.Add(_snap);
+                }
+                if (scaled)
+                {
+                    entry.AddRange([R(_scale.X, 6), R(_scale.Y, 6), R(_scale.Z, 6)]);
+                }
+                return entry;
+            }
 
             /// <summary>
             /// Adds an enabled component of a walked object by its kind: an opening, a teleport, a spawn or a pick.
