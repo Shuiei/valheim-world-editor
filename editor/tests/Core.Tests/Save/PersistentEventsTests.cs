@@ -192,4 +192,12 @@ public class PersistentEventsTests
         edits.SetEvent(start, false);
         Assert.Equal([stop.Id, -40], edits.Events.Select(e => e.Id));
     }
+
+    [Fact]
+    public void AFileWithoutEventsCannotStartOrStopAny()
+    {
+        var db = ZoneDb.Empty(WorldCreator.SaveFileVersion, WorldCreator.LocationVersion, []);
+        var e = Assert.Throws<InvalidOperationException>(() => db.ApplyEvents([]));
+        Assert.Contains("no persistent events", e.Message);
+    }
 }

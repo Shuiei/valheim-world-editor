@@ -83,4 +83,14 @@ public class DungeonPlanLevelTests
         }
         Assert.Equal(feet.Count * 2, links.Count);
     }
+
+    [Fact]
+    public void ATileBelongsToTheSpaceThatHoldsItOnItsLevel()
+    {
+        var plan = DungeonPlanner.Make(new DungeonGen.Settings(Size: 1, Levels: 1, Seed: 1), DungeonKit.StyleOf("Crypt"), new Random(1));
+        var room = plan.Spaces.First(s => s.IsRoom);
+
+        Assert.Same(room, plan.At(room.Level, room.Tiles.First()));
+        Assert.Null(plan.At(room.Level, (100000, 100000)));
+    }
 }

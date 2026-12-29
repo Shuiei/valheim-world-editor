@@ -70,4 +70,19 @@ public class PrefabCatalogKindsTests
     private static PrefabCatalog.SpawnKind Spawner(float respawn = 0, bool nest = false, bool trigger = false, int min = 1, int max = 1, string[]? creatures = null) =>
         new(creatures ?? ["Boar"], Nest: nest, Trigger: trigger, RespawnMinutes: respawn, MinLevel: min, MaxLevel: max,
             Day: true, Night: true, Radius: 0, MaxNear: 0);
+
+    [Fact]
+    public void ANestSaysHowManyItKeepsAroundWhenItHasALimit()
+    {
+        var nest = Spawner(nest: true) with { Radius = 5 };
+        Assert.Equal("Boar · within 5 m", nest.Summary(english: true));
+        Assert.Equal("Boar · up to 3 around, within 5 m", (nest with { MaxNear = 3 }).Summary(english: true));
+    }
+
+    [Fact]
+    public void ASpawnerSaysItsLevelsAndTheTimeOfDayItKeepsTo()
+    {
+        Assert.Equal("Boar · 1 ★ · spawns once · by night only", (Spawner(min: 2, max: 2) with { Day = false }).Summary(english: true));
+        Assert.Equal("Boar · 0–2 ★ · spawns once · by day only", (Spawner(min: 1, max: 3) with { Night = false }).Summary(english: true));
+    }
 }

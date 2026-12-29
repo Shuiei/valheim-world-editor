@@ -100,4 +100,26 @@ public sealed class ModSettingsTests : IDisposable
         Assert.Equal("8", ModSettings.Value(File, "Building", "MaxHeight"));
         Assert.Equal("false", ModSettings.Value("other.cfg", "Biomes", "Lava"));
     }
+
+    [Fact]
+    public async Task ABridgeThatDoesNotAnswerLeavesTheLocalSettings()
+    {
+        Write("first", "[Building]\nMaxHeight = 8\n");
+        ModSettings.Refresh(_settings, [File]);
+        using var log = Log.Listen();
+        using var nobody = new LiveBridge($"http://127.0.0.1:{LoopbackPort.Free()}", "token");
+        await ModSettings.RefreshLive(nobody, [File]);
+        Assert.Equal("8", ModSettings.Value(File, "Building", "MaxHeight"));
+        Assert.Contains(log.Lines, l => l.Contains("asking the game's bridge which plugins it runs", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AFileThatCannotBeReadGivesNoSettings()
+    {
+        // A folder in the file's place.
+        using var log = Log.Listen();
+        Assert.Null(ModSettings.TextOf(Path.Combine(_dir, "first", "BepInEx")));
+        Assert.Contains(log.Lines, l => l.Contains("reading BepInEx (its settings are taken as the mod's defaults)", StringComparison.Ordinal));
+        Assert.Null(ModSettings.TextOf(null));
+    }
 }

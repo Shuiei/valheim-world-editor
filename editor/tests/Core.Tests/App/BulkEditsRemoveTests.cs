@@ -96,4 +96,51 @@ public sealed class BulkEditsRemoveTests : ModManifestsTestBase
         Assert.True(BulkEdits.Offered(w.World, Fixtures.Hash("wood_floor")));
         Assert.Throws<ArgumentException>(() => BulkEdits.Replace(w.World, w.Edits, [fence], Fixtures.Hash("no such thing")));
     }
+
+    /// <summary>The manifest of a made-up mod whose train names its wagons.</summary>
+    private const string Trains = """{ "version": 1, "ties": [ { "name": "train", "root": "Wagons", "member": "Self", "idBytes": 4 } ] }""";
+
+    [Fact]
+    public void ATiedGroupIsDeletedWholeAndNotReplaced()
+    {
+        Manifest("Trains", Trains);
+        ModManifests.Refresh(Settings);
+        using var w = new BulkWorld();
+        int train = w.Add("wood_floor", z => z.SetBytes(H("Wagons"), [1, 0, 0, 0, 2, 0, 0, 0]));
+        int first = w.Add("wood_floor", z => z.SetBytes(H("Self"), [1, 0, 0, 0])), second = w.Add("wood_floor", z => z.SetBytes(H("Self"), [2, 0, 0, 0]));
+        int other = w.Add("wood_floor", z => z.SetBytes(H("Self"), [3, 0, 0, 0])), alone = w.Add("wood_floor");
+
+        Assert.Equal([train, first, second, alone], BulkEdits.Delete(w.World, w.Edits, [second, alone]).Remove.OrderDescending());
+
+        var replaced = BulkEdits.Replace(w.World, w.Edits, [first, other, alone], Fixtures.Hash("wood_fence"));
+        Assert.Equal([other, alone], replaced.Remove.OrderDescending());
+        Assert.Equal(1, replaced.Skipped[BulkSkip.Linked]);
+    }
+
+    [Fact]
+    public void ALinkedGroupTiedToAnotherGoesWithIt()
+    {
+        Manifest("Vehicles", ExampleMod.Manifest);
+        Manifest("Trains", Trains);
+        ModManifests.Refresh(Settings);
+        using var w = new BulkWorld();
+        int hull = w.Add(ExampleMod.Hull, z => z.SetInt(H(ExampleMod.IdKey), 41));
+        // On the vehicle, and a train's wagon.
+        int floor = w.Add("wood_floor", z => { z.SetInt(H(ExampleMod.VehicleKey), 41); z.SetBytes(H("Self"), [1, 0, 0, 0]); });
+        int train = w.Add("wood_floor", z => z.SetBytes(H("Wagons"), [1, 0, 0, 0]));
+
+        Assert.Equal([hull, floor, train], BulkEdits.Delete(w.World, w.Edits, [train]).Remove.OrderDescending());
+    }
+
+    [Fact]
+    public void ATreeInAPiecesPlaceIsNobodys()
+    {
+        using var w = new BulkWorld();
+        int built = w.Add("wood_fence", z => z.SetLong(ObjectField.CreatorKey, 42));
+
+        var tree = Assert.Single(BulkEdits.Replace(w.World, w.Edits, [built], Fixtures.Hash("Beech1")).Add);
+
+        Assert.Equal(Fixtures.Hash("Beech1"), tree.Prefab);
+        Assert.Null(tree.Data);
+    }
 }

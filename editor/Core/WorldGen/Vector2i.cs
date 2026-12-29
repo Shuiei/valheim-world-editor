@@ -5,7 +5,9 @@ namespace ValheimGen;
 /// <summary>
 /// Valheim's Vector2i: an integer grid cell (the river cells' dictionary key).
 /// </summary>
+#pragma warning disable S3898 // It does implement it (the rule does not see it in Codacy's analysis).
 internal struct Vector2i : IEquatable<Vector2i>
+#pragma warning restore S3898
 {
     /// <summary>
     /// The cell's x.

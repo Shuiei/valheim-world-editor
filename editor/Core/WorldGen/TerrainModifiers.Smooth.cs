@@ -30,7 +30,9 @@ public sealed partial class TerrainModifiers
             float num5 = d / num;
             if (j >= 0 && i >= 0 && j < n && i < n)
             {
+#pragma warning disable S1244 // The game tests the power for exactly 3.
                 num5 = power != 3f ? MathF.Pow(num5, power) : (float)((double)num5 * num5 * num5);
+#pragma warning restore S1244
                 float t = (float)(1.0 - num5);
                 float v = ValheimGen.GenMath.Lerp(h[i * n + j], b, t);
                 if (player)

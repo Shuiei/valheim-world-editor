@@ -39,8 +39,9 @@ public static partial class Regrow
         float dx = px - veg.center[0], dz = pz - veg.center[1];
         float d = (float)Math.Sqrt((double)dx * dx + (double)dz * dz);
         float least = veg.distance[0], most = veg.distance[1];
-        // Exactly 0 is the mod's sentinel for no farthest distance.
+#pragma warning disable S1244 // Exactly 0 is the mod's sentinel for no farthest distance.
         return most == 0f ? least <= d : least <= d && d <= most;
+#pragma warning restore S1244
     }
 
     /// <summary>Whether the forest factor at the spot is within the rule's thresholds (only when the rule asks for a forest).</summary>

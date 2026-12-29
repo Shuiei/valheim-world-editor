@@ -5,7 +5,9 @@ namespace ValheimGen;
 /// <summary>
 /// Unity's Vector2: a 2D point or direction in single precision.
 /// </summary>
+#pragma warning disable S3898 // It does implement it (the rule does not see it in Codacy's analysis).
 internal partial struct Vector2 : IEquatable<Vector2>
+#pragma warning restore S3898
 {
     /// <summary>
     /// The x component (world x, for map points).

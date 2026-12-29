@@ -76,4 +76,13 @@ public class DumpVerifierRandomTests
         float x = shiftBy is float shift ? v.X + shift : BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(v.X) + ulpsOff);
         return ($"R circle {BitConverter.SingleToInt32Bits(x):x8} {BitConverter.SingleToInt32Bits(v.Y):x8} | {state}", state);
     }
+
+    [Fact]
+    public void ACirclePointWithoutBothItsValuesIsNotTheGames()
+    {
+        string value = "circle 3f000000 3f000000";
+        Assert.True(PrivateMember.Call<bool>(typeof(DumpVerifier), "SameValue", null, "circle", value, value));
+        Assert.False(PrivateMember.Call<bool>(typeof(DumpVerifier), "SameValue", null, "circle", "circle 3f000000", value));
+        Assert.False(PrivateMember.Call<bool>(typeof(DumpVerifier), "SameValue", null, "circle", value, "circle 3f000000"));
+    }
 }

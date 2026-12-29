@@ -68,4 +68,25 @@ public class WorldCreatorYawTests
         int ix = (int)MathF.Round(at.X - (zx * 64f - 32f)), iz = (int)MathF.Round(at.Z - (zz * 64f - 32f));
         return terrain.BaseZone(zx, zz)[iz * 65 + ix];
     }
+
+    [Fact]
+    public void ACardinalTurnIsAQuarterDrawnFromTheZonesSeed()
+    {
+        static float Cardinal(int zoneSeed)
+        {
+            var was = Rnd.State;
+            try
+            {
+                return PrivateMember.Call<float>(typeof(WorldCreator), "CardinalYaw", null, zoneSeed);
+            }
+            finally
+            {
+                Rnd.State = was;
+            }
+        }
+        float[] turns = [.. Enumerable.Range(1, 50).Select(Cardinal)];
+
+        Assert.Equal([0f, 90f, 180f, 270f], turns.Distinct().Order());
+        Assert.Equal(turns, Enumerable.Range(1, 50).Select(Cardinal));
+    }
 }

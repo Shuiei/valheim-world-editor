@@ -47,7 +47,9 @@ public static partial class WorldCreator
     private static void Level(ZoneEdit edit, float[] generated, Vector3 surface, LevelArea level)
     {
         float reach = level.Radius + level.Border;
+#pragma warning disable S1244 // Exactly 0 is the game's value for no levelling.
         if (reach == 0f)
+#pragma warning restore S1244
         {
             return;
         }
@@ -63,7 +65,9 @@ public static partial class WorldCreator
                 int i = z * EditStore.Grid + x;
                 float move = (float)(Blend(smooth, d) * ((double)surface.Y - generated[i]));
                 edit.Level[i] = move;
+#pragma warning disable S1244 // Only a move of exactly 0 leaves the vertex as generated.
                 edit.Modified[i] = move != 0f;
+#pragma warning restore S1244
             }
         }
     }
@@ -76,7 +80,9 @@ public static partial class WorldCreator
     private static void Paint(ZoneEdit edit, Vector3 surface, PaintArea paint)
     {
         float reach = paint.Radius + paint.Border;
+#pragma warning disable S1244 // Exactly 0 is the game's value for no paint.
         if (reach == 0f)
+#pragma warning restore S1244
         {
             return;
         }

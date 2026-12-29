@@ -88,4 +88,20 @@ public class WorldWriterFilesTests
         var after = WorldSave.Load(w.Dir);
         Assert.Equal(after.Chunks.Count, names.Count(f => f!.EndsWith(".chunk", StringComparison.Ordinal)));
     }
+
+    [Fact]
+    public void AFolderWithoutASaveIsLeftAsItIs()
+    {
+        using var w = new TempWorld();
+        foreach (string f in Directory.GetFiles(w.Dir, "_main.*"))
+        {
+            File.Delete(f);
+        }
+        string[] before = [.. Directory.GetFiles(w.Dir).Order(StringComparer.Ordinal)];
+
+        WorldWriter.Prune(w.Dir);
+
+        Assert.NotEmpty(before);
+        Assert.Equal(before, Directory.GetFiles(w.Dir).Order(StringComparer.Ordinal));
+    }
 }

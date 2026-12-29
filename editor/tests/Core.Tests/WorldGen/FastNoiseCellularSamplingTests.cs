@@ -16,4 +16,12 @@ public class FastNoiseCellularSamplingTests
         // A hundredth of (500, -300) is (5, -3): the same distance as sampling there directly.
         Assert.Equal(noise.SingleCellular(5.0, -3.0), noise.GetCellular(500.0, -300.0), 9);
     }
+
+    [Fact]
+    public void AReturnTypeTheNoiseDoesNotHaveGivesZero()
+    {
+        var noise = new FastNoise(1337);
+        noise.SetCellularReturnType((FastNoise.CellularReturnType)99);
+        Assert.Equal(0.0, noise.GetCellular(500.0, -300.0));
+    }
 }

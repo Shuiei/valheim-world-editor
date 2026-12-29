@@ -28,7 +28,9 @@ public enum ReplayClash
 /// saved during the session, the game's save may be made from the editor's save (then what it wrote is found there
 /// already, and is not made twice) or from the save the game had in memory (then it is made again).
 /// </remarks>
+#pragma warning disable S3453 // Made by its static Prepare, the only way to get one.
 public sealed partial class EditReplay
+#pragma warning restore S3453
 {
     /// <summary>What the editor's own saves of the session wrote, as WorldSession keeps it (empty before any save).</summary>
     /// <param name="Zones">The zones it wrote ground for.</param>

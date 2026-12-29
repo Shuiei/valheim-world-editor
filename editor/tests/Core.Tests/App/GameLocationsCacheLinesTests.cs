@@ -47,4 +47,21 @@ public class GameLocationsCacheLinesTests : IDisposable
 
         Assert.Null(PrivateMember.Call<string[]>(typeof(GameLocations), "CacheLines", null, missing));
     }
+
+    [Fact]
+    public void ACacheHeldByAnotherProgramOrWithDamagedRulesIsReadAgain()
+    {
+        string file = Path.Combine(_dir, "held.txt");
+        File.WriteAllText(file, "log\norder\nrules");
+        using var log = Log.Listen();
+        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Null(PrivateMember.Call<string[]>(typeof(GameLocations), "CacheLines", null, file));
+        }
+        Assert.NotNull(PrivateMember.Call<string[]>(typeof(GameLocations), "CacheLines", null, file));
+        Assert.Null(PrivateMember.Call<ValheimGen.LocationRuleSet>(typeof(GameLocations), "Rules", null, "{ broken"));
+
+        Assert.Single(log.Lines, l => l.Contains("while reading the kept location rules (read from the game again)", StringComparison.Ordinal));
+        Assert.Single(log.Lines, l => l.Contains("while reading the kept location rules' JSON (read from the game again)", StringComparison.Ordinal));
+    }
 }

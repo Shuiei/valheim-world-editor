@@ -75,4 +75,11 @@ public class BlueprintFormatsEditorDataTests
         BlueprintFormats.AttachData(pieces, [0], [], ruin: false);
         Assert.Null(pieces[0].Data);
     }
+
+    [Theory]
+    [InlineData("#EditorData:3;editor;only;1", 3)]
+    [InlineData("#EditorData:-1;editor;only;1", null)]
+    [InlineData("#EditorData:x;editor;only;1", null)]
+    [InlineData("#EditorData:3;floats;7;Mg==", null)]
+    public void OnlyAMarkOfAPieceLineIsRead(string line, int? piece) => Assert.Equal(piece, BlueprintFormats.MarkedLine(line));
 }

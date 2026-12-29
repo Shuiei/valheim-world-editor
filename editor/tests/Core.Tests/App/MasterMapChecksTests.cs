@@ -169,4 +169,45 @@ public class MasterMapChecksTests
         map.MarkedTwice.Clear();
         Assert.DoesNotContain("The picture has", Keys(MasterMapChecks.OfMap(map)));
     }
+
+    [Fact]
+    public void AStartDrawnOffTheMeadowsIsSaid()
+    {
+        var map = new MasterMap { Start = (100, 100) };
+        map.Disc(100, 100, 5, K.Swamp);
+
+        Assert.Contains("The start point is in the Swamp", Keys(MasterMapChecks.OfMap(map)));
+    }
+
+    [Fact]
+    public void ALittleBlackForestOnTheWaterHasScarceTin()
+    {
+        var map = new MasterMap();
+        map.Disc(1024, 1024, 1, K.BlackForest);
+
+        Assert.Equal(9, MasterMapChecks.Coast(map, K.BlackForest));
+        Assert.Contains("Little Black Forest touches water", Keys(MasterMapChecks.OfMap(map)));
+    }
+
+    [Fact]
+    public void AHeightmapWithNoLandAsHighAsMountainsShowsNone() =>
+        Assert.Null(MasterMapChecks.HighGround(new MasterMap(K.Meadows) { Heights = new ushort[MasterMap.Size * MasterMap.Size] }));
+
+    [Fact]
+    public void AWorldWithoutAnyDungeonNamesEachKindMissing()
+    {
+        var rules = new LocationRuleSet();
+        foreach (string prefab in new[] { "Crypt2", "TrollCave02", "SunkenCrypt4", "MountainCave02", "Mistlands_DvergrTownEntrance1", "CharredFortress", "Hildir_cave", MasterMapChecks.FulingVillage })
+        {
+            rules.Locations.Add(new LocationRule { Prefab = prefab, Enable = 1, Quantity = 10 });
+        }
+
+        string said = Keys(MasterMapChecks.OfWorld([], rules));
+
+        foreach (string kind in new[] { "Burial chambers", "Troll caves", "Sunken crypts", "Frost caves", "Infested mines", "Charred fortresses", "Hildir's dungeons" })
+        {
+            Assert.Contains($"No {kind}: their biome is missing", said);
+        }
+        Assert.Contains("No Fuling villages: no black metal", said);
+    }
 }

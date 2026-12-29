@@ -490,8 +490,7 @@ add-on's, Railroads itself, whose model files they read). Unity's classes Riverh
 
 GitHub Actions (`.github/workflows/ci.yml`, GitHub's standard runners, free for a public repository) runs on every
 push to main and every pull request (`packages`, `coverage` and
-`windows-smoke` on main only: they are slow, and the packaging they check seldom changes; `windows-tests` on main
-and on the branches whose name has `windows` in it, so a Windows fix is checked before it is merged). Main's ruleset requires one of its checks, `tests`, which passes
+`windows-smoke` on main only: they are slow, and the packaging they check seldom changes). Main's ruleset requires one of its checks, `tests`, which passes
 when every test job passed or was skipped (a release pull request's), with Codacy's and CodeQL's:
 
 | Job | What it checks |
@@ -501,8 +500,9 @@ when every test job passed or was skipped (a release pull request's), with Codac
 | `core-tests` | `editor/tests/Core.Tests`, with OpenSSH's server installed (`VWE_NEED_SSHD=1`), on three runners (the world generator's tests run several times slower under coverage). |
 | `app-tests` | `editor/tests/Desktop.Tests` on eight runners, the visual tests included: they draw on a virtual screen (Xvfb, Mesa's software OpenGL), so CI checks the shapes they draw but not the game's look (CI has no Valheim: its editor draws plain colours). Both test jobs run through `.github/workflows/test-classes.yml`: each runner lists the project's classes (`tools/ci/list-classes.sh`), takes its share and runs it as `--filter-class`es (`tools/ci/run-tests.sh`). The shares are made to take about the same time (`tools/ci/split-classes.sh`), by each class's median time on past pull requests (`tools/ci/class-times/`; a class not in there counts as an average one, so a new class needs nothing). When the runners' times have drifted apart, `bash tools/ci/class-times.sh` writes those files again. On main at most four runners of each job work at once, which leaves runners to the pull requests. Every test runs, failing or not, and each runner's results (JUnit) are kept as an artifact. **Re-run failed jobs** runs the failed runners again. A test stuck 5 minutes is dumped and stopped (`editor/tests/testconfig.json`); a crashed or stopped test process shows as one failed test of its class. |
 | `addon-tests` | Every add-on, found by itself under `addons/`: `editor/tests/AddOns.Tests` installs each as a player does and has the editor load it and call its hooks (so a change of the editor or the SDK that breaks an add-on fails here), then each add-on's own tests (`addons/<Name>/tests`), then every add-on's zip as a release makes it (`tools/addons.sh`). Not in Codecov's figure. |
+| `test-results` | On main only: the results (JUnit) of `core-tests`, `app-tests` and `addon-tests`, passed or failed, sent to [Codecov's Test Analytics](https://docs.codecov.com/docs/test-analytics) (each test's time, its failures, the flaky ones). |
 | `packages` | On main only: the release packages build (without the plugin), and `tools/check-package.sh` finds everything they need and no source code, debug files or game files; the Linux one starts and draws the test world (`tools/smoke-test.sh`, under Xvfb), and **windows-smoke** does the same with the Windows one on Windows (`tools/smoke-test.ps1`). |
-| `coverage` | On main only, once both test jobs passed: every runner's coverage merged into one report (`tools/MergeCoverage`), sent to Codecov (`codecov.yml`, the repository secret `CODECOV_TOKEN`) and checked there. |
+| `coverage` | On main only, once both test jobs passed: every runner's coverage merged into one report (`tools/MergeCoverage`), sent to Codecov (`codecov.yml`, the repository secret `CODECOV_TOKEN`), and failed under 95%. |
 | `windows-tests` | `editor/tests/Core.Tests` on a Windows machine (the newest .NET 10 SDK, the style analyzers off: the formatting is checked on Linux), for the code paths only Windows takes: the profile folders, file locks, the paths' letter case. Its results are kept as an artifact (JUnit). |
 
 Not covered by CI: the game's look in the visual tests, building the plugin and reading the game's data
@@ -530,8 +530,8 @@ tools/release.sh /tmp/dist && tools/check-package.sh /tmp/dist/*.tar.gz
 whose total its log shows: a line's hits added up, its branches all taken when one report took them all) and sends that one file to
 [Codecov](https://app.codecov.io/gh/Shuiei/valheim-world-editor) (`codecov.yml`), which checks each of main's commits. A failed test sends nothing, so Codecov keeps the last full
 coverage rather than show part of it (rerun main's workflow from the start, not "Rerun failed tests",
-which would send only the rerun classes' coverage): `codecov/project` fails when the editor's line coverage is under
-**95%**. Pull requests run the tests without coverage, several times faster, so they get no coverage
+which would send only the rerun classes' coverage). The job fails when the editor's line coverage, as Codecov counts it
+(a line whose branches are not all taken is not covered), is under **95%**. Pull requests run the tests without coverage, several times faster, so they get no coverage
 check: a drop shows on `main` once merged. Codecov's page shows each file's covered and uncovered
 lines.
 

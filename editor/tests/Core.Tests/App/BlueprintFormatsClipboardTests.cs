@@ -99,4 +99,23 @@ public class BlueprintFormatsClipboardTests
     {
         Assert.Throws<InvalidDataException>(() => BlueprintFormats.TerrainGrid(Terrain(Mark(2f)), 0f, 0f, 0f, BlueprintFormats.MaxGround + 1f, 2f));
     }
+
+    [Fact]
+    public void AMarkWithANegativeRadiusIsRefused()
+    {
+        var e = Assert.Throws<InvalidDataException>(() => BlueprintFormats.ToClip(Terrain(Mark(2f, radius: -1f)), _ => true, out _));
+        Assert.Contains("negative radius", e.Message);
+    }
+
+    [Theory]
+    [InlineData(2, 0f, "BuildingWorkbench", "1")]
+    [InlineData(-1, 2f, "Misc", "2")]
+    [InlineData(99, 0.5f, "Misc", "0.5")]
+    public void AWrittenPieceHasItsCategoryAndItsScale(int category, float scale, string named, string written)
+    {
+        var clip = BlueprintFormats.OneCellClip([new System.Text.Json.Nodes.JsonObject { ["name"] = "wood_floor", ["scale"] = scale }], []);
+        string line = BlueprintFormats.Write(clip, "blueprint", "Hut", _ => category).TrimEnd('\n').Split('\n')[^1];
+
+        Assert.Equal($"wood_floor;{named};0;0;0;0;0;0;1;\"\";{written};{written};{written}", line);
+    }
 }

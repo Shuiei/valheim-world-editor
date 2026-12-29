@@ -105,4 +105,58 @@ public sealed class ModExtensionsCreationTests : IDisposable
         // The rock was marked and the beech removed before the throw: neither stays.
         Assert.True(done is null or { None: true });
     }
+
+    /// <summary>Creation rules of every prefab doing what they are given to do.</summary>
+    private sealed class Doing(params Action<ICreation>[] each) : IWorldEditorExtension
+    {
+        public void Register(IExtensionRegistry registry)
+        {
+            foreach (var act in each)
+            {
+                registry.AddCreationRules(new One(act));
+            }
+        }
+
+        private sealed class One(Action<ICreation> act) : ICreationRules
+        {
+            public bool Covers(string prefab) => true;
+
+            public void Created(ICreation made) => act(made);
+        }
+    }
+
+    [Fact]
+    public void TheRulesAreToldTheSeedTheBiomeAndTheGround()
+    {
+        (int Seed, int Biome, float Height) told = default;
+        ModExtensions.UseForTests(("Mod", new Doing(made => told = (made.Seed, made.Biome(3, 4), made.GroundHeight(3, 4)))));
+
+        var done = ModExtensions.Create([M("Beech1")], _ => [], 42, (x, z) => (int)(x + z), (x, z) => x * z);
+
+        Assert.Equal((42, 7, 12f), told);
+        Assert.True(done!.None);
+    }
+
+    [Fact]
+    public void AnObjectLeftOutByOneRuleIsNotHandedToTheNext()
+    {
+        List<string> handed = [];
+        ModExtensions.UseForTests(("Mod", new Doing(made => made.Remove(made.Objects[0]), made => handed.AddRange(made.Objects.Select(o => o.Prefab)))));
+
+        var done = Create(M("Beech1", 1), M("Rock_4", 2));
+
+        Assert.Equal(["Rock_4"], handed);
+        Assert.Equal([0], done!.Removed);
+        Assert.False(done.None);
+    }
+
+    [Fact]
+    public void AnObjectAddedOrChangedIsAChange()
+    {
+        ModExtensions.UseForTests(("Mod", new Doing(made => made.Add("Oak1", Vector3.Zero, Vector3.Zero))));
+        Assert.False(Create(M("Beech1"))!.None);
+
+        ModExtensions.UseForTests(("Mod", new Doing(made => made.Objects[0].SetInt("marked", 1))));
+        Assert.False(Create(M("Beech1"))!.None);
+    }
 }

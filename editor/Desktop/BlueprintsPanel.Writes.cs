@@ -5,8 +5,7 @@ namespace TerrainEditor.Desktop;
 public sealed partial class BlueprintsPanel
 {
     /// <summary>Writes a Homestead blueprint and its picture (named after the blueprint, replacing one of that name).</summary>
-    /// <returns>The path of the file written.</returns>
-    private string WriteHomestead(JsonObject clip, Homestead.Details details, string? world)
+    private void WriteHomestead(JsonObject clip, Homestead.Details details, string? world)
     {
         Directory.CreateDirectory(Status.Folder);
         string path = Path.Combine(Status.Folder, Homestead.FileName(details.Name));
@@ -14,7 +13,6 @@ public sealed partial class BlueprintsPanel
         File.WriteAllText(tmp, Homestead.Write(clip, details.Name, "Valheim World Editor", world, DateTime.Now, details.Description, details.Tags));
         File.Move(tmp, path, overwrite: true);
         File.WriteAllBytes(Path.ChangeExtension(path, ".png"), BuildingPicture.Draw(BuildingPicture.FromClip(clip), Models()));
-        return path;
     }
 
     /// <summary>

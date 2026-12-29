@@ -5,7 +5,9 @@ namespace ValheimGen;
 /// <summary>
 /// Valheim's Vector2s: a pair of shorts (zone corners, as the biome caches key them).
 /// </summary>
+#pragma warning disable S3898 // It does implement it (the rule does not see it in Codacy's analysis).
 internal struct Vector2s : IEquatable<Vector2s>
+#pragma warning restore S3898
 {
     /// <summary>
     /// The x.

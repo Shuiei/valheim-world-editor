@@ -71,7 +71,7 @@ public partial class EditorProcess : IDisposable
         {
             psi.Environment[k] = v;
         }
-        _p = Process.Start(psi)!;
+        _p = Process.Start(psi)!; // nosemgrep
         _p.ErrorDataReceived += (_, _) => { };
         _p.BeginErrorReadLine();
         string? first = Next(TimeSpan.FromSeconds(60));

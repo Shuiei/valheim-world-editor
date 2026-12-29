@@ -123,4 +123,41 @@ public class GameBundlesIndexTests
         }
         Assert.NotNull(bundles.BoundsOf(b));
     }
+
+    [Fact]
+    public void AKeptIndexsEntriesThatNameNothingArePassedOver()
+    {
+        using var game = new TestGame();
+        var b = game.Bundle("models");
+        b.Prefab("Rock", r => r.Mono("ZNetView", new Fields { ["m_persistent"] = true }));
+        b.Contents("assets/Heightmap_basematerial.mat", TestAssets.Material(b, "Heightmap_basematerial"));
+        game.Save();
+        string cache = Path.Combine(game.Root, "index.json");
+        Assert.Equal(["Rock"], game.Bundles(cache).Index.Keys);
+        File.WriteAllText(cache, File.ReadAllText(cache).Replace("\"Rock\":", "\"Bad\":\"models\",\"None\":null,\"Rock\":", StringComparison.Ordinal)
+            .Replace("\"Heightmap_basematerial.mat\":", "\"bad.mat\":\"models:x\",\"none.mat\":null,\"Heightmap_basematerial.mat\":", StringComparison.Ordinal));
+
+        var again = game.Bundles(cache);
+
+        Assert.Equal(["Rock"], again.Index.Keys);
+        Assert.Equal("models", again.Asset("Heightmap_basematerial.mat")!.Bundle);
+        Assert.Null(again.Asset("bad.mat"));
+        Assert.Null(again.Asset("none.mat"));
+    }
+
+    [Fact]
+    public void AnIndexThatCannotBeKeptIsUsedAllTheSame()
+    {
+        using var game = new TestGame();
+        game.Bundle("models").Prefab("Rock", r => r.Mono("ZNetView", new Fields { ["m_persistent"] = true }));
+        game.Save();
+        // A folder in the kept file's place.
+        string cache = Path.Combine(game.Root, "index.json");
+        Directory.CreateDirectory(cache);
+        using var log = Log.Listen();
+
+        Assert.Equal(["Rock"], game.Bundles(cache).Index.Keys);
+
+        Assert.Contains(log.Lines, l => l.Contains("keeping the game files' index", StringComparison.Ordinal));
+    }
 }
