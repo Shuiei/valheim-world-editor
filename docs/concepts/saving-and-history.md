@@ -28,7 +28,8 @@ the 3D view each new object that is not saved yet carries a green dot (**View â†
 
 **Pending changes belong to the world.** They stay when you move the area, go back to the map or open another place,
 and are all saved together (see [The area](areas-and-zones.md#the-area)). They are lost only when you quit without
-saving (the editor asks first), throw them away, or **Reload** a live world (it asks first too).
+saving (the editor asks first), throw them away, or **Reload** a live world (it asks first too). A crash does not lose
+them: see [After a crash](#after-a-crash).
 
 **Discard** throws away what is not saved or applied: it undoes the unsaved steps at the end of the history, newest
 first, redoes saved or applied steps you undid since, and drops the rest of the redo list. Saved and applied steps
@@ -152,16 +153,55 @@ into ground discs included. A few things are past its reach:
   the history, so an undo puts back all the ground it changed, round the discs too. Where players dug in that zone
   since, the zone keeps what the game has: an undo puts back the step's own ground only.
 
+## After a crash
+
+While changes wait, the editor keeps them in its data folder: a second after you pause, and at least every 15 seconds
+while you go on. After a crash, a power cut or a killed editor, open the world again and the editor says how many
+steps it kept and when the last one was made:
+
+| Answer | What it does |
+|---|---|
+| **Bring it back** | Your changes are pending again, with their history. Nothing is written to the world until you save. |
+| **Throw it away** | Deletes what was kept. |
+| **Not now** | Opens the world as it is. You are asked again the next time you open it. |
+
+![The question shown on opening a world after a crash: how many steps were kept, when the last was made, and Bring it back, Throw it away and Not now](../images/after-crash-offer.jpg)
+*The question, over the map of the world just opened. Nothing is brought back until you choose.*
+
+![The 3D editor after Bring it back: a raised hill, a patch of dirt and trees, 1 zone and 6 added objects unsaved, their steps in the History panel](../images/after-crash-back.jpg)
+*Brought back: the changes are pending again (**Unsaved** in the top bar), and History has their steps to undo.*
+
+- **The world was saved since.** The editor makes your changes again on the world as it is now. Where both changed the
+  same thing, it asks whose version stays, as **Bring my changes over** does, and it asks once before undoing those
+  steps.
+- **A live world.** The game went on without you, so it works the same way. Check what is back, then **Apply live**.
+- **The Workshop.** A building you had not saved as a blueprint is offered the next time you open the Workshop.
+- Saving, **Discard** and **Leave anyway** remove what was kept: after those there is nothing to bring back.
+- Of a very long history the newest steps are kept (about 256 MB of them). The changes themselves are always whole.
+- With two editors open, each keeps its own work, and neither offers the other's.
+
+If your changes cannot be kept (a full disk), the status bar says so once, and the editor goes on trying.
+
 ## Backups
 
-The editor makes no backup folder of its own: it never touches the old save until the new one has read back
-correctly, and the save you opened from stays until you leave the world. That protects you from a save going wrong,
-not from an edit you regret after leaving. For that, keep your own copy of any world you care about (see
-[Back up a world before editing](../guides/back-up-a-world.md)).
+The editor never touches the old save until the new one has read back correctly, and the save you opened from stays
+until you leave the world. That protects you from a save going wrong.
 
-The game keeps its own backups next to the world folder (`<World>_backup_auto-<date>`), and editor versions from
-before kept theirs as `<World>_backup_terraineditor-<date>`. The Region tool's **Back to a backup** puts one
-selection back as it was in such a copy, without rolling back the whole world (see
+For an edit you regret later, the editor copies the world's folder before your first save each time you open a world.
+The copy goes next to the world as `<World>_backup_terraineditor-<date>`, and the message after the save names it. The
+two newest are kept for each world: **World backups** in [Settings](../editor-basics.md#settings) changes how many, or
+turns them off. The editor deletes only copies it made itself and that nobody changed since. If the copy cannot be made
+(a full disk), nothing is saved, and the editor asks whether to save without one. Live there is no copy: the game's
+computer keeps the world.
+
+![The message after the first save, naming the copy of the world's folder made before it](../images/backup-made.jpg)
+*After the first save: the message names the copy of the world as it was.*
+
+Two copies do not go far back. Keep your own copy of any world you care about (see
+[Back up a world before editing](../guides/back-up-a-world.md)): the editor never deletes it.
+
+The game keeps its own backups next to the world folder too (`<World>_backup_auto-<date>`). The Region tool's **Back
+to a backup** puts one selection back as it was in such a copy, without rolling back the whole world (see
 [Restore one area from a backup](../guides/restore-from-backup.md)). It matches objects this way:
 
 - An object in the selection now and in the backup, of the same kind, at the same place (within 1 cm) and facing the
