@@ -29,7 +29,7 @@ public sealed partial class PlaceTool
         }
         float r = Brush.Radius, want = Density / 100 * MathF.PI * r * r * MathF.Min(dt, 0.1f) * (0.5f + 2.5f * Rate);
         int n = (int)MathF.Floor(want) + (_rand.NextSingle() < want % 1 ? 1 : 0);
-        var mask = Mask();
+        var mask = ThinnedBySpot(Mask());
         for (int tries = 0; n > 0 && tries < n * 6; tries++)
         {
             float a = _rand.NextSingle() * MathF.Tau, d = MathF.Sqrt(_rand.NextSingle()) * r;
@@ -46,7 +46,7 @@ public sealed partial class PlaceTool
 
     /// <summary>
     /// Shift + drag: the things of the chosen kinds under the brush (indices into the scene's things), where the mask
-    /// allows.
+    /// allows; within its soft edge, only those on the spots painting there would use.
     /// </summary>
     public List<int> EraseAt(Vector2 at)
     {
@@ -56,7 +56,7 @@ public sealed partial class PlaceTool
         {
             return outp;
         }
-        var mask = Mask();
+        var mask = ThinnedBySpot(Mask());
         float ox = s.OriginX, oz = s.OriginZ;
         var chosen = Chosen.Select(StableHash.Of).ToHashSet();
         lock (s.Things)

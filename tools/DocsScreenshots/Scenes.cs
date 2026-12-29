@@ -67,6 +67,7 @@ public sealed partial class Scenes
             ("path-river", PathRiver),
             // Mask, Measure (masks.md, measure.md).
             ("mask", Mask),
+            ("mask-soft-edge", MaskSoftEdge),
             ("mask-warning", MaskWarning),
             ("measure", Measure),
             ("height-lines", HeightLines),

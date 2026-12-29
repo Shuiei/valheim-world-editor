@@ -14,10 +14,10 @@ public class PlaceToolPlacementRulesTests
     public void AGridPointOnTheEdgeMetreIsOffTheBlock()
     {
         var w = TestScenes.Flat(2).Scene;
-        Assert.False(PlaceTool.OnBlockAndMask(w, new Vector2(0.5f, 10), null));
-        Assert.False(PlaceTool.OnBlockAndMask(w, new Vector2(10, w.H - 1.5f), null));
-        Assert.True(PlaceTool.OnBlockAndMask(w, new Vector2(1, 1), null));
-        Assert.True(PlaceTool.OnBlockAndMask(w, new Vector2(w.W - 2, w.H - 2), null));
+        Assert.Equal(0, PlaceTool.ShareAt(w, new Vector2(0.5f, 10), null));
+        Assert.Equal(0, PlaceTool.ShareAt(w, new Vector2(10, w.H - 1.5f), null));
+        Assert.Equal(1, PlaceTool.ShareAt(w, new Vector2(1, 1), null));
+        Assert.Equal(1, PlaceTool.ShareAt(w, new Vector2(w.W - 2, w.H - 2), null));
     }
 
     [Fact]
@@ -26,8 +26,8 @@ public class PlaceToolPlacementRulesTests
         var w = TestScenes.Flat(2).Scene;
         var g = new Vector2(10, 10);
         int at = 10 * w.W + 10;
-        Assert.False(PlaceTool.OnBlockAndMask(w, g, i => i == at ? 0 : 1));
-        Assert.True(PlaceTool.OnBlockAndMask(w, g, i => i == at ? 0.5f : 1));
+        Assert.Equal(0, PlaceTool.ShareAt(w, g, i => i == at ? 0 : 1));
+        Assert.Equal(0.5f, PlaceTool.ShareAt(w, g, i => i == at ? 0.5f : 1));
     }
 
     [Fact]

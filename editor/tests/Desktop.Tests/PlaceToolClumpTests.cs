@@ -1,20 +1,30 @@
 using System.Numerics;
-using System.Reflection;
 using Xunit;
 
 namespace TerrainEditor.Desktop.Tests;
 
 /// <summary>
-/// The clumping test: with no clumping set every point is kept, whatever its draw.
+/// Clumping: with none set all the objects are kept everywhere, with some set fewer in places and all in others.
 /// </summary>
 public class PlaceToolClumpTests
 {
-    [Theory]
-    [InlineData(0.1f)]
-    [InlineData(0.9f)]
-    public void WithNoClumpingEveryDrawIsKept(float draw)
+    [Fact]
+    public void WithNoClumpingAllAreKept()
     {
-        var tool = new PlaceTool { Clump = 0 };
-        Assert.True((bool)tool.GetType().GetMethod("ClumpKeeps", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(tool, [null, Vector2.Zero, draw])!);
+        var (tool, s) = SharedPlaceTool.Tool();
+        tool.Clump = 0;
+        Assert.Equal(1, tool.ClumpShare(s.Scene, Vector2.Zero));
+        Assert.Equal(1, tool.ClumpShare(s.Scene, new Vector2(70, 20)));
+    }
+
+    [Fact]
+    public void ClumpingLeavesClearingsBetweenGroves()
+    {
+        var (tool, s) = SharedPlaceTool.Tool();
+        tool.Clump = 60;
+        tool.Patch = 5;
+        var shares = Enumerable.Range(0, 128 * 128).Select(i => tool.ClumpShare(s.Scene, new Vector2(i % 128, i / 128))).ToList();
+        Assert.All(shares, k => Assert.InRange(k, 0, 1));
+        Assert.True(shares.Max() > 0.9f && shares.Min() < 0.1f, $"{shares.Min()} to {shares.Max()}");
     }
 }
