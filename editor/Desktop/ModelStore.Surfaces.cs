@@ -25,6 +25,25 @@ public sealed partial class ModelStore
     }
 
     /// <summary>
+    /// The id of the material a mod's extension names, always the same one when several have that name; null when there
+    /// is none or the names could not be read. Run off the UI thread: the first time, the names are read from every
+    /// bundle (seconds; kept in a file after).
+    /// </summary>
+    /// <param name="name">Its name in Unity.</param>
+    public string? MaterialNamed(string name)
+    {
+        try
+        {
+            return _source.MaterialNamed(name);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            Log.CaughtBrief(e, "finding a material by its name");
+            return null;
+        }
+    }
+
+    /// <summary>
     /// A texture's pixels, RGBA, the bottom row first (as Unity keeps them); null when it could not be read.
     /// </summary>
     public ImageData? LoadTexture(string id)

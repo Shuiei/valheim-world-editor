@@ -28,7 +28,8 @@ public interface IToolContext
 
     /// <summary>
     /// What to draw over the area until the next call (empty: nothing): shapes in the world's frame
-    /// (<see cref="Shape.WorldSpace"/> is taken as true), drawn see-through over everything.
+    /// (<see cref="Shape.WorldSpace"/> is taken as true), drawn see-through: over everything when they have only a colour, else (a
+    /// material, a picture or normals) lit and behind what stands in front of them, as the previews of the game's pieces.
     /// </summary>
     /// <param name="shapes">The shapes.</param>
     void Preview(IReadOnlyList<Shape> shapes);

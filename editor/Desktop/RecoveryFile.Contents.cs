@@ -39,7 +39,7 @@ internal static partial class RecoveryFile
         var resets = ReadResets(i);
         List<EventEdit> events = ReadEvents(i), savedEvents = ReadEvents(i);
         var history = ReadSteps(i, [.. Enumerable.Range(0, world.ObjectRefs.Count), .. own.Select(n => n.Id)], fit);
-        var plot = ReadPlot(i);
+        var plot = ReadPlot(i, version);
         var settings = version >= 2 ? ReadSettings(i) : null;
         if (i.ReadInt32() != End)
         {
@@ -221,9 +221,44 @@ internal static partial class RecoveryFile
             o.Write(z);
             o.Write(height);
         }
+        WriteHeldGround(o, p.Ground);
     }
 
-    private static Plot? ReadPlot(BinaryReader i)
+    /// <summary>Writes the ground held for the building's blueprint, as its file has it, and what stood on it.</summary>
+    private static void WriteHeldGround(BinaryWriter o, Workshop.HeldGround? held)
+    {
+        o.Write(held != null);
+        if (held == null)
+        {
+            return;
+        }
+        o.Write(held.Ground.Line());
+        o.Write(held.Spots.Count);
+        foreach (var spot in held.Spots)
+        {
+            o.Write(spot.Name);
+            HistoryFile.WriteVector(o, spot.At);
+            o.Write(spot.Follow);
+        }
+    }
+
+    private static Workshop.HeldGround? ReadHeldGround(BinaryReader i)
+    {
+        if (!i.ReadBoolean())
+        {
+            return null;
+        }
+        var ground = BlueprintGround.Read(i.ReadCheckedString());
+        int count = HistoryFile.ReadCount(i);
+        var spots = new List<Workshop.HeldGround.Spot>(HistoryFile.Capacity(count));
+        for (int n = 0; n < count; n++)
+        {
+            spots.Add(new(i.ReadCheckedString(), HistoryFile.ReadVector(i), i.ReadBoolean()));
+        }
+        return new Workshop.HeldGround(ground, spots);
+    }
+
+    private static Plot? ReadPlot(BinaryReader i, int version)
     {
         if (!i.ReadBoolean())
         {
@@ -251,6 +286,6 @@ internal static partial class RecoveryFile
         {
             terrain[(i.ReadInt32(), i.ReadInt32())] = i.ReadSingle();
         }
-        return new Plot(name, details, lift, file, ruin, terrain);
+        return new Plot(name, details, lift, file, ruin, terrain) { Ground = version >= 3 ? ReadHeldGround(i) : null };
     }
 }

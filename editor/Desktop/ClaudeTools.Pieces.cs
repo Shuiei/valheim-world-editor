@@ -28,8 +28,8 @@ public sealed partial class ClaudeTools
         [Description("Height of the piece's origin (optional: it stands on the ground there, its lowest point touching it). The Workshop's plot is at y = 34.")]
         public float? Y { get; set; }
 
-        /// <summary>Turn round the vertical, in degrees (0: front faces north).</summary>
-        [Description("Turn round the vertical, degrees (0: the piece's front faces north; 90: east).")]
+        /// <summary>Turn round the vertical, in degrees (0: its own +z faces north).</summary>
+        [Description("Turn round the vertical, degrees, clockwise from above. At 0 the piece's own +z faces north, at 90 east: for most pieces that is their front (piece_info's front says when it is another side; to face a way, yaw = that way - front).")]
         public float Yaw { get; set; }
 
         /// <summary>Tilt forward, in degrees.</summary>

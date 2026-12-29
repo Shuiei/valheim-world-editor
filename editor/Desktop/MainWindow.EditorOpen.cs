@@ -11,6 +11,10 @@ public sealed partial class MainWindow
         ShowAreaSize(scene.ZonesX, scene.ZonesZ);
         // The history is this area's now (an open panel showed the last area's).
         History.Refresh();
+        if (BookmarksCard.IsVisible)
+        {
+            BookmarkRows.Refresh();
+        }
         int n = Overlays.LocationsNear(scene);
         LocationText.Text = n == 0 ? "" : Lang.T("top.hint.locations", n);
         LocationNote.IsVisible = n > 0;

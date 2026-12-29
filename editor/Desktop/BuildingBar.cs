@@ -2,16 +2,17 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using TerrainEditor.App;
+using TerrainEditor.Editing;
 
 namespace TerrainEditor.Desktop;
 
 /// <summary>
 /// The building bar: the settings every tool that puts pieces down or moves them shares, in one bar beside the tool
 /// rail. How pieces snap (Auto, Manual or Free), the grid for those not snapped, the step , and . turn by, the step
-/// PgUp, PgDn and Ctrl + wheel lift by, and who the pieces are built by. One state for Build, Select and Paste: each
+/// PgUp, PgDn and Ctrl + wheel lift by, symmetry, and who the pieces are built by. One state for Build, Select and Paste: each
 /// shows the parts it uses. Shift always makes a step finer.
 /// </summary>
-public sealed class BuildingBar
+public sealed partial class BuildingBar
 {
     /// <summary>The tool the bar is shown for: it shows the parts that tool uses.</summary>
     public enum Uses
@@ -20,7 +21,7 @@ public sealed class BuildingBar
         None,
         /// <summary>Build: every part.</summary>
         Build,
-        /// <summary>Select: snapping (on or off), the grid, the steps and the builder.</summary>
+        /// <summary>Select: snapping (on or off), the grid, the steps, symmetry and the builder.</summary>
         Select,
         /// <summary>Paste: the grid, the steps, the lift and the builder.</summary>
         Paste,
@@ -151,19 +152,15 @@ public sealed class BuildingBar
         LiftReset.Tip("build.lift");
         BuilderBox.Tip("build.builder");
         LiftReset.Click += (_, _) => LiftResetAsked?.Invoke();
-        static StackPanel Labelled(string label, params Control[] controls)
-        {
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
-            row.Children.Add(new TextBlock { Text = label, FontSize = 12, Foreground = Ui.Muted, VerticalAlignment = VerticalAlignment.Center });
-            row.Children.AddRange(controls);
-            return row;
-        }
+        WireSymmetry();
         static Border Sep() => new() { Width = 1, Height = 22, Background = Ui.Line, VerticalAlignment = VerticalAlignment.Center };
         _snapPart = Labelled(Lang.T("build.label.snapMode"), SnapModes, SnapPointText);
         _snapSep = Sep();
         _liftNow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, Children = { LiftText, LiftReset } };
         _builderPart = Labelled(Lang.T("build.label.builtBy"), BuilderBox);
         _builderSep = Sep();
+        _symmetryPart = Labelled(Lang.T("build.label.symmetry"), SymmetryBox, AxisButton, AxisTurn);
+        _symmetrySep = Sep();
         // The parts wrap onto a second row when the window is too narrow for one (the window sets the most it may take).
         Card = Ui.Card(_parts = new WrapPanel
         {
@@ -178,6 +175,8 @@ public sealed class BuildingBar
                 Labelled(Lang.T("build.label.turnBy"), TurnBox),
                 Sep(),
                 Labelled(Lang.T("build.label.lift"), LiftBox, _liftNow),
+                _symmetrySep,
+                _symmetryPart,
                 _builderSep,
                 _builderPart,
                 Ui.HelpButton(() => HelpTopics.BuildingBar),
@@ -188,7 +187,19 @@ public sealed class BuildingBar
         Card.IsVisible = false;
         SetSnapMode(PlaceTool.SnapModes.Auto);
         ShowLift(0);
+        ShowSymmetry(SymmetryKind.Off, placing: false);
         Show(Uses.None, builder: false);
+    }
+
+    /// <summary>Controls in a row after their label.</summary>
+    /// <param name="label">The label.</param>
+    /// <param name="controls">The controls.</param>
+    private static StackPanel Labelled(string label, params Control[] controls)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+        row.Children.Add(new TextBlock { Text = label, FontSize = 12, Foreground = Ui.Muted, VerticalAlignment = VerticalAlignment.Center });
+        row.Children.AddRange(controls);
+        return row;
     }
 
     /// <summary>
@@ -242,6 +253,7 @@ public sealed class BuildingBar
         {
             SnapPointText.IsVisible = false;
         }
+        _symmetryPart.IsVisible = _symmetrySep.IsVisible = use is Uses.Build or Uses.Select;
         _liftNow.IsVisible = use is Uses.Build or Uses.Paste;
         _builderPart.IsVisible = _builderSep.IsVisible = builder;
         ToolTip.SetTip(Card, use switch

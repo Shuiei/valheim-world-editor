@@ -1,0 +1,8 @@
+# The bytes of a point of a blueprint's ground: its flags (height, each paint) and height differences (BlueprintGround.Packing.cs).
+"\x10"
+"\x11"
+"\x14"
+"\x1f"
+"\x20"
+"\xff\xff\xff\xff"
+"\x80\x84\x1e\x00"

@@ -41,6 +41,11 @@ public sealed partial class ModelStore
         MaterialData Material(string id);
 
         /// <summary>
+        /// The id of the material of that name in Unity; null when there is none (or the source knows none by name).
+        /// </summary>
+        string? MaterialNamed(string name) => null;
+
+        /// <summary>
         /// A texture by id, or null when it cannot be read.
         /// </summary>
         ImageData? Texture(string id);

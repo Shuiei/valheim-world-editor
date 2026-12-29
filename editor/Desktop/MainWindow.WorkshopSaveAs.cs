@@ -8,10 +8,10 @@ public partial class MainWindow
     /// Save blueprint without asking (Claude's save_blueprint): the plot's building under these details. Refused when
     /// there is no building piece, when pieces would fall in game (unless evenIfFalling), or when another blueprint of
     /// that name exists (unless overwrite; the one the building was opened from or last saved as may always be saved
-    /// over).
+    /// over). The ground its blueprint came with is kept, unless keepGround says otherwise.
     /// </summary>
     /// <returns>Null when saved, else why not.</returns>
-    internal string? SaveWorkshopAs(Homestead.Details details, bool overwrite, bool evenIfFalling)
+    internal string? SaveWorkshopAs(Homestead.Details details, bool overwrite, bool evenIfFalling, bool? keepGround = null)
     {
         if (!InWorkshop || Session is not { } s)
         {
@@ -34,7 +34,8 @@ public partial class MainWindow
         {
             return $"There is a blueprint called {details.Name} already: ask the user before replacing it (overwrite), or choose another name.";
         }
-        var clip = Workshop.Building(s.Scene, details.Name, _workshopLift);
+        var (clip, ground) = WorkshopCopy(s, details.Name);
+        details = details with { Ground = ground == null ? null : ground with { Keep = keepGround ?? ground.Keep } };
         if (Blueprints.SaveBuildingAs(clip, details) is string problem)
         {
             return problem;

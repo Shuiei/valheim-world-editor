@@ -40,13 +40,14 @@ public sealed partial class GameBundles
     }
 
     /// <summary>
-    /// Reads the model of a prefab's root: its parts and its root's scale.
+    /// Reads the model of a prefab's root: its parts, its lights and its root's scale.
     /// </summary>
     private Model ReadModel(string name, Where root, bool room)
     {
         var walk = new ModelWalk(this, root.Bundle);
         float[] rootScale = WalkPrefab(walk, root, room);
-        return new Model(name, walk.Parts, rootScale);
+        walk.WalkLights(root.PathId, Matrix.Identity(), true);
+        return new Model(name, walk.Parts, rootScale) { Lights = walk.Lights };
     }
 
     /// <summary>

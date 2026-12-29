@@ -21,8 +21,9 @@ public static partial class Homestead
     /// <param name="saved">When it was saved, written with its UTC offset.</param>
     /// <param name="description">Its description.</param>
     /// <param name="tags">Its tags; no #Tags: line when null or empty.</param>
+    /// <param name="ground">The ground to keep with it (the editor's own line, which Homestead skips); null: none.</param>
     /// <returns>The .blueprint file's text, pieces ordered by height then x then z.</returns>
-    public static string Write(JsonObject clip, string name, string creator, string? world, DateTime saved, string description = "", IReadOnlyCollection<string>? tags = null)
+    public static string Write(JsonObject clip, string name, string creator, string? world, DateTime saved, string description = "", IReadOnlyCollection<string>? tags = null, BlueprintGround? ground = null)
     {
         var ordered = Pieces(clip);
         float radius = ordered.Count == 0 ? 0 : MathF.Sqrt(ordered.Max(o => o.X * o.X + o.Z * o.Z)) + 1f;
@@ -40,8 +41,19 @@ public static partial class Homestead
         sb.Append("#HomesteadSavedAt:").Append(new DateTimeOffset(saved).ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture)).Append('\n');
         sb.Append("#HomesteadRadius:").Append(S(radius)).Append('\n');
         DataLines(sb, ordered);
+        if (ground != null)
+        {
+            for (int k = 0; k < ordered.Count; k++)
+            {
+                if (ordered[k].Follow)
+                {
+                    DataLine(sb, k, BlueprintFormats.FollowMark);
+                }
+            }
+            sb.Append(ground.Line()).Append('\n');
+        }
         sb.Append("#Pieces\n");
-        foreach (var (prefab, x, y, z, rot, scale, _) in ordered)
+        foreach (var (prefab, x, y, z, rot, scale, _, _) in ordered)
         {
             float s = scale > 0 ? scale : 1f;
             sb.Append(string.Join(";", PieceName(prefab), "Building", S(x), S(y), S(z),
@@ -60,7 +72,8 @@ public static partial class Homestead
     /// <param name="Rot">Its rotation.</param>
     /// <param name="Scale">Its scale; 0 when the copy has none.</param>
     /// <param name="Data">What it holds (a chest's contents, a sign's text...).</param>
-    internal readonly record struct Piece(string Name, float X, float Y, float Z, Quaternion Rot, float Scale, List<Editing.ObjectField> Data);
+    /// <param name="Follow">Its height is from the ground under it (trees and the like).</param>
+    internal readonly record struct Piece(string Name, float X, float Y, float Z, Quaternion Rot, float Scale, List<Editing.ObjectField> Data, bool Follow);
 
     /// <summary>
     /// A copy's objects for a blueprint file, ordered by height then x then z (a data line's number is its piece's place
@@ -70,7 +83,7 @@ public static partial class Homestead
     [
         .. (clip["objects"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(o => new Piece((string?)o["name"] ?? "", F(o["dx"]), F(o["dy"]), F(o["dz"]),
-                BlueprintFormats.FromEuler(new Vector3(F(o["rx"]), F(o["ry"]), F(o["rz"]))), F(o["scale"]), BlueprintFormats.DataOf(o["data"]) ?? []))
+                BlueprintFormats.FromEuler(new Vector3(F(o["rx"]), F(o["ry"]), F(o["rz"]))), F(o["scale"]), BlueprintFormats.DataOf(o["data"]) ?? [], (bool?)o["follow"] ?? false))
             .Where(o => o.Name.Length > 0).OrderBy(o => o.Y).ThenBy(o => o.X).ThenBy(o => o.Z),
     ];
 
@@ -92,14 +105,18 @@ public static partial class Homestead
         {
             if (!HammerPlaces(pieces[k].Name))
             {
-                sb.Append(BlueprintFormats.DataHeader).Append(k.ToString(CultureInfo.InvariantCulture)).Append(';').Append(BlueprintFormats.OnlyMark).Append('\n');
+                DataLine(sb, k, BlueprintFormats.OnlyMark);
             }
             foreach (var f in pieces[k].Data.Where(f => !(ruin && f == Editing.ObjectField.NoBuilder)))
             {
-                sb.Append(BlueprintFormats.DataHeader).Append(k.ToString(CultureInfo.InvariantCulture)).Append(';').Append(f.ToString()).Append('\n');
+                DataLine(sb, k, f.ToString());
             }
         }
     }
+
+    /// <summary>One data line: the piece's number and what is said of it.</summary>
+    private static void DataLine(StringBuilder sb, int piece, string value) =>
+        sb.Append(BlueprintFormats.DataHeader).Append(piece.ToString(CultureInfo.InvariantCulture)).Append(';').Append(value).Append('\n');
 
     /// <summary>A prefab name as a piece line takes it: one line, without the field separator.</summary>
     internal static string PieceName(string prefab) => Header(prefab).Replace(";", "", StringComparison.Ordinal);
@@ -108,7 +125,7 @@ public static partial class Homestead
     /// A JSON number as a float, 0 when missing; a number written as a string ("1.5") is read too. Read in place, not
     /// through its JSON text, but for numbers no float holds as they are (FormatException for what is no number).
     /// </summary>
-    private static float F(JsonNode? n) => n switch
+    internal static float F(JsonNode? n) => n switch
     {
         null => 0,
         JsonValue v when v.TryGetValue(out float f) => f,

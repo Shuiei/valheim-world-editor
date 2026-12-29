@@ -27,8 +27,9 @@ save a blueprint. **Delete** removes both, after asking.
 
 | What | Files |
 |---|---|
-| Your settings and choices | `settings.json`, `prefs.json`, `place.json` (Place presets, favourites, recent kinds), `stamps.json`, `selections.json` |
-| Saved servers | `servers.cfg`: address, user, token, the server's identity, and the password when you ticked **Save password** (see below) |
+| Your settings and choices | `settings.json`, `prefs.json`, `place.json` (Place presets, favourites, recent kinds), `stamps.json`, `selections.json`, `bookmarks.json` |
+| Saved servers | `servers.cfg`: address, user, the server's identity. Passwords and tokens are not in it (see [Passwords and tokens](#passwords-and-tokens)) |
+| Passwords and tokens, on Windows only | `secrets.json`, encrypted by Windows for your account |
 | History | `history/`, one file per world (see [History](saving-and-history.md#history)) |
 | Rented servers' worlds | `server-worlds/`: the working copy of each world opened by its files, its last five downloads, and the saves of yours that were never uploaded (delete those you do not need) |
 | Your work | `scripts/` (saved scripts), `heightmaps/` (exported heightmaps), `blueprints/export` (`.vbuild` files) |
@@ -40,9 +41,39 @@ textures, the game's rules, the plugin's settings) and writes nothing there. It 
 names, and never changes them: what a character remembers, bosses included, stays as it is. It reads mods' code to learn
 the names of their values, and never runs it.
 
-**Passwords.** A saved password is kept as plain text in `servers.cfg`. On Linux the file can be read only by you;
-still, prefer an SSH key where you can. A key's passphrase is never saved. **forget** next to a saved server removes
-it, its password and its token with it.
+## Passwords and tokens
+
+A server's password (when you tick **Save password**), its plugin token, and the token
+[Claude](../claude.md) connects with are kept by your system's password store, for your account:
+
+| System | Where |
+|---|---|
+| Windows | Encrypted by Windows itself for your account (DPAPI), in `secrets.json` in the editor's data folder |
+| Mac | The Keychain, under "Valheim World Editor" |
+| Linux | The Secret Service: GNOME Keyring, KWallet (KDE), KeePassXC. Each entry starts with "Valheim World Editor" |
+
+Opening, copying or sharing `servers.cfg` or `settings.json` gives none of them away. The store may ask you to unlock
+it; the editor waits a minute at most, and you can type the password instead.
+
+- **A computer with no password store** (some Linux desktops): the editor says so, and saves no password or plugin
+  token. You type them each time; a key file still works. Only the token for Claude then stays in `settings.json`, or
+  Claude could not connect again: the editor made it, it opens nothing but this editor, and Settings says where it is.
+- **Passwords saved by an older editor** move to the store when the editor starts. Each leaves `servers.cfg` only once
+  the store has given it back. If the store is missing or stays locked they stay where they are, the page
+  **A dedicated server** says so, and the editor tries again at its next start.
+- **Written by hand:** a `Password` or `Token` line you write in `servers.cfg` is taken into the store, then out of the
+  file, the next time the editor starts.
+- **Another computer:** a copied `servers.cfg` brings your servers without their passwords and tokens. Type them once
+  there.
+- **An older editor** (before 1.150) does not look in the store: it asks for the passwords and tokens again.
+- **forget** next to a saved server removes its password and token from the store too. If the store does not let go of
+  them, the server stays in the list, so you can try again.
+- A key file's passphrase is never saved.
+
+**What this does not stop.** A program that runs under your own account can ask the same store, as the editor does.
+And the store protects nothing that was copied before: a backup of the data folder made with an older editor still
+holds the passwords in plain text. Delete it, or change those passwords. An SSH key with a passphrase stays the safest
+way in.
 
 ## Nothing leaves your computer
 

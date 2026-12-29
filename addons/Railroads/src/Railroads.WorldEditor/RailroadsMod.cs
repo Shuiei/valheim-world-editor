@@ -6,7 +6,7 @@ namespace Railroads.WorldEditor;
 /// Railroads, the mod of stone track, trains and stations (by VladasZ), as the editor knows it: its plugin file, its
 /// pieces and the models it builds them from, and the data keys it keeps on them.
 /// </summary>
-/// <remarks>Followed: Railroads 0.6.3.</remarks>
+/// <remarks>Followed: Railroads 0.6.5.</remarks>
 public static class RailroadsMod
 {
     /// <summary>The mod's plugin file, under a BepInEx plugins folder; its models are in <see cref="MeshFolder"/> beside it.</summary>
@@ -14,6 +14,12 @@ public static class RailroadsMod
 
     /// <summary>The folder beside the plugin holding the mod's model files (<see cref="ModelFile"/>).</summary>
     public const string MeshFolder = "meshes";
+
+    /// <summary>The folder beside the plugin holding the mod's pictures.</summary>
+    public const string TextureFolder = "textures";
+
+    /// <summary>The picture of the iron plates a vehicle can be covered with (0.5.7).</summary>
+    public const string PlatesPicture = "iron_color.png";
 
     /// <summary>The prefab of the locomotive.</summary>
     public const string Locomotive = "bf_locomotive";
@@ -133,11 +139,16 @@ public static class RailroadsMod
     /// <summary>The size of the box the mod builds a coupler at; the coupler reaches from the box's inner end to its outer one.</summary>
     public static readonly Vector3 CouplerBox = new(0.2f, 0.2f, 0.45f);
 
-    /// <summary>The locomotive's big driving wheels, at <see cref="BigAxleAt"/>.</summary>
+    /// <summary>The locomotive's big driving wheels, at <see cref="BigAxleOn"/>.</summary>
     public const string BigAxle = "axle_big";
 
-    /// <summary>Where the locomotive's big driving wheels turn, in its frame.</summary>
+    /// <summary>Where the locomotive's big driving wheels turn, in its frame, up to Railroads 0.6.3.</summary>
     public static readonly Vector3 BigAxleAt = new(0, 1.19f, -1.8f);
+
+    /// <summary>Where the locomotive's big driving wheels turn: since Railroads 0.6.4 its model says.</summary>
+    /// <param name="locomotive">The locomotive's model (null: it could not be read).</param>
+    public static Vector3 BigAxleOn(RailModel? locomotive) =>
+        locomotive != null && locomotive.Places.TryGetValue("big_axle", out var at) ? at : BigAxleAt;
 
     /// <summary>The hand cart's pump handle, turning about <see cref="BeamAt"/>.</summary>
     public const string Beam = "handcart_beam";
@@ -184,12 +195,16 @@ public static class RailroadsMod
     /// <summary>The arms the sleigh bells hang from on a locomotive with <see cref="Keys.UpgradeBells"/> (0.6.0), in its frame.</summary>
     public const string BellArms = "bells";
 
-    /// <summary>One sleigh bell on its cord, at each of <see cref="BellsAt"/>.</summary>
+    /// <summary>One sleigh bell on its cord, at each of <see cref="BellsOn"/>.</summary>
     public const string Bell = "bell";
 
-    /// <summary>Where the sleigh bells hang, in the locomotive's frame: 4 on each side of its seat.</summary>
+    /// <summary>Where the sleigh bells hang, in the locomotive's frame, up to Railroads 0.6.3: 4 on each side of its seat.</summary>
     public static readonly IReadOnlyList<Vector3> BellsAt =
         [.. from x in new[] { 1f, -1f } from z in new[] { -2.65f, -2.35f, -2.05f, -1.75f } select new Vector3(x, 2.76f, z)];
+
+    /// <summary>Where the sleigh bells hang, in the locomotive's frame: since Railroads 0.6.4 the model of their arms says.</summary>
+    /// <param name="arms">The model of their arms (null: it could not be read).</param>
+    public static IReadOnlyList<Vector3> BellsOn(RailModel? arms) => arms?.Row("bell") is { Count: > 0 } named ? named : BellsAt;
 
     /// <summary>The brass the mod paints a sleigh bell, and the leather of its cord.</summary>
     public static readonly Vector4 BellColour = new(0.72f, 0.53f, 0.2f, 1), CordColour = new(0.22f, 0.12f, 0.06f, 1);
@@ -279,7 +294,10 @@ public static class RailroadsMod
         /// <summary>The switch lever (int).</summary>
         public const string Switch = "bf_switch";
 
-        /// <summary>The speed or way lever (int).</summary>
+        /// <summary>
+        /// The speed or way lever (int): -1 backward, 0 stop, 1 forward; on a locomotive since Railroads 0.6.4, 1 slow, 2
+        /// half and 3 full speed forward.
+        /// </summary>
         public const string Gear = "bf_gear";
 
         /// <summary>Which way a sent train runs its leg (int: 1 or -1).</summary>

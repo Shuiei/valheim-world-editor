@@ -22,7 +22,7 @@ public sealed partial class EditSession
         Interlocked.Increment(ref _generation);
         lock (_lock)
         {
-            _stroke = new Stroke { Tool = tool, Start = Ground.Snapshot() };
+            _stroke = new Stroke { Tool = tool, Start = Ground.Snapshot(), Full = Mask.On && Mask.Fades ? Ground.Copy() : null };
             _strokeDropped = false;
             // Judged as the ground was when the stroke started.
             _strokeMask = Mask.For(Ground, Scene.Biomes, frozen: true);

@@ -16,6 +16,10 @@ public sealed partial class SelectTool
         {
             shown[it.Index] = it.Thing with { Position = Target(m, it), Rotation = it.Thing.Rotation + new Vector3(0, m.Turn, 0) };
         }
+        foreach (var (index, position, rotation) in MirrorTargets(m))
+        {
+            shown[index] = Scene!.Things[index] with { Position = position, Rotation = rotation };
+        }
         _view.SetPreviews(shown);
         float moved = MathF.Sqrt(m.Dx * m.Dx + m.Dz * m.Dz);
         Message?.Invoke(Said.Of("select.msg.moving", m.Items.Count, WholeGroups(m.Groups, m.Noun, deleted: false), moved,

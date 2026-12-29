@@ -38,11 +38,11 @@ public sealed class ServerConfigTests : IDisposable
     }
 
     [Fact]
-    public void ALineBreakNeverAddsALineOfItsOwn()
+    public async Task ALineBreakNeverAddsALineOfItsOwn()
     {
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Two\nlines", Host = "h", User = "u", HostKey = "SHA256:kept" });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Two\nlines", Host = "h", User = "u", HostKey = "SHA256:kept" });
 
-        Assert.Throws<ArgumentException>(() => ServerConfig.Remember(new ServerConfig.Server { Host = "h", User = "u", Token = "t\nHostKey = SHA256:other" }));
+        await Assert.ThrowsAsync<ArgumentException>(() => ServerConfig.Remember(new ServerConfig.Server { Host = "h", User = "u", Token = "t\nHostKey = SHA256:other" }));
 
         ServerConfig.Server s = Assert.Single(ServerConfig.Load());
         Assert.Equal(("Two lines", "SHA256:kept", null), (s.Name, s.HostKey, s.Token));

@@ -97,6 +97,35 @@ public class DialogsTests
     }
 
     [AvaloniaFact]
+    public async Task TheGroundIsAChoiceOnlyWhenThereIsSome()
+    {
+        var owner = Owner();
+        static CheckBox Ground(Window d) => d.GetLogicalDescendants().OfType<CheckBox>().Single(b => (b.Content as string)?.StartsWith("Keep the ground", StringComparison.Ordinal) == true);
+        static TextBlock Moved(Window d) => d.GetLogicalDescendants().OfType<TextBlock>().Single(t => t.Text?.Contains("may no longer fit", StringComparison.Ordinal) == true);
+        var asked = Dialogs.AskBlueprint(owner, new("Hut", "", []), "nothing");
+        var d = TestWindows.Shown(owner);
+        Assert.False(Ground(d).IsVisible);
+        Press(d, "Save");
+        Assert.Null((await asked)!.Ground);
+
+        asked = Dialogs.AskBlueprint(owner, new("Hut", "", []) { Ground = new(true) }, "nothing");
+        d = TestWindows.Shown(owner);
+        Assert.True(Ground(d).IsVisible);
+        Assert.True(Ground(d).IsChecked);
+        Assert.False(Moved(d).IsVisible);
+        Press(d, "Save");
+        Assert.Equal(new TerrainEditor.App.Homestead.GroundChoice(true), (await asked)!.Ground);
+
+        // A building moved off it in the Workshop: said beside the choice.
+        asked = Dialogs.AskBlueprint(owner, new("Hut", "", []) { Ground = new(true, Moved: true) }, "nothing");
+        d = TestWindows.Shown(owner);
+        Assert.True(Moved(d).IsVisible);
+        Ground(d).IsChecked = false;
+        Press(d, "Save");
+        Assert.Equal(new TerrainEditor.App.Homestead.GroundChoice(false, Moved: true), (await asked)!.Ground);
+    }
+
+    [AvaloniaFact]
     public async Task ABlueprintsDetailsAreTypedKeptOrCancelled()
     {
         var owner = Owner();
@@ -107,7 +136,7 @@ public class DialogsTests
         Assert.Equal(["Hut", "A small hut", "house, wood"], boxes.Select(b => b.Text));
         Assert.Contains(d.GetLogicalDescendants().OfType<TextBlock>(), t => t.Text == "Cost in game: 20 Wood");
         // Not a dungeon; switched on, the tag goes with the others.
-        var dungeon = Assert.Single(d.GetLogicalDescendants().OfType<CheckBox>());
+        var dungeon = Assert.Single(d.GetLogicalDescendants().OfType<CheckBox>(), b => b.IsVisible);
         Assert.False(dungeon.IsChecked);
         dungeon.IsChecked = true;
         // The tags are split on commas and semicolons, each once.
@@ -126,7 +155,7 @@ public class DialogsTests
         // A dungeon's details: the switch on; off, the tag goes.
         asked = Dialogs.AskBlueprint(owner, new("Crypt", "", ["dungeon", "generated"]), "nothing");
         d = TestWindows.Shown(owner);
-        dungeon = Assert.Single(d.GetLogicalDescendants().OfType<CheckBox>());
+        dungeon = Assert.Single(d.GetLogicalDescendants().OfType<CheckBox>(), b => b.IsVisible);
         Assert.True(dungeon.IsChecked);
         dungeon.IsChecked = false;
         Press(d, "Save");

@@ -50,8 +50,9 @@ public sealed partial class GlView
         _markVao = _markVbo = _markProg = 0;
         _markCount = 0;
         _marksDirty = true;
-        _placeVao = _placeVbo = _placeShapeVao = _placeShapeVbo = 0;
+        _placeVao = _placeVbo = _placeShapeVao = _placeShapeVbo = _frontVao = _frontVbo = 0;
         _areaVao = _areaVbo = _resetVao = _resetVbo = 0;
+        _symmetryVao = _symmetryVbo = _mirrorVao = _mirrorVbo = 0;
         _measureVao = _measureVbo = _lassoVao = _lassoVbo = _ringVao = _ringVbo = _lineVao = _lineVbo = _screenBoxVao = _screenBoxVbo = 0;
         _outlineFbo = _outlineTex = _outlineProg = _outlineVao = 0;
         _outlineW = _outlineH = 0;
@@ -66,6 +67,9 @@ public sealed partial class GlView
         _shapeBatches.Clear();
         _shapesDirty = true;
         _shapesGeneration = -1;
+        // The previews' too (their buffers are deleted already: only forgotten).
+        _ghostShapes.Clear();
+        _modRichMade = null;
         _meshGl.Clear();
         _pickMeshes.Clear();
         _bothWays.Clear();
@@ -78,6 +82,7 @@ public sealed partial class GlView
             // came back without its textures: trees as white leaf cards).
             _claimed.Clear();
         }
+        _shapeLooks.Forget();
         _gizmoGl.Clear();
         _overlayGl.Clear();
         _look = null;

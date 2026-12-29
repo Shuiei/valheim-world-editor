@@ -122,7 +122,15 @@ public class ClaudeToolsLookingTests
         Assert.InRange(bounds.GetProperty("maxY").GetSingle() - bounds.GetProperty("minY").GetSingle(), 1.8f, 2.3f);
         Assert.Contains("not a building piece", info[1].GetProperty("error").GetString());
 
+        // The side that is a piece's front, as the way it faces unturned; null where there is none.
+        var fronts = ClaudeRun.J(await ClaudeTools.PieceInfo(["smelter", "piece_chair", "woodwall"])).EnumerateArray().Select(p => p.GetProperty("front")).ToList();
+        Assert.Equal((90, 0), (fronts[0].GetInt32(), fronts[1].GetInt32()));
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, fronts[2].ValueKind);
+        Assert.Contains(ClaudeRun.J(await ClaudeTools.FindPrefabs("smelter")).EnumerateArray(),
+            p => p.GetProperty("prefab").GetString() == "smelter" && p.GetProperty("front").GetInt32() == 90);
+
         string guide = ClaudeTools.BuildingGuide();
+        Assert.Contains("yaw = that way - front", guide);
         Assert.StartsWith(ClaudeGuide.Building, guide);
         Assert.EndsWith(ClaudeGuide.Shaping, guide);
     }

@@ -29,7 +29,9 @@ public static partial class SettingsDialog
         private IReadOnlyList<(System.Net.IPAddress Address, string Network)> _networks = [];
         /// <summary>This computer's name, asked once when the section is built.</summary>
         private string _hostName = "";
-        private string _token = "";
+        private string? _token;
+        private TextBlock _tokenNote = null!;
+        private Button _copyCommand = null!;
         private TextBox _command = null!;
         private TextBlock _remote = null!;
         private TextBlock _unencrypted = null!;

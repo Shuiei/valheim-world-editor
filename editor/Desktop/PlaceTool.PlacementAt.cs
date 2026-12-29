@@ -20,8 +20,8 @@ public sealed partial class PlaceTool
     private float RotationNow => Rotation + (Turnable ? ShapeTurn : 0);
 
     /// <summary>
-    /// One object at a grid point, or null where it cannot go: off the block's edge, masked, thinned out by clumping,
-    /// too close to another (or its grow room), or under water.
+    /// One object at a grid point, or null where it cannot go: off the block's edge, masked, thinned out by the mask's
+    /// soft edge or by clumping, too close to another (or its grow room), or under water.
     /// </summary>
     /// <param name="s">The scene.</param>
     /// <param name="g">The grid point.</param>
@@ -33,11 +33,22 @@ public sealed partial class PlaceTool
     /// <param name="yaw">The facing to use instead of a random one (degrees, before the rotation).</param>
     private Placement? PlacementAt(WorldScene s, Vector2 g, Draw d, IReadOnlyList<string> names, Hash hash, Func<int, float>? mask, float? minDist = null, float? yaw = null)
     {
-        if (!OnBlockAndMask(s, g, mask))
+        float share = ShareAt(s, g, mask);
+        if (share <= 0)
         {
             return null;
         }
-        if (Mode is Modes.Brush or Modes.Zone && !ClumpKeeps(s, g, d.K))
+        // Thinned out by the mask's soft edge and by clumping, both by the object's one draw. A single object goes where
+        // it is put.
+        if (Mode == Modes.Brush && OneAtATime)
+        {
+            share = 1;
+        }
+        if (Mode is Modes.Brush or Modes.Zone)
+        {
+            share *= ClumpShare(s, g);
+        }
+        if (d.K >= share)
         {
             return null;
         }

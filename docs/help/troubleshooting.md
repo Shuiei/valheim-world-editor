@@ -79,6 +79,11 @@ The message under the form says what went wrong. Messages that start alike are l
 | Message | What to do |
 |---|---|
 | "Enter the server address." / "Enter the plugin's token: …" | Fill in **Server address** or **Plugin token**. |
+| "This computer has no password store the editor can use, so passwords and plugin tokens are not saved…" | Type them each time, or use a key file. On Linux, a password store is GNOME Keyring, KWallet or KeePassXC with its Secret Service turned on: start the editor again once one runs. |
+| "The password store is locked and was not unlocked." / "The password store did not answer in time…" | Unlock it when it asks and press the button again, or type the password in the row's box. |
+| "This computer's password store does not hold it any more." | It was removed there, or `servers.cfg` came from another computer. Type it once: it is saved again when you connect. |
+| "Passwords and tokens still in plain text in servers.cfg: …" | An older editor saved them, and they could not be moved to the password store: the message says why. The editor tries again at each start (see [Passwords and tokens](../concepts/safety.md#passwords-and-tokens)). |
+| "… stays in the list: its password and token could not be removed from the password store." | Unlock the password store, then press **forget** again. |
 | "The server refused the login: check the user name and the password or key." | Check **User**, and the **Password** or **SSH key file**. A key with a passphrase needs **More options** → **Key passphrase**. |
 | "No answer from <address>:<port>. Check the address and that SSH is enabled on the server." | Check **Server address** and **SSH port** (22 unless changed), and that the server accepts SSH. |
 | "The server's identity changed (it was …, now …)." | If you reinstalled the server, empty the `HostKey` line the message names in `servers.cfg`, then connect again. Otherwise do not connect: someone may be pretending to be your server. |

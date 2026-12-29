@@ -117,12 +117,12 @@ public class TipsTests
     }
 
     [AvaloniaFact]
-    public void EveryControlOfTheStartPageHasATip()
+    public async Task EveryControlOfTheStartPageHasATip()
     {
         var w = new MainWindow(load: false) { Width = 1600, Height = 1000 };
         w.Show();
         // A saved server: its row's fields and buttons.
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Tips", Host = "tips.example", User = "valheim" });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Tips", Host = "tips.example", User = "valheim" });
         w.ShowStart();
         var page = w.StartPage!;
         page.FillServers();
@@ -135,7 +135,7 @@ public class TipsTests
         page.SetMode("server");
         page.ServerForm.IsExpanded = true;
         Check(missing, w);
-        ServerConfig.Forget("valheim@tips.example:22");
+        await ServerConfig.Forget("valheim@tips.example:22");
         NoneMissing(missing);
     }
 

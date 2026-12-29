@@ -3,10 +3,10 @@ namespace TerrainEditor.App;
 /// <summary>
 /// Saved dedicated servers, in servers.cfg in the app's data folder: one [section] per server with
 /// "Key = value" lines, like BepInEx configs, so it can also be edited by hand. Written after the
-/// first successful connection; the password only when "Save password" was ticked (plain text, in a
-/// file only this user can read on Linux).
+/// first successful connection. The token, and the password when "Save password" was ticked, are not in it: the
+/// system's password store keeps them (ServerConfig.Secrets.cs), and the file only says so.
 /// </summary>
-public static class ServerConfig
+public static partial class ServerConfig
 {
     /// <summary>One saved server: how to reach it over SSH and its bridge plugin.</summary>
     public sealed class Server
@@ -23,14 +23,29 @@ public static class ServerConfig
         /// <summary>The SSH user.</summary>
         public string User { get; set; } = "";
 
-        /// <summary>The SSH password, only when "Save password" was ticked (plain text).</summary>
+        /// <summary>
+        /// The SSH password, only when "Save password" was ticked: null while the password store has it
+        /// (<see cref="PasswordKept"/>) and it was not read yet (<see cref="ReadSecrets"/>).
+        /// </summary>
         public string? Password { get; set; }
+
+        /// <summary>Whether the system's password store has the password: it is then never written in the file.</summary>
+        public bool PasswordKept { get; set; }
+
+        /// <summary>Whether a password was saved, wherever it is.</summary>
+        public bool HasPassword => PasswordKept || Password != null;
 
         /// <summary>The SSH private key file, if one is used.</summary>
         public string? KeyFile { get; set; }
 
-        /// <summary>The bridge plugin's token, if known.</summary>
+        /// <summary>The bridge plugin's token, if known: as <see cref="Password"/>, null until it is read.</summary>
         public string? Token { get; set; }
+
+        /// <summary>Whether the system's password store has the token: it is then never written in the file.</summary>
+        public bool TokenKept { get; set; }
+
+        /// <summary>Whether a token was saved, wherever it is.</summary>
+        public bool HasToken => TokenKept || Token != null;
 
         /// <summary>The bridge plugin's port on the server.</summary>
         public int BridgePort { get; set; } = 5182;
@@ -89,43 +104,6 @@ public static class ServerConfig
     }
 
     /// <summary>
-    /// Adds or updates a server (matched by its <see cref="Server.Id"/>), most recent first. With no name it
-    /// keeps the saved one's, else takes the host.
-    /// </summary>
-    /// <exception cref="ArgumentException">A value (other than the name) holds a line break.</exception>
-    public static void Remember(Server server)
-    {
-        lock (Lock)
-        {
-            List<Server> list = Load();
-            Server? old = list.FirstOrDefault(s => s.Id == server.Id);
-            if (old != null)
-            {
-                list.Remove(old);
-                if (string.IsNullOrEmpty(server.Name))
-                {
-                    server.Name = old.Name;
-                }
-            }
-            if (string.IsNullOrEmpty(server.Name))
-            {
-                server.Name = server.Host;
-            }
-            list.Insert(0, server);
-            Write(list);
-        }
-    }
-
-    /// <summary>Removes the saved server with this <see cref="Server.Id"/>.</summary>
-    public static void Forget(string id)
-    {
-        lock (Lock)
-        {
-            Write([.. Load().Where(s => s.Id != id)]);
-        }
-    }
-
-    /// <summary>
     /// The server's [section] name as written in the file (a ']' would end it early, a line break start another line).
     /// </summary>
     public static string SectionName(Server s) => s.Name.Replace("]", ")").ReplaceLineEndings(" ");
@@ -138,10 +116,13 @@ public static class ServerConfig
 
     /// <summary>Writes the whole file, readable by this user only.</summary>
     /// <exception cref="ArgumentException">A value (other than the name) holds a line break.</exception>
-    private static void Write(List<Server> list)
+    private static void Write(List<Server> list) => WriteText(ServerConfigFile.Format(list));
+
+    /// <summary>Writes the file's text, readable by this user only.</summary>
+    private static void WriteText(string text)
     {
-        // Only the user can read it, from the start (it can hold a password).
-        SafeFile.WriteAllText(FilePath, ServerConfigFile.Format(list), UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        // Only the user can read it, from the start (it can hold a password written by hand, or from before).
+        SafeFile.WriteAllText(FilePath, text, UnixFileMode.UserRead | UnixFileMode.UserWrite);
         if (!OperatingSystem.IsWindows())
         {
             File.SetUnixFileMode(FilePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);

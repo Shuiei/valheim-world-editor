@@ -4,7 +4,7 @@ Every key and mouse action of the editor, grouped by what you are doing. The **?
 shows the main ones while you work.
 
 The keys work in the 3D editor only: not while you type in a box, and not on the start page or the world map
-(`F1` excepted: it works everywhere; the [World settings](../world-settings.md) page has its own undo, redo and save). On a
+(except `F1`, which works everywhere, and `Ctrl+C` on the world map, which copies coordinates; the [World settings](../world-settings.md) page has its own undo, redo and save). On a
 Mac, press `Cmd` wherever this page says `Ctrl` (`Cmd+Z` undoes, `Cmd`+click adds to a selection) and `Option` for
 `Alt`.
 
@@ -164,6 +164,7 @@ always makes the step finer.
 | Middle click | Build with the kind of the piece under the pointer. |
 | `Enter` | Put down the line, circle, rectangle or grid. |
 | `Backspace` | Remove the line's last point. |
+| `,` / `.`, `R`, `Esc`, while the [symmetry](../build.md#symmetry)'s axis follows the pointer | Turn the axis by the **Turn by** step, by a quarter turn, or cancel (in Select too). |
 | `Esc` | Clear the line, figure or grid being drawn. |
 
 ### Paste
@@ -212,11 +213,14 @@ always makes the step finer.
 
 ## The world map and a new world
 
-| Mouse | Action |
+| Key or mouse | Action |
 |---|---|
 | Drag | Slide the map. |
 | Wheel | Zoom toward the mouse. |
 | Click | Pick a spot (the zone for **Edit in 3D**). |
+| Right-click (the world map) | Copy the coordinates there, or keep the place as a bookmark. |
+| `Ctrl+C` (the world map) | Copy the coordinates under the pointer. |
+| `Enter` in **Go to x, z** | Go there. |
 | Double-click (a new world's map) | Show the whole world. |
 | `Enter` in a search box | Search. |
 

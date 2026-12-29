@@ -27,7 +27,7 @@ public sealed partial class StartPage
         }
         if (tr.Server != null)
         {
-            ServerConfig.Remember(tr.Server);
+            await Remember(tr.Server, error);
         }
         error.Text = "";
         OpenLive(new LiveBridge(url, tr.Token), "server " + t.Host, "server", Lang.T("start.msg.loadingServer"));

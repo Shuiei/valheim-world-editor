@@ -411,6 +411,43 @@ public sealed partial class Scenes
     /// <summary>mask.jpg's halves: the stroke with the Mask off, then on.</summary>
     private static readonly Pair MaskPair = new("Mask off", "Mask on, slope max 15°");
 
+    /// <summary>
+    /// mask-soft-edge.jpg: the same Raise stroke over a mound with the Mask on from just above its foot, its Height soft edge
+    /// at 0 (left: a step all round where the Mask starts) and at 3 m (right: the hill rises out of the mound), the Mask
+    /// card beside the panel.
+    /// </summary>
+    private void MaskSoftEdge(Editor e)
+    {
+        Bare(e);
+        Stage(e);
+        e.Send("key D1");
+        e.Send("choose Circle");
+        e.Send("choose Soft");
+        e.Send("set Strength|0.4");
+        Stroke(e, "D1", P(0, 0), 14, hold: 1900, steps: 5);
+        e.Send("click Mask");
+        e.Send($"set Height|{MaskSoftFrom},");
+        e.Send("set Size|20");
+        e.Send("choose Flat top");
+        Aim(e, 16, -14, 200, 32, 66);
+        void Raise() => Hold(e, P(0, 0), 1500, steps: 6);
+        Raise();
+        GroundPair(e, "mask-soft-edge.jpg", MaskSoftPair, () =>
+        {
+            e.Send("key Z ctrl");
+            e.Send("key D1");
+            e.Send("set Height soft edge|3");
+            Raise();
+            e.Send("wait 300");
+        }, keep: [new SKRectI(GroundPairLeft, GroundPairTop, 712, 450)]);
+    }
+
+    /// <summary>mask-soft-edge.jpg's halves: the same stroke with a hard and with a soft edge.</summary>
+    private static readonly Pair MaskSoftPair = new("Height soft edge 0", "Height soft edge 3 m");
+
+    /// <summary>The Mask's lowest height in mask-soft-edge.jpg, metres: just above the foot of its mound.</summary>
+    private const int MaskSoftFrom = 36;
+
     /// <summary>mask-warning.jpg: the Mask card alone, Slope min 30 above max 10, its orange warning under the settings.</summary>
     private void MaskWarning(Editor e)
     {
@@ -421,7 +458,7 @@ public sealed partial class Scenes
         e.Send("wait 300");
         string full = Out("mask-warning-full.jpg");
         e.Shot(full);
-        Crop(full, Out("mask-warning.jpg"), new SKRectI(GroundPairLeft - 6, 64, 714, 398));
+        Crop(full, Out("mask-warning.jpg"), new SKRectI(GroundPairLeft - 6, 64, 714, 470));
         File.Delete(full);
     }
 

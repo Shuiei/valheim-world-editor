@@ -9,6 +9,8 @@ public static class UnityClass
     public const int GameObject = 1;
     /// <summary>A Transform.</summary>
     public const int Transform = 4;
+    /// <summary>A RectTransform (the Transform of a text or a picture).</summary>
+    public const int RectTransform = 224;
     /// <summary>A Material.</summary>
     public const int Material = 21;
     /// <summary>A MeshRenderer.</summary>
@@ -29,6 +31,8 @@ public static class UnityClass
     public const int MeshCollider = 64;
     /// <summary>A BoxCollider.</summary>
     public const int BoxCollider = 65;
+    /// <summary>A Light.</summary>
+    public const int Light = 108;
     /// <summary>A MonoBehaviour (a script's object).</summary>
     public const int MonoBehaviour = 114;
     /// <summary>A MonoScript (a script).</summary>

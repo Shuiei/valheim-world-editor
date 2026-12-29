@@ -13,11 +13,14 @@ public sealed class Extension : IWorldEditorExtension
         var packed = new PackedIds();
         registry.AddDecoder(Keys.Packed, packed);
         registry.AddCopyRewriter(packed, Keys.Packed);
-        registry.AddShapes(new Sails(), Keys.Sail);
-        registry.AddShapes(new Cables(), Keys.Post);
+        var materials = new GameMaterials(registry.EditorVersion);
+        registry.AddShapes(new Sails(materials), Keys.Sail);
+        var posts = new Posts(materials);
+        registry.AddShapes(posts, Keys.Post);
+        registry.AddShapes(new Cables(materials), Keys.Post);
         registry.AddGroundCuts(new Pits(), Keys.Pit);
         registry.AddScene(new Canals());
-        registry.AddTool(new CanalTool());
+        registry.AddTool(new CanalTool(posts));
         registry.AddAreaCopier("canals", new CanalCopies());
         registry.AddLiveListener(new LiveLink(registry));
         registry.Log($"ready (editor {registry.EditorVersion}, API {registry.ApiVersion})");

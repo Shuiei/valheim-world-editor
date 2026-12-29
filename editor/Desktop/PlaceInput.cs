@@ -47,16 +47,29 @@ public sealed partial class PlaceInput
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
         _timer.Tick += (_, _) => Paint();
         tool.Changed += Refresh;
+        view.Symmetry.Changed += Refresh;
     }
 
     /// <summary>
     /// What is drawn: the preview (or what a stroke has placed so far), as copies for the drawing thread.
     /// </summary>
-    public PlaceTool.Placement[] Shown { get; private set; } = [];
+    public PlaceTool.Placement[] Shown
+    {
+        get;
+        private set
+        {
+            Fronts = [.. FrontArrow.Of(value, Tool.ModelBox, _view.GroundHeight)];
+            field = value;
+        }
+    } = [];
+    /// <summary>The arrows on the ground at the fronts of what is shown (FrontArrow), worked out with it, for the drawing thread.</summary>
+    public Vector3[] Fronts { get; private set; } = [];
     /// <summary>What a click or Enter would place now.</summary>
     private List<PlaceTool.Placement> _preview = [];
     /// <summary>What a click or Enter would place now (for the panel's count).</summary>
     public IReadOnlyList<PlaceTool.Placement> PreviewNow => _preview;
+    /// <summary>The mirror pieces that go down with the preview, while building with symmetry.</summary>
+    private SymmetryTool.Mirrored _mirrored = SymmetryTool.Mirrored.None;
     /// <summary>The cursor's grid point, or null off the ground.</summary>
     private Vector2? _at;
     /// <summary>The mouse on the view, in pixels, once it has moved.</summary>
@@ -76,11 +89,16 @@ public sealed partial class PlaceInput
             return;
         }
         int? under = (Tool.OnTop || Tool.Hammering) && _pointer is Point p ? _view.ObjectAt(p, _size) : null;
-        _preview = _view.Mode == ToolMode.Place && !(Tool.Mode == PlaceTool.Modes.Brush && _shift) ? Tool.Preview(_at, under) : [];
-        Shown = [.. _preview];
+        _preview = _view.Mode == ToolMode.Place && !(Tool.Mode == PlaceTool.Modes.Brush && _shift) && !AxisFollows ? Tool.Preview(_at, under) : [];
+        _mirrored = MirrorsOf(_preview);
+        Shown = [.. _preview, .. _mirrored.Placed];
         _view.LassoChanged();
         Changed?.Invoke();
     }
+    /// <summary>Building, the symmetry's axis follows the pointer: the piece does not, until the axis is put down.</summary>
+    private bool AxisFollows => Tool.Building && _view.Symmetry.Placing;
+    /// <summary>The mirror pieces that go down with some pieces: none but while building with symmetry.</summary>
+    private SymmetryTool.Mirrored MirrorsOf(IReadOnlyList<PlaceTool.Placement> pieces) => Tool.Building ? _view.Symmetry.MirrorsOf(pieces) : SymmetryTool.Mirrored.None;
     /// <summary>The preview was worked out again.</summary>
     public event Action? Changed;
 

@@ -29,4 +29,22 @@ internal sealed partial class BundleModels
         var own = game == null ? null : (mods?.Named(AssetsTools.NET.Extra.AssetClassID.Material, name) ?? []).Where(Real).ToList();
         return game != null && own!.Count == 0 ? game.Key : Find(mods, AssetsTools.NET.Extra.AssetClassID.Material, name, -1, near)?.Id;
     }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The game's materials first, then the mods'. Several can have one name (the game has a hundred such names): the
+    /// first with a texture, in the order of their bundles' names and their places there, so it is always the same one.
+    /// </remarks>
+    public string? MaterialNamed(string name) =>
+        MaterialNamed(_game, name) ?? (_mods.Value is { } mods && MaterialNamed(mods, name) is { } own ? Mod + own : null);
+
+    /// <summary>The key of the material so named in these bundles; null when they have none.</summary>
+    private static string? MaterialNamed(GameBundles game, string name)
+    {
+        var named = game.Named(AssetsTools.NET.Extra.AssetClassID.Material, name)
+            .OrderBy(w => w.Bundle, StringComparer.Ordinal).ThenBy(w => w.PathId).ToList();
+        var textured = named.Count < 2 ? null
+            : named.Find(w => game.LoadMaterial(w) is { } m && MainTexture(m, false).Map != null);
+        return (textured ?? named.FirstOrDefault())?.Key;
+    }
 }

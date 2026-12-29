@@ -97,7 +97,7 @@ internal static class DungeonDresserSupport
         return (o, (u, v, yaw));
     }
 
-    /// <summary>The pieces placed at a world point (x and z within a centimetre of it).</summary>
-    public static IEnumerable<DungeonGen.Item> At(DungeonOut o, Vector3 p) =>
-        o.Items.Where(i => Vector2.Distance(new(i.Position.X, i.Position.Z), new(p.X, p.Z)) < 0.01f);
+    /// <summary>The pieces placed at a world point (x and z within a centimetre of it, or as told).</summary>
+    public static IEnumerable<DungeonGen.Item> At(DungeonOut o, Vector3 p, float within = 0.01f) =>
+        o.Items.Where(i => Vector2.Distance(new(i.Position.X, i.Position.Z), new(p.X, p.Z)) < within);
 }

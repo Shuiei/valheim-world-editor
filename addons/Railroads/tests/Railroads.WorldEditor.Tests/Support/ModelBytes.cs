@@ -6,27 +6,32 @@ namespace Railroads.WorldEditor.Tests;
 /// <summary>Model files made for a test, in the mod's form (ModelFile), and a stand-in for the mod's folder holding them.</summary>
 internal static class ModelBytes
 {
+    /// <summary>The way every corner faces.</summary>
+    public static readonly Vector3 Normal = Vector3.UnitY;
+
+    /// <summary>Every corner's place on its texture.</summary>
+    public static readonly Vector2 Uv = new(0.25f, 0.75f);
+
     /// <summary>
     /// A model file of parts (each its slot, corners and triangles), lines and axles; boxes given (standing straight) and
-    /// more of no use, and snap points, given in number only.
+    /// more of no use, and snap points, given in number only; with places given, the form of Railroads 0.6.4 on, those
+    /// places and one measure after the rest.
     /// </summary>
     public static byte[] Write(IReadOnlyList<(string Slot, Vector3[] Corners, int[] Triangles)> parts, IReadOnlyList<Vector3[]>? lines = null,
-        IReadOnlyList<Vector3>? axles = null, int boxes = 1, int snaps = 2, IReadOnlyList<RailModel.Box>? given = null)
+        IReadOnlyList<Vector3>? axles = null, int boxes = 1, int snaps = 2, IReadOnlyList<RailModel.Box>? given = null,
+        IReadOnlyList<(string Name, Vector3 At)>? places = null)
     {
         using var stream = new MemoryStream();
         using var w = new BinaryWriter(stream);
-        w.Write(Encoding.ASCII.GetBytes(ModelFile.Magic));
+        w.Write(Encoding.ASCII.GetBytes(places == null ? ModelFile.Magic : ModelFile.MagicNamed));
         w.Write(parts.Count);
         foreach (var (slot, corners, triangles) in parts)
         {
-            byte[] name = Encoding.UTF8.GetBytes(slot);
-            w.Write(name.Length);
-            w.Write(name);
+            Name(w, slot);
             w.Write(corners.Length);
             foreach (var c in corners)
             {
-                // Position, then a normal and a texture place the add-on reads past.
-                foreach (float f in new[] { c.X, c.Y, c.Z, 0f, 1f, 0f, 0.25f, 0.75f })
+                foreach (float f in new[] { c.X, c.Y, c.Z, Normal.X, Normal.Y, Normal.Z, Uv.X, Uv.Y })
                 {
                     w.Write(f);
                 }
@@ -73,8 +78,36 @@ internal static class ModelBytes
             w.Write(a.Y);
             w.Write(a.Z);
         }
+        if (places != null)
+        {
+            Named(w, places);
+        }
         w.Flush();
         return stream.ToArray();
+    }
+
+    /// <summary>The named places, then one named measure.</summary>
+    private static void Named(BinaryWriter w, IReadOnlyList<(string Name, Vector3 At)> places)
+    {
+        w.Write(places.Count);
+        foreach (var (name, at) in places)
+        {
+            Name(w, name);
+            w.Write(at.X);
+            w.Write(at.Y);
+            w.Write(at.Z);
+        }
+        w.Write(1);
+        Name(w, "big_radius");
+        w.Write(0.85f);
+    }
+
+    /// <summary>A name: its length in bytes and its UTF-8 text.</summary>
+    private static void Name(BinaryWriter w, string name)
+    {
+        byte[] bytes = Encoding.UTF8.GetBytes(name);
+        w.Write(bytes.Length);
+        w.Write(bytes);
     }
 
     /// <summary>A model of one triangle in one slot, its first corner at <paramref name="at"/>.</summary>
@@ -101,6 +134,16 @@ internal sealed class ModFolder : IDisposable
 
     /// <summary>Puts a model file in its folder.</summary>
     public void Put(string model, byte[] bytes) => File.WriteAllBytes(Path.Combine(Meshes, model + ".bfm"), bytes);
+
+    /// <summary>The picture of iron plates, in the folder beside its models.</summary>
+    public string Plates => Path.Combine(Path.GetDirectoryName(Meshes)!, RailroadsMod.TextureFolder, RailroadsMod.PlatesPicture);
+
+    /// <summary>Puts the picture of iron plates in its folder.</summary>
+    public void PutPlates(byte[] bytes)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Plates)!);
+        File.WriteAllBytes(Plates, bytes);
+    }
 
     public void Dispose()
     {

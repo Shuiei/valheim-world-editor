@@ -62,8 +62,8 @@ internal sealed partial class BlueprintLibrary
     internal static string Meta(params string?[] parts) => string.Join(" · ", parts.Where(p => p != null));
 
     /// <summary>
-    /// A Homestead blueprint's row: its pieces, who made it, the world it came from and how many of its pieces only the
-    /// editor can place (when its file says), its cost, description and tags; put down, opened in the Workshop, its
+    /// A Homestead blueprint's row: its pieces, who made it, the world it came from, whether it holds ground and how many
+    /// of its pieces only the editor can place (when its file says), its cost, description and tags; put down, opened in the Workshop, its
     /// details changed, written as .vbuild, deleted.
     /// </summary>
     private Border HomesteadRow(Homestead.Entry e)
@@ -73,6 +73,7 @@ internal sealed partial class BlueprintLibrary
             Lang.T("blueprints.meta.pieces", e.Pieces),
             e.Creator is { Length: > 0 } c ? Lang.T("blueprints.meta.by", c) : null,
             e.World != null ? Lang.T("blueprints.meta.from", e.World) : null,
+            e.Ground ? Lang.T("blueprints.meta.ground") : null,
             e.EditorOnlyNote?.Shown);
         var picture = BlueprintPictures.File(e.Picture);
         var row = Row(item, picture, meta, act =>

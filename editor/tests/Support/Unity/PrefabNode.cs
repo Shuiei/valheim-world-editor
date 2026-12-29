@@ -70,6 +70,11 @@ public sealed partial class PrefabNode
     public bool Active { get; set; }
 
     /// <summary>
+    /// Whether its Transform is a RectTransform, as a text's or a picture's is.
+    /// </summary>
+    public bool Rect { get; set; }
+
+    /// <summary>
     /// Its local position.
     /// </summary>
     public (double X, double Y, double Z) Position { get; set; }
@@ -140,6 +145,19 @@ public sealed partial class PrefabNode
     /// </summary>
     public long MeshCollider(long mesh, bool convex = false) =>
         Component(UnityClass.MeshCollider, UnityTypes.MeshCollider, new Fields { ["m_Enabled"] = true, ["m_Convex"] = convex, ["m_Mesh"] = Fields.Ref(mesh) });
+
+    /// <summary>
+    /// Adds a light (a point light unless another Unity type is given).
+    /// </summary>
+    public long Light((double R, double G, double B) color, double intensity, double range, int type = 2, bool enabled = true) =>
+        Component(UnityClass.Light, UnityTypes.Light, new Fields
+        {
+            ["m_Enabled"] = enabled,
+            ["m_Type"] = type,
+            ["m_Color"] = new Fields { ["r"] = color.R, ["g"] = color.G, ["b"] = color.B, ["a"] = 1.0 },
+            ["m_Intensity"] = intensity,
+            ["m_Range"] = range,
+        });
 
     /// <summary>
     /// Adds a mesh filter and a renderer drawing <paramref name="mesh"/> with these materials (references); returns

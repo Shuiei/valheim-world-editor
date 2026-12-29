@@ -4,7 +4,7 @@ using Xunit;
 namespace Railroads.WorldEditor.Tests;
 
 /// <summary>
-/// The mod's model files read: each part's slot, corners and triangles, the boxes' centres and sizes, the track's lines
+/// The mod's model files read: each part's slot, corners (with their normals and texture places) and triangles, the boxes' centres and sizes, the track's lines
 /// and the axles, the rest read past; anything else (another version, a file ending early or running on, a triangle naming a corner its part lacks)
 /// refused with why.
 /// </summary>
@@ -26,6 +26,8 @@ public class ModelFileTests
         Assert.Equal(Square, model.Parts[0].Positions);
         Assert.Equal([0, 1, 2, 0, 2, 3], model.Parts[0].Triangles);
         Assert.Equal([0, 1, 2], model.Parts[1].Triangles);
+        Assert.Equal(Enumerable.Repeat(ModelBytes.Normal, 4), model.Parts[0].Normals);
+        Assert.Equal(Enumerable.Repeat(ModelBytes.Uv, 4), model.Parts[0].Uvs);
         Assert.Equal(new Vector3(0, 0, 8), Assert.Single(model.Lines)[2]);
         Assert.Equal([new Vector3(0, 0.4f, -1), new Vector3(0, 0.4f, 1)], model.Axles);
     }
@@ -52,6 +54,31 @@ public class ModelFileTests
         Assert.Empty(model.Axles);
     }
 
+    // Railroads 0.6.4 on: places and measures by name, after the rest.
+    [Fact]
+    public void ItsNamedPlacesAreRead()
+    {
+        byte[] bytes = ModelBytes.Write([("wood", Square, [0, 1, 2])], axles: [Vector3.UnitY],
+            places: [("big_axle", new Vector3(0, 1, -2)), ("bell0", Vector3.UnitX), ("bell1", Vector3.UnitZ), ("bell3", Vector3.One)]);
+
+        var model = ModelFile.Read(bytes);
+
+        Assert.Equal([Vector3.UnitY], model.Axles);
+        Assert.Equal(4, model.Places.Count);
+        Assert.Equal(new Vector3(0, 1, -2), model.Places["big_axle"]);
+        // A row ends where its numbers do.
+        Assert.Equal([Vector3.UnitX, Vector3.UnitZ], model.Row("bell"));
+        Assert.Empty(model.Row("torch"));
+        Assert.Contains("early", Assert.Throws<InvalidDataException>(() => ModelFile.Read(bytes[..^1])).Message, StringComparison.Ordinal);
+        Assert.Contains("past its end", Assert.Throws<InvalidDataException>(() => ModelFile.Read([.. bytes, 0])).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AModelOfTheOlderFormNamesNoPlace()
+    {
+        Assert.Empty(ModelFile.Read(ModelBytes.Write([("wood", Square, [0, 1, 2])])).Places);
+    }
+
     [Fact]
     public void WhatIsNoModelFileIsRefused()
     {
@@ -59,7 +86,7 @@ public class ModelFileTests
         byte[] otherVersion = [.. good];
         otherVersion[3] = (byte)'4';
 
-        Assert.Contains("BFM5", Assert.Throws<InvalidDataException>(() => ModelFile.Read(otherVersion)).Message, StringComparison.Ordinal);
+        Assert.Contains("BFM5 or BFM6", Assert.Throws<InvalidDataException>(() => ModelFile.Read(otherVersion)).Message, StringComparison.Ordinal);
         Assert.Contains("early", Assert.Throws<InvalidDataException>(() => ModelFile.Read(good[..^5])).Message, StringComparison.Ordinal);
         Assert.Contains("past its end", Assert.Throws<InvalidDataException>(() => ModelFile.Read([.. good, 0])).Message, StringComparison.Ordinal);
         Assert.Throws<InvalidDataException>(() => ModelFile.Read([]));

@@ -26,6 +26,16 @@ public sealed partial class Prefs
         };
     }
 
+    /// <summary>A slider: set from what is remembered (held to its range), remembered when moved.</summary>
+    public void Bind(Slider slider, string key)
+    {
+        if (TryGet(key, out double value) && double.IsFinite(value))
+        {
+            slider.Value = Math.Clamp(value, slider.Minimum, slider.Maximum);
+        }
+        slider.ValueChanged += (_, e) => Set(key, e.NewValue);
+    }
+
     /// <summary>
     /// A list of texts (ComboBox): the entry remembered by its text, so a list that changes order or grows keeps the
     /// choice; an entry no longer there leaves the list as it is. The text is kept in English (<c>Lang.EnglishOf</c>),

@@ -24,7 +24,8 @@ one that a game panel such as Pterodactyl runs in a container: see
 6. Fill in **Server address**, **User**, and **Password** or **SSH key file (optional)**. Paste the token into
    **Plugin token**.
 7. Optional: fill in **Server's Valheim folder (optional)** (the folder that holds `BepInEx`), so the editor can say
-   exactly what is wrong if the plugin does not answer. Tick **Save password** to not type it again.
+   exactly what is wrong if the plugin does not answer. Tick **Save password** to not type it again: your
+   system's password store keeps it (see [Saved servers](#saved-servers)).
 8. Press **Connect**. The editor logs in over SSH, opens its own encrypted tunnel to the plugin and loads the world.
 9. On the map, choose a spot, **Edit in 3D**, make a change and press **Apply live**.
 
@@ -61,15 +62,25 @@ After the first connection the server is listed above the form, most recent firs
 key file, a saved password or asks for one, and boxes for what is not saved.
 
 - **edit** fills the form with the server; change what you need, then **Connect** updates it.
-- **forget** removes it, with its password and token.
+- **forget** removes it, with its password and token, from your system's password store too.
 
 The servers are kept in `servers.cfg` in the editor's data folder (the start page's side menu shows it), one section
-per server (`Host`, `SshPort`, `User`, `Password`, `KeyFile`, `Token`, `BridgePort`, `GameFolder`, `HostKey`), so you
-can also edit it by hand. A server is one account on one address and port: connecting again with the same ones
+per server (`Host`, `SshPort`, `User`, `KeyFile`, `BridgePort`, `GameFolder`, `HostKey`…), so you can also edit it by
+hand. A server is one account on one address and port: connecting again with the same ones
 updates its section.
 
-`Password` is only filled when **Save password** was ticked, as plain text (on Linux only you can read the file):
-prefer an SSH key.
+The token, and the password when **Save password** was ticked, are not in that file: your system's password store keeps
+them (Windows' own encryption, the Mac's Keychain, or on Linux GNOME Keyring, KWallet or KeePassXC). `PasswordKept` and
+`TokenKept` only say that it has them. A `Password` or `Token` line you write by hand is moved to the store the next
+time the editor starts. A copied file brings no passwords to another computer. What this protects, and what it does not:
+[Passwords and tokens](../concepts/safety.md#passwords-and-tokens).
+
+If the store is locked, unlock it when it asks. When it cannot be read, the row says why and shows boxes to type the
+password and the token. On a computer with no password store the editor says so and saves neither: you type them each
+time, or use a key file for the login.
+
+![The dedicated server form on a computer with no password store: Save password greyed out, and under it, in red, that passwords and plugin tokens are not saved and that a key file still works](../images/start-server-no-store.jpg)
+*A computer with no password store: nothing is saved, and the form says so.*
 
 `HostKey` is the server's identity, remembered on the first connection. If it ever changes, the editor refuses to
 connect, as someone could be pretending to be your server. If you reinstalled the server, empty the `HostKey` line of

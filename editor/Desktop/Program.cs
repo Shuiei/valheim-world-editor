@@ -28,6 +28,7 @@ public static class Program
         // no window).
         if (args.Contains("--mcp-stdio"))
         {
+            TerrainEditor.App.SecretKeeper.Store = TerrainEditor.App.SecretStores.ForThisComputer();
             ClaudeRelay.Run();
             return;
         }
@@ -73,6 +74,8 @@ public static class Program
         {
             System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.ConsoleTraceListener());
         }
+        // Where passwords and tokens are kept.
+        TerrainEditor.App.SecretKeeper.Store = Options.SecretStore();
         var settings = TerrainEditor.App.AppSettings.Load();
         // The language the windows are built in (Settings; the computer's by default).
         Options.Say($"language: {TerrainEditor.App.Lang.Use(settings.Language)}");

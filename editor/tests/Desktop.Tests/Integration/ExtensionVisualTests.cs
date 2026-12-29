@@ -1,3 +1,4 @@
+using SkiaSharp;
 using Xunit;
 
 namespace TerrainEditor.Desktop.Tests;
@@ -29,6 +30,27 @@ public sealed class ExtensionVisualTests(ExtensionEditorProcess editor) : Visual
         editor.Send("camera 0 0 0 60 120");
         Assert.True(look.Spread > 4, $"the picture is flat (brightness spread {look.Spread:0.0})");
         Assert.True(look.Colours > 20, $"the picture has few colours ({look.Colours})");
+        // The sail close up, dyed red: the game's cloth, tinted, so its dark bands show between the red ones (one flat red
+        // until the material is read, on a worker). The rope's material the game lacks: said once, drawn plain.
+        // A mod's objects are among the other objects, hidden until the View panel shows them.
+        editor.Send("click All");
+        editor.Send("camera 5.5 4 0 5 9 64");
+        var (red, dark) = (0.0, 0.0);
+        for (int i = 0; i < 50 && (red < 0.01 || dark < 0.01); i++)
+        {
+            editor.Send("wait 200");
+            (red, dark) = Sail("sail");
+        }
+        Assert.True(red > 0.01, $"the sail's red is not seen ({red:0.000} of the picture)");
+        Assert.True(dark > 0.01, $"the cloth's dark bands are not seen ({dark:0.000} of the picture)");
+        Assert.Single(Log().Split('\n'), l => l.Contains("No material is named \"cart_rope\"", StringComparison.Ordinal));
+        // The game's look off: the sail in its plain red.
+        editor.Send("look game off");
+        editor.Send("wait 500");
+        Assert.True(Sail("sail-plain").Dark < dark / 2, "the sail is still textured with the game's look off");
+        editor.Send("look game on");
+        editor.Send("click Defaults");
+        editor.Send("camera 0 0 0 60 120");
         // The ground raised under them: the area's things are sent again, and the shapes with them.
         Assert.True(editor.Send("stroke raise 32 32 5").GetProperty("pending").GetInt32() >= 1);
         Picture("shapes-again");
@@ -56,6 +78,20 @@ public sealed class ExtensionVisualTests(ExtensionEditorProcess editor) : Visual
         Assert.Equal(added, editor.Send("wait 500").GetProperty("added").GetInt32());
         Assert.Equal(0, editor.Send("state").GetProperty("glErrors").GetInt32());
         editor.Send("map");
+    }
+
+    /// <summary>
+    /// The shares of a picture of the 3D view that are the sail's red, and that are the dark bands of its cloth tinted
+    /// red: nearly black, more red than anything else.
+    /// </summary>
+    private (double Red, double Dark) Sail(string name)
+    {
+        Picture(name);
+        using var bmp = SKBitmap.Decode(Path.Combine(Dir, name + ".png"));
+        Assert.NotNull(bmp);
+        var pixels = bmp.Pixels;
+        return (pixels.Count(p => p.Red > 80 && p.Green < 40 && p.Blue < 40) / (double)pixels.Length,
+            pixels.Count(p => p.Red < 60 && p.Green < 25 && p.Blue < 25) / (double)pixels.Length);
     }
 
     /// <summary>What the editor said so far: its log in its data folder (its console goes there too).</summary>

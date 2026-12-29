@@ -13,7 +13,9 @@ mod keeps in a world, following what the mod does with them. Railroads itself is
 
 - **Draws track, stations and trains** in the 3D view. The mod builds them while the game runs from model files of
   its own, which no asset bundle holds, so the editor cannot find them by itself: the add-on reads those files from
-  the `meshes` folder beside your `Railroads.dll` and draws every piece from them, in wood, stone and iron colours:
+  the `meshes` folder beside your `Railroads.dll` and draws every piece from them, in the game's own wood, stone and
+  iron, read from your installed Valheim as the mod takes them (editor 1.151.0 or later; plain colours before, or
+  without Valheim on the computer):
   each straight, curve, slope, switch, crossing, loop and junction, the buffer stop, the drawbridge (its leaves, chains
   and counterweights lowered or raised, as the mod keeps it), the station signs, consoles, old stations (with their
   legs) and the feedback post, the crossing lights (with their 2 lamps, unlit) and the crossing barrier (its
@@ -23,6 +25,8 @@ mod keeps in a world, following what the mod does with them. Railroads itself is
   torches, or a Yule tree) of the vehicles, the workshop's Christmas decorations, the words on the boards and
   signs, the wagons' loads and what hangs on the locomotive's item stand are left out, and couplers stand straight out
   (in the game they turn towards the next vehicle on slopes). The pieces are picked by what is drawn.
+
+  ![A row of locomotives, before and since version 0.10.0: iron plates, dark wood, a mixed blue, red paint and plain wood](images/painted.jpg)
 - **Names the mod's data** in the inspector (station name, train name and number, coal, lamps' fuel, wagon sign,
   restaurant name, whether a drawbridge is raised, the torch at each of a vehicle's lamps, its paint, what a piece was paid with
   and the rest), and shows in words what a
@@ -100,7 +104,17 @@ as the add-on pastes it (its wagons with new ids, the last one turned), the mod 
 too, where a copy still naming the original's turned wagon was turned back to face the train's way. The crossings were
 not built in a game: that needs a player.
 
-Railroads 0.6.3 is the version the add-on follows (checked by comparing the versions' code, files, models and data keys
+Railroads 0.6.5 is the version the add-on follows (checked by comparing the versions' code, files, models and data
+keys with 0.6.3's, and in the editor on a saved world; neither 0.6.4 nor 0.6.5 was tried on a server or in a game).
+They add no data key and change none of the track, the placing of vehicles and signs, or how a flatbed's pieces are
+kept. 0.6.4 writes the models of the locomotive, the cow catcher and the sleigh bells' arms in a new form, with the
+places of their parts in it, which the add-on reads from there; its new driver platform makes the locomotive 0.9 m
+longer at the back, where its coupler now is: in a world last saved with an older version, its first wagon reaches
+into the platform until the game lays the train out again. Its speed lever has 3 steps forward, kept as 1 to 3 where 1
+was forward. 0.6.5 waits before a sent train leaves (`DepartureWait`), which it keeps nowhere in the world, and
+removes the poles of removed track.
+
+Before, 0.6.3 was the version the add-on followed (checked by comparing the versions' code, files, models and data keys
 from 0.5.6 on; none of 0.5.7 to 0.6.3 was tried on a server or in a game). The track, the stations and the placing of
 vehicles and signs did not change. 0.5.10 lets a locomotive push wagons coupled at its front, which it names apart from
 those it pulls: the add-on ties them to it too, and takes one as turned the way the mod does. 0.5.7 adds the paints, dark
@@ -153,8 +167,9 @@ torch and none were kept as written. No train was driven against a buffer stop: 
   carries the whole train.
 - **Supports are pieces of their own.** The poles and knees the mod builds under track and stations are the game's
   own pole pieces (the inspector says what they are made of and which part they are). The mod keeps no tie between
-  them and the track, and leaves them standing when track is removed: the editor does the same. Select them with the
-  track to move or copy them along (a box over both).
+  them and the track. Since Railroads 0.6.5 a player who removes track or an old station in the game takes down the poles
+  that held only it; the editor leaves them standing. Select them with the track to move, copy or delete them along (a
+  box over both).
 - **Train names.** Since Railroads 0.2.7 a train has a name, shown on the boards on its boiler, on the map and in the
   train console; without one it goes by the number the server gave it ("Train 3"). A pasted train keeps the original's
   name (trains may share one: rename it in the inspector or in the game) and is numbered anew. The server keeps the
@@ -183,8 +198,11 @@ torch and none were kept as written. No train was driven against a buffer stop: 
   its builder (**Builder's name**), the players on its list (**Allowed players**) and admins drive it.
 - **Looks.** Since Railroads 0.5.7 the train workshop paints a vehicle's wood and covers it with dark wood or iron:
   **Paint** and **Wood look** in the inspector say which and change them, at no price. Since 0.6.0 it also mixes any
-  colour, kept as one number (**Mixed colour**), which takes the paint's place: set it to 0 to see the paint. The editor
-  shows a colour close to the game's, without the wood's grain.
+  colour, kept as one number (**Mixed colour**), which takes the paint's place: set it to 0 to see the paint. As in
+  the game, the colour tints the wood and its grain shows through, and iron is the mod's own picture of plates, from its
+  `textures` folder. Dark wood is the plain wood's grain darkened to the mod's shade.
+- **Metal.** The editor draws no metal shine, on the game's own pieces either: iron is paler in the shade than in the
+  game.
 - **Pushed wagons.** Since Railroads 0.5.10 wagons also couple at the locomotive's front, which then pushes them (**At
   the front** in the inspector, **Wagons** those behind).
 - **Turned wagons.** Since Railroads 0.4.4 a wagon keeps the way it faced when it was coupled (a portal wagon can face
@@ -192,7 +210,8 @@ torch and none were kept as written. No train was driven against a buffer stop: 
 
 ## Install
 
-1. The Valheim World Editor 1.138.0 or later (an older one would uncouple a train you paste).
+1. The Valheim World Editor 1.138.0 or later (an older one would uncouple a train you paste); 1.151.0 or later to see
+   the pieces in the game's materials.
 2. From the editor's [Releases](https://github.com/Shuiei/valheim-world-editor/releases) page,
    `ValheimWorldEditor-addon-Railroads-<version>.zip`: unpack it into the `addons` folder next to the editor (on
    macOS, next to `ValheimWorldEditor.app`), so that you have `addons/Railroads/worldeditor.json`.
@@ -210,7 +229,7 @@ dotnet test --project addons/Railroads/tests/Railroads.WorldEditor.Tests
 tools/addons.sh dist                    # dist/ValheimWorldEditor-addon-Railroads-<version>.zip
 ```
 
-Building the tests downloads Railroads 0.6.3, the version the add-on follows, from Thunderstore (never kept in the
+Building the tests downloads Railroads 0.6.5, the version the add-on follows, from Thunderstore (never kept in the
 repository): every model of it is read and drawn. The tests also replay objects the real mod made on a local server
 (`tests/Railroads.WorldEditor.Tests/fixtures/railroads-reference.txt`: track, a station sign, a train sent to it with
 a wagon and a flatbed carrying a floor, a hand cart), and track and an old station a player built, with their prices

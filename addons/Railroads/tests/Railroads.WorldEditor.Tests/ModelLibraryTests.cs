@@ -5,7 +5,7 @@ namespace Railroads.WorldEditor.Tests;
 
 /// <summary>
 /// The mod's models found beside the player's own copy of its plugin, read once and kept; without the mod, or for a
-/// model it lacks or that cannot be read, none (told once in the log).
+/// model it lacks or that cannot be read, none (told once in the log). Its picture of iron plates likewise.
 /// </summary>
 public sealed class ModelLibraryTests : IDisposable
 {
@@ -55,5 +55,30 @@ public sealed class ModelLibraryTests : IDisposable
         Assert.Contains("locomotive.bfm", _log[0], StringComparison.Ordinal);
         Assert.Contains("wagon.bfm", _log[1], StringComparison.Ordinal);
         Assert.Contains("InvalidDataException", _log[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ThePictureOfIronPlatesIsReadOnce()
+    {
+        _mod.PutPlates([1, 2, 3]);
+        var models = new ModelLibrary(new FakeHost { Plugin = _mod.Plugin }, _log.Add);
+
+        byte[]? plates = models.Plates();
+
+        Assert.Equal([1, 2, 3], plates);
+        Assert.Same(plates, models.Plates());
+        Assert.Null(new ModelLibrary(new FakeHost(), _log.Add).Plates());
+        Assert.Empty(_log);
+    }
+
+    [Fact]
+    public void AMissingPictureOfIronPlatesIsToldOnce()
+    {
+        var models = new ModelLibrary(new FakeHost { Plugin = _mod.Plugin }, _log.Add);
+
+        Assert.Null(models.Plates());
+        Assert.Null(models.Plates());
+
+        Assert.Contains(RailroadsMod.PlatesPicture, Assert.Single(_log), StringComparison.Ordinal);
     }
 }

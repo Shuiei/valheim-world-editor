@@ -19,6 +19,8 @@ internal static class ServerConfigKeys
             case "sshport": cur.SshPort = int.TryParse(value, out int sp) && ServerConfig.IsPort(sp) ? sp : 22; break;
             case "user": cur.User = value; break;
             case "password": cur.Password = opt; break;
+            case "passwordkept": cur.PasswordKept = Yes(value); break;
+            case "tokenkept": cur.TokenKept = Yes(value); break;
             case "keyfile": cur.KeyFile = opt; break;
             case "token": cur.Token = opt; break;
             case "bridgeport": cur.BridgePort = int.TryParse(value, out int bp) && ServerConfig.IsPort(bp) ? bp : 5182; break;
@@ -29,4 +31,8 @@ internal static class ServerConfigKeys
                 break;
         }
     }
+
+    /// <summary>Whether a value says yes, as the editor writes it or as a hand may.</summary>
+    /// <param name="value">The value.</param>
+    private static bool Yes(string value) => value.Equals("yes", StringComparison.OrdinalIgnoreCase) || value.Equals("true", StringComparison.OrdinalIgnoreCase);
 }

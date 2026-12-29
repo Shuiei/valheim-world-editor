@@ -94,14 +94,14 @@ public static class FittedTrack
     }
 
     /// <summary>
-    /// The piece's rails as shapes in its own frame: the 1 m straight's parts bent along the line, as many times as the
+    /// The piece's rails in its own frame: the 1 m straight's parts bent along the line, as many times as the
     /// line is metres long (rounded, once at least), each stretched to share the line evenly. The line is along the
     /// world's axes; <paramref name="turn"/> is the piece's own turn, taken back out so the rails stand where the line is.
     /// </summary>
     /// <param name="line">The line, from the piece's place.</param>
     /// <param name="rail">The 1 m straight.</param>
     /// <param name="turn">The piece's turn as the editor has it.</param>
-    public static IEnumerable<Shape> Rails(Vector3[] line, RailModel rail, Quaternion turn)
+    public static IEnumerable<RailMesh> Rails(Vector3[] line, RailModel rail, Quaternion turn)
     {
         float[] along = Lengths(line);
         float length = along[line.Length - 1];
@@ -111,24 +111,29 @@ public static class FittedTrack
         foreach (var part in rail.Parts)
         {
             var corners = new Vector3[part.Positions.Length * pieces];
+            var normals = new Vector3[corners.Length];
+            var uvs = new Vector2[corners.Length];
             int[] triangles = new int[part.Triangles.Length * pieces];
             for (int p = 0; p < pieces; p++)
             {
                 for (int v = 0; v < part.Positions.Length; v++)
                 {
-                    var model = part.Positions[v];
+                    Vector3 model = part.Positions[v], normal = part.Normals[v];
                     var (point, forward) = At(line, along, (p + model.Z) * each);
                     var right = Vector3.Cross(Vector3.UnitY, forward);
                     right = right.LengthSquared() > 0 ? Vector3.Normalize(right) : Vector3.UnitX;
                     var up = Vector3.Cross(forward, right);
-                    corners[(p * part.Positions.Length) + v] = Vector3.Transform(point + (right * model.X) + (up * model.Y), back);
+                    int i = (p * part.Positions.Length) + v;
+                    corners[i] = Vector3.Transform(point + (right * model.X) + (up * model.Y), back);
+                    normals[i] = Vector3.Transform((right * normal.X) + (up * normal.Y) + (forward * normal.Z), back);
+                    uvs[i] = part.Uvs[v];
                 }
                 for (int i = 0; i < part.Triangles.Length; i++)
                 {
                     triangles[(p * part.Triangles.Length) + i] = part.Triangles[i] + (p * part.Positions.Length);
                 }
             }
-            yield return new Shape(corners, triangles, PieceShapes.ColourOf(part.Slot));
+            yield return new RailMesh(corners, normals, uvs, triangles, Finish.Of(part.Slot));
         }
     }
 

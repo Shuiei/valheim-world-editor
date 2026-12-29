@@ -21,7 +21,8 @@ public class DungeonDresserClusterKindTests
     {
         var room = DungeonDresserSupport.ClearRoom("Crypt");
         var o = DungeonDresserSupport.DressCluster(room, kind);
-        Assert.NotEmpty(DungeonDresserSupport.At(o, room.Frame.W(0, 0, 0)));
+        // (An evil statue stands a little ahead of its spot: DungeonProps.Ahead.)
+        Assert.NotEmpty(DungeonDresserSupport.At(o, room.Frame.W(0, 0, 0), within: 0.2f));
     }
 
     [Fact]

@@ -5,8 +5,8 @@ namespace TerrainEditor.Desktop;
 
 /// <summary>
 /// The game's look, as the web editor's terrain/look.js draws it: Valheim's own terrain shader (read from the game's
-/// files, see GameLookData) lit like the game's deferred renderer, the ocean and a sky with clouds, at midday in the
-/// default "Clear" weather. Inside the shaders everything is in Unity's left-handed world space: view (x, y, z) is
+/// files, see GameLookData) lit like the game's deferred renderer, the ocean and a sky with clouds, in the default
+/// "Clear" weather at the hour chosen in View (DayLight; midday at first). Inside the shaders everything is in Unity's left-handed world space: view (x, y, z) is
 /// Unity (x + Cx, y, Cz - z).
 /// </summary>
 public sealed partial class GameLookGl
@@ -58,9 +58,9 @@ public sealed partial class GameLookGl
         // Rows of odd widths (the grid's 64n + 1 points, as half floats) are not padded to 4 bytes.
         _gl.PixelStore(PixelStoreParameter.UnpackAlignment, 1);
         // The extracted shader brings its own precision lines (GLSL ES); desktop OpenGL ignores them.
-        _terrain = _own.Program(program(TerrainVs, f.Fragment.Replace("#version 300 es", "") + Common + TerrainMain));
+        _terrain = _own.Program(program(TerrainVs, f.Fragment.Replace("#version 300 es", "") + Common + LampLight + TerrainMain));
         _sky = _own.Program(program(SkyVs, Common + SkyFs));
-        _water = _own.Program(program(WaterVs, Common + WaterFs));
+        _water = _own.Program(program(WaterVs, Common + LampLight + WaterFs));
         _tex["_DiffuseArrayTex"] = (Array2D(f.DiffuseArray, srgb: true), TextureTarget.Texture2DArray);
         _tex["_NormalArrayTex"] = (Array2D(f.NormalArray, srgb: false), TextureTarget.Texture2DArray);
         _tex["_NoiseTex"] = (Tex2D(f.Noise), TextureTarget.Texture2D);
@@ -150,17 +150,18 @@ public sealed partial class GameLookGl
         _gl.UseProgram(prog);
         void V3(string n, Vector3 v) => _gl.Uniform3(_u.At(prog, n), v.X, v.Y, v.Z);
         _gl.UniformMatrix4(_u.At(prog, "uViewProj"), 1, false, (float*)&vp);
-        V3("uFogColor", FogColor);
-        V3("uSunFogColor", SunFogColor);
-        _gl.Uniform1(_u.At(prog, "uFogDensity"), FogDensity);
+        V3("uFogColor", Light.FogColor);
+        V3("uSunFogColor", Light.SunFogColor);
+        _gl.Uniform1(_u.At(prog, "uFogDensity"), Light.FogDensity);
         _gl.Uniform1(_u.At(prog, "uFogStart"), FogStart);
-        V3("uSunDir", SunDir);
-        V3("uSunColor", SunColor);
+        V3("uSunDir", Light.SunDir);
+        V3("uSunColor", Light.SunColor);
         V3("uOffset", new Vector3(_scene.Cx, 0, _scene.Cz));
         V3("_WorldSpaceCameraPos", new Vector3(eye.X + _scene.Cx, eye.Y, _scene.Cz - eye.Z));
         V3("uEye", eye);
-        V3("uTop", SkyTop);
-        V3("uHorizon", SkyHorizon);
+        V3("uTop", Light.SkyTop);
+        V3("uHorizon", Light.SkyHorizon);
+        V3("uShine", Light.Shine);
         _gl.Uniform4(_u.At(prog, "_Time"), time / 20, time, time * 2, time * 3);
     }
 
@@ -192,10 +193,11 @@ public sealed partial class GameLookGl
     public void UseTerrain(Matrix4x4 vp, Vector3 eye, float time, bool slope, float contour, bool limit)
     {
         Shared(_terrain, vp, eye, time);
+        SetLamps?.Invoke(_terrain);
         void F(string n, float v) => _gl.Uniform1(_u.At(_terrain, n), v);
-        _gl.Uniform4(_u.At(_terrain, "unity_SHAr"), 0, 0, 0, Ambient.X);
-        _gl.Uniform4(_u.At(_terrain, "unity_SHAg"), 0, 0, 0, Ambient.Y);
-        _gl.Uniform4(_u.At(_terrain, "unity_SHAb"), 0, 0, 0, Ambient.Z);
+        _gl.Uniform4(_u.At(_terrain, "unity_SHAr"), 0, 0, 0, Light.Ambient.X);
+        _gl.Uniform4(_u.At(_terrain, "unity_SHAg"), 0, 0, 0, Light.Ambient.Y);
+        _gl.Uniform4(_u.At(_terrain, "unity_SHAb"), 0, 0, 0, Light.Ambient.Z);
         _gl.Uniform3(_u.At(_terrain, "_SkyAlphaPosition"), 0, -1e5f, 0);
         F("_SnowGlintSize", 0.2f); F("_SnowGlintDensity", 0.15f); F("_SnowGlintStrength", 4);
         F("_SnowGlintNoiseDensity", 1); F("_SnowGlintNoiseAmount", 80); F("_SnowGlintViewAmount", 0.5f); F("_SnowGlintTimeAmount", 3);
@@ -217,6 +219,11 @@ public sealed partial class GameLookGl
 
     /// <summary>The terrain program (bound by <see cref="UseTerrain"/>).</summary>
     internal uint TerrainShader() => _terrain;
+
+    /// <summary>
+    /// Gives a program the view's lamps, in Unity's world space (GlView sets it; null: none, the shaders' own default).
+    /// </summary>
+    internal Action<uint>? SetLamps { get; set; }
 
     /// <summary>The first texture unit <see cref="UseTerrain"/> leaves free.</summary>
     internal int FreeUnit => _tex.Count;
@@ -257,6 +264,7 @@ public sealed partial class GameLookGl
     public unsafe void DrawWater(Matrix4x4 vp, Vector3 eye, float time)
     {
         Shared(_water, vp, eye, time);
+        SetLamps?.Invoke(_water);
         _gl.ActiveTexture(TextureUnit.Texture0);
         _gl.BindTexture(TextureTarget.Texture2D, _heightTex);
         _gl.Uniform1(_u.At(_water, "uHeight"), 0);

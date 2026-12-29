@@ -34,6 +34,10 @@ public partial class MainWindow
     /// </summary>
     private Dictionary<(int, int), float> _workshopTerrain = [];
     /// <summary>
+    /// The ground the blueprint opened keeps (the plot shows none of it), put back when it is saved; null: it has none.
+    /// </summary>
+    private Workshop.HeldGround? _workshopGround;
+    /// <summary>
     /// The file the blueprint was opened from or saved to (saving there again does not ask before replacing it); null
     /// when it is not in Homestead's own folder.
     /// </summary>

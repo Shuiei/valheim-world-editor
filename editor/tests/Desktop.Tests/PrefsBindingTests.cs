@@ -41,6 +41,26 @@ public sealed class PrefsBindingTests : PrefsFolder
     }
 
     [AvaloniaFact]
+    public void ASliderIsSetFromThePrefsHeldToItsRangeAndRememberedWhenMoved()
+    {
+        var p = Prefs.Load(File1);
+        var a = new Slider { Minimum = 0, Maximum = 24, Value = 12 };
+        p.Bind(a, "s");
+        Assert.Equal(12, a.Value);
+        Assert.False(p.Has("s"));
+        a.Value = 17.5;
+        Assert.Equal(17.5, p.Get("s", 0.0));
+        var shorter = new Slider { Minimum = 0, Maximum = 10, Value = 3 };
+        p.Bind(shorter, "s");
+        Assert.Equal(10, shorter.Value);
+        // Something else was kept under that name: left as it is.
+        p.Set("t", "dusk");
+        var other = new Slider { Minimum = 0, Maximum = 24, Value = 12 };
+        p.Bind(other, "t");
+        Assert.Equal(12, other.Value);
+    }
+
+    [AvaloniaFact]
     public void AListIsRememberedByItsTextNotItsPlace()
     {
         var p = Prefs.Load(File1);

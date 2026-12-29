@@ -87,6 +87,12 @@ public sealed partial class MainWindow
     }
 
     /// <summary>
+    /// The View panel's switches for worlds alone (the objects, the overlays, the ground): away in the Workshop, whose
+    /// plot has nothing of them.
+    /// </summary>
+    private readonly StackPanel _worldView = new() { Spacing = 2 };
+
+    /// <summary>
     /// Builds the View panel and wires it to the 3D view.
     /// </summary>
     private Border ViewPanel()
@@ -136,31 +142,37 @@ public sealed partial class MainWindow
         list.Children.Add(GameLookBox);
         list.Children.Add(SeeThroughBox);
         list.Children.Add(new StackPanel { Spacing = 2, Children = { new TextBlock { Text = Lang.T("view.label.res3d"), FontSize = 12 }, ResolutionBox } });
-        list.Children.Add(Heading(Lang.T("view.head.objects")));
+        list.Children.Add(HourRows());
+        // In the Workshop too: pieces are placed there.
+        FrontBox.Tip("view.front");
+        list.Children.Add(FrontBox);
+        var world = _worldView;
+        list.Children.Add(world);
+        world.Children.Add(Heading(Lang.T("view.head.objects")));
         foreach (var k in ObjectKinds.All)
         {
             var box = new CheckBox { Content = ObjectKinds.Label(k), IsChecked = View.IsShown(k), FontSize = 12 };
             ToolTip.SetTip(box, Tips.Kind(k));
             _kindBoxes[k] = box;
-            list.Children.Add(box);
+            world.Children.Add(box);
         }
-        list.Children.Add(WaterBox);
-        list.Children.Add(Heading(Lang.T("view.head.overlays")));
-        AddOverlayBoxes(list);
+        world.Children.Add(WaterBox);
+        world.Children.Add(Heading(Lang.T("view.head.overlays")));
+        AddOverlayBoxes(world);
         UnsavedBox.Tip("view.unsaved");
-        list.Children.Add(UnsavedBox);
+        world.Children.Add(UnsavedBox);
         LimitBox.Tip("view.limit");
-        list.Children.Add(LimitBox);
+        world.Children.Add(LimitBox);
         // The presets cover what is shown: kinds, water and overlays (as they are now: the defaults).
         foreach (var box in _kindBoxes.Values.Append(WaterBox).Concat(_overlayBoxes.Values))
         {
             _viewDefaults[box] = box.IsChecked == true;
         }
         GroundButton.Tip("view.ground");
-        list.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 6, 0, 0), Children = { DefaultsButton, AllButton, GroundButton } });
-        list.Children.Add(Heading(Lang.T("view.head.ground")));
-        list.Children.Add(SlopeBox);
-        list.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { ContourBox, ContourStepBox, new TextBlock { Text = Lang.T("common.metres"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center } } });
+        world.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 6, 0, 0), Children = { DefaultsButton, AllButton, GroundButton } });
+        world.Children.Add(Heading(Lang.T("view.head.ground")));
+        world.Children.Add(SlopeBox);
+        world.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { ContourBox, ContourStepBox, new TextBlock { Text = Lang.T("common.metres"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center } } });
         // The web editor's switches.
         foreach (var box in Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(list).OfType<CheckBox>())
         {
@@ -205,6 +217,7 @@ public sealed partial class MainWindow
         WaterBox.IsCheckedChanged += (_, _) => View.ShowWater = WaterBox.IsChecked == true;
         UnsavedBox.IsCheckedChanged += (_, _) => View.ShowNewMarkers = UnsavedBox.IsChecked == true;
         LimitBox.IsCheckedChanged += (_, _) => View.LimitMarks = LimitBox.IsChecked == true;
+        FrontBox.IsCheckedChanged += (_, _) => View.FrontArrows = FrontBox.IsChecked == true;
         foreach (var (layer, box) in _overlayBoxes)
         {
             box.IsCheckedChanged += (_, _) => View.SetOverlay(layer, box.IsChecked == true);

@@ -59,7 +59,7 @@ public class SupportsTests
         var models = new ModelLibrary(new FakeHost { Plugin = Path.Combine(TestMods.Folder, "VladasZ-Railroads", "plugins", "Railroads", RailroadsMod.DllName) }, Assert.Fail);
         var piece = RailroadsMod.Pieces.Single(p => p.Prefab == RailroadsMod.OldStation);
 
-        var shapes = new PieceShapes(piece, models).ShapesOf(station, new NoWorld()).ToList();
+        var shapes = new PieceShapes(piece, models, materials: true).ShapesOf(station, new NoWorld()).ToList();
 
         Assert.Equal(1, station.Ints[RailroadsMod.Keys.Bare]);
         Assert.Equal(models.Get(piece.Model)!.Parts.Count, shapes.Count);

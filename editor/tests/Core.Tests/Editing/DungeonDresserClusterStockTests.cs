@@ -46,7 +46,8 @@ public class DungeonDresserClusterStockTests
         var room = DungeonDresserSupport.ClearRoom("Crypt");
         var o = DungeonDresserSupport.DressCluster(room, "altar");
 
-        Assert.Contains(DungeonDresserSupport.At(o, Middle(room.Frame)),
+        // (The evil statue stands a little ahead of its spot: DungeonProps.Ahead.)
+        Assert.Contains(DungeonDresserSupport.At(o, Middle(room.Frame), within: 0.2f),
             i => i.Prefab is "StatueEvil" or "StatueDeer" or "MountainGraveStone01");
     }
 }

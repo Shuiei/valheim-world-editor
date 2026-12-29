@@ -78,6 +78,7 @@ Build dock's size, the right-hand panel you left open, **Follow**, **Auto**, the
 | **Map** | Back to the world map. What is not saved or applied stays pending. In the Workshop this is **Start**. |
 | Name and area | The world's name; under it the area's size, its first and last zone and how many objects it holds. |
 | **Area** ◀ ▲ ▼ ▶, size list, **Follow** | Move the area, change its size, let it grow as you look around. See [The area](#the-area). |
+| The ribbon | The world's [bookmarks](map.md#bookmarks): go to a place you kept, or keep the view you have now. |
 | Undo, redo (the curved arrows) | Undo the last change (`Ctrl+Z`); redo it (`Ctrl+Y` or `Ctrl+Shift+Z`). Their hover text names the step, e.g. "Undo Raise (Ctrl+Z)". A step from an earlier session may ask first. |
 | **LIVE** (live) | Shows you are connected to the running game through the WorldEditorBridge plugin. |
 | Player list, **Go** (live) | Beside **LIVE**, while a player is connected: choose a connected player, then **Go**. The camera turns to the player when they are in the area; otherwise the area moves to them. Players show in the view as blue posts with their names. |
@@ -252,6 +253,8 @@ be picked or selected, so hiding a kind also keeps it safe from a click.
 | LOOK | **Game look** | Draws the world with the game's own textures, models, water and sky. Off: plain colours and boxes, faster. |
 | | **See-through buildings** | Draws players' buildings half see-through, to see what is inside or behind them. Trees and rocks stay solid. |
 | | **3D resolution** | **Sharp (the screen's)**, **Balanced** (one pixel per screen point: fewer on a scaled high-resolution screen) or **Fast** (fewer still). Fewer pixels give more frames per second on a slow computer; the status bar says the size. |
+| | **Time of day** | The hour the view is lit at, from 00:00 to 24:00, with **Day** (12:00), **Dusk** (17:30) and **Night** (00:00). See [Time of day](#time-of-day). |
+| | **Front arrow** | The yellow arrow at the front of a piece being placed (on at first). See [Which side is the front](build.md#which-side-is-the-front). |
 | OBJECTS | **Your buildings**, **Ruins & structures**, **Furniture & props**, **Trees & logs**, **Rocks**, **Ore & deposits**, **Bushes & shrubs**, **Pickables**, **Bones & remains**, **Tamed animals**, **Creatures & NPCs**, **Spawn points**, **Creature nests**, **Runestones**, **Dungeon rooms**, **Effects & markers**, **Other objects** | Show or hide each kind. Only **Your buildings**, **Trees & logs**, **Rocks**, **Tamed animals**, **Runestones** and **Dungeon rooms** are on at first, so the editor does not spoil what is still to be found. |
 | | **Water** | The sea and lake surface. |
 | OVERLAYS | **Zone borders** | The 64 m zone lines (on at first). |
@@ -291,6 +294,34 @@ What the kinds hold:
 When an area holds locations (or has some within 40 m), a note at the bottom of the view, beside the tool panel, says
 how many, and that the ground already includes the flattening the game does around them. Close it with its ×. See
 [Locations level the ground](concepts/ground-limits.md#locations-level-the-ground).
+
+### Time of day
+
+**Time of day** shows a building in another light: the sun or the moon, the sky, the fog and the light in the shade
+follow the hour, on the ground, the water and every object. From dusk to dawn, fires, torches and lamps light what is
+around them, with the colour and the reach they have in the game. Only the view changes: the world keeps its own time
+(to change that, see [World settings](world-settings.md)). The hour is remembered for the next start.
+
+![A small house with a fire inside and torches outside, by day; the View panel shows Time of day at 12:00](images/time-of-day-day.jpg)
+*By day (12:00), the light the view starts with. No fire or torch lights anything.*
+
+![The same house at dusk: a red sky, the walls lit from inside by the fire](images/time-of-day-dusk.jpg)
+*At dusk (17:30): the sun is low, the lights are on.*
+
+![The same house at night: the fire lights the room, each torch the ground around it](images/time-of-day-night.jpg)
+*At night (00:00): the moon, and the light of the fire and the torches. The torch in front burns green, as in the game.*
+
+- A fire or a torch shines even if it has no fuel. Smelters, kilns, ovens and forges, which shine in the game only
+  while they work, stay dark.
+- Lights shine through walls, and nothing casts a shadow. Flames are not drawn, only their light.
+- The 64 lights nearest to the middle of the view (to you, when walking or flying) are drawn; the farthest of them are
+  fainter, so none appears or goes out at once when you move.
+- Hiding a kind of object hides its lights too. The [Cut](#cut) does not.
+- In a dungeon there is no sun or moon: from dusk to dawn it is dark but for its own lights, by day it is evenly lit, to
+  work in.
+- Without **Game look**, the plain colours follow the hour, but nothing gives light: the lights are read with the
+  game's models.
+- Slope colours, height lines, limit marks and the tools' marks keep their colours at any hour.
 
 ## Cut
 

@@ -72,8 +72,9 @@ public sealed partial class GlView
             rw = pw;
             rh = ph;
         }
-        BeginPicture(fb, low, rw, rh);
         var (view, eye) = CameraView();
+        _light = DayLight.At(_hour, dungeon: eye.Y > InteriorHeight);
+        BeginPicture(fb, low, rw, rh);
         var (near, far) = Depths();
         var proj = Perspective(60 * MathF.PI / 180, pw / (float)ph, near, far);
         // Half a tool line's width per metre from the eye: about 1.25 screen pixels, and never under
@@ -99,7 +100,7 @@ public sealed partial class GlView
         Automate(now, pw, ph);
         CountGlErrors();
         // Full speed while something happens; the idle timer draws a few times a second otherwise.
-        if (camMoved || moving || _brushDown || now - _wokeAt < 1000 || !_ready.IsEmpty || _pending > 0)
+        if (camMoved || moving || _brushDown || now - _wokeAt < 1000 || !_ready.IsEmpty || _pending > 0 || _lampsStale && _light.Lamps > 0)
         {
             RequestNextFrameRendering();
         }

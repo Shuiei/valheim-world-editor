@@ -8,7 +8,7 @@ public sealed partial class PlaceTool
     /// <summary>The scene objects go in (null while no world is open).</summary>
     public Func<WorldScene?> Scene { get; set; } = () => null;
 
-    /// <summary>The mask now: a weight per grid point (0 keeps objects off it), or null for none.</summary>
+    /// <summary>The mask now: a weight per grid point (0 keeps objects off it, less than 1 thins them out), or null for none.</summary>
     public Func<Func<int, float>?> Mask { get; set; } = () => null;
 
     /// <summary>A kind's model box in its own frame (Unity axes, scaled), or null while unknown.</summary>

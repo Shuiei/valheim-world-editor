@@ -25,7 +25,9 @@ public sealed partial class GlView
         {
             Rebuild(s, g);
         }
-        if (_shapesDirty || _shapesGeneration != ModExtensions.Generation)
+        UploadShapeTextures();
+        _shapeLooks.Use(Models);
+        if (_shapesDirty || _shapesGeneration != ModExtensions.Generation || _shapesLooks != _shapeLooks.Version)
         {
             RebuildShapes(s);
         }

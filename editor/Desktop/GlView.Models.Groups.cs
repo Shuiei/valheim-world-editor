@@ -12,6 +12,7 @@ public sealed partial class GlView
         lock (_groups)
         {
             _groups.Clear();
+            _lampsStale = true;
             lock (_dirtyGroups)
             {
                 _dirtyGroups.Clear();
