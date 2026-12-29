@@ -49,7 +49,7 @@ public sealed partial class MainWindow
     internal void Inspect()
     {
         View.SelectTool.Commit();
-        if (View.Selected.Count == 1 && Session?.Scene.Things[View.Selected.First()].Runestone == true)
+        if (View.Selected.Count > 0 && Session is { } s && View.Selected.All(i => s.Scene.Things[i].Runestone))
         {
             Msg("select.msg.runestoneData");
             return;

@@ -104,8 +104,12 @@ public sealed partial class EditSession
                 set[id] = gone;
             }
         }
-        edits.SetDeleted([.. set.Where(o => o.Value).Select(o => o.Key)], true);
-        edits.SetDeleted([.. set.Where(o => !o.Value).Select(o => o.Key)], false);
+        // Only when there are some: each call counts as a change of the objects (EditStore.ObjectsVersion), and a ground
+        // stroke, which has none, must not have what was found among them (the locations drawn, a search) found again.
+        foreach (var some in set.GroupBy(o => o.Value))
+        {
+            edits.SetDeleted([.. some.Select(o => o.Key)], some.Key);
+        }
         return set;
     }
 

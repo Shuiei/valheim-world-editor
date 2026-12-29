@@ -171,11 +171,25 @@ public sealed partial class MapPage
         // The ticks as they are now: another search may start meanwhile.
         bool all = _all;
         var except = _except.ToHashSet();
-        // Every ticked result, those neither listed nor pinned too, as the world is now.
-        Task<List<WorldSearch.Hit>> Ticked() => Task.Run(() =>
-            WorldSearch.Search(s.World, s.Edits, found.Query, found.What, int.MaxValue).Hits.Where(h => all != except.Contains(KeyOf(h))).ToList());
-        string note = writes && s.IsLive ? await ReadGame(s, await Ticked()) : "";
-        var hits = await Ticked();
+        // Every result, those neither listed nor pinned too, as the world is now; and the ticked ones of them.
+        Task<List<WorldSearch.Hit>> Results() => Task.Run(() => WorldSearch.Search(s.World, s.Edits, found.Query, found.What, int.MaxValue).Hits);
+        List<WorldSearch.Hit> Ticked(List<WorldSearch.Hit> of) => [.. of.Where(h => all != except.Contains(KeyOf(h)))];
+        var results = await Results();
+        string note = "";
+        if (writes && s.IsLive)
+        {
+            var before = results;
+            note = await ReadGame(s, Ticked(before));
+            int version = s.Edits.ObjectsVersion;
+            results = await Results();
+            // Reading the game counts as a change of the objects even when nothing came in: the results shown, the same
+            // still, stay good to act on (after a cancel).
+            if (_found == found && results.SequenceEqual(before))
+            {
+                _found = found with { Version = version };
+            }
+        }
+        var hits = Ticked(results);
         if (_session != s || await ask(s, hits) is not { } asked || _session != s)
         {
             return "";

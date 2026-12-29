@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using TerrainEditor.App;
 using TerrainEditor.Editing;
 using TerrainEditor.Save;
+using WorldEditor.Tests;
 using Xunit;
 
 namespace TerrainEditor.Desktop.Tests;
@@ -43,13 +44,13 @@ public class MapPageBulkTests
         return s.World.Objects.Count(o => o.Prefab == prefab && !gone.Contains(o.Id)) + s.Edits.Added.Count(n => n.Prefab == prefab);
     }
 
-    /// <summary>Adds an object with this data near the world's middle, as an edit; its id.</summary>
-    private static int Add(MapPageRun r, int id, string prefab, Action<ZdoData>? data = null)
+    /// <summary>Adds an object with this data near the world's middle, as an edit, under an id the world gives it.</summary>
+    private static void Add(MapPageRun r, string prefab, Action<ZdoData>? data = null)
     {
+        int id = r.W.World!.NextId();
         var z = new ZdoData { Prefab = StableHash.Of(prefab), Position = new Vector3(id % 30, 45, 5) };
         data?.Invoke(z);
-        r.W.World!.Edits.AddObjects([new NewObject(id, z.Prefab, z.Position, Vector3.Zero, 0, Fresh: false, Raw: z.Serialize())]);
-        return id;
+        r.W.World.Edits.AddObjects([new NewObject(id, z.Prefab, z.Position, Vector3.Zero, 0, Fresh: false, Raw: z.Serialize())]);
     }
 
     [AvaloniaFact]
@@ -135,9 +136,9 @@ public class MapPageBulkTests
     {
         using var r = new MapPageRun();
         await r.Open();
-        for (int i = 1; i <= MapPage.MaxRows + 10; i++)
+        for (int i = 0; i < MapPage.MaxRows + 10; i++)
         {
-            Add(r, -i, "wood_fence");
+            Add(r, "wood_fence");
         }
         await Find(r, "wood_fence");
         int all = Count(r, Fence);
@@ -181,7 +182,7 @@ public class MapPageBulkTests
         r.M.TickAll(true);
         r.M.Confirm = _ =>
         {
-            Add(r, -1, "wood_fence");
+            Add(r, "wood_fence");
             return Task.FromResult(true);
         };
 
@@ -219,8 +220,8 @@ public class MapPageBulkTests
         using var r = new MapPageRun();
         await r.Open();
         int health = StableHash.Of("health");
-        Add(r, -1, "wood_fence", z => z.SetFloat(health, 10));
-        Add(r, -2, "wood_fence", z => z.SetFloat(health, 20));
+        Add(r, "wood_fence", z => z.SetFloat(health, 10));
+        Add(r, "wood_fence", z => z.SetFloat(health, 20));
         await Find(r, "wood_fence");
         Asked(r);
         r.M.AskValue = values =>
@@ -243,7 +244,7 @@ public class MapPageBulkTests
     {
         using var r = new MapPageRun();
         await r.Open();
-        Add(r, -1, "piece_chest_wood", z =>
+        Add(r, "piece_chest_wood", z =>
         {
             var inv = new InventoryData();
             inv.Items.Add(new InventoryData.Item { Prefab = StableHash.Of("Ruby"), Stack = 3 });
@@ -270,7 +271,7 @@ public class MapPageBulkTests
         r.M.TickAll(true);
         await r.M.BulkTake();
         Assert.Equal([(StableHash.Of("Ruby"), 3)], Holds());
-        Assert.Empty(Rows(r));
+        Assert.Null(r.M.Hits.ItemsSource);
     }
 
     [AvaloniaFact]
@@ -279,7 +280,7 @@ public class MapPageBulkTests
         using var r = new MapPageRun();
         await r.Open();
         int text = StableHash.Of("text");
-        Add(r, -1, "sign", z => z.SetString(text, "North tower"));
+        Add(r, "sign", z => z.SetString(text, "North tower"));
         await Find(r, "north", 2);
         Assert.True(r.M.BulkTextButton.IsVisible);
         Asked(r);
@@ -309,5 +310,33 @@ public class MapPageBulkTests
         await r.M.Step(redo: false);
 
         Assert.NotEqual(all, Count(r, Beech));
+    }
+
+    // Live, a change of data reads the results' zones from the game first. With nothing new in them the results are as
+    // good as before, and a second try after a cancel is not told that the world changed.
+    [AvaloniaFact]
+    public async Task ReadingAnUnchangedGameLeavesTheResultsGoodToActOn()
+    {
+        using var game = new FakeGame();
+        var w = new MainWindow(load: false) { Width = 1600, Height = 1000 };
+        w.Show();
+        await w.OpenWorld(() => WorldSessionRun.OpenLive(game), "Connecting…");
+        var m = w.MapPage!;
+        game.Zones[(0, 0)] = (1, LiveFollowSetup.AsRead(w.World!.World, (0, 0)));
+        var told = new List<string>();
+        m.Tell = t => { told.Add(t); return Task.CompletedTask; };
+        m.SearchBox.Text = "Beech1";
+        await m.Search();
+        m.TickAll(true);
+        int ticked = m.TickedCount;
+
+        // The game's birches hold no value: each time the change gets as far as saying so.
+        await m.BulkValue();
+        await m.BulkValue();
+
+        Assert.Equal(1, game.ZoneReads);
+        Assert.Equal([Lang.T("bulk.msg.noValues"), Lang.T("bulk.msg.noValues")], told);
+        Assert.Equal((6, 6), (ticked, m.TickedCount));
+        m.Stop();
     }
 }

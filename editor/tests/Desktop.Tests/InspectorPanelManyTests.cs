@@ -182,4 +182,23 @@ public class InspectorPanelManyTests
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(a, r.I.Index);
     }
+
+    [AvaloniaFact]
+    public void ARunestoneAmongTheSelectedIsLeftOutWithoutAWord()
+    {
+        using var r = new SharedInspectorRun();
+        int stone = Add(r, "Runestone_Meadows"), a = Add(r, "wood_fence"), b = Add(r, "wood_fence");
+        r.W.Tools.ChooseSelect();
+        r.W.MessageText.Text = "";
+
+        // One object beside it: that object, as if selected alone.
+        r.W.View.Select([stone, a]);
+        r.W.Inspect();
+        Assert.Equal(a, r.I.Index);
+
+        r.W.View.Select([stone, a, b]);
+        r.W.Inspect();
+        Assert.Equal([a, b], r.I.Many);
+        Assert.Equal("", r.W.MessageText.Text);
+    }
 }
