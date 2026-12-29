@@ -37,6 +37,17 @@ public sealed class StartPageFilesTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void HelpIsOnTheFormWhileItIsOpen()
+    {
+        using var r = Page();
+        Assert.False(r.P.FilesFormShown);
+        r.P.FilesForm.IsExpanded = true;
+        Assert.True(r.P.FilesFormShown);
+        r.P.SetMode("offline");
+        Assert.False(r.P.FilesFormShown);
+    }
+
+    [AvaloniaFact]
     public async Task TheOnlyWorldIsOpenedAndTheServerRemembered()
     {
         using var r = Page();
@@ -59,8 +70,9 @@ public sealed class StartPageFilesTests : IDisposable
         using var r = Page();
         await r.P.FindRemoteWorlds();
         Assert.Empty(r.Opened);
-        Assert.Equal("2 worlds found: choose the one to open.", r.P.FilesError.Text);
-        Assert.Equal(2, r.P.FoundWorlds.Children.Count);
+        Assert.Equal("", r.P.FilesError.Text);
+        Assert.Equal("2 worlds found: choose the one to open.", Assert.IsType<TextBlock>(r.P.FoundWorlds.Children[0]).Text);
+        Assert.Equal(3, r.P.FoundWorlds.Children.Count);
         var other = r.P.FoundWorlds.Children.Single(c => Texts(c).Contains("/Other"));
         Click(other.GetLogicalDescendants().OfType<Button>().Single());
         await TestWindows.Until(() => r.Opened.Count == 1);

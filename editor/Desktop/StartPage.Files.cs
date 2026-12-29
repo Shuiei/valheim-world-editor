@@ -33,10 +33,13 @@ public sealed partial class StartPage
     internal CheckBox FSave { get; } = new() { Content = Lang.T("start.label.savePassword") };
     /// <summary>The form's progress and errors.</summary>
     internal TextBlock FilesError { get; } = Err();
-    /// <summary>The worlds found on the server, to choose from.</summary>
+    /// <summary>The worlds found on the server, to choose from: how many, then a card each.</summary>
     internal StackPanel FoundWorlds { get; } = new() { Spacing = 6 };
     /// <summary>The form, folded.</summary>
     internal Expander FilesForm { get; } = new() { Header = new TextBlock { Text = Lang.T("start.label.filesServer"), FontWeight = FontWeight.SemiBold }, HorizontalAlignment = HorizontalAlignment.Stretch };
+
+    /// <summary>Whether the form is on the page and open: F1 then helps with it.</summary>
+    internal bool FilesFormShown => ServerPanel.IsVisible && FilesForm.IsExpanded;
 
     /// <summary>Builds the form for a server reached by files only, under the one for live servers.</summary>
     private void BuildFilesForm()
@@ -67,7 +70,7 @@ public sealed partial class StartPage
             Margin = new Thickness(0, 6, 0, 0),
             Children =
             {
-                Hint(Lang.T("start.hint.files")),
+                new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 10, Children = { Hint(Lang.T("start.hint.files")), Ui.Col(Ui.HelpButton(() => HelpTopics.RentedServer), 1) } },
                 Field(Lang.T("dialog.label.name"), FName),
                 Two(Field(Lang.T("start.label.host"), FHost), Field(Lang.T("start.label.sftpPort"), FPort), "*,110"),
                 Two(Field(Lang.T("start.label.user"), FUser), Field(Lang.T("start.label.password"), FPass)),
@@ -106,7 +109,11 @@ public sealed partial class StartPage
                 await OpenRemote(request, worlds[0].Path, identity, FilesError);
                 return;
             }
-            FilesError.Text = worlds.Count == 0 ? Lang.T("start.error.noRemoteWorld") : Lang.T("start.msg.chooseWorld", worlds.Count);
+            FilesError.Text = worlds.Count == 0 ? Lang.T("start.error.noRemoteWorld") : "";
+            if (worlds.Count > 0)
+            {
+                FoundWorlds.Children.Add(Hint(Lang.T("start.msg.chooseWorld", worlds.Count)));
+            }
             foreach (var w in worlds)
             {
                 FoundWorlds.Children.Add(FoundRow(w, request, identity));

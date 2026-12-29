@@ -26,6 +26,12 @@ public static partial class Driver
     {
         MainWindow w = call.W;
         string[] a = call.A;
+        // A fold by its header (its own button is a part of its template, which takes no click from here).
+        if (Find<Avalonia.Controls.Expander>(w, x => x.Header is Avalonia.Controls.TextBlock h && Says(h.Text, a[1])) is { } fold)
+        {
+            fold.IsExpanded = !fold.IsExpanded;
+            return Task.FromResult(State(w));
+        }
         var c = Find<Avalonia.Controls.Button>(w, b => Says(b, a[1]))
             ?? Find<Avalonia.Controls.Button>(w, b => TextOf(b).StartsWith(a[1] + " ", StringComparison.OrdinalIgnoreCase) || EnglishTextOf(b).StartsWith(a[1] + " ", StringComparison.OrdinalIgnoreCase) || BeginsAs(TextOf(b), a[1]))
             // A piece's tile in the Build dock, by its prefab name (its words are its English name).

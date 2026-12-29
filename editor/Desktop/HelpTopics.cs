@@ -9,6 +9,9 @@ public static class HelpTopics
     /// <summary>The start page: the help's first page, where getting started begins.</summary>
     public static HelpTarget StartPage { get; } = HelpTarget.Home;
 
+    /// <summary>The start page's form for a rented server, reached by its files only.</summary>
+    public static HelpTarget RentedServer { get; } = new("guides/edit-a-rented-server.md", "a-rented-game-server");
+
     /// <summary>The world map.</summary>
     public static HelpTarget Map { get; } = new("map.md");
 
@@ -80,6 +83,6 @@ public static class HelpTopics
 
     /// <summary>Every place above, each tool's included (HelpTopicsTests).</summary>
     public static IEnumerable<HelpTarget> All =>
-        [StartPage, Map, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings,
+        [StartPage, RentedServer, Map, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings,
             .. Enum.GetValues<ToolMode>().Select(m => Tool(m)), .. Enum.GetValues<BrushTool>().Select(b => Tool(ToolMode.Brush, b))];
 }

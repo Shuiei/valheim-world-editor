@@ -3,7 +3,7 @@ namespace TerrainEditor.Desktop;
 public partial class MainWindow
 {
     /// <summary>
-    /// The documentation's place for what the window shows (F1): the start page's, the map's, a new world's; in the
+    /// The documentation's place for what the window shows (F1): the start page's (its form for a rented server's when that is open), the map's, a new world's; in the
     /// 3D editor the Inspector's when it is open, the Workshop's, live mode's while looking around a running game, and
     /// otherwise the tool in use.
     /// </summary>
@@ -12,7 +12,7 @@ public partial class MainWindow
         object? page = _pages.Content;
         if (StartPage != null && page == StartPage.View)
         {
-            return HelpTopics.StartPage;
+            return StartPage.FilesFormShown ? HelpTopics.RentedServer : HelpTopics.StartPage;
         }
         if (MapShown)
         {
