@@ -8,17 +8,22 @@ public sealed partial class RemoteWorld
     /// <summary>How many downloads are kept as backups, the newest; saves never uploaded are kept until the player removes them.</summary>
     internal const int KeptBackups = 5;
 
-    /// <summary>A backup's name, as Back to a backup lists it (<see cref="Backups"/>): what it is, and when.</summary>
+    /// <summary>
+    /// A backup's name, as Back to a backup lists it (<see cref="Backups"/>): what it is, and when. Of two in one second
+    /// the later has the higher number, also when one between them is gone.
+    /// </summary>
     private string BackupPath(string what)
     {
-        string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
-        string path = Path.Combine(_home, $"{Name}_backup_{what}-{stamp}");
-        for (int i = 2; Directory.Exists(path); i++)
-        {
-            path = Path.Combine(_home, $"{Name}_backup_{what}-{stamp}-{i}");
-        }
-        return path;
+        string name = $"{Name}_backup_{what}-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}";
+        int last = Directory.GetDirectories(_home, name + "*").Select(d => Number(Path.GetFileName(d), name.Length)).DefaultIfEmpty(0).Max();
+        return Path.Combine(_home, last == 0 ? name : $"{name}-{last + 1}");
     }
+
+    /// <summary>The number a backup has among those of its second: after the name's first part, 1 when it has none.</summary>
+    /// <param name="name">The folder's name.</param>
+    /// <param name="stem">How long the name is without the number.</param>
+    private static int Number(string name, int stem) =>
+        name.Length > stem + 1 && int.TryParse(name.AsSpan(stem + 1), NumberStyles.None, CultureInfo.InvariantCulture, out int n) ? n : 1;
 
     /// <summary>
     /// Keeps the save just downloaded, untouched, among the world's backups; not when the newest one kept is that very
@@ -40,15 +45,23 @@ public sealed partial class RemoteWorld
         {
             File.Copy(Path.Combine(Copy, name), Path.Combine(making, name));
         }
-        Directory.Move(making, BackupPath("server"));
-        foreach (string old in Kept().Skip(KeptBackups))
+        string made = BackupPath("server");
+        Directory.Move(making, made);
+        // Never the one just made, whatever the clock said (set back, or summer time over).
+        foreach (string old in Kept().Where(b => b != made).Skip(KeptBackups - 1))
         {
             DropFolder(old);
         }
     }
 
-    /// <summary>The downloads kept as backups, newest first (their names end with their date).</summary>
-    private List<string> Kept() => [.. Directory.GetDirectories(_home, Name + "_backup_server-*").OrderDescending(StringComparer.Ordinal)];
+    /// <summary>The downloads kept as backups, newest first: by the date in their names, then the number after it.</summary>
+    private List<string> Kept()
+    {
+        int stem = $"{Name}_backup_server-yyyyMMdd-HHmmss".Length;
+        return [.. Directory.GetDirectories(_home, Name + "_backup_server-*").Select(d => (Path: d, Name: Path.GetFileName(d)))
+            .OrderByDescending(d => d.Name[..Math.Min(stem, d.Name.Length)], StringComparer.Ordinal).ThenByDescending(d => Number(d.Name, stem))
+            .Select(d => d.Path)];
+    }
 
     /// <summary>Whether a backup is the save the record speaks of: its files, and the _main ones' contents.</summary>
     private bool IsSave(string backup) => _record!.Files.All(f =>

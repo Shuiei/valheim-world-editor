@@ -18,7 +18,7 @@ internal sealed class SftpFiles : IRemoteFiles
     private readonly List<PrivateKeyFile> _keys;
 
     /// <summary>Takes a connection just made.</summary>
-    private SftpFiles(SftpClient client, List<PrivateKeyFile> keys, string? identity)
+    internal SftpFiles(SftpClient client, List<PrivateKeyFile> keys, string? identity)
     {
         _client = client;
         _keys = keys;

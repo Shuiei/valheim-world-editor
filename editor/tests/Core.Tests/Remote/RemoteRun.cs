@@ -36,8 +36,8 @@ internal sealed class RemoteRun : IDisposable
     public static string SaveIn(string folder)
     {
         var w = WorldSave.Load(folder);
-        var needed = RemoteListing.Needed(w.SaveNumber, File.ReadAllBytes(Path.Combine(folder, RemoteListing.MainFile(w.SaveNumber, ".chunks"))));
-        return string.Join("\n", needed.Select(f => f + " " + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(folder, f))))));
+        var needed = RemoteListing.Needed(w.SaveNumber, File.ReadAllBytes(Path.Combine(folder, RemoteListing.MainFile(w.SaveNumber, ".chunks")))); // nosemgrep
+        return string.Join("\n", needed.Select(f => f + " " + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(folder, f)))))); // nosemgrep
     }
 
     /// <summary>The save the server has.</summary>

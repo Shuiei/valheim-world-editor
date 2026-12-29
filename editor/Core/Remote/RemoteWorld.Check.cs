@@ -33,7 +33,8 @@ public sealed partial class RemoteWorld
 
     /// <summary>
     /// Compares the server's folder with the record, which takes in what it finds unchanged: new dates on the same
-    /// contents, and an upload whose end was not known that is there after all.
+    /// contents, and an upload whose end was not known that is there after all (<see cref="_record"/> is then another
+    /// one: what was read from it before is out of date).
     /// </summary>
     private State Compare(RemoteListing now, IRemoteFiles files)
     {
@@ -44,7 +45,7 @@ public sealed partial class RemoteWorld
         }
         if (record.Sending is { } sent && now.Committed == sent.Number && now.Committed != record.Number && Arrived(sent, now, files))
         {
-            TakeUploaded(sent, now);
+            record = TakeUploaded(sent, now);
         }
         if (now.Committed != record.Number || !SameFiles(record, now, files))
         {
@@ -115,16 +116,19 @@ public sealed partial class RemoteWorld
     }
 
     /// <summary>The server's save is the one uploaded from now on.</summary>
-    private void TakeUploaded(RemoteRecord.Upload sent, RemoteListing now)
+    /// <returns>The record of it, which takes the older one's place.</returns>
+    private RemoteRecord TakeUploaded(RemoteRecord.Upload sent, RemoteListing now)
     {
-        _record = new RemoteRecord
+        var record = new RemoteRecord
         {
             Number = sent.Number,
             Files = sent.Files.ToDictionary(f => f.Key, f => f.Value with { Modified = now.Files[f.Key].Modified }),
             Others = now.Files.Values.Where(e => !sent.Files.ContainsKey(e.Name)).ToDictionary(e => e.Name, e => new RemoteRecord.Known(e.Size, e.Modified)),
         };
-        _record.Write(Copy);
+        record.Write(Copy);
+        _record = record;
         _shared.Add(sent.Number);
         Refresh();
+        return record;
     }
 }

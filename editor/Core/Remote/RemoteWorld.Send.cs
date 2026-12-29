@@ -21,6 +21,12 @@ public sealed partial class RemoteWorld
     public State Send()
     {
         using var files = _connect();
+        return SendOver(files);
+    }
+
+    /// <summary>Uploads the copy's save over a connection.</summary>
+    private State SendOver(IRemoteFiles files)
+    {
         Tell(Said.Of("remote.msg.checking"));
         var before = List(files);
         var state = Compare(before, files);
@@ -39,11 +45,14 @@ public sealed partial class RemoteWorld
         {
             throw new RemoteException(Said.Of("remote.error.collision", needed));
         }
+        var upload = new RemoteRecord.Upload(number, save, fresh);
+        // What an earlier try at this save left under its names stays as it is: that try may still end.
+        List<string> send = [.. fresh.Where(n => !Whole(n, save[n], before, files))];
         var put = new Dictionary<string, RemoteEntry?>();
         try
         {
-            SendFiles(files, before, fresh, save, put);
-            state = NameFiles(files, new RemoteRecord.Upload(number, save, fresh), put);
+            SendFiles(files, before, send, save, put);
+            state = NameFiles(files, upload, put);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -55,6 +64,13 @@ public sealed partial class RemoteWorld
             TakeBack(files, put, null);
             return state;
         }
+        // An earlier upload turned out to have ended meanwhile: what the server lacks is worked out again from its save.
+        // Once at most: that upload is settled now.
+        if (_record != record)
+        {
+            TakeBack(files, put, null);
+            return SendOver(files);
+        }
         // From here on nothing is taken back: the marker may be there although the answer was lost.
         string marker = RemoteListing.MainFile(number, ".ok");
         files.Rename(At(RemoteListing.UnfinishedPrefix + marker), At(marker));
@@ -64,10 +80,14 @@ public sealed partial class RemoteWorld
             throw new RemoteException(Said.Of("remote.error.notThere"));
         }
         HashSet<string> older = [.. before.Files.Keys, .. record.Files.Keys, .. record.Others.Keys];
-        TakeUploaded(record.Sending!, after);
+        TakeUploaded(upload, after);
         RemoveOlder(files, after, older);
         return State.Same;
     }
+
+    /// <summary>Whether the server's folder has a file with these contents (never the marker, whose name is given last).</summary>
+    private bool Whole(string name, RemoteRecord.Known file, RemoteListing there, IRemoteFiles files) =>
+        !name.EndsWith(".ok", StringComparison.Ordinal) && there.Files.TryGetValue(name, out var e) && e.Size == file.Size && HashThere(files, e) == file.Hash;
 
     /// <summary>The save in the copy: each file it needs with its size and its contents' hash.</summary>
     private Dictionary<string, RemoteRecord.Known> CopySave(int number)
@@ -113,17 +133,19 @@ public sealed partial class RemoteWorld
     /// <summary>
     /// Gives the uploaded files their names, all but the marker, with a look at the server's world just before (the
     /// upload may have taken minutes) and just after. The names are recorded first: found there later, they are this
-    /// upload's.
+    /// upload's. Nothing is named when that look finds an earlier upload there after all (<see cref="_record"/> is then
+    /// another one): its files are the server's save.
     /// </summary>
     private State NameFiles(IRemoteFiles files, RemoteRecord.Upload upload, Dictionary<string, RemoteEntry?> put)
     {
         Tell(Said.Of("remote.msg.finishing"));
+        var record = _record!;
         var before = List(files);
-        if (Compare(before, files) is var state and not State.Same)
+        var state = Compare(before, files);
+        if (state != State.Same || _record != record)
         {
             return state;
         }
-        var record = _record!;
         // What an earlier upload cut short left under its names is an older save's from now on.
         foreach (string left in record.Sending?.New ?? [])
         {
@@ -134,9 +156,9 @@ public sealed partial class RemoteWorld
         }
         record.Sending = upload;
         record.Write(Copy);
-        foreach (string name in upload.New.Where(n => !n.EndsWith(".ok", StringComparison.Ordinal)))
+        foreach (string name in upload.New.Where(n => !n.EndsWith(".ok", StringComparison.Ordinal) && put.ContainsKey(RemoteListing.UnfinishedPrefix + n)))
         {
-            // Left by an earlier try at this same save, or by a save cut short: no complete save needs it.
+            // Left by a save cut short, with other contents: no complete save needs it.
             if (before.Files.ContainsKey(name))
             {
                 files.Delete(At(name));
@@ -146,12 +168,20 @@ public sealed partial class RemoteWorld
             put.Remove(temporary);
             put[name] = before.Unfinished.GetValueOrDefault(temporary);
         }
-        return Compare(List(files), files);
+        var named = List(files);
+        state = Compare(named, files);
+        // The marker says that every file is there.
+        if (state == State.Same && upload.Files.Any(f => !f.Key.EndsWith(".ok", StringComparison.Ordinal) && !(named.Files.TryGetValue(f.Key, out var e) && e.Size == f.Value.Size)))
+        {
+            throw new RemoteException(Said.Of("remote.error.notThere"));
+        }
+        return state;
     }
 
     /// <summary>
     /// Takes back what an upload that failed before its last step put on the server. What cannot be (the connection is
-    /// gone) stays there, harmless without the marker; the next upload removes it.
+    /// gone) stays there, harmless without the marker; the next upload removes it. A file the server's save needs is
+    /// never one of them.
     /// </summary>
     /// <param name="files">The server's files.</param>
     /// <param name="put">What was put there: under its name, as it was then, since a file written there since is not the upload's.</param>
@@ -173,7 +203,7 @@ public sealed partial class RemoteWorld
             return;
         }
         foreach (string name in now.Unfinished.Keys.Where(put.ContainsKey)
-            .Concat(now.Files.Values.Where(e => put.TryGetValue(e.Name, out var was) && was != null && was.Size == e.Size && was.Modified == e.Modified).Select(e => e.Name)))
+            .Concat(now.Files.Values.Where(e => _record?.Files.ContainsKey(e.Name) != true && put.TryGetValue(e.Name, out var was) && was != null && was.Size == e.Size && was.Modified == e.Modified).Select(e => e.Name)))
         {
             try
             {

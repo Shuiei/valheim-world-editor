@@ -100,6 +100,49 @@ public sealed class RemoteWorldSendTests
         Assert.Equal(new RemoteWorld.Found(NotUploaded: false, Changed: false), r.Again().Look());
     }
 
+    // The first try's last step takes effect only while the next try uploads: the server's save is that one now, and
+    // none of its files may be taken for something left over.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnEarlierUploadThatEndsDuringTheNextOneIsKept(bool savedAgain)
+    {
+        using var r = new RemoteRun();
+        r.Open();
+        r.Save();
+        string first = r.Here;
+        int number = WorldSave.CommittedSave(r.World.Copy);
+        // Lost before the marker gets its name, every other file in place.
+        r.Server.Before = d => r.Server.CutAfter = d.StartsWith("name", StringComparison.Ordinal) && d.EndsWith(".ok", StringComparison.Ordinal) ? 0 : null;
+        Assert.Throws<RemoteException>(() => { r.World.Send(); });
+        r.Server.Heal();
+        if (savedAgain)
+        {
+            r.Save();
+        }
+        string marker = RemoteListing.MainFile(number, ".ok");
+        bool ended = false;
+        r.Server.Before = d =>
+        {
+            if (!ended && d.StartsWith("put", StringComparison.Ordinal))
+            {
+                ended = true;
+                File.Copy(Path.Combine(r.World.Copy, marker), Path.Combine(r.Server.World, marker));
+                Assert.Equal(first, r.There);
+            }
+            else if (ended)
+            {
+                // Whole at every change after it.
+                _ = r.There;
+            }
+        };
+        Assert.Equal(RemoteWorld.State.Same, r.World.Send());
+        Assert.True(ended);
+        Assert.False(r.World.NotUploaded);
+        Assert.Equal(r.Here, r.There);
+        Assert.DoesNotContain(Directory.GetFiles(r.Server.World), f => Path.GetFileName(f).StartsWith("vwe-", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void AWorldSavedOnTheServerSinceIsNotWrittenOver()
     {
