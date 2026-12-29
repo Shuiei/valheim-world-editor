@@ -8,6 +8,7 @@ public sealed partial class StartPage
     /// <summary>Connects to the server the form describes (address and token required).</summary>
     internal async Task ConnectNew()
     {
+        await _filling;
         if (string.IsNullOrWhiteSpace(SHost.Text))
         {
             ServerError.Text = Lang.T("start.error.host");

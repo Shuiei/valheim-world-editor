@@ -157,6 +157,10 @@ This works after saving or applying too: the next **Save to world** or **Apply l
   a fair trade on a home network you trust, and Settings says so under the address as soon as you choose one.
   Anywhere else, keep `127.0.0.1` and reach it from another computer through an SSH tunnel, which encrypts it:
   `ssh -L 5731:127.0.0.1:5731 you@this-computer`.
+- **Where the token is.** Your system's password store keeps it, not the settings file (see
+  [Passwords and tokens](concepts/safety.md#passwords-and-tokens)). On a computer without one it stays in
+  `settings.json`, which only you can read, and Settings says so. If the store is locked when the editor starts,
+  Claude cannot connect until you unlock it and **Save** the settings again, or start the editor again.
 - **The token.** Every request must carry the token (48 random characters made for your editor). **New token** makes
   another one.
 - **Pending only.** Claude never saves, applies live, discards, reloads, writes or deletes your files, or connects to

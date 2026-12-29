@@ -36,7 +36,9 @@ ValheimWorldEditor --world <folder or name> [--zone x,z] [--size n]   straight i
 
 For tests and the documentation: `--driver` (driven over its input and output, below), `--data
 <folder>` (settings, servers, blueprints, the log… in that folder instead of the user's; the game's
-files are still read from the user's Valheim, and its index kept in the user's data folder) and `--window <width>x<height>` (the window's size).
+files are still read from the user's Valheim, and its index kept in the user's data folder) `--window <width>x<height>` (the window's size) and `--secret-store <system|memory|none>`
+(where passwords and tokens are kept: the system's password store, only until the editor ends, or nowhere, which is
+what a driven editor does unless told otherwise, so that it never touches yours).
 
 ### The driver (`--driver`)
 
@@ -473,6 +475,8 @@ the stand-in game `FakeGame`, the `DataDir` collection), compiled into both proj
 - **The SSH tunnel** is tested against a real `sshd` (`LocalSshd`): run as the test user on a free
   local port, with its own keys and settings in a temporary folder (never `~/.ssh`, never port 22).
   Without OpenSSH's `sshd` those tests skip, unless `VWE_NEED_SSHD=1` makes that a failure.
+  Linux's password store is tested the same way: a stand-in Secret Service (`FakeSecretService`) on a `dbus-daemon` of
+  the tests' own, with `VWE_NEED_DBUS=1`. No test ever asks the computer's own password store.
 
 The **test world** is `editor/tests/fixtures/CITest`: a brand-new world made by a dedicated server and
 filled live through the editor (ground edits, trees, rocks, bushes, pickables, a crop, floors, walls,
@@ -497,7 +501,7 @@ when every test job passed or was skipped (a release pull request's), with Codac
 |---|---|
 | `code-analysis` | `Desktop` (with `Core` and `Sdk`), both test projects and `WorldEditorBridge.Api` build with every analyzer warning an error (the test jobs build without the analyzers), the repository's XML files are well formed, and the test jobs' scripts (`tools/ci/run-tests.sh`, `list-classes.sh`, `split-classes.sh`, `coverage-reports.sh`) pass their checks against a stand-in `dotnet` (`tools/ci/run-tests.test.sh`). |
 | `formatting` | `tools/format-check.sh`: the editor's and the SDK's projects and every add-on's are formatted as `.editorconfig` says (`dotnet format whitespace` and `style`), on two runners. A pull request checks only the projects with a changed file (all of them when `.editorconfig`, `Directory.Build.props` or `global.json` changed); main checks all of them. |
-| `core-tests` | `editor/tests/Core.Tests`, with OpenSSH's server installed (`VWE_NEED_SSHD=1`), on three runners (the world generator's tests run several times slower under coverage). |
+| `core-tests` | `editor/tests/Core.Tests`, with OpenSSH's server and `dbus-daemon` installed (`VWE_NEED_SSHD=1`, `VWE_NEED_DBUS=1`), on three runners (the world generator's tests run several times slower under coverage). |
 | `app-tests` | `editor/tests/Desktop.Tests` on eight runners, the visual tests included: they draw on a virtual screen (Xvfb, Mesa's software OpenGL), so CI checks the shapes they draw but not the game's look (CI has no Valheim: its editor draws plain colours). Both test jobs run through `.github/workflows/test-classes.yml`: each runner lists the project's classes (`tools/ci/list-classes.sh`), takes its share and runs it as `--filter-class`es (`tools/ci/run-tests.sh`). The shares are made to take about the same time (`tools/ci/split-classes.sh`), by each class's median time on past pull requests (`tools/ci/class-times/`; a class not in there counts as an average one, so a new class needs nothing). When the runners' times have drifted apart, `bash tools/ci/class-times.sh` writes those files again. On main at most four runners of each job work at once, which leaves runners to the pull requests. Every test runs, failing or not, and each runner's results (JUnit) are kept as an artifact. **Re-run failed jobs** runs the failed runners again. A test stuck 5 minutes is dumped and stopped (`editor/tests/testconfig.json`); a crashed or stopped test process shows as one failed test of its class. |
 | `addon-tests` | Every add-on, found by itself under `addons/`: `editor/tests/AddOns.Tests` installs each as a player does and has the editor load it and call its hooks (so a change of the editor or the SDK that breaks an add-on fails here), then each add-on's own tests (`addons/<Name>/tests`), then every add-on's zip as a release makes it (`tools/addons.sh`). Not in Codecov's figure. |
 | `test-results` | On main only: the results (JUnit) of `core-tests`, `app-tests` and `addon-tests`, passed or failed, sent to [Codecov's Test Analytics](https://docs.codecov.com/docs/test-analytics) (each test's time, its failures, the flaky ones). |

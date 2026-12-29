@@ -100,8 +100,8 @@ public class StartPageServerTests
     {
         using var game = new FakeGame();
         using var r = new Run();
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Valhalla", Host = "203.0.113.10", SshPort = 22, User = "valheim", KeyFile = "/keys/id", Token = game.Token, GameFolder = "/srv/valheim" });
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Bare", Host = "203.0.113.11", User = "admin" });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Valhalla", Host = "203.0.113.10", SshPort = 22, User = "valheim", KeyFile = "/keys/id", Token = game.Token, GameFolder = "/srv/valheim" });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Bare", Host = "203.0.113.11", User = "admin" });
         r.Tunnel(game.Port, game.Token);
         r.P.FillServers();
         Assert.Contains("key file", Texts(r.P.SavedServers));
@@ -137,8 +137,8 @@ public class StartPageServerTests
     {
         using var game = new FakeGame();
         using var r = new Run();
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Valhalla", Host = "203.0.113.10", User = "valheim", Password = " pw ", Token = game.Token });
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Bare", Host = "203.0.113.11", User = "admin" });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Valhalla", Host = "203.0.113.10", User = "valheim", Password = " pw ", Token = game.Token });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Bare", Host = "203.0.113.11", User = "admin" });
         r.Tunnel(game.Port, game.Token);
         // Another server's secrets typed in the form before.
         (r.P.SPass.Text, r.P.SToken.Text, r.P.SPhrase.Text, r.P.SBridge.Value, r.P.SSave.IsChecked) = ("other", "other token", "other phrase", 5190, false);
@@ -162,7 +162,7 @@ public class StartPageServerTests
     {
         using var game = new FakeGame();
         using var r = new Run();
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Valhalla", Host = "203.0.113.10", SshPort = 22, User = "valheim", Password = "pw", Token = game.Token });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Valhalla", Host = "203.0.113.10", SshPort = 22, User = "valheim", Password = "pw", Token = game.Token });
         r.Tunnel(game.Port, game.Token);
         await r.P.FillHome();
         var tile = r.P.RecentTiles.Children.OfType<Button>().Single(b => Texts(b).Contains("Valhalla"));

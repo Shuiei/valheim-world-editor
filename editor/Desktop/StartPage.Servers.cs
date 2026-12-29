@@ -37,6 +37,7 @@ public sealed partial class StartPage
         connect.Click += async (_, _) => await ConnectNew();
         var connectUrl = new Button { Content = Lang.T("start.label.connect"), VerticalAlignment = VerticalAlignment.Bottom }.Tip("start.connectUrl");
         connectUrl.Click += async (_, _) => await ConnectUrl();
+        ServerPanel.Children.Add(StoreNote);
         ServerPanel.Children.Add(SavedServers);
         ServerPanel.Children.Add(_savedError);
         // The form folds away once there are saved servers (they connect with one click).
@@ -53,6 +54,7 @@ public sealed partial class StartPage
                 Field(Lang.T("start.label.pluginToken"), SToken),
                 Field(Lang.T("start.label.gameFolder"), SFolder),
                 new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { SSave, Ui.Col(connect, 1) } },
+                NoStoreNotes[0],
                 ServerError,
                 Hint(Lang.T("start.hint.server")),
                 new Expander
@@ -75,6 +77,7 @@ public sealed partial class StartPage
         };
         ServerPanel.Children.Add(Card(ServerForm));
         BuildFilesForm();
+        SecretsMoved = MoveSecrets();
     }
 
     /// <summary>
@@ -89,6 +92,10 @@ public sealed partial class StartPage
         SavedServers.IsVisible = any;
         ServerForm.IsExpanded = !any;
         ((TextBlock)ServerForm.Header!).Text = any ? Lang.T("start.label.connectAnother") : Lang.T("start.label.connectServer");
+        if (SecretsMoved.IsCompleted)
+        {
+            NotePlain(ServerConfig.InPlainText());
+        }
         foreach (var s in servers)
         {
             if (s.WorldFolder != null)
@@ -96,15 +103,13 @@ public sealed partial class StartPage
                 SavedServers.Children.Add(FilesRow(s));
                 continue;
             }
-            var token = s.Token == null ? new TextBox { PlaceholderText = Lang.T("start.label.pluginToken"), Width = 180 }.Tip("start.savedToken") : null;
-            var pass = s.Password == null && s.KeyFile == null ? new TextBox { PlaceholderText = Lang.T("start.label.password"), PasswordChar = '•', Width = 180 }.Tip("start.savedPassword") : null;
+            var token = AsksToken(s) ? new TextBox { PlaceholderText = Lang.T("start.label.pluginToken"), Width = 180 }.Tip("start.savedToken") : null;
+            var pass = AsksPassword(s) ? new TextBox { PlaceholderText = Lang.T("start.label.password"), PasswordChar = '•', Width = 180 }.Tip("start.savedPassword") : null;
             // A key file with a passphrase: never saved, so asked here (it could not connect again).
             var phrase = s.KeyFile != null ? new TextBox { PlaceholderText = Lang.T("start.hint.savedPassphrase"), PasswordChar = '•', Width = 180 }.Tip("start.savedPassphrase") : null;
             var go = new Button { Content = Lang.T("start.label.connect") }.Classed("primary").Tip("start.savedConnect");
             var server = s;
-            go.Click += async (_, _) => await Connect(new Tunnel.Request(server.Host, server.SshPort, server.User, pass?.Text ?? server.Password, server.KeyFile,
-                string.IsNullOrEmpty(phrase?.Text) ? null : phrase.Text, token?.Text ?? server.Token, null,
-                server.Password != null, server.Name, server.GameFolder), _savedError, Lang.T("start.msg.connectingTo", server.Name));
+            go.Click += async (_, _) => await ConnectSaved(server, pass?.Text, token?.Text, phrase?.Text, _savedError);
             var edit = new Button { Content = Lang.T("start.label.edit"), Foreground = Muted }.Classed("ghost").Tip("start.savedEdit");
             edit.Click += (_, _) =>
             {
@@ -112,18 +117,11 @@ public sealed partial class StartPage
                 (SHost.Text, SPort.Value, SUser.Text, SKey.Text, SFolder.Text, SName.Text) = (server.Host, server.SshPort, server.User, server.KeyFile, server.GameFolder, server.Name);
                 // All of the form is this server's: what was typed for another one (its password, token) is never
                 // sent here, and a saved password stays saved.
-                (SPass.Text, SToken.Text, SPhrase.Text, SBridge.Value, SSave.IsChecked) = (server.Password, server.Token, null, null, server.Password != null);
-                ServerError.Text = Lang.T("start.hint.editing");
+                (SPass.Text, SToken.Text, SPhrase.Text, SBridge.Value, SSave.IsChecked) = (null, null, null, null, server.HasPassword);
+                _filling = FillSecrets(server, ServerError, Lang.T("start.hint.editing"), SHost, SUser, SPass, SToken);
             };
             var forget = new Button { Content = Lang.T("start.label.forget"), Foreground = Muted }.Classed("ghost").Tip("start.savedForget");
-            forget.Click += async (_, _) =>
-            {
-                if (await Confirm(Lang.T("start.ask.forget.text", server.Name)))
-                {
-                    ServerConfig.Forget(server.Id);
-                    FillServers();
-                }
-            };
+            forget.Click += async (_, _) => await ForgetServer(server);
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             row.Children.Add(new StackPanel
             {
@@ -131,7 +129,7 @@ public sealed partial class StartPage
                 Children =
                 {
                     new TextBlock { Text = s.Name, FontWeight = FontWeight.SemiBold },
-                    new TextBlock { Text = $"{s.User}@{s.Host}{(s.SshPort != 22 ? ":" + s.SshPort : "")} · {(s.KeyFile != null ? Lang.T("start.server.keyFile") : s.Password != null ? Lang.T("start.server.passwordSaved") : Lang.T("start.server.passwordAsked"))}{(s.GameFolder != null ? " · " + s.GameFolder : "")}", FontSize = 11, Foreground = Muted, TextTrimming = TextTrimming.CharacterEllipsis },
+                    new TextBlock { Text = $"{s.User}@{s.Host}{(s.SshPort != 22 ? ":" + s.SshPort : "")} · {(s.KeyFile != null ? Lang.T("start.server.keyFile") : s.HasPassword ? Lang.T("start.server.passwordSaved") : Lang.T("start.server.passwordAsked"))}{(s.GameFolder != null ? " · " + s.GameFolder : "")}", FontSize = 11, Foreground = Muted, TextTrimming = TextTrimming.CharacterEllipsis },
                 },
             });
             if (token != null)

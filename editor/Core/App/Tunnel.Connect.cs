@@ -24,6 +24,12 @@ public static partial class Tunnel
         var client = new SshClient(info) { KeepAliveInterval = TimeSpan.FromSeconds(30) };
         string id = $"{user}@{host}:{port}";
         ServerConfig.Server? saved = savedServers.FirstOrDefault(s => s.WorldFolder == null && s.Id == id);
+        // The saved token, when none was typed: from the password store, which may ask the user to unlock it.
+        if (saved != null && string.IsNullOrWhiteSpace(r.Token) && await ServerConfig.ReadSecrets(saved, password: false).ConfigureAwait(false) is { Trouble: not null } unread)
+        {
+            client.Dispose();
+            return Fail(unread.Why.Shown);
+        }
         var hostKey = new TunnelHostKey(saved?.HostKey ?? sameServer.FirstOrDefault()?.HostKey);
         hostKey.Attach(client);
         try

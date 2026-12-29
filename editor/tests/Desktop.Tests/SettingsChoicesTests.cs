@@ -56,7 +56,9 @@ public class SettingsChoicesTests
         Assert.True(kept.ClaudeScripts);
         Assert.Equal(6000, kept.ClaudePort);
         Assert.Equal("127.0.0.1", kept.ClaudeAddress);
-        Assert.Equal(token, kept.ClaudeToken);
+        // The token is kept once the connection is made (ClaudeServer.Apply), never written by Save itself.
+        Assert.Equal(token, settings.ClaudeToken);
+        Assert.Null(kept.ClaudeToken);
     }
 
     // The address: picked from a list that says each in words (this computer only, every network, then this computer's

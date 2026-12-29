@@ -33,7 +33,10 @@ public static partial class SettingsDialog
             {
                 _address.Text = _settings.ClaudeAddress;
             }
-            _token = string.IsNullOrEmpty(_settings.ClaudeToken) ? ClaudeServer.NewToken() : _settings.ClaudeToken;
+            _token = !string.IsNullOrEmpty(_settings.ClaudeToken) ? _settings.ClaudeToken : _settings.ClaudeTokenKept ? null : ClaudeServer.NewToken();
+            _tokenNote = new TextBlock { Name = "ClaudeTokenNote", FontSize = 12, Foreground = Ui.Warn, TextWrapping = TextWrapping.Wrap };
+            _copyCommand = new Button { Content = Lang.T("common.copy") }.Tip("settings.claudeCopy");
+            NoteToken(_settings.ClaudeTokenInFile ? Lang.T("settings.claudeTokenInFile") : "");
             _command = new TextBox { Name = "ClaudeCommand", IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 12, FontFamily = new FontFamily("monospace") }.Tip("settings.claudeCommand");
             _remote = Hint("");
             _remote.Name = "ClaudeRemote";
@@ -55,12 +58,16 @@ public static partial class SettingsDialog
                     _address.Text = chosen.Label;
                 }
             };
-            var copy = new Button { Content = Lang.T("common.copy") }.Tip("settings.claudeCopy");
-            copy.Click += async (_, _) => { if (TopLevel.GetTopLevel(Dialog)?.Clipboard is { } cb) { await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(cb, _command.Text ?? ""); } };
+            _copyCommand.Click += async (_, _) => { if (TopLevel.GetTopLevel(Dialog)?.Clipboard is { } cb) { await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(cb, _command.Text ?? ""); } };
             var renew = new Button { Content = Lang.T("settings.newToken") }.Tip("settings.claudeToken");
-            renew.Click += (_, _) => { _token = ClaudeServer.NewToken(); ShowCommand(); };
+            renew.Click += (_, _) => { _token = ClaudeServer.NewToken(); NoteToken(""); ShowCommand(); };
             _claudeDetails = new StackPanel { Spacing = 6, IsVisible = _claude.IsChecked == true };
-            _claude.IsCheckedChanged += (_, _) => _claudeDetails.IsVisible = _claude.IsChecked == true;
+            _claude.IsCheckedChanged += async (_, _) =>
+            {
+                _claudeDetails.IsVisible = _claude.IsChecked == true;
+                await ReadToken();
+            };
+            TokenRead = ReadToken();
             // Scripts have the editor's rights on this computer: the user's leave, once.
             _scripts = new CheckBox { Content = Lang.T("settings.claudeScripts"), IsChecked = _settings.ClaudeScripts }.Classed("switch").Tip("settings.claudeScripts");
             _claudeDetails.Children.Add(_scripts);
@@ -76,7 +83,8 @@ public static partial class SettingsDialog
             });
             _claudeDetails.Children.Add(_unencrypted);
             _claudeDetails.Children.Add(Hint(Lang.T("settings.claudeCodeHint")));
-            _claudeDetails.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 4, Children = { _command, Ui.Col(copy, 1) } });
+            _claudeDetails.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 4, Children = { _command, Ui.Col(_copyCommand, 1) } });
+            _claudeDetails.Children.Add(_tokenNote);
             _claudeDetails.Children.Add(_remote);
             // Claude Desktop starts a program: this one, relaying to the running editor (ClaudeRelay).
             _desktop = new TextBox { Name = "ClaudeDesktop", IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 12, FontFamily = new FontFamily("monospace"), Text = ClaudeServer.DesktopConfig(Environment.ProcessPath ?? "ValheimWorldEditor") }.Tip("settings.claudeDesktop");
@@ -90,6 +98,38 @@ public static partial class SettingsDialog
             }
         }
 
+        /// <summary>The token's first reading, when the window opens with the connection on (the tests wait for it).</summary>
+        internal Task TokenRead { get; private set; } = Task.CompletedTask;
+
+        /// <summary>
+        /// Reads the token from the system's password store, once it is to be shown: it may ask the user to unlock it.
+        /// One that is not there any more is replaced by a new one; one that cannot be read stays as it is.
+        /// </summary>
+        private async Task ReadToken()
+        {
+            if (_token != null || _claude.IsChecked != true)
+            {
+                return;
+            }
+            NoteToken(Lang.T("start.msg.readingSecret"));
+            SecretAnswer read = await ClaudeTokens.Read(_settings);
+            if (_token != null)
+            {
+                // New token was pressed meanwhile.
+                return;
+            }
+            _token = read.Trouble is SecretTrouble.Gone or SecretTrouble.NoStore ? ClaudeServer.NewToken() : _settings.ClaudeToken;
+            NoteToken(_token == null ? Lang.T("settings.claudeTokenUnread", read.Why.Shown) : "");
+            ShowCommand();
+        }
+
+        /// <summary>Says something of the token under the command (nothing: the line is gone).</summary>
+        private void NoteToken(string text)
+        {
+            _tokenNote.Text = text;
+            _tokenNote.IsVisible = text.Length > 0;
+        }
+
         /// <summary>
         /// Shows the command that connects Claude Code at the address and port and with the token typed (or the saved
         /// port); on every address, also the addresses another computer uses (this computer's name, and its network
@@ -100,7 +140,8 @@ public static partial class SettingsDialog
         {
             int port = int.TryParse(_port.Text, out int p) ? p : _settings.ClaudePort;
             var chosen = ChosenAddress();
-            _command.Text = ClaudeServer.ClaudeCodeCommand(port, _token, chosen?.ToString());
+            _command.Text = ClaudeServer.ClaudeCodeCommand(port, _token ?? "…", chosen?.ToString());
+            _copyCommand.IsEnabled = _token != null;
             _unencrypted.IsVisible = chosen != null && !System.Net.IPAddress.IsLoopback(chosen);
             bool every = chosen != null && ClaudeServer.IsEveryAddress(chosen);
             _remote.IsVisible = every;

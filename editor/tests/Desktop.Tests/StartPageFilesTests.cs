@@ -102,8 +102,8 @@ public sealed class StartPageFilesTests : IDisposable
     public async Task ASavedServerOpensWithTheHostKeyItHadBesideTheLiveOnes()
     {
         using var r = Page();
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Live", Host = "sftp.example.com", SshPort = 2022, User = "u.1a2b", Token = "t", Password = "pw" });
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Rented", Host = "sftp.example.com", SshPort = 2022, User = "u.1a2b", Password = "pw", HostKey = "SHA256:standin", WorldFolder = StandInServer.Folder });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Live", Host = "sftp.example.com", SshPort = 2022, User = "u.1a2b", Token = "t", Password = "pw" });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Rented", Host = "sftp.example.com", SshPort = 2022, User = "u.1a2b", Password = "pw", HostKey = "SHA256:standin", WorldFolder = StandInServer.Folder });
         Assert.Equal(2, ServerConfig.Load().Count);
         r.P.FillServers();
         var row = r.P.SavedServers.Children.OfType<Control>().Single(c => Texts(c).Contains("files only (SFTP)"));
@@ -114,6 +114,7 @@ public sealed class StartPageFilesTests : IDisposable
         Assert.Contains(r.P.RecentTiles.Children.OfType<Button>(), b => Texts(b).Contains("Server · its world, by SFTP"));
         // Edit fills its own form.
         Click(row.GetLogicalDescendants().OfType<Button>().Single(b => b.Content as string == "edit"));
+        await TestWindows.Until(() => r.P.FPass.Text == "pw");
         Assert.Equal((StandInServer.Folder, "pw", true), (r.P.FFolder.Text, r.P.FPass.Text, r.P.FSave.IsChecked));
         Assert.True(string.IsNullOrEmpty(r.P.SHost.Text));
     }
