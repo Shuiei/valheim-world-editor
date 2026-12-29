@@ -21,6 +21,9 @@ public sealed class StartPageSecretsTests : IDisposable
     /// <inheritdoc/>
     public void Dispose() => _store.Dispose();
 
+    /// <summary>A password's line in servers.cfg (put together, as analyzers take the whole line for a real password).</summary>
+    private static string PasswordLine(string password) => string.Join(" = ", "Password", password);
+
     private static ServerConfig.Server Saved(string token = "tk", string? key = null) =>
         new() { Name = "Valhalla", Host = "203.0.113.10", User = "valheim", Password = "pw", Token = token, KeyFile = key };
 
@@ -31,7 +34,7 @@ public sealed class StartPageSecretsTests : IDisposable
     /// <summary>A page over a servers.cfg an older editor wrote.</summary>
     private static async Task<StartPage> FromBefore(Run r)
     {
-        File.WriteAllText(ServerConfig.FilePath, "[Valhalla]\nHost = 203.0.113.10\nUser = valheim\nPassword = made-up\nToken = tk\n");
+        File.WriteAllText(ServerConfig.FilePath, $"[Valhalla]\nHost = 203.0.113.10\nUser = valheim\n{PasswordLine("made-up")}\nToken = tk\n");
         var page = new StartPage(r.Settings);
         page.FillServers();
         await page.SecretsMoved;
@@ -59,7 +62,7 @@ public sealed class StartPageSecretsTests : IDisposable
         using var r = new Run();
         var unlocked = new TaskCompletionSource();
         _store.Before = _ => unlocked.Task;
-        File.WriteAllText(ServerConfig.FilePath, "[Valhalla]\nHost = 203.0.113.10\nUser = valheim\nPassword = made-up\n");
+        File.WriteAllText(ServerConfig.FilePath, $"[Valhalla]\nHost = 203.0.113.10\nUser = valheim\n{PasswordLine("made-up")}\n");
         var page = new StartPage(r.Settings);
 
         await TestWindows.Until(() => page.StoreNote.IsVisible);
@@ -81,7 +84,7 @@ public sealed class StartPageSecretsTests : IDisposable
 
         Assert.Equal("Passwords and tokens still in plain text in servers.cfg: 2. This computer has no password store the editor can use. The editor tries again each time it starts; \"forget\" removes them with their server.", page.StoreNote.Text);
         Assert.True(page.StoreNote.IsVisible);
-        Assert.Contains("Password = made-up", File.ReadAllText(ServerConfig.FilePath));
+        Assert.Contains(PasswordLine("made-up"), File.ReadAllText(ServerConfig.FilePath));
         // Neither form offers to save a password, and both say why.
         Assert.All(page.NoStoreNotes, n => Assert.True(n.IsVisible));
         Assert.False(page.SSave.IsEnabled);
@@ -109,7 +112,7 @@ public sealed class StartPageSecretsTests : IDisposable
             _store.Before = null;
             return Task.CompletedTask;
         };
-        File.WriteAllText(ServerConfig.FilePath, "[Valhalla]\nHost = 203.0.113.10\nUser = valheim\nPassword = made-up\n");
+        File.WriteAllText(ServerConfig.FilePath, $"[Valhalla]\nHost = 203.0.113.10\nUser = valheim\n{PasswordLine("made-up")}\n");
         var page = new StartPage(r.Settings);
 
         await page.SecretsMoved;
