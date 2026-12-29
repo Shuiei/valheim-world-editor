@@ -228,6 +228,23 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// map-density.jpg: the zones coloured by how many objects they hold, one of the heaviest picked, the side
+    /// panel scrolled down to the legend, the picked zone and the heaviest zones.
+    /// </summary>
+    private void MapDensity(Editor e)
+    {
+        e.Send($"world {World}");
+        e.Send("click Object density");
+        e.Send("wait 1500");
+        e.Send("mapview -150 0 3");
+        e.Send("mappick 4 3");
+        e.Send("wait 1500");
+        // Over the texts at the top, not over the list, which scrolls too.
+        e.Scroll(170, 75, 20);
+        e.Shot(Out("map-density.jpg"));
+    }
+
+    /// <summary>
     /// map-reset.jpg: Reset zones across the world, the Meadows zones marked for reset (red, asked first), then the
     /// Black Forest ones shown matching (blue), the side panel scrolled down to the count line under the buttons.
     /// </summary>

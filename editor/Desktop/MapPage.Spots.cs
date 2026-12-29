@@ -19,6 +19,7 @@ public sealed partial class MapPage
         PickTitle.Text = Lang.T("map.label.zone", zx, zz, biome);
         _pickBox.IsVisible = true;
         ShowChosen();
+        ShowDensitySpot();
     }
 
     /// <summary>
@@ -59,6 +60,6 @@ public sealed partial class MapPage
         var (zx, zz) = Save.ChunkMath.SectorOf(x, z);
         var terrain = session.Terrain;
         return Lang.T("map.label.cursor", x, z, zx, zz, ZoneFilter.BiomeName(terrain.BiomeAt(x, z), terrain.Rules.Biomes).Shown)
-            + SpotExtras(session, x, z);
+            + SpotExtras(session, x, z) + DensityAt(zx, zz);
     }
 }

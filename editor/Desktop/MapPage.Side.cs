@@ -16,8 +16,9 @@ public sealed partial class MapPage
     /// <param name="worlds">The Worlds button, shown in the title row.</param>
     /// <param name="search">The search section.</param>
     /// <param name="zones">The zones section.</param>
+    /// <param name="density">The object density's panel.</param>
     /// <returns>The panel.</returns>
-    private Border BuildSide(Button worlds, Expander search, Expander zones)
+    private Border BuildSide(Button worlds, Expander search, Expander zones, Control density)
     {
         return new Border
         {
@@ -44,9 +45,10 @@ public sealed partial class MapPage
                         _liveBox,
                         _changesBox,
                         H2(Lang.T("top.label.map")),
-                        new StackPanel { Children = { BuildingsBox, RuinsBox, PortalsBox, EditedBox, PaintBox, GridBox, CloudsBox } },
+                        new StackPanel { Children = { BuildingsBox, RuinsBox, PortalsBox, EditedBox, PaintBox, GridBox, CloudsBox, DensityBox } },
                         _pickBox,
                         new TextBlock { Text = Lang.T("map.hint.click"), FontSize = 11, Foreground = Ui.Muted, TextWrapping = TextWrapping.Wrap },
+                        density,
                         search,
                         zones,
                         _editedSection,

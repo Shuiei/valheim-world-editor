@@ -121,6 +121,7 @@ public sealed partial class Scenes
             // The map, the start page, a new world (map.md, README, new-world.md).
             ("map", Map),
             ("map-bulk", MapBulk),
+            ("map-density", MapDensity),
             ("map-reset", MapReset),
             ("generate", Generate),
             ("new-world-zones", NewWorldZones),

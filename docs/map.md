@@ -1,7 +1,8 @@
 # World map
 
 See the whole world, pick the place to edit in 3D, search every object, chest and sign, change what the search found,
-generate zones nobody has visited, reset zones anywhere at once, and save what is waiting.
+find the zones that hold the most, generate zones nobody has visited, reset zones anywhere at once, and save what is
+waiting.
 
 **Where:** opens with every world; **Map** in the editor's top bar goes back to it · **Key:** none (`F1` opens this
 page) · **Works in:**
@@ -50,6 +51,7 @@ page: with changes pending it asks first, and **Leave anyway** loses them.
 | **Show painted ground (dirt, paved, fields) when zoomed in** | Close up, the map is drawn at 1 m detail with your pending ground changes; this also shows dirt, paved and cultivated ground. On at first. |
 | **Zone grid** | Draws the lines between the 64 m [zones](concepts/areas-and-zones.md#zones), when zoomed in enough. |
 | **Clouds (as in game)** | Draws the drifting cloud shadows of the in-game map. |
+| **Object density** | Colours each zone by how many objects it holds: see [Object density](#object-density). |
 | **Edit in 3D** | Opens the 3D editor on the area around the picked zone. |
 | Size list (next to **Edit in 3D**) | How much ground the editor loads: **3 × 3 zones (192 m)**, **5 × 5 zones (320 m)** (default), **7 × 7**, **9 × 9**, **13 × 13** or **17 × 17 zones (1088 m)**. Use 5 × 5 for most work, 9 × 9 or more to paste a town or raise a big mountain. Bigger areas are slower. You can change it later in the top bar. |
 
@@ -125,6 +127,46 @@ back; **Redo: …** does it again. `Ctrl+Z` in any area does the same, and so do
 
 The map takes back only changes made across the world. A later change in an area to the same objects comes first: open
 that area and undo it there.
+
+## Object density
+
+Find what makes a place heavy: every zone is coloured by how many objects it holds.
+
+![Zones coloured from dark violet to pale yellow by their objects, with the legend, the picked zone and the heaviest zones](images/map-density.jpg)
+*The paler the zone, the more it holds. The side panel gives the numbers of each colour, what the picked zone holds, and
+the heaviest zones.*
+
+1. In the side panel, under **MAP**, tick **Object density**. The editor counts the objects of every zone (a moment).
+2. Choose what to count (below).
+3. Click a row of **Heaviest zones**: the map goes there. Or click any zone on the map.
+4. Read **Picked zone**: how many objects it holds, its most common kinds, and the total with the zones around it.
+
+| Count | What it counts |
+|---|---|
+| **Count everything** | Every object: trees, rocks, ruins, pieces, creatures, items. |
+| **Count player-built pieces** | What a player built: the pieces that have a builder. |
+| **Count creatures** | Creatures, wild and tamed, with the traders and birds. The points they spawn from are not creatures. |
+| **Count dropped items** | Items lying in the world. Not what is in chests, nor food a player set on a table. |
+| **Count lights and fires** | What burns fuel (fires, torches, smelters, ovens) and what is a lantern, candle or brazier by its name. Other things that glow, such as portals, and a mod's lamps under other names are missed. |
+
+One object can be in two groups: a torch you built is a piece and a light.
+
+**Also the game's own bookkeeping objects** adds what the game keeps for itself: zone markers, ground edits and the marks
+of the world's places. Off at first, as they are not things you can see or remove.
+
+> [!NOTE]
+> **The count is only a hint.** A creature or a fire costs the game more than a rock, and computers differ. Nothing
+> here says what frame rate you will get.
+
+**The zones around it** are 5 × 5 zones, 25 with the picked one: about what the game loads at once round a player who
+stands there. A game or server set to another simulation distance loads more or fewer.
+
+The colours are not equal steps: they grow with the count (for example 1, 10, 30, 70, 150…), and follow what your world
+holds. One huge base therefore does not leave the rest of the map in one colour. The rooms of a dungeon count in the zone
+they lie above, that of the entrance or one beside it.
+
+Changes you have not saved yet are counted, and the line under **Count again** says when and from which save. In live mode
+it also says when the world was read from the game: press **Reload from the game** to bring in what changed since.
 
 ## Generate zones
 

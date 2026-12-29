@@ -74,6 +74,7 @@ public sealed partial class MapPage
         SaveButton.Tip(session.IsLive ? "map.apply" : "map.save");
         UpdatePending();
         FillEdited();
+        DensityOfShown(same);
         _players.Stop();
         Map.Players = [];
         PlaceLabels();
@@ -97,6 +98,7 @@ public sealed partial class MapPage
     {
         Stop();
         StopAltBiomes();
+        ForgetDensity();
         _altsAsked = null;
         _alts = null;
         _hovered = null;
@@ -112,6 +114,7 @@ public sealed partial class MapPage
     {
         Stop();
         StopAltBiomes();
+        StopDensity();
         Map.Dispose();
     }
 

@@ -38,6 +38,7 @@ public sealed partial class MapView : OpenGlControlBase, IDisposable
         GlBlend.Over(_gl);
         _gl.UseProgram(_fillProg);
         _gl.Uniform4(_u.At(_fillProg, "uView"), Center.X, Center.Y, 2 / (w * mpp), 2 / (h * mpp));
+        DrawDensity();
         DrawBuildings();
         DrawZoneFills();
         DrawLines(w, h, mpp);
