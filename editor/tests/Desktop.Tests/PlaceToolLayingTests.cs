@@ -83,6 +83,7 @@ public class PlaceToolLayingTests
     {
         // A wall standing at grid (64, 64), facing north.
         var (t, _) = Tool(new WorldScene.Thing(1, StableHash.Of(Wall), new Vector3(32, 30, 32), Vector3.Zero, 0, true));
+        NameWallAndBeech(t);
         t.Chosen.Clear();
         t.Chosen.Add(Wall);
         t.AutoSnap();
