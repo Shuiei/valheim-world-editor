@@ -23,7 +23,9 @@ public sealed partial class WorldGenerator
         }
         // Expand World Size's altitude transform (its postfix on the game's GetBaseHeight) lies over the shape.
         float h = _v.Altitude(_land != null ? DrawnContinent(x, z) : WorkOutContinent(x, z));
+#pragma warning disable S2696 // Each thread's last spot, kept per thread (ThreadStatic) for every generator.
         (_continentOf, _continentX, _continentZ, _continent) = (_number, bx, bz, h);
+#pragma warning restore S2696
         return h;
     }
 

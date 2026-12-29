@@ -1,5 +1,4 @@
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace TerrainEditor.App;
 
@@ -23,10 +22,9 @@ internal static class ServerConfigFile
             {
                 continue;
             }
-            Match sec = Regex.Match(line, @"^\[(.*)\]$");
-            if (sec.Success)
+            if (line.Length > 1 && line[0] == '[' && line[^1] == ']')
             {
-                cur = new ServerConfig.Server { Name = sec.Groups[1].Value.Trim() };
+                cur = new ServerConfig.Server { Name = line[1..^1].Trim() };
                 list.Add(cur);
                 continue;
             }

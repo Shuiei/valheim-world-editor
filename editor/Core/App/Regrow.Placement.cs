@@ -111,7 +111,9 @@ public static partial class Regrow
         }
         // The scripts' draws come as the object wakes, before the mod scales it.
         Wake(name, biome, veg.data);
+#pragma warning disable S1244 // Exactly 1 is the scale of an object the mod does not resize.
         float[]? axes = veg.scaleMinAxes != null && veg.scaleMaxAxes != null && scale != 1f ? ScaleByAxes(veg) : null;
+#pragma warning restore S1244
         spots.Add(new Spot(name, at.X, at.Y, at.Z, euler.X, euler.Y, euler.Z, axes?[0] ?? scale, axes, veg.data));
     }
 

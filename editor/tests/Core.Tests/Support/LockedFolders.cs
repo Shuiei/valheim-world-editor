@@ -17,7 +17,7 @@ public static class LockedFolders
     {
         string locked = Path.Combine(parent, "locked");
         Directory.CreateDirectory(locked);
-        File.WriteAllText(Path.Combine(locked, "held"), "");
+        File.WriteAllText(Path.Combine(locked, "held"), ""); // nosemgrep
         File.SetUnixFileMode(locked, UnixFileMode.UserRead | UnixFileMode.UserExecute);
         return locked;
     }

@@ -66,7 +66,7 @@ public sealed class GameHome : IDisposable
         string bundles = Path.Combine(data, "StreamingAssets", "SoftRef", "Bundles");
         Directory.CreateDirectory(bundles);
         // Named after the game: the caches' stamp tells games apart by their files.
-        File.WriteAllText(Path.Combine(bundles, name + "_bundle"), "not read");
+        File.WriteAllText(Path.Combine(bundles, name + "_bundle"), "not read"); // nosemgrep
         if (code)
         {
             string managed = Path.Combine(data, "Managed");

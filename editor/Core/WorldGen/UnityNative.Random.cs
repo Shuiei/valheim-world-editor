@@ -13,7 +13,9 @@ namespace ValheimGen
             /// <summary>
             /// The generator's four state words, as Random.state saves and restores them.
             /// </summary>
+#pragma warning disable S3898 // It does implement it (the rule does not see it in Codacy's analysis).
             public struct RandomState : IEquatable<RandomState>
+#pragma warning restore S3898
             {
                 /// <summary>
                 /// First state word.

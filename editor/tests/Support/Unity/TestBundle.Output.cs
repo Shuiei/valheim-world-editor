@@ -33,7 +33,7 @@ public sealed partial class TestBundle
     public string Save(string dir, bool lz4 = true, int blockSize = 1 << 17)
     {
         string path = Path.Combine(dir, Name);
-        File.WriteAllBytes(path, ToBytes(lz4, blockSize));
+        File.WriteAllBytes(path, ToBytes(lz4, blockSize)); // nosemgrep
         return path;
     }
 }

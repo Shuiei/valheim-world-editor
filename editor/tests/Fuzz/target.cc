@@ -19,7 +19,7 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv)
     static std::string path, arg;
     static std::vector<char *> args;
     char self[PATH_MAX];
-    ssize_t n = readlink("/proc/self/exe", self, sizeof self - 1);
+    ssize_t n = readlink("/proc/self/exe", self, sizeof self - 1); // nosemgrep
     self[n > 0 ? n : 0] = 0;
     path = std::string("--target_path=") + dirname(self) + "/fuzz/Fuzz";
     arg = std::string("--target_arg=") + STR(FUZZ_TARGET);

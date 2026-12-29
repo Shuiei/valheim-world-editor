@@ -14,7 +14,7 @@
 #   packages, windows-smoke   main only: the release packages build, hold what they should, and start and draw the
 #                       test world on Linux and on Windows
 #   coverage            main only, once both test jobs passed: every runner's coverage merged into one report, sent
-#                       to Codecov (codecov.yml) and checked there
+#                       to Codecov (codecov.yml), and failed when it is under 95%
 # The tests run on every pull request and every push to main, but for two: a release pull request's branch
 # (release/v<VERSION>, changing only VERSION, CHANGELOG.md and docs/releases/) and main's release commit. Their code is
 # main's, tested as each pull request merged; a skipped job passes the required check, and coverage skips with them.
@@ -318,7 +318,8 @@ jobs:
 
   # Every shard's coverage merged into one report (tools/MergeCoverage; Codecov, given the reports in one upload, kept
   # only part of them) and sent to Codecov. A failed or partial test run sends nothing. The upload is checked by asking
-  # Codecov's API for this commit's coverage, before and after: a refused or unprocessed upload fails the job.
+  # Codecov's API for this commit's coverage, before and after: a refused or unprocessed upload fails the job, and so
+  # does a coverage under 95% (Codecov's own check of the whole project, codecov.yml, is not posted on GitHub).
   coverage:
     needs: [core-tests, app-tests]
     if: github.ref == 'refs/heads/main'
@@ -376,7 +377,9 @@ jobs:
             commit=$(curl -fsS "$url" 2>/dev/null || true)
             sessions=$(printf '%s' "$commit" | grep -Eo '"sessions": *[0-9]+' | head -1 | grep -Eo '[0-9]+$' || true)
             if printf '%s' "$commit" | grep -Eq '"state": *"complete"' && [ "${sessions:-0}" -gt "$before" ]; then
-              echo "Codecov has $GITHUB_SHA: $(printf '%s' "$commit" | grep -Eo '"coverage": *[0-9.]+' | head -1)"
+              percent=$(printf '%s' "$commit" | grep -Eo '"coverage": *[0-9.]+' | head -1 | grep -Eo '[0-9.]+$' || true)
+              echo "Codecov has $GITHUB_SHA: ${percent:-no} % covered."
+              echo "${percent:-0}" > /tmp/codecov-percent
               exit 0
             fi
             echo "Try $try: Codecov has ${sessions:-0} report(s) of $GITHUB_SHA, not yet the new one processed."
@@ -384,6 +387,14 @@ jobs:
           done
           echo "Codecov has no new processed coverage for $GITHUB_SHA after ten minutes: the upload was refused or failed."
           exit 1
+      - name: The coverage is 95% or more
+        run: |
+          percent=$(cat /tmp/codecov-percent)
+          if ! awk -v p="$percent" 'BEGIN { exit !(p >= 95) }'; then
+            echo "::error::The coverage is $percent %, under 95 %: the lines no test runs are on https://app.codecov.io/gh/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
+            exit 1
+          fi
+          echo "$percent % covered."
 
   # The GitHub release, from the packages that packages made and windows-smoke tested. Waits for the maintainer's
   # approval (the release environment: required reviewer, main only, and the secrets). The plugin builds here against

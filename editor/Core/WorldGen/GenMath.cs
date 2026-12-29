@@ -55,5 +55,7 @@ public static partial class GenMath
     /// <summary>
     /// Where v lies from lo (0) to hi (1), held to 0..1; 0 when lo and hi are the same.
     /// </summary>
+#pragma warning disable S1244 // Only equal ends divide by 0.
     public static double InverseLerp(double lo, double hi, double v) => lo == hi ? 0.0 : Clamp01((v - lo) / (hi - lo));
+#pragma warning restore S1244
 }

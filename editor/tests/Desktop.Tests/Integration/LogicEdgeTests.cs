@@ -194,6 +194,6 @@ public class LogicEdgeTests
         float[] m = o.Lines[Overlays.Layer.Markers];
         Assert.NotEmpty(m);
         // Posts from the ground up 14 m.
-        Assert.Equal(35 + 14, m.Where((_, i) => i % 3 == 1).Max(), 1);
+        Assert.Equal(35 + 14, m.Chunk(3).Max(v => v[1]), 1);
     }
 }
