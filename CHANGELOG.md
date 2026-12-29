@@ -5,6 +5,17 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.149.0 — unreleased
+
+### Added
+- **Blueprints keep the ground they stand on.** Saving a blueprint from a world now keeps the height and paint of the
+  ground under the building: a house with a cellar, a terrace or a moat comes back whole when you paste it from the
+  library, turned and mirrored with it. **Keep the ground it stands on** in the Save blueprint dialog is on at first;
+  **Ground shape and paint** in the Paste panel leaves the ground out of one paste. The library marks these blueprints
+  `ground`. Homestead and PlanBuild still build them in game, without the ground. Opened and saved again in the
+  Workshop, a blueprint keeps its ground, and the dialog says when the building was moved off it. Importing, renaming
+  and **To Homestead** keep it too. A damaged ground is left out and said, and the building still pastes.
+
 ## v1.148.0 — unreleased
 
 ### Added

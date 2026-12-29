@@ -87,7 +87,7 @@ public sealed class BlueprintsPanelLangTests
         File.WriteAllText(file, "#Terrain\nsquare;0;0;0;2;0;0;dirt\n#Pieces\nwoodwall;Misc;0;0;0;0;0;0;1;\"\";1;1;1\nbroken\n"
             + "NoSuch_0;Misc;0;0;0;0;0;0;1;\"\";1;1;1\n");
         Assert.NotNull(r.B.Import(file));
-        Assert.Contains("Its terrain marks are not kept", r.SaidEn);
+        Assert.Contains("Its PlanBuild terrain marks are not kept", r.SaidEn);
         Assert.Contains("1 kind(s) the game does not know were left out (mods?): NoSuch_0.", r.SaidEn);
         Assert.Contains("1 unreadable line(s) skipped.", r.SaidEn);
         Assert.Contains(PseudoLang.Wrap(Lang.En("blueprints.msg.notInstalledYet")), r.Said);

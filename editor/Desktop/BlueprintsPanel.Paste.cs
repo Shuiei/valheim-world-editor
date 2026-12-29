@@ -35,7 +35,9 @@ public sealed partial class BlueprintsPanel
         _paste.Notify();
         StartPasting();
         var onClipboard = dungeon ? Said.Of("blueprints.msg.pastingDungeon", name) : Said.Of("blueprints.msg.pasting", name);
-        Message?.Invoke(onClipboard + (missing.Count > 0 ? Said.Of("blueprints.msg.unknownKinds", missing.Count, FirstFew(missing)) : Said.Empty));
+        // A dungeon goes up without any ground; another blueprint's comes with it.
+        var ground = problem ?? (!dungeon && HasGround(clip) ? Said.Of("blueprints.msg.pastingGround") : Said.Empty);
+        Message?.Invoke(onClipboard + ground + (missing.Count > 0 ? Said.Of("blueprints.msg.unknownKinds", missing.Count, FirstFew(missing)) : Said.Empty));
     }
 
     /// <summary>Hides the panel and has the window paste what is on the clipboard (a blueprint just loaded, or a copy).</summary>

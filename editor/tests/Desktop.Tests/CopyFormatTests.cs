@@ -127,11 +127,12 @@ public class CopyFormatTests
             Assert.StartsWith("Copy something first", w.MessageText.Text);
             w.View.Paste.Clip = Sample();
             Assert.Equal("Gate", await bp.Save());
-            // A Homestead blueprint with its picture; the copy's ground is not kept.
+            // A Homestead blueprint with its picture and the copy's ground.
             var listed = Assert.Single(Homestead.List(hs));
             Assert.Equal(("Gate", 2), (listed.Name, listed.Pieces));
             Assert.NotNull(listed.Picture);
-            Assert.Contains("ground shape is not kept", w.MessageText.Text);
+            Assert.True(listed.Ground);
+            Assert.Contains("The ground it stands on is kept with it", w.MessageText.Text);
             bp.Toggle(true);
             Assert.Single(bp.List.Children);
             // Pasting it: on the clipboard, in the Paste tool.

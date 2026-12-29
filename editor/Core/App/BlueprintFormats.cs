@@ -21,7 +21,8 @@ public static partial class BlueprintFormats
     /// <param name="Euler">The rotation as Unity Euler angles in degrees (see <c>ToEuler</c>).</param>
     /// <param name="Scale">Uniform scale, 1 for none.</param>
     /// <param name="Data">Values of the object's data the editor keeps for it (its own #EditorData lines).</param>
-    public sealed record Piece(string Name, Vector3 Position, Vector3 Euler, float Scale, IReadOnlyList<Editing.ObjectField>? Data = null);
+    /// <param name="Follow">Its height is from the ground under it, as the clipboard keeps trees and the like (<see cref="FollowMark"/>).</param>
+    public sealed record Piece(string Name, Vector3 Position, Vector3 Euler, float Scale, IReadOnlyList<Editing.ObjectField>? Data = null, bool Follow = false);
 
     /// <summary>
     /// A PlanBuild #Terrain entry: ground levelled to the entry's height and painted.
@@ -44,7 +45,14 @@ public static partial class BlueprintFormats
     /// <param name="Terrain">The #Terrain entries, in file order.</param>
     /// <param name="SkippedLines">Piece or terrain lines that could not be read.</param>
     /// <param name="Ruin">Written by the editor as a ruin (no builder; #EditorRuin), as generated dungeons are.</param>
-    public sealed record Parsed(string Name, string? Creator, string? Description, List<Piece> Pieces, List<TerrainMod> Terrain, int SkippedLines, bool Ruin = false);
+    public sealed record Parsed(string Name, string? Creator, string? Description, List<Piece> Pieces, List<TerrainMod> Terrain, int SkippedLines, bool Ruin = false)
+    {
+        /// <summary>The ground the editor kept with it (#EditorGround), null when there is none or it cannot be read.</summary>
+        public BlueprintGround? Ground { get; init; }
+
+        /// <summary>Why the ground in the file cannot be read, in English; null when there is none or it was read.</summary>
+        public string? GroundProblem { get; init; }
+    }
 
     /// <summary>
     /// The editor's own header lines (other mods skip header lines they do not know): an object's data,
@@ -61,6 +69,12 @@ public static partial class BlueprintFormats
     /// editor's or another tool's: how many of its pieces the hammer skips is not known.
     /// </summary>
     public const string MarkedHeader = "#EditorMarked:1", OnlyMark = "editor;only;1";
+
+    /// <summary>
+    /// The mark of an object whose height is from the ground under it, a data line as <see cref="OnlyMark"/>'s. Written
+    /// only in a blueprint that keeps its ground, whose heights are otherwise all from the anchor.
+    /// </summary>
+    public const string FollowMark = "editor;follow;1";
 
     /// <summary>
     /// The most metres the ground grid of a clip spans on a side: more than the editor's largest area (17 zones,

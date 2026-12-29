@@ -552,8 +552,8 @@ the `inventory` target also `NotSupportedException`, for an older item format th
 read). Any other exception, a hang or a huge allocation is a bug.
 
 - **`editor/tests/Fuzz`**: one target per reader, run by libFuzzer through
-  [SharpFuzz](https://github.com/Metalnem/sharpfuzz): `blueprint`, `homestead`, `zdo`, `inventory`,
-  `dungeon`, `zonedb`, `snapshot`, `chunk`, `png`. Each has its seeds (`editor/tests/Fuzz/seeds/<target>`,
+  [SharpFuzz](https://github.com/Metalnem/sharpfuzz): `blueprint`, `ground` (the ground a blueprint keeps),
+  `homestead`, `zdo`, `inventory`, `dungeon`, `zonedb`, `snapshot`, `chunk`, `png`. Each has its seeds (`editor/tests/Fuzz/seeds/<target>`,
   taken from the test fixtures) and a dictionary of its format's words (`editor/tests/Fuzz/dict`).
 - **`.clusterfuzzlite/`**: how [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/) builds them.
   It has no .NET of its own, so each target is a native libFuzzer binary: libfuzzer-dotnet compiled

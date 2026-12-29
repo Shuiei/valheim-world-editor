@@ -12,7 +12,8 @@ public static partial class BlueprintFormats
     /// from a parsed file. The lowest piece rests on the point where it is pasted; ground from terrain
     /// entries is levelled to their height, relative to the same point. With terrain entries, that point is
     /// the middle of the ground they reach (the grid is centred on it and as large as they reach); without,
-    /// the middle of the pieces.
+    /// the middle of the pieces. A file with the editor's own ground is put back as it was copied
+    /// (<see cref="GroundedClip"/>).
     /// </summary>
     /// <param name="bp">The parsed file.</param>
     /// <param name="known">Whether a prefab name can be placed; pieces it rejects are left out.</param>
@@ -23,6 +24,10 @@ public static partial class BlueprintFormats
     {
         var pieces = bp.Pieces.Where(p => known(p.Name)).ToList();
         unknown = [.. bp.Pieces.Select(p => p.Name).Where(n => !known(n)).Distinct().OrderBy(n => n)];
+        if (bp.Ground is { } ground)
+        {
+            return GroundedClip(bp.Name, pieces, ground);
+        }
         float minY = pieces.Count > 0 ? pieces.Min(p => p.Position.Y) : bp.Terrain.Count > 0 ? bp.Terrain.Min(t => t.Position.Y) : 0f;
         float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
         void Grow(float x, float z) { x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); z0 = Math.Min(z0, z); z1 = Math.Max(z1, z); }
@@ -50,7 +55,8 @@ public static partial class BlueprintFormats
         }
         // Midpoints as halves: a huge radius makes an extent too large to sum, and is refused below.
         float cx = bp.Terrain.Count > 0 ? tx0 / 2f + tx1 / 2f : x0 / 2f + x1 / 2f, cz = bp.Terrain.Count > 0 ? tz0 / 2f + tz1 / 2f : z0 / 2f + z1 / 2f;
-        JsonArray objects = PieceObjects(pieces, cx, cz, minY);
+        // A height from the ground under an object only holds with the ground it was kept with.
+        JsonArray objects = PieceObjects([.. pieces.Select(p => p with { Follow = false })], cx, cz, minY);
         int w = 1, h = 1;
         int[] rel = [-32768], wt = [0], pnt = [-255, -255, -255, -255];
         if (bp.Terrain.Count > 0)
@@ -58,9 +64,7 @@ public static partial class BlueprintFormats
             (w, h, rel, wt, pnt) = TerrainGrid(bp, cx, cz, minY, tx1 - tx0, tz1 - tz0);
         }
         const float Pad = 1f;
-        JsonArray poly = new(
-            Point(x0 - cx - Pad, z0 - cz - Pad), Point(x1 - cx + Pad, z0 - cz - Pad),
-            Point(x1 - cx + Pad, z1 - cz + Pad), Point(x0 - cx - Pad, z1 - cz + Pad));
+        JsonArray poly = Rectangle(x0 - cx - Pad, x1 - cx + Pad, z0 - cz - Pad, z1 - cz + Pad);
         return new JsonObject
         {
             ["w"] = w,
@@ -72,7 +76,34 @@ public static partial class BlueprintFormats
             ["poly"] = poly,
             ["name"] = bp.Name,
         };
+    }
+
+    /// <summary>A rectangle's outline, as the clipboard keeps it.</summary>
+    private static JsonArray Rectangle(float x0, float x1, float z0, float z1)
+    {
+        return new(Point(x0, z0), Point(x1, z0), Point(x1, z1), Point(x0, z1));
         static JsonObject Point(float gx, float gz) => new() { ["gx"] = R(gx), ["gz"] = R(gz) };
+    }
+
+    /// <summary>
+    /// The clipboard of a blueprint that kept its ground: its pieces and its ground as the copy had them, measured from
+    /// the anchor (moving either on its own would take the building off its ground).
+    /// </summary>
+    /// <param name="name">The blueprint's name.</param>
+    /// <param name="pieces">Its pieces that can be placed.</param>
+    /// <param name="ground">Its ground.</param>
+    private static JsonObject GroundedClip(string name, List<Piece> pieces, BlueprintGround ground)
+    {
+        var (x0, x1, z0, z1) = ground.Extent();
+        foreach (Piece p in pieces)
+        {
+            (x0, x1) = (Math.Min(x0, p.Position.X - 1f), Math.Max(x1, p.Position.X + 1f));
+            (z0, z1) = (Math.Min(z0, p.Position.Z - 1f), Math.Max(z1, p.Position.Z + 1f));
+        }
+        JsonObject clip = OneCellClip(PieceObjects(pieces, 0, 0, 0), Rectangle(x0, x1, z0, z1));
+        ground.IntoClip(clip);
+        clip["name"] = name;
+        return clip;
     }
 
     /// <summary>
