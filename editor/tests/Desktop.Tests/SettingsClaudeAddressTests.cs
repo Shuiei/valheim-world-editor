@@ -30,12 +30,16 @@ public sealed class SettingsClaudeAddressTests
         var address = d.GetLogicalDescendants().OfType<ComboBox>().Single(b => b.Name == "ClaudeAddress");
         var unencrypted = d.GetLogicalDescendants().OfType<TextBlock>().Single(b => b.Name == "ClaudeUnencrypted");
         Assert.Equal("192.0.2.7", address.Text);
+#pragma warning disable S5332 // The editor's own server is plain HTTP, and the dialog warns of it.
         Assert.Contains("http://192.0.2.7:6001/mcp", Named(d, "ClaudeCommand").Text);
+#pragma warning restore S5332
         Assert.True(unencrypted.IsVisible);
         // A port that is not a number yet: the command keeps the saved one.
         Named(d, "ClaudePort").Text = "60x";
         Dispatcher.UIThread.RunJobs();
+#pragma warning disable S5332 // As above.
         Assert.Contains("http://192.0.2.7:6001/mcp", Named(d, "ClaudeCommand").Text);
+#pragma warning restore S5332
         // This computer only, picked from the list: nothing goes over a network.
         address.SelectedIndex = 0;
         Dispatcher.UIThread.RunJobs();

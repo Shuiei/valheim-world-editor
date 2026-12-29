@@ -118,8 +118,7 @@ public sealed class MainWindowToolEdgesTests
 
         // Only a loaded picture can be forgotten, not one of the editor's own.
         picture.Choose(Stamps.BuiltIn[0]);
-        Click(picture.ForgetButton);
-        Assert.Equal(Lang.T("brush.msg.notLoaded"), w.StatusMessage);
+        Assert.False(picture.ForgetButton.IsVisible);
         Assert.Contains(w.Tools.StampList, s => s.Label == "Hill");
     }
 
@@ -228,7 +227,7 @@ public sealed class MainWindowToolEdgesTests
             ClaudeTools.Acting.Value = false;
         }
         Assert.Equal(2, asked.Count);
-        Assert.Equal(Lang.T("script.undo", Lang.T("script.unnamed")), Assert.Single(s.UndoList).Label);
+        Assert.Equal(ClaudeTools.ClaudesStep(Lang.T("script.undo", Lang.T("script.unnamed"))), Assert.Single(s.UndoList).Label);
     }
 
     [AvaloniaFact]

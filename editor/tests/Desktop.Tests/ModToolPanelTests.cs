@@ -61,8 +61,8 @@ public sealed class ModToolPanelTests : IDisposable
         new ButtonControl("go", "Go"),
         new TextControl("note", "Nothing yet."));
 
-    /// <summary>The card's only control of a type.</summary>
-    private static T Only<T>(ModToolPanel p) where T : Control => Assert.Single(p.Card.GetLogicalDescendants().OfType<T>());
+    /// <summary>The card's only control of a type (just that type: a switch is a button too).</summary>
+    private static T Only<T>(ModToolPanel p) where T : Control => Assert.Single(p.Card.GetLogicalDescendants().OfType<T>(), c => c.GetType() == typeof(T));
 
     [AvaloniaFact]
     public void ControlsStartAtTheToolsValues()

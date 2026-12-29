@@ -117,8 +117,8 @@ public sealed class MainWindowDrawWorldTests : WorldsFolder
         var w = await workshop.OpenWorkshop();
         w.Tools.ChooseMode(ToolMode.View);
         Assert.Equal(HelpTopics.Workshop, w.HelpTopic());
-        w.Tools.ChooseMode(ToolMode.Path);
-        Assert.Equal(HelpTopics.Tool(ToolMode.Path), w.HelpTopic());
+        w.Tools.ChooseMode(ToolMode.Select);
+        Assert.Equal(HelpTopics.Tool(ToolMode.Select), w.HelpTopic());
         await w.LeaveWorkshop();
         w.StartPage?.Stop();
 
