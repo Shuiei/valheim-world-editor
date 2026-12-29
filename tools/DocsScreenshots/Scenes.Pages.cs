@@ -783,6 +783,28 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// settings-help-language.webp: Settings with another language chosen and the card that offers its Help. The release's
+    /// files are stand-ins of the real ones' size (nothing is downloaded), next to an editor in the stand-in home.
+    /// </summary>
+    private void SettingsHelpLanguage(Editor e)
+    {
+        WaitForLook(e);
+        string home = System.IO.Path.GetFullPath(System.IO.Path.Combine(e.DataFolder, "..", "..", "..")), release = System.IO.Path.Combine(home, "release");
+        string version = File.ReadAllText(System.IO.Path.Combine(Editor.Repo, "VERSION")).Trim();
+        Directory.CreateDirectory(release);
+        File.WriteAllBytes(System.IO.Path.Combine(release, $"ValheimWorldEditor-v{version}-help-fr.zip"), new byte[10_000_000]);
+        e.Send($"helpfiles {release} {System.IO.Path.Combine(home, "ValheimWorldEditor", "lang")}");
+        e.Send("wait 1500");
+        e.Send("click Settings");
+        e.Send("wait 1000");
+        e.Send("choose Français");
+        e.Send("wait 800");
+        string shot = Out("settings-help-language.webp");
+        e.Shot(shot);
+        e.Send("click Cancel");
+    }
+
+    /// <summary>
     /// settings.webp (Settings from Language down to World backups and Save, Claude off: its top and its end side by side)
     /// and settings-claude.webp (Claude switched on and listening, its section beside the end of Settings, the token
     /// and the program's path replaced after the shot). The app runs from the stand-in home (Program.cs), so the

@@ -18,7 +18,7 @@ Você não precisa de mais nada instalado. Tudo de que o editor precisa vem no d
 1. Abra a [página de versões](https://github.com/Shuiei/valheim-world-editor/releases/latest).
 2. Baixe o arquivo para o seu computador:
    - Windows: `ValheimWorldEditor-v<version>-win-x64.zip`
-   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.gz`
+   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.xz`
    - macOS: `ValheimWorldEditor-v<version>-macos-arm64-experimental.zip`
 
 O editor também está no [Nexus Mods](https://www.nexusmods.com/valheim/mods/4348). O editor é um programa, não um mod:

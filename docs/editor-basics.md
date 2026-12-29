@@ -401,7 +401,7 @@ Valheim's own world folders (Proton's too).
 
 | Setting | What it does |
 |---|---|
-| **Language** | The editor's language; at first the computer's when the editor has it, else English. Taken when the editor starts again. See [Translating](translating.md). |
+| **Language** | The editor's language; at first the computer's when the editor has it, else English. Taken when the editor starts again. The help in that language is [a download](#the-help-in-your-language). To translate the editor, see [Translating](translating.md). |
 | **Valheim game folder** | The folder with `valheim_Data` (`valheim.app` on a Mac), for a copy outside Steam or a second install. **Automatic** goes back to searching the Steam libraries. |
 | **BepInEx folders** | More places to look for the plugin for **My game**: a `BepInEx` folder, a mod manager profile, or a folder of profiles. |
 | **World folders** | A world, or a folder of worlds (a server's `<savedir>/worlds_local` copy, a backup folder…), always listed under **A saved world**. |
@@ -411,6 +411,35 @@ Valheim's own world folders (Proton's too).
 | **History** | **Steps kept**: how many changes History keeps to undo. Empty or 0: no limit, until History takes 2 GB of memory; the oldest go first. |
 | **World backups** | **Copy the world's folder before its first save**: once each time you open a world, on at first. **Copies kept per world**: 2 at first, up to 99; the oldest go first. Each copy takes as much room as the world. See [Backups](concepts/saving-and-history.md#backups). |
 | **Drawing** (Windows) | **Draw with the graphics driver's OpenGL**. Off by default: the editor draws through Direct3D, as games do. Taken when the editor starts again. |
+
+### The Help in your language
+
+The editor comes with this help in English. Its translations (German, Spanish, Filipino, French, Brazilian Portuguese
+and Thai) are a download of about 10 MB each, from the editor's
+[releases on GitHub](https://github.com/Shuiei/valheim-world-editor/releases). Nothing is downloaded until you click
+**Download**.
+
+![Settings with Français chosen under Language, and the card that offers its Help: Download (10 MB) and Keep the English Help](images/settings-help-language.webp)
+*Choose a language in Settings: when it has a translated Help, a card offers it.*
+
+- **Get it**: the first time the editor starts in one of these languages, a card on the start page offers it. The card
+  is also under **Language** in Settings, and under the contents of the Help window. **Cancel** stops the download.
+- **Say no**: **Keep the English Help**. The start page does not ask again for that language; the card in Settings and
+  in the Help window stays.
+- **After an update of the editor**, the Help you downloaded is still shown, page by page, and the card offers the one of
+  the new version. A page changed in English since then says so.
+- **Remove it**: **Remove the translated Help**, on the same card, or delete the language's folder.
+
+It is kept in the folder `lang` next to the editor (on macOS, next to `ValheimWorldEditor.app`), one folder per language.
+A page or a picture missing from it shows in English. If the editor is in a folder you cannot write in, the card says so:
+move the editor to another folder, such as one in your home folder.
+
+**Without the download button** (a computer with no internet), do it by hand:
+
+1. On another computer, download `ValheimWorldEditor-v<version>-help-<language>.zip` from the release of your version
+   (`help-fr` for French).
+2. Make a folder `lang` next to the editor, and unpack the zip in it: you get `lang/fr/README.md` and the rest.
+3. Open the Help again.
 
 ## Shortcuts
 

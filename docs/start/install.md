@@ -10,14 +10,15 @@ has read the game's files, ready for [your first edit](first-edit.md).
 - **Valheim**, installed through Steam on the same computer. Owning it is enough: the editor reads the game's files
   (its textures, models, terrain and map), it does not need the game running. Nothing is copied or changed.
 
-You need nothing else installed. Everything the editor needs comes in the download.
+You need nothing else installed. Everything the editor needs comes in the download, with this help in English. In
+another language, it is [a small download](../editor-basics.md#the-help-in-your-language) the editor offers.
 
 ## Download
 
 1. Open the [releases page](https://github.com/Shuiei/valheim-world-editor/releases/latest).
 2. Download the file for your computer:
    - Windows: `ValheimWorldEditor-v<version>-win-x64.zip`
-   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.gz`
+   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.xz`
    - macOS: `ValheimWorldEditor-v<version>-macos-arm64-experimental.zip`
 
 The editor is also on [Nexus Mods](https://www.nexusmods.com/valheim/mods/4348). The editor is a program, not a mod:
@@ -164,7 +165,8 @@ Its settings, saved servers (`servers.cfg`, without their passwords), what it re
 - Linux: `~/.local/share/ValheimWorldEditor`
 - macOS: `~/Library/Application Support/ValheimWorldEditor`
 
-The bottom of the start page's menu shows this folder, and **Open log** opens the log. Your blueprints are in
+The bottom of the start page's menu shows this folder, and **Open log** opens the log. The Help in another language, once downloaded, is
+in the folder `lang` next to the editor. Your blueprints are in
 Homestead's folder, see [the Workshop](../workshop.md).
 
 ## Next

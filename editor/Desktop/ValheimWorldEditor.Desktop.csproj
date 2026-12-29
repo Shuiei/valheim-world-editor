@@ -69,8 +69,8 @@
   </ItemGroup>
   <!-- The packages carry ASP.NET Core with them (a self-contained publish): without the parts nothing in the program
        refers to, directly or through another part (web pages, sign-in, SignalR...: 14 MB, 6 MB packed). What Claude's
-       server uses stays whole. tools/check-package.sh and the release's start of the program are not enough to see one
-       missed here: tools/claude-check.sh asks the packaged program's server. -->
+       server uses stays whole. A program that starts does not show that one of these is missed: tools/smoke-test.sh asks
+       the packaged program's server. -->
   <ItemGroup>
     <UnusedAspNetCore Include="
       Microsoft.AspNetCore.Antiforgery.dll;Microsoft.AspNetCore.Authentication.BearerToken.dll;

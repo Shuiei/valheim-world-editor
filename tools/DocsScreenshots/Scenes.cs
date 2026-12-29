@@ -139,6 +139,7 @@ public sealed partial class Scenes
             ("after-crash", AfterCrash),
             ("start", Start),
             ("settings", Settings),
+            ("settings-help-language", SettingsHelpLanguage),
             ("claude-history", ClaudeHistory),
             ("start-missing", StartMissing),
             ("start-setup", StartSetup),

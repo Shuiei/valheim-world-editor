@@ -18,7 +18,7 @@
 1. เปิด [หน้ารุ่นเผยแพร่](https://github.com/Shuiei/valheim-world-editor/releases/latest)
 2. ดาวน์โหลดไฟล์ สำหรับคอมพิวเตอร์ของคุณ:
    - Windows: `ValheimWorldEditor-v<version>-win-x64.zip`
-   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.gz`
+   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.xz`
    - macOS: `ValheimWorldEditor-v<version>-macos-arm64-experimental.zip`
 
 เอดิเตอร์มีอยู่บน [Nexus Mods](https://www.nexusmods.com/valheim/mods/4348) ด้วย เอดิเตอร์เป็นโปรแกรม ไม่ใช่ม็อด:

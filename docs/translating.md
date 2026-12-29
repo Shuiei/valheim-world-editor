@@ -5,8 +5,8 @@ The editor's words are in catalogues, one per language: a JSON file of texts by 
 
 The editor carries English, French (`fr`), German (`de`), Spanish (`es`), Brazilian Portuguese (`pt-BR`, also shown
 on a computer set to Portugal's Portuguese), Thai (`th`) and Filipino (`fil`, also shown on a computer set to
-Tagalog), with the documentation translated in each (`docs/fr/`…,
-its pictures taken in that language). It shows the language chosen under
+Tagalog). The documentation is translated in each too (`docs/fr/`…, its pictures taken in that language); the editor
+carries the English one, and [downloads the others](editor-basics.md#the-help-in-your-language). It shows the language chosen under
 **Settings → Language**, by default the computer's when there is a catalogue of it. A text a catalogue does not have yet shows in English. A new language is taken when the editor starts
 again.
 
@@ -50,8 +50,12 @@ only from `en.json`; `LangCatalogueTests` checks them).
 
 ## Translating the documentation
 
-The Help window shows the documentation in the editor's language when it has a translation of the page, and in English
-otherwise. A translation of the documentation is a folder of `docs/` named after the language's code, as its catalogue
+The Help window shows the documentation in the editor's language when a translation of the page is there, and in English
+otherwise. The editor carries only the English one: each translation is a file of the release, which the editor
+downloads into the folder `lang` next to it. To see yours in the editor, copy its folder there (`docs/fr/` as
+`lang/fr/`) and open the Help again. That `lang` is not the one of the catalogues above, which is in the data folder.
+
+A translation of the documentation is a folder of `docs/` named after the language's code, as its catalogue
 is: `docs/fr/`, `docs/pt-BR/`. Its own `README.md` is what makes it one (the first page, and the Help window's
 contents); the English folders (`guides/`, `help/`, `concepts/`, `start/`) have none.
 
@@ -65,7 +69,7 @@ contents); the English folders (`guides/`, `help/`, `concepts/`, `start/`) have 
   not translated (`../worldeditor.schema.json`). Links to a page the folder does not have yet still work in the editor
   (it shows the English page), but not on GitHub until the page is translated.
 - **Pictures.** A picture with words in it is retaken in your language in `docs/fr/images/`, under the same name, and
-  written `images/x.webp` (WebP: every language's pictures are carried in the app). One with nothing to translate can stay the English one: `../images/x.webp`. Until a picture
+  written `images/x.webp`. One with nothing to translate can stay the English one: `../images/x.webp`. Until a picture
   of `images/` is added to your folder, the Help window shows the English one of the same name.
 - **Headings.** Translate them; their ids change with them (GitHub makes them from the words: `#search-the-world`
   becomes `#rechercher-dans-le-monde`), and the translation's own links use the translated ids, as GitHub needs. An id
