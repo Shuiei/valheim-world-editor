@@ -116,6 +116,8 @@ jobs:
         run: bash tools/ci/run-tests.test.sh
       - name: Analyzers (every warning is an error)
         run: |
+          # The build that downloads nothing first: the next one is made over it.
+          dotnet build editor/Desktop/ValheimWorldEditor.Desktop.csproj -c Release -warnaserror -p:Downloads=false
           dotnet build editor/Desktop/ValheimWorldEditor.Desktop.csproj -c Release -warnaserror
           dotnet build editor/tests/Core.Tests/Core.Tests.csproj -c Release -warnaserror
           dotnet build editor/tests/Desktop.Tests/Desktop.Tests.csproj -c Release -warnaserror
@@ -302,7 +304,7 @@ jobs:
       - name: Tools for packaging
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          tools/ci-apt.sh zip
+          tools/ci-apt.sh zip unzip xz-utils
           # rcodesign signs the Mac app (ad hoc) on Linux; pinned and checked against its release's checksum.
           v=0.29.0; f=apple-codesign-$v-x86_64-unknown-linux-musl
           curl -fsSL -o /tmp/$f.tar.gz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F$v/$f.tar.gz"
@@ -319,7 +321,7 @@ jobs:
         run: |
           tools/ci-apt.sh xvfb xauth mesa-utils libgl1 libglx-mesa0 libgl1-mesa-dri libegl1 libegl-mesa0 libgles2 \
             libx11-6 libxrandr2 libxi6 libxcursor1 libice6 libsm6 libfontconfig1
-          mkdir -p /tmp/smoke && tar -C /tmp/smoke -xzf /tmp/dist/ValheimWorldEditor-*-linux-x64.tar.gz
+          mkdir -p /tmp/smoke && tar -C /tmp/smoke -xJf /tmp/dist/ValheimWorldEditor-*-linux-x64.tar.xz
           xvfb-run -a -s "-screen 0 1600x1000x24" glxinfo -B | grep -E 'renderer|version' || true
           xvfb-run -a -s "-screen 0 1600x1000x24" tools/smoke-test.sh /tmp/smoke/ValheimWorldEditor/ValheimWorldEditor editor/tests/fixtures/CITest
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -327,7 +329,7 @@ jobs:
           name: packages
           path: |
             /tmp/dist/*.zip
-            /tmp/dist/*.tar.gz
+            /tmp/dist/*.tar.xz
 
   windows-smoke:
     needs: packages
@@ -495,7 +497,7 @@ jobs:
           path: /tmp/dist
       - name: Tools (zip, GitHub's CLI, ssign and osslsigncode)
         run: |
-          tools/ci-apt.sh zip unzip osslsigncode
+          tools/ci-apt.sh zip unzip xz-utils osslsigncode
           gh=2.63.2
           curl -fsSLO "https://github.com/cli/cli/releases/download/v$gh/gh_${gh}_linux_amd64.tar.gz"
           curl -fsSL "https://github.com/cli/cli/releases/download/v$gh/gh_${gh}_checksums.txt" | grep "gh_${gh}_linux_amd64.tar.gz" | sha256sum -c -
@@ -510,7 +512,7 @@ jobs:
           if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
             echo "v$VERSION is tagged already (released from another run?)."; exit 1
           fi
-          ls /tmp/dist/ValheimWorldEditor-v$VERSION-linux-x64.tar.gz /tmp/dist/ValheimWorldEditor-v$VERSION-win-x64.zip
+          ls /tmp/dist/ValheimWorldEditor-v$VERSION-linux-x64.tar.xz /tmp/dist/ValheimWorldEditor-v$VERSION-win-x64.zip /tmp/dist/ValheimWorldEditor-v$VERSION-help-*.zip
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: game-dlls
@@ -553,8 +555,9 @@ jobs:
         run: |
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "v$VERSION" --notes-file /tmp/dist/notes.md \
-            /tmp/dist/ValheimWorldEditor-v$VERSION-win-x64.zip /tmp/dist/ValheimWorldEditor-v$VERSION-linux-x64.tar.gz \
+            /tmp/dist/ValheimWorldEditor-v$VERSION-win-x64.zip /tmp/dist/ValheimWorldEditor-v$VERSION-linux-x64.tar.xz \
             /tmp/dist/ValheimWorldEditor-v$VERSION-macos-arm64-experimental.zip \
+            /tmp/dist/ValheimWorldEditor-v$VERSION-help-*.zip \
             /tmp/dist/WorldEditorBridge-$VERSION.zip /tmp/dist/WorldEditorDrawnWorlds-$VERSION.zip /tmp/dist/ValheimWorldEditor.Sdk-$VERSION.zip \
             /tmp/dist/ValheimWorldEditor-addon-*.zip
       # GitHub starts no workflow for a release this job makes (Sign release waits for a published release), but it does

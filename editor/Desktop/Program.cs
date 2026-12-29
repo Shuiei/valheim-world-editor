@@ -79,6 +79,8 @@ public static class Program
         var settings = TerrainEditor.App.AppSettings.Load();
         // The language the windows are built in (Settings; the computer's by default).
         Options.Say($"language: {TerrainEditor.App.Lang.Use(settings.Language)}");
+        // What a download of the translated Help left behind, the editor closed in the middle of it.
+        TerrainEditor.App.TranslatedHelp.Tidy();
         // How many steps the history keeps (Settings).
         EditSession.StepLimit = settings.HistorySteps;
         // What is not saved is kept against a crash, and offered when the world is opened again.

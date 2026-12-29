@@ -13,6 +13,8 @@
          inside it too; on Windows they stay beside the .exe: a program that writes DLLs to a temporary
          folder and loads them is what antivirus heuristics take for a dropper. -->
     <IncludeNativeLibrariesForSelfExtract Condition="!$(RuntimeIdentifier.StartsWith('win'))">true</IncludeNativeLibrariesForSelfExtract>
+    <!-- The script compiler's messages in English only: its translations are 2 MB, and the editor asks for none. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
     <!-- The program's details (Windows shows them in its Properties and in the Task Manager); a program
@@ -34,13 +36,15 @@
     <AvaloniaResource Include="Assets/Fonts/*.ttf" />
     <!-- The Script tool's API, compiled with each script. -->
     <EmbeddedResource Include="ScriptApi.csx" LogicalName="TerrainEditor.ScriptApi.csx" />
-    <!-- The documentation, shown in the Help window (HelpDocs): its pages and pictures go inside the program, so help
-         works offline and always matches the version. Not the pages for the editor's own developers. A translation of
-         the documentation is a folder of docs/ named after its language (docs/fr/, with its own README.md): its pages
-         come with the first line, its pictures (docs/fr/images/) with the third. -->
-    <EmbeddedResource Include="../../docs/**/*.md" Exclude="../../docs/releases/**;../../docs/dev/**;../../docs/architecture.md;../../docs/development.md;../../docs/shape.md;../../docs/mountain.md" LogicalName="Docs/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
-    <EmbeddedResource Include="../../docs/images/**/*" LogicalName="Docs/images/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
-    <EmbeddedResource Include="../../docs/*/images/**/*" LogicalName="Docs/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
+    <!-- The documentation in English, shown in the Help window (HelpDocs): its pages and pictures go inside the
+         program, so help works offline and always matches the version. Not the pages for the editor's own developers,
+         and not the translations (docs/fr/, docs/pt-BR/: the folders with such short names, docs/dev/ too): each is a file of its own on the release, downloaded next
+         to the program (TranslatedHelp). The few JPEGs left in docs/images are linked from pages published elsewhere. -->
+    <EmbeddedResource Include="../../docs/**/*.md" Exclude="../../docs/??/**;../../docs/???/**;../../docs/??-??/**;../../docs/releases/**;../../docs/architecture.md;../../docs/development.md;../../docs/shape.md;../../docs/mountain.md" LogicalName="Docs/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="../../docs/images/**/*.webp" LogicalName="Docs/images/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
+    <!-- The translated Help's files on this version's release, a line per language (its code, size and SHA-256), written
+         by tools/release.sh before it builds the program. None in another build: it then has nothing to download. -->
+    <EmbeddedResource Include="$(TranslatedHelpList)" Condition="'$(TranslatedHelpList)' != ''" LogicalName="TerrainEditor.TranslatedHelp.txt" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Core/ValheimWorldEditor.Core.csproj" />
@@ -63,4 +67,49 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
+  <!-- The packages carry ASP.NET Core with them (a self-contained publish): without the parts nothing in the program
+       refers to, directly or through another part (web pages, sign-in, SignalR...: 14 MB, 6 MB packed). What Claude's
+       server uses stays whole. tools/check-package.sh and the release's start of the program are not enough to see one
+       missed here: tools/claude-check.sh asks the packaged program's server. -->
+  <ItemGroup>
+    <UnusedAspNetCore Include="
+      Microsoft.AspNetCore.Antiforgery.dll;Microsoft.AspNetCore.Authentication.BearerToken.dll;
+      Microsoft.AspNetCore.Authentication.Cookies.dll;Microsoft.AspNetCore.Authentication.OAuth.dll;
+      Microsoft.AspNetCore.Components.dll;Microsoft.AspNetCore.Components.Authorization.dll;
+      Microsoft.AspNetCore.Components.Endpoints.dll;Microsoft.AspNetCore.Components.Forms.dll;
+      Microsoft.AspNetCore.Components.Server.dll;Microsoft.AspNetCore.Components.Web.dll;
+      Microsoft.AspNetCore.CookiePolicy.dll;Microsoft.AspNetCore.Cors.dll;
+      Microsoft.AspNetCore.Cryptography.KeyDerivation.dll;Microsoft.AspNetCore.DataProtection.Extensions.dll;
+      Microsoft.AspNetCore.Diagnostics.HealthChecks.dll;Microsoft.AspNetCore.Html.Abstractions.dll;
+      Microsoft.AspNetCore.Http.Connections.dll;Microsoft.AspNetCore.Http.Connections.Common.dll;
+      Microsoft.AspNetCore.HttpLogging.dll;Microsoft.AspNetCore.HttpsPolicy.dll;Microsoft.AspNetCore.Identity.dll;
+      Microsoft.AspNetCore.Localization.dll;Microsoft.AspNetCore.Localization.Routing.dll;
+      Microsoft.AspNetCore.Mvc.dll;Microsoft.AspNetCore.Mvc.Abstractions.dll;
+      Microsoft.AspNetCore.Mvc.ApiExplorer.dll;Microsoft.AspNetCore.Mvc.Core.dll;Microsoft.AspNetCore.Mvc.Cors.dll;
+      Microsoft.AspNetCore.Mvc.DataAnnotations.dll;Microsoft.AspNetCore.Mvc.Formatters.Json.dll;
+      Microsoft.AspNetCore.Mvc.Formatters.Xml.dll;Microsoft.AspNetCore.Mvc.Localization.dll;
+      Microsoft.AspNetCore.Mvc.Razor.dll;Microsoft.AspNetCore.Mvc.RazorPages.dll;
+      Microsoft.AspNetCore.Mvc.TagHelpers.dll;Microsoft.AspNetCore.Mvc.ViewFeatures.dll;
+      Microsoft.AspNetCore.OutputCaching.dll;Microsoft.AspNetCore.RateLimiting.dll;Microsoft.AspNetCore.Razor.dll;
+      Microsoft.AspNetCore.Razor.Runtime.dll;Microsoft.AspNetCore.RequestDecompression.dll;
+      Microsoft.AspNetCore.ResponseCaching.dll;Microsoft.AspNetCore.ResponseCaching.Abstractions.dll;
+      Microsoft.AspNetCore.ResponseCompression.dll;Microsoft.AspNetCore.Rewrite.dll;Microsoft.AspNetCore.Session.dll;
+      Microsoft.AspNetCore.SignalR.dll;Microsoft.AspNetCore.SignalR.Common.dll;Microsoft.AspNetCore.SignalR.Core.dll;
+      Microsoft.AspNetCore.SignalR.Protocols.Json.dll;Microsoft.AspNetCore.StaticAssets.dll;
+      Microsoft.AspNetCore.StaticFiles.dll;Microsoft.AspNetCore.WebSockets.dll;
+      Microsoft.Extensions.Caching.Memory.dll;Microsoft.Extensions.Configuration.Ini.dll;
+      Microsoft.Extensions.Configuration.KeyPerFile.dll;Microsoft.Extensions.Configuration.Xml.dll;
+      Microsoft.Extensions.Diagnostics.HealthChecks.dll;
+      Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions.dll;Microsoft.Extensions.FileProviders.Embedded.dll;
+      Microsoft.Extensions.Http.dll;Microsoft.Extensions.Identity.Core.dll;Microsoft.Extensions.Identity.Stores.dll;
+      Microsoft.Extensions.Localization.dll;Microsoft.Extensions.Localization.Abstractions.dll;
+      Microsoft.Extensions.Logging.TraceSource.dll;Microsoft.Extensions.Options.DataAnnotations.dll;
+      Microsoft.JSInterop.dll;System.Formats.Cbor.dll;System.Threading.RateLimiting.dll" />
+  </ItemGroup>
+  <Target Name="LeaveOutUnusedAspNetCore" AfterTargets="ResolveRuntimePackAssets">
+    <ItemGroup>
+      <RuntimePackAsset Remove="@(UnusedAspNetCore)" MatchOnMetadata="Filename" />
+      <ReferenceCopyLocalPaths Remove="@(UnusedAspNetCore)" MatchOnMetadata="Filename" />
+    </ItemGroup>
+  </Target>
 </Project>

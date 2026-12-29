@@ -46,6 +46,9 @@ public static partial class SettingsDialog
         private List<(CheckBox Box, AddOns.AddOn AddOn)> _addOnBoxes = [];
         private IReadOnlyList<Lang.Language> _languages = [];
         private ComboBox _language = null!;
+
+        /// <summary>The translated Help of the language chosen: download, renew, remove.</summary>
+        internal HelpLanguageCard HelpCard { get; private set; } = null!;
         private CheckBox _driverGl = null!;
         private TextBlock _error = null!;
 

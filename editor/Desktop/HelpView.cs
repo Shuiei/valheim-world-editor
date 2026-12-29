@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Markdig.Extensions.Alerts;
 using Markdig.Extensions.Tables;
 using Markdig.Syntax;
@@ -141,19 +140,17 @@ public sealed partial class HelpView
 
     /// <summary>
     /// A picture at the page's width (never wider than it is), its description as its tip; a click shows it full size.
-    /// One that is not carried shows its description instead (a translation's picture not carried shows the English
-    /// one: HelpDocs.Picture).
+    /// One that is not there, or cannot be read, shows its description instead (a translation's picture not there shows the
+    /// English one: HelpDocs.Picture).
     /// </summary>
     private Control Picture(LinkInline pic)
     {
         string alt = HelpText.Of(pic);
         string path = HelpDocs.Picture(_page, pic.Url ?? "");
-        using var stream = HelpDocs.Open(path);
-        if (stream == null)
+        if (HelpDocs.PictureOf(path) is not { } bitmap)
         {
             return new TextBlock { Text = "[" + alt + "]", Foreground = Ui.Muted, TextWrapping = TextWrapping.Wrap };
         }
-        var bitmap = new Bitmap(stream);
         var image = new Image { Source = bitmap, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = bitmap.Size.Width };
         var frame = new Border { Child = image, CornerRadius = Ui.ControlRadius, ClipToBounds = true, BorderBrush = Ui.Line, BorderThickness = new Thickness(1) };
         // A button: a click, or Enter and Space from the keyboard, shows it full size.

@@ -70,7 +70,7 @@ public class HelpViewTests
     public void APictureShowsWithItsCaptionAndAClickEnlargesIt()
     {
         var clicks = new List<string>();
-        var (_, page) = Draw("![The map](images/map.jpg)\n*Its caption.*\n\n![Alone](images/map.jpg)\n\n*A caption apart.*\n\n*Not a caption.*", clicks);
+        var (_, page) = Draw("![The map](images/map.webp)\n*Its caption.*\n\n![Alone](images/map.webp)\n\n*A caption apart.*\n\n*Not a caption.*", clicks);
         var withCaption = Assert.IsType<StackPanel>(page.Children[0]);
         var button = Assert.IsType<Button>(withCaption.Children[0]);
         Assert.Equal("The map", ToolTip.GetTip(button));
@@ -81,13 +81,13 @@ public class HelpViewTests
         Assert.Equal(Ui.Muted, ((TextBlock)page.Children[2]).Foreground);
         Assert.Equal(Ui.Text, ((TextBlock)page.Children[3]).Foreground);
         button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-        Assert.Equal(["enlarge images/map.jpg"], clicks);
+        Assert.Equal(["enlarge images/map.webp"], clicks);
     }
 
     [AvaloniaFact]
     public void APictureNotCarriedShowsItsDescription()
     {
-        var (_, page) = Draw("![A lost picture](images/lost.jpg)");
+        var (_, page) = Draw("![A lost picture](images/lost.webp)");
         Assert.Equal("[A lost picture]", ((TextBlock)page.Children[0]).Text);
     }
 
@@ -139,7 +139,7 @@ public class HelpViewTests
     [AvaloniaFact]
     public void TextKeepsItsMarksAndAPictureWithinItIsItsDescription()
     {
-        var (_, page) = Draw("Plain **bold** *italic* `code` ![icon](images/map.jpg) <https://example.com> line  \nbreak");
+        var (_, page) = Draw("Plain **bold** *italic* `code` ![icon](images/map.webp) <https://example.com> line  \nbreak");
         var text = (TextBlock)page.Children[0];
         Assert.Equal("Plain bold italic code icon https://example.com line\nbreak", text.Inlines!.Text);
     }

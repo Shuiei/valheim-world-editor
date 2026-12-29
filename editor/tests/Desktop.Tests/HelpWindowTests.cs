@@ -178,17 +178,17 @@ public class HelpWindowTests
     {
         With(null, w =>
         {
-            w.Enlarge("images/nowhere.jpg");
+            w.Enlarge("images/nowhere.webp");
             Assert.False(w.Enlarged.IsVisible);
-            w.Enlarge("images/map.jpg");
+            w.Enlarge("images/map.webp");
             Assert.True(w.Enlarged.IsVisible);
             w.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
             Assert.False(w.Enlarged.IsVisible);
-            w.Enlarge("images/map.jpg");
+            w.Enlarge("images/map.webp");
             w.MouseDown(new Avalonia.Point(400, 400), MouseButton.Left);
             w.MouseUp(new Avalonia.Point(400, 400), MouseButton.Left);
             Assert.False(w.Enlarged.IsVisible);
-            w.Enlarge("images/map.jpg");
+            w.Enlarge("images/map.webp");
             w.Go(new HelpTarget("map.md"));
             Assert.False(w.Enlarged.IsVisible);
         });

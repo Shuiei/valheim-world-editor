@@ -59,6 +59,11 @@ public static partial class Lang
     /// <summary><paramref name="text"/> with the values put in its places; the text as it is when there are none.</summary>
     private static string Filled(string text, object?[] values) => values.Length == 0 ? text : string.Format(CultureInfo.InvariantCulture, text, values);
 
+    /// <summary>The language a choice in Settings stands for: itself, or the computer's (English when there is no catalogue of it) for none.</summary>
+    /// <param name="code">The language chosen; null or empty for the computer's.</param>
+    public static string Wanted(string? code) =>
+        (string.IsNullOrEmpty(code) ? Pick(SystemLanguages(), Available().Select(l => l.Code)) : code) ?? Source;
+
     /// <summary>
     /// Takes the language <paramref name="code"/> from now on (texts already shown stay as they are: the app takes it
     /// when it starts); the computer's language when null or empty; English when there is no such catalogue.
@@ -66,7 +71,7 @@ public static partial class Lang
     /// <returns>The language taken.</returns>
     public static string Use(string? code)
     {
-        string chosen = (string.IsNullOrEmpty(code) ? Pick(SystemLanguages(), Available().Select(l => l.Code)) : code) ?? Source;
+        string chosen = Wanted(code);
         IReadOnlyDictionary<string, string>? texts = chosen == Source ? null : Load(chosen);
         if (texts == null)
         {
