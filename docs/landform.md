@@ -196,6 +196,7 @@ landforms, the **Formula** kind makes them (**Plateau**, and **Moat** with a neg
 - **For big mountains, open a bigger area first** (the area size list in the top bar): on a 5 × 5 area the radius can
   be up to about 137 m.
 - **The [Mask](masks.md) applies**: where it leaves ground out, the landform stops in a step, a mountain in a cliff.
+  Give the Mask's height or slope a [soft edge](masks.md#soft-edges) to fade it out instead.
 - **A formula that gives 0 everywhere** changes nothing, and the status bar says so. Points where it gives no number
   (a division by zero) are left as they were.
 - **The area's outermost line of points never changes** (see

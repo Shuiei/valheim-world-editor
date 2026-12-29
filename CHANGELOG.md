@@ -5,6 +5,15 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.145.0 — unreleased
+
+### Added
+- **Soft edges for the Mask's height and slope.** **Height soft edge** (metres) and **Slope soft edge** (degrees) fade a
+  tool out towards the Mask's limits, so sculpting no longer leaves a step where the matching ground stops. The fade is
+  inside the limits you typed: ground past them never changes. The brushes, paint, Path, Region, Landform and pasting
+  follow it, and the fade stays the same however long you hold the brush; Place thins the objects out. Claude can use
+  them too. At 0, the Mask works as before. (#775)
+
 ## v1.143.1 — unreleased
 
 ### Fixed
