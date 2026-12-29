@@ -58,15 +58,15 @@ public class DungeonDresserStylesTests
     [Theory]
     [InlineData("Dvergr", "dvergrprops_table", "dvergrprops_stool")]
     [InlineData("Grausten", "Morkhalla_Table", "Morkhalla_Stool")]
-    [InlineData("Marble", "piece_table_oak", "piece_chair03")]
+    [InlineData("Marble", "piece_table", "piece_chair03")]
     [InlineData("Stave", "piece_table_runed", "piece_chair_runed")]
     [InlineData("Stone", "piece_table", "piece_chair")]
     public void AMaterialHasItsOwnTableAndSeat(string material, string table, string seat)
     {
         var (dresser, _) = DungeonDresserInstance.Of(DungeonOpenRoom.Of("Crypt", material: material));
-        var (gotTable, gotSeat, _) = ((string, string, string))PrivateMember.Get(dresser, "Furniture")!;
+        var got = (DungeonDresser.Dining)PrivateMember.Get(dresser, "Furniture")!;
 
-        Assert.Equal((table, seat), (gotTable, gotSeat));
+        Assert.Equal((table, seat), (got.Table, got.Seat));
     }
 
     // Each hero piece stands once in a dungeon: the style's three, then none.

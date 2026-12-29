@@ -63,7 +63,7 @@ public sealed partial class ToolPanel
             icon.HorizontalAlignment = HorizontalAlignment.Center;
             return icon;
         }
-        catch (FormatException e)
+        catch (Exception e) when (e is FormatException or InvalidDataException)
         {
             Log.Caught(e, "reading a mod's tool's icon (its first letter is shown instead)");
             return null;

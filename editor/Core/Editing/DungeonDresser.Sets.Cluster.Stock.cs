@@ -1,36 +1,55 @@
 namespace TerrainEditor.Editing;
 
+// The clusters of small things across a corner, and the armoury along its walls. Sizes are the game's models'.
 internal sealed partial class DungeonDresser
 {
-    /// <summary>Stores: crates stacked, barrels beside them, a wood stack, sometimes a crate left open.</summary>
-    private void ClusterStores(Frame f, float u, float v, float yaw)
+    /// <summary>Stores: crates stacked, barrels either side of them, a wood stack, a pot or a chest before them.</summary>
+    private bool ClusterStores(Frame f, ClusterSpot at)
     {
-        var (fu, fv) = In((u, v, yaw), 1.5f);
-        var (lu, lv, ru, rv) = ClusterSides(u, v, yaw);
-        string crate = _mat.Name == "Dvergr" ? "dvergrprops_crate" : "CargoCrate";
-        string barrel = _mat.Name == "Dvergr" ? "dvergrprops_barrel" : "barrell";
-        if (Put(f, crate, u, v, yaw + R(-12, 12), 0.6f) && Chance(0.6))
+        bool dvergr = _mat.Name == "Dvergr";
+        var (crate, box) = dvergr ? ("dvergrprops_crate", 0.55f) : ("CargoCrate", 0.45f);
+        var (barrel, round) = dvergr ? ("dvergrprops_barrel", 0.8f) : ("barrell", 0.45f);
+        if (!Put(f, crate, at.U, at.V, at.Yaw + R(-12, 12), box))
         {
-            _o.Add(crate, f.W(u, v, f.Top + Lift + 0.95f), f.Yaw(yaw + R(-25, 25)));
+            return false;
         }
-        Put(f, barrel, lu, lv, R(0, 360), 0.5f);
-        Put(f, Chance(0.5) ? barrel : crate, ru, rv, R(0, 360), 0.5f);
-        Put(f, One("prop_wood_stack", "piece_pot1_cracked", "piece_chest_wood"), fu, fv, R(0, 360), 0.5f);
+        if (Chance(0.6))
+        {
+            _o.Add(crate, f.W(at.U, at.V, f.Top + Lift + 0.95f), f.Yaw(at.Yaw + R(-25, 25)));
+        }
+        // Beside the crates and a little before them, off the corner's walls.
+        var (along, into) = dvergr ? (1.2f, 1.0f) : (0.9f, 0.6f);
+        var (lu, lv) = at.At(-along, into);
+        Put(f, barrel, lu, lv, R(0, 360), round);
+        var (ru, rv) = at.At(along, into);
+        Put(f, Chance(0.5) ? barrel : crate, ru, rv, R(0, 360), round);
+        var (last, size) = One([("prop_wood_stack", 1.2f), ("piece_pot1_cracked", 0.4f), ("piece_chest_wood", 0.6f)]);
+        var (fu, fv) = at.At(0, into + 0.4f + round + size);
+        Put(f, last, fu, fv, last == "piece_chest_wood" ? at.Yaw + R(-12, 12) : R(0, 360), size);
+        return true;
     }
 
-    /// <summary>An armoury: a weapon stand at the front, armour stands and a chest or barrel either side.</summary>
-    private void ClusterArmoury(Frame f, float u, float v, float yaw)
+    /// <summary>
+    /// An armoury: a weapon stand against the wall, an armour stand past its end, and another, a chest or a barrel on the
+    /// corner's other wall.
+    /// </summary>
+    private bool ClusterArmoury(Frame f, ClusterSpot at)
     {
-        var (lu, lv, ru, rv) = ClusterSides(u, v, yaw);
-        Put(f, "Morkhalla_WeaponStand", u, v, yaw, 0.7f);
-        Put(f, One("ArmorStand_Male", "ArmorStand_Female"), lu, lv, yaw + R(-8, 8), 0.5f);
-        Put(f, One("ArmorStand_Male", "piece_chest_wood", "barrell"), ru, rv, yaw + R(-8, 8), 0.5f);
+        const float Half = 1.5f, Deep = 0.7f;
+        at = at.Middle(Half + 0.15f, Deep + 0.1f);
+        if (!PutLong(f, "Morkhalla_WeaponStand", (at.U, at.V), at.Yaw, Half, Deep))
+        {
+            return false;
+        }
+        PutLong(f, One("ArmorStand_Male", "ArmorStand_Female"), at.At(Half + 0.85f, 0.35f - Deep), at.Yaw + R(-8, 8), 0.68f, 0.35f);
+        var (other, half, deep) = One([("ArmorStand_Male", 0.68f, 0.35f), ("piece_chest_wood", 0.82f, 0.4f), ("barrell", 0.45f, 0.45f)]);
+        PutLong(f, other, at.At(deep - Half, Deep + half + 0.3f), at.Yaw + 90 * at.Side + R(-8, 8), half, deep);
+        return true;
     }
 
-    /// <summary>An altar: an idol with candles or a skull either side, and an offering in front.</summary>
-    private void ClusterAltar(Frame f, float u, float v, float yaw)
+    /// <summary>An altar: an idol with candles or a skull pile beside it, and an offering in front.</summary>
+    private bool ClusterAltar(Frame f, ClusterSpot at)
     {
-        var (lu, lv, ru, rv) = ClusterSides(u, v, yaw);
         string idol = _style.Name switch
         {
             "Temple" => One("StatueFreya", "StatueThor", "StatueSeed"),
@@ -38,30 +57,42 @@ internal sealed partial class DungeonDresser
             "Dvergr hold" => "blackmarble_altar_crystal",
             _ => One("StatueEvil", "StatueDeer", "MountainGraveStone01"),
         };
-        if (Put(f, idol, u, v, yaw, 0.7f))
+        if (!Put(f, idol, at.U, at.V, at.Yaw, 0.7f))
         {
-            if (!_s.Respawn)
-            {
-                Put(f, "Candle_resin", lu, lv, R(0, 360), 0.2f);
-                Put(f, "Candle_resin", ru, rv, R(0, 360), 0.2f);
-            }
-            else
-            {
-                Put(f, "skull_pile", lu, lv, R(0, 360), 0.3f);
-            }
-            var (ou, ov) = In((u, v, yaw), 1.0f);
-            Put(f, Chance(0.5) ? _b.Pickable : "treasure_stack", ou, ov, R(0, 360), 0.3f);
+            return false;
         }
+        if (!_s.Respawn)
+        {
+            foreach (int side in new[] { -1, 1 })
+            {
+                var (u, v) = at.At(side * 1.1f, 0);
+                Put(f, "Candle_resin", u, v, R(0, 360), 0.2f);
+            }
+        }
+        else
+        {
+            var (u, v) = at.At(-1.0f, 0.6f);
+            Put(f, "skull_pile", u, v, R(0, 360), 0.4f);
+        }
+        // (Some offerings are heaps a metre and a half wide.)
+        var (ou, ov) = at.At(0, 1.6f);
+        Put(f, Chance(0.5) ? _b.Pickable : "treasure_stack", ou, ov, R(0, 360), 0.7f);
+        return true;
     }
 
     /// <summary>Bones: a stack in front, skulls and a long bone beside, a skull pile at the foot.</summary>
-    private void ClusterBones(Frame f, float u, float v, float yaw)
+    private bool ClusterBones(Frame f, ClusterSpot at)
     {
-        var (fu, fv) = In((u, v, yaw), 1.5f);
-        var (lu, lv, ru, rv) = ClusterSides(u, v, yaw);
-        Put(f, "bone_stack", u, v, yaw + R(-30, 30), 0.5f);
-        Put(f, "skull_pile", lu, lv, R(0, 360), 0.4f);
-        Put(f, One("LargeBone", "Skull1", "skull_pile"), ru, rv, R(0, 360), 0.4f);
+        if (!Put(f, "bone_stack", at.U, at.V, at.Yaw + R(-30, 30), 0.5f))
+        {
+            return false;
+        }
+        var (lu, lv) = at.At(-0.9f, 0.6f);
+        Put(f, "skull_pile", lu, lv, R(0, 360), 0.5f);
+        var (ru, rv) = at.At(0.9f, 0.6f);
+        Put(f, One("LargeBone", "Skull1", "skull_pile"), ru, rv, R(0, 360), 0.5f);
+        var (fu, fv) = at.At(0, 1.5f);
         Put(f, One("Skull1", "LargeBone_half01", "Pickable_ForestCryptRemains02"), fu, fv, R(0, 360), 0.3f);
+        return true;
     }
 }

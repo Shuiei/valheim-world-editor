@@ -221,22 +221,23 @@ internal static partial class RecoveryFile
 
     /// <summary>
     /// A file that cannot be read is put aside, so it is said once and the world opens as usual; its place is let go.
+    /// One that cannot be put aside either stays where it is, and is said again the next time.
     /// </summary>
     /// <returns>What to tell the user.</returns>
     internal static Said CannotRead(Slot slot, Exception why)
     {
         Log.Caught(why, "reading the work kept against a crash (put aside)");
-        string at = slot.Path;
+        var said = Said.Of("recovery.unreadableLeft", why.Message, slot.Path);
         try
         {
-            at = slot.PutAside();
+            said = Said.Of("recovery.unreadable", why.Message, slot.PutAside());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Log.Caught(ex, "putting aside a recovery file that cannot be read");
         }
         slot.Dispose();
-        return Said.Of("recovery.unreadable", why.Message, at);
+        return said;
     }
 
     /// <summary>Clears away what a crash left beside the files: locks with no file, and files cut short while written.</summary>

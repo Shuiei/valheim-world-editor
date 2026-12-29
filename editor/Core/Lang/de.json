@@ -1353,6 +1353,7 @@
   "recovery.plotBusy": "Das Gebäude wurde nicht zurückgeholt: inzwischen wurde ein anderes auf dem Bauplatz begonnen. Es bleibt erhalten; öffne die Werkstatt erneut, um wieder gefragt zu werden.",
   "recovery.failed": "Die vom letzten Mal behaltene Arbeit konnte nicht zurückgeholt werden: {0}",
   "recovery.unreadable": "Die vom letzten Mal behaltene Arbeit ist nicht lesbar: {0} Sie wurde beiseitegelegt als {1}.",
+  "recovery.unreadableLeft": "Die vom letzten Mal behaltene Arbeit ist nicht lesbar: {0} Sie konnte nicht beiseitegelegt werden und liegt noch hier: {1}.",
   "recovery.newer": "Es wurde Arbeit gefunden, die eine neuere Version des Editors behalten hat. Öffne die Welt mit dieser Version, um sie zurückzuholen: {0}",
   "recovery.cannotKeep": "Deine ungespeicherten Änderungen können derzeit nicht gegen einen Absturz gesichert werden: {0} Speichere oft.",
   "dungeon.label.buildHere": "Hier bauen",

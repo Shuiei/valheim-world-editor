@@ -22,13 +22,13 @@ public sealed class MainWindowModToolTests : IDisposable
     public void Dispose() => ModExtensions.Forget();
 
     /// <summary>A tool adding a fleet register (a data holder) when its button is pressed, counting what it is told.</summary>
-    private sealed class Registers : IWorldEditorExtension, IEditorTool
+    private sealed class Registers(string? icon = null) : IWorldEditorExtension, IEditorTool
     {
         public int Chosen { get; private set; }
 
         public int Left { get; private set; }
 
-        public ToolInfo Info { get; } = new("registers", "Registers", "Adds a fleet register.");
+        public ToolInfo Info { get; } = new("registers", "Registers", "Adds a fleet register.") { Icon = icon };
 
         public IReadOnlyList<ToolControl> Controls { get; } = [new ButtonControl("add", "Add one")];
 
@@ -68,6 +68,23 @@ public sealed class MainWindowModToolTests : IDisposable
         w.Tools.ChooseMode(ToolMode.View);
         Assert.False(w.ModToolPanel.Card.IsVisible);
         Assert.Equal((1, 1), (tool.Chosen, tool.Left));
+        w.Close();
+    }
+
+    // Path data the drawing library cannot read stopped the rail from filling.
+    [AvaloniaTheory]
+    [InlineData("not a path")]
+    [InlineData("M 0,0 L")]
+    [InlineData("M 0,0 L x,y")]
+    public void AnIconThatCannotBeReadShowsTheToolsFirstLetter(string icon)
+    {
+        ModExtensions.UseForTests(("Fleet", new Registers(icon)));
+        var (w, _) = TestWindows.EditingFlat();
+
+        w.Tools.SetModTools(ModExtensions.Tools);
+
+        Assert.Single(w.Tools.ModTools);
+        Assert.Contains(w.GetLogicalDescendants().OfType<TextBlock>(), t => t.Text == "R");
         w.Close();
     }
 }

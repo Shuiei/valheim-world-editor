@@ -62,8 +62,7 @@ public sealed class RecoveryFilePlacesTests
 
         Assert.Empty(files);
         string said = Assert.Single(unreadable).English;
-        Assert.Contains(path, said);
-        Assert.DoesNotContain(".unreadable", said);
+        Assert.EndsWith("It could not be put aside and is still at " + path + ".", said);
         Assert.Equal([1, 2, 3, 4, 5], File.ReadAllBytes(path));
     }
 

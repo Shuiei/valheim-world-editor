@@ -83,13 +83,23 @@ internal sealed partial class DungeonDresser
     }
 
     // ---- Clusters.
-    /// <summary>The style's dining table, bench and seat.</summary>
-    private (string Table, string Seat, string Bench) Furniture => _mat.Name switch
+    /// <summary>A material's table, bench and seat, with their sizes (metres, from the models).</summary>
+    /// <param name="Table">The table.</param>
+    /// <param name="Half">Half the table's length.</param>
+    /// <param name="Deep">Half the table's depth.</param>
+    /// <param name="Top">Its top's height.</param>
+    /// <param name="Seat">A seat for one.</param>
+    /// <param name="Bench">The bench (a seat for one where the material has no bench).</param>
+    /// <param name="BenchHalf">Half the bench's length.</param>
+    internal readonly record struct Dining(string Table, float Half, float Deep, float Top, string Seat, string Bench, float BenchHalf);
+
+    /// <summary>The material's dining table, bench and seat.</summary>
+    private Dining Furniture => _mat.Name switch
     {
-        "Dvergr" => ("dvergrprops_table", "dvergrprops_stool", "dvergrprops_table"),
-        "Grausten" => ("Morkhalla_Table", "Morkhalla_Stool", "Morkhalla_Bench"),
-        "Marble" => ("piece_table_oak", "piece_chair03", "piece_blackmarble_bench"),
-        "Stave" => ("piece_table_runed", "piece_chair_runed", "piece_bench_runed"),
-        _ => ("piece_table", "piece_chair", "piece_bench01"),
+        "Dvergr" => new("dvergrprops_table", 0.91f, 0.67f, 0.8f, "dvergrprops_stool", "dvergrprops_stool", 0.3f),
+        "Grausten" => new("Morkhalla_Table", 2.0f, 1.1f, 1.58f, "Morkhalla_Stool", "Morkhalla_Bench", 1.73f),
+        "Marble" => new("piece_table", 1.25f, 0.63f, 0.82f, "piece_chair03", "piece_blackmarble_bench", 1.27f),
+        "Stave" => new("piece_table_runed", 2.03f, 0.61f, 0.8f, "piece_chair_runed", "piece_bench_runed", 1.05f),
+        _ => new("piece_table", 1.25f, 0.63f, 0.82f, "piece_chair", "piece_bench01", 1.25f),
     };
 }

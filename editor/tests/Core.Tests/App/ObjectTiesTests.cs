@@ -203,21 +203,46 @@ public sealed class ObjectTiesTests : ModManifestsTestBase
         Assert.False(ObjectTies.AnyIn(copy, [Train, Deck]));
     }
 
+    [Fact]
+    public void EveryPieceOnADeckGoesWithIt()
+    {
+        // All the pieces built on a flatbed hold the flatbed's own number: only the first one went with it.
+        NewObject[] objects =
+        [
+            Made(Long("OnDeck", 77)),
+            Made(Long("DeckKey", 77)),
+            Made(Long("OnDeck", 77)),
+            Made(Long("OnDeck", 78)),
+            Made(Long("OnDeck", 77)),
+        ];
+
+        var (group, rule) = Assert.Single(ObjectTies.Groups([.. objects.Select((o, i) => (i, Data(o)))], [Deck]));
+        Assert.Equal([0, 1, 2, 4], group.Order());
+        Assert.Equal(1, group[0]);
+        Assert.Equal(Deck, rule);
+
+        // Pasted: all of them on the new deck.
+        var made = ObjectTies.Remap(objects, [Deck]);
+        string id = Value(made[1], "DeckKey")!;
+        Assert.NotEqual("77", id);
+        Assert.Equal([id, id, null, id], made.Where((_, i) => i != 1).Select(o => Value(o, "OnDeck")));
+    }
+
     private static ObjectField Int(string key, int v) => new("ints", StableHash.Of(key), v.ToString(CultureInfo.InvariantCulture));
 
     [Fact]
     public void AnIdMayBeAnInt()
     {
-        NewObject[] objects = [Made(Int("DeckKey", 7)), Made(Int("OnDeck", 7)), Made(Int("OnDeck", 8))];
+        NewObject[] objects = [Made(Int("DeckKey", 7)), Made(Int("OnDeck", 7)), Made(Int("OnDeck", 7)), Made(Int("OnDeck", 8))];
 
-        Assert.Equal([0, 1], Assert.Single(ObjectTies.Groups([.. objects.Select((o, i) => (i, Data(o)))], [Deck])).Group);
+        Assert.Equal([0, 1, 2], Assert.Single(ObjectTies.Groups([.. objects.Select((o, i) => (i, Data(o)))], [Deck])).Group);
 
-        // Pasted: a new int, the same in the deck and in the piece on it; a piece of no deck copied is let go.
+        // Pasted: a new int, the same in the deck and in each piece on it; a piece of no deck copied is let go.
         var made = ObjectTies.Remap(objects, [Deck]);
         string id = Value(made[0], "DeckKey")!;
         Assert.NotEqual("7", id);
         Assert.True(int.TryParse(id, NumberStyles.Integer, CultureInfo.InvariantCulture, out _), id);
-        Assert.Equal([id, null], made.Skip(1).Select(o => Value(o, "OnDeck")));
+        Assert.Equal([id, id, null], made.Skip(1).Select(o => Value(o, "OnDeck")));
         Assert.All(made, o => Assert.Equal("ints", Assert.Single(o.Data!).Section), throwIfEmpty: true);
     }
 

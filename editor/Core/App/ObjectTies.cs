@@ -98,12 +98,14 @@ public static partial class ObjectTies
         foreach (var rule in rules)
         {
             var taken = new HashSet<int>();
-            var members = new Dictionary<string, int>(StringComparer.Ordinal);
+            // By id: several members may hold the same one (every piece built on a flatbed holds the flatbed's).
+            var members = new Dictionary<string, List<int>>(StringComparer.Ordinal);
             foreach (var (index, data) in objects)
             {
                 if (MemberId(data, rule) is { } id)
                 {
-                    members.TryAdd(Convert.ToBase64String(id), index);
+                    string key = Convert.ToBase64String(id);
+                    (members.TryGetValue(key, out var same) ? same : members[key] = []).Add(index);
                 }
             }
             foreach (var (index, data) in objects)
@@ -115,9 +117,12 @@ public static partial class ObjectTies
                 var group = new List<int> { index };
                 foreach (byte[] id in RootIds(data, rule))
                 {
-                    if (members.TryGetValue(Convert.ToBase64String(id), out int m) && m != index && !taken.Contains(m) && !group.Contains(m))
+                    foreach (int m in members.GetValueOrDefault(Convert.ToBase64String(id)) ?? [])
                     {
-                        group.Add(m);
+                        if (m != index && !taken.Contains(m) && !group.Contains(m))
+                        {
+                            group.Add(m);
+                        }
                     }
                 }
                 if (group.Count > 1)

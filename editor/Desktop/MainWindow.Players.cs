@@ -17,7 +17,7 @@ public sealed partial class MainWindow
         try
         {
             var json = System.Text.Json.Nodes.JsonNode.Parse(await live.Players())?.AsArray();
-            var players = json?.Where(p => p?["name"] != null).Select(p => ((string)p!["name"]!, new Vector3((float)(p["x"] ?? 0), (float)(p["y"] ?? 0), (float)(p["z"] ?? 0)))).ToList() ?? [];
+            var players = json?.Where(p => p?["name"] != null).Select(p => ((string)p!["name"]!, new Vector3((float?)p["x"] ?? 0, (float?)p["y"] ?? 0, (float?)p["z"] ?? 0))).ToList() ?? [];
             SetPlayers(players);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException or FormatException)
