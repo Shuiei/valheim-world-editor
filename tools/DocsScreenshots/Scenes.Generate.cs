@@ -37,7 +37,7 @@ public sealed partial class Scenes
         e.Send("wait 9000");
         e.Send("click OK");
         NewZones(e, after);
-        Halves(Out("generate-before-after.jpg"), GeneratePair, before, after, new HalvesCut(890));
+        Halves(Out("generate-before-after.jpg"), GeneratePair, before, after, new HalvesCut(740, Left: RailRight));
     }
 
     /// <summary>The picked zone and those round it in 3D, the same view each time.</summary>
@@ -45,10 +45,14 @@ public sealed partial class Scenes
     {
         e.Send($"area {NewZoneX} {NewZoneZ} 5");
         e.CloseLocationNote();
+        e.Send("panel none");
         e.Send($"camera {NewZoneX * 64} {NewZoneZ * 64} 200 30 150");
         e.Send("wait 6000");
         e.Shot(file);
     }
+
+    /// <summary>The tool rail's right edge in the window: no tool panel is open in these views.</summary>
+    private const int RailRight = 92;
 
     /// <summary>generate-before-after.jpg's halves.</summary>
     private static readonly Pair GeneratePair = new("Before", "After Generate");

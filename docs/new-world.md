@@ -28,7 +28,8 @@ any mod, console players on crossplay included (unless you choose a world genera
    there from the map, or play the world: the game makes each place as players come near it.
 
 ![The New world page with Generate the zones round the start switched on, 5 zones each way, beside a seed's map](images/new-world-zones.jpg)
-*With **Generate the zones round the start** on, the new world holds its trees, rocks and places there from the first moment.*
+*With **Generate the zones round the start** on, the new world holds its trees, rocks and places there from the
+first moment.*
 
 **Start** (top left) goes back to the start page; nothing is made.
 
