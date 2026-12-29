@@ -19,15 +19,7 @@ public sealed partial class MainWindow
     /// <param name="indices">The new objects' indices in it.</param>
     internal void ShowKindsOf(WorldScene scene, IReadOnlyList<int> indices)
     {
-        var turned = new List<Said>();
-        foreach (var k in indices.Where(i => i < scene.Things.Count).Select(i => ObjectKinds.Of(NameOfPrefab(scene.Things[i].Prefab), scene.Things[i].Piece, scene.Things[i].Tamed)).Distinct())
-        {
-            if (_kindBoxes.TryGetValue(k, out var box) && box.IsChecked != true)
-            {
-                box.IsChecked = true;
-                turned.Add(ObjectKinds.Name(k));
-            }
-        }
+        var turned = SwitchOn(KindsOf(scene, indices));
         // (The Workshop has no View panel to say it in.)
         if (turned.Count == 0 || InWorkshop)
         {
@@ -35,9 +27,28 @@ public sealed partial class MainWindow
         }
         Dispatcher.UIThread.Post(() =>
         {
-            Msg(LastSaid + Said.Of("view.msg.switchedOn", Said.Join(", ", turned)));
+            Msg(LastSaid + Said.Of("view.msg.switchedOn", Said.Join(", ", turned.Select(ObjectKinds.Name))));
         }, DispatcherPriority.Background);
     }
+
+    /// <summary>The kinds, as the View panel lists them, of some of a scene's objects.</summary>
+    private List<ObjectKind> KindsOf(WorldScene scene, IReadOnlyList<int> indices) => [.. indices.Where(i => i < scene.Things.Count)
+        .Select(i => ObjectKinds.Of(NameOfPrefab(scene.Things[i].Prefab), scene.Things[i].Piece, scene.Things[i].Tamed)).Distinct()];
+
+    /// <summary>Switches kinds on in the View panel.</summary>
+    /// <returns>Those that were off.</returns>
+    private List<ObjectKind> SwitchOn(IEnumerable<ObjectKind> kinds)
+    {
+        var turned = AreOff(kinds);
+        foreach (var k in turned)
+        {
+            _kindBoxes[k].IsChecked = true;
+        }
+        return turned;
+    }
+
+    /// <summary>Those of some kinds that are switched off in the View panel.</summary>
+    private List<ObjectKind> AreOff(IEnumerable<ObjectKind> kinds) => [.. kinds.Where(k => _kindBoxes.TryGetValue(k, out var box) && box.IsChecked != true)];
 
     /// <summary>
     /// Eyedropper for the Replace lists: the next click on an object gives its kind (Esc cancels).

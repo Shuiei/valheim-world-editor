@@ -616,4 +616,39 @@ public sealed partial class Scenes
         e.Send("wait 800");
         e.Shot(Out("dungeon-add-room.jpg"));
     }
+
+    /// <summary>
+    /// look-inside-entrance.jpg (a burial chamber's entrance clicked: Go to the dungeon and Inspect beside the pointer),
+    /// look-inside-panel.jpg (the panel about the dungeon behind it, the view on its rooms with the roofs cut away) and
+    /// look-inside-walk.jpg (walking in it, the roofs shown).
+    /// </summary>
+    private void LookInside(Editor e)
+    {
+        Bare(e, unsaved: false);
+        e.Send("click Dungeon");
+        e.Send("choose The game's own rooms");
+        e.Send("wait 1500");
+        Camera(e, 0, 0, 200, 40, 40);
+        e.Send("click Place in the world");
+        e.Send("wait 5000");
+        // Out of the Dungeon tool: looking inside needs none.
+        e.Send("key Escape");
+        ToggleSpawnsAndCreatures(e);
+        Camera(e, 0, 0, 200, 25, 16);
+        e.Send("wait 1500");
+        e.Send($"mouse down {Cx} {Cz}");
+        e.Send($"mouse up {Cx} {Cz}");
+        e.Send("wait 700");
+        e.Shot(Out("look-inside-entrance.jpg"));
+        e.Send("click Inspect");
+        e.Send("wait 1500");
+        e.Send("click Go to the dungeon");
+        e.Send("wait 4000");
+        e.Shot(Out("look-inside-panel.jpg"));
+        e.Send("key F");
+        e.Send("wait 2500");
+        e.Send("key W 1200");
+        e.Send("wait 1500");
+        e.Shot(Out("look-inside-walk.jpg"));
+    }
 }

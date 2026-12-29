@@ -67,7 +67,14 @@ public sealed partial class GameBundles
                 return;
             }
             float[] w = isRoot ? Matrix.Identity() : Matrix.Mul(parent, Matrix.Trs(tr["m_LocalPosition"], tr["m_LocalRotation"], tr["m_LocalScale"]));
-            AddRendererParts(cs, w);
+            if (OnlySolids)
+            {
+                AddSolids(go, cs, w);
+            }
+            else
+            {
+                AddRendererParts(cs, w);
+            }
             foreach (long c in ChildObjects(tr))
             {
                 Walk(c, w, false);

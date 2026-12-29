@@ -162,10 +162,11 @@ public class GlViewCameraTests
         // Over the game's indoors height (dungeons are 5000 m up): the ground far below does not count.
         v.WorldCamera = (yaw, pitch, distance, world with { Y = 5000 });
         Assert.Equal(5000, v.WorldCamera!.Value.World.Y, 3);
+        // The eyes over the floor looked at; with no models there is nothing to walk on, and they stay that high.
         v.CycleEye();
-        Assert.Equal(5000, v.EyePosition.Y, 3);
+        Assert.Equal(5000 + DungeonWalk.Eyes, v.EyePosition.Y, 3);
         Assert.Equal(0.6f, Moved(w, v, Key.A), 3);
-        Assert.Equal(5000, v.EyePosition.Y, 3);
+        Assert.Equal(5000 + DungeonWalk.Eyes, v.EyePosition.Y, 3);
         v.CycleEye();
         v.CycleEye();
         Assert.Equal(GlView.EyeMode.Orbit, v.Eye);

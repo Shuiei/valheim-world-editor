@@ -8,13 +8,22 @@ namespace TerrainEditor.Desktop;
 public sealed partial class Prefs
 {
     /// <summary>A switch (CheckBox, ToggleButton): set from what is remembered, remembered when changed.</summary>
-    public void Bind(ToggleButton box, string key)
+    /// <param name="box">The switch.</param>
+    /// <param name="key">The name it is remembered by.</param>
+    /// <param name="lasting">Whether a change is one to remember; null: every one is.</param>
+    public void Bind(ToggleButton box, string key, Func<bool>? lasting = null)
     {
         if (TryGet(key, out bool on))
         {
             box.IsChecked = on;
         }
-        box.IsCheckedChanged += (_, _) => Set(key, box.IsChecked == true);
+        box.IsCheckedChanged += (_, _) =>
+        {
+            if (lasting?.Invoke() != false)
+            {
+                Set(key, box.IsChecked == true);
+            }
+        };
     }
 
     /// <summary>A slider: set from what is remembered (held to its range), remembered when moved.</summary>

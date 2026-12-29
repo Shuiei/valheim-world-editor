@@ -94,6 +94,7 @@ public sealed partial class MainWindow
     /// </summary>
     private void WireDungeonPanel()
     {
+        WireInside();
         DungeonPanel.BuildAsked += () => BuildInDungeon(true);
         DungeonPanel.Gen.PlaceAsked += (settings, result) => PlaceGenerated(settings, result);
         DungeonPanel.Gen.DungeonAsked += GoToDungeon;

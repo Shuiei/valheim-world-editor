@@ -69,7 +69,7 @@ from a task below. In the editor, `F1` or the small **?** at the top of a panel 
 - [Build](build.md): the pieces players build, one at a time or along lines, with the building bar.
 - [Select](select.md): pick, move, turn, copy, replace and delete objects, and look inside them.
 - [The Workshop](workshop.md): build on a blank plot and keep it as a blueprint.
-- [Dungeons](dungeons.md): generate a dungeon, or edit the game's rooms one by one.
+- [Dungeons](dungeons.md): look inside a dungeon, generate one, or edit the game's rooms one by one.
 - [A new world](new-world.md): see a seed's world before it exists, and make it.
 - [Draw a world](draw-world.md): paint the biomes, rivers, lakes and seas of your own world.
 - [Live mode](live-mode.md): Apply live, Auto, Reload and the players, while the game runs.

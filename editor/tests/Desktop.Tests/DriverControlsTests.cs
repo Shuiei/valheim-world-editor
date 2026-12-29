@@ -214,4 +214,28 @@ public class DriverControlsTests
             w.CloseWithoutAsking();
         }
     }
+
+    // A key held for a while moves the camera in the frames that pass meanwhile; without a time it is only pressed.
+    [AvaloniaFact]
+    public async Task AKeyIsHeldForSoManyMilliseconds()
+    {
+        var w = Window();
+        try
+        {
+            var s = TestScenes.Flat();
+            w.View.Show(s.Scene, null);
+            w.Edit(s);
+            var pressed = Send(w, "key W 300");
+            Assert.False(pressed.IsCompleted);
+            Assert.Contains(Avalonia.Input.Key.W, w.View.KeysHeld);
+            await pressed;
+            Assert.Empty(w.View.KeysHeld);
+            await Send(w, "key W");
+            Assert.Empty(w.View.KeysHeld);
+        }
+        finally
+        {
+            w.CloseWithoutAsking();
+        }
+    }
 }

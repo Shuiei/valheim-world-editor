@@ -15,7 +15,8 @@ public sealed partial class MainWindow
         // View: the kinds drawn, water, overlays, the look's slope colours and height lines.
         foreach (var (k, box) in _kindBoxes)
         {
-            p.Bind(box, $"view.show.{k}");
+            // What is switched on to see a dungeon is not the user's choice.
+            p.Bind(box, $"view.show.{k}", () => !_shownInside.Contains(k));
         }
         p.Bind(WaterBox, "view.water");
         p.Bind(UnsavedBox, "view.unsaved");

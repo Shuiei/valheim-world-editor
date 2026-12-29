@@ -5,6 +5,18 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.153.0 — unreleased
+
+### Added
+- **Look inside the game's own dungeons from their entrance.** Click a dungeon's entrance in the 3D editor, or its zone
+  on the map with **Show ruins** on, and choose. **Go to the dungeon** takes the view up to its rooms, the roofs cut
+  away. **Inspect** opens a panel with the layout level by level (rooms, doors, the way in) and what is inside: chests
+  and what each holds, loot on the ground, mud piles to mine, creature spawners. A click on a line goes to that object
+  and selects it. `F` in a dungeon now walks as a player would: on the floors and stairs, stopped by walls, with
+  `Space` to jump; doors and what can be broken let you through. Works in saved and live worlds, for the game's
+  dungeons and for those you placed, without the Dungeon tool and without a mod. A dungeon nobody has been near, and a
+  chest the game has not filled yet, are said to be so. (#787)
+
 ## v1.152.0 — unreleased
 
 ### Added

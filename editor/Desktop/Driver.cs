@@ -38,7 +38,8 @@ namespace TerrainEditor.Desktop;
 ///    mouse &lt;down|move|up&gt; &lt;x&gt; &lt;z&gt; [left|right|middle] [shift|ctrl|alt ...]
 ///                                   the mouse at world x, z over the 3D view (real pointer events)
 ///    wheel &lt;x&gt; &lt;z&gt; &lt;steps&gt;          the wheel there (positive: zoom in)
-///    key &lt;name&gt; [shift|ctrl|alt ...] a key pressed in the window (Avalonia key names: E, Escape, Enter, D1...)
+///    key &lt;name&gt; [shift|ctrl|alt ...] [ms] a key pressed in the window (Avalonia key names: E, Escape, Enter, D1...),
+///                                   held for so many ms (walking)
 ///    mapview &lt;x&gt; &lt;z&gt; &lt;m per pixel&gt;  the map looking there
 ///    mappick &lt;zone x&gt; &lt;zone z&gt;      the map's zone picked (as a click on it)
 ///    maphover &lt;x&gt; &lt;z&gt;               the mouse over a world point of the map: {"cursor": the line it shows}

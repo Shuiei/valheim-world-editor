@@ -19,7 +19,8 @@ Mac, press `Cmd` wherever this page says `Ctrl` (`Cmd+Z` undoes, `Cmd`+click add
 | Left drag (**View** tool) | Slide the view. |
 | `W` `A` `S` `D` or the arrow keys | Move around. The further you are zoomed out, the faster. Not while `Ctrl` or `Alt` is held. |
 | `F` | Walk at eye height, then Fly, then back to the usual view, in every tool. |
-| `Shift` (Walk) | Run: 12 m/s instead of 6. |
+| `Shift` (Walk) | Run: 12 m/s instead of 6 (in a dungeon: 7 instead of 4). |
+| `Space` (Walk, in a dungeon) | Jump. |
 | `Space` / `C` (Fly) | Go up / down, through the ground too (into a mod's tunnels and cellars). `Shift`: 45 m/s instead of 15. |
 
 While walking or flying the wheel does not zoom and drags do not slide the view. See

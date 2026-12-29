@@ -75,6 +75,9 @@ public static class LocationPrefabs
     /// <summary>The prefab of this location kind, or null when the game's files do not describe it.</summary>
     public static Prefab? Get(string name) => _all.GetValueOrDefault(name);
 
+    /// <summary>The prefab of the location with this name hash, or null when the game's files do not describe it.</summary>
+    public static Prefab? Get(int hash) => _all.Values.FirstOrDefault(p => p.Hash == hash);
+
     /// <summary>Every location prefab, by name.</summary>
     public static IEnumerable<Prefab> All => _all.Values.OrderBy(p => p.Name, StringComparer.Ordinal);
 

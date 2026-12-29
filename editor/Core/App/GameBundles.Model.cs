@@ -40,26 +40,35 @@ public sealed partial class GameBundles
     }
 
     /// <summary>
-    /// Reads the model of a prefab's root: marks worn, broken and lower-detail parts (and for rooms their networked
-    /// objects and random parts) to be skipped, then walks the active objects placing each renderer's submeshes, and
-    /// finds its lights.
+    /// Reads the model of a prefab's root: its parts, its lights and its root's scale.
     /// </summary>
     private Model ReadModel(string name, Where root, bool room)
     {
         var walk = new ModelWalk(this, root.Bundle);
+        float[] rootScale = WalkPrefab(walk, root, room);
+        walk.WalkLights(root.PathId, Matrix.Identity(), true);
+        return new Model(name, walk.Parts, rootScale) { Lights = walk.Lights };
+    }
+
+    /// <summary>
+    /// Walks a prefab: marks worn, broken and lower-detail parts (and for rooms their networked objects and random
+    /// parts) to be skipped, then goes over the active objects, each placed.
+    /// </summary>
+    /// <returns>The root's own scale.</returns>
+    private float[] WalkPrefab(ModelWalk walk, Where root, bool room)
+    {
         walk.Scan(root.PathId);
         if (room)
         {
             walk.RoomSkips(root.PathId, true);
         }
         walk.Walk(root.PathId, Matrix.Identity(), true);
-        walk.WalkLights(root.PathId, Matrix.Identity(), true);
         float[] rootScale = [1, 1, 1];
         if (Read(root.Bundle, root.PathId) is { } rgo && Components(root.Bundle, rgo).FirstOrDefault(c => c.Type == (int)AssetClassID.Transform).F is { } rt)
         {
             var s = rt["m_LocalScale"];
             rootScale = [s["x"].AsFloat, s["y"].AsFloat, s["z"].AsFloat];
         }
-        return new Model(name, walk.Parts, rootScale) { Lights = walk.Lights };
+        return rootScale;
     }
 }

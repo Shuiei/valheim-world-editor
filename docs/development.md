@@ -55,7 +55,7 @@ message in English):
 | `gamedata <folder>` | The game's data from the tests' copies (`editor/tests/fixtures`), where there is no Valheim (CI): without it no world opens. |
 | `world <folder>` / `area <zx> <zz> <size>` / `map` | Open a world (its map), an area in the 3D editor, back to the map. |
 | `camera <x> <z> <yaw°> <pitch°> <distance>` | The 3D camera on world x, z. |
-| `mouse <down\|move\|up> <x> <z> [button] [mods]`, `wheel`, `key <name> [mods]` | Real pointer and key events at world positions. |
+| `mouse <down\|move\|up> <x> <z> [button] [mods]`, `wheel`, `key <name> [mods] [ms]` | Real pointer and key events at world positions; a key can be held for some milliseconds (walking). |
 | `click <text>` / `choose <text>` | The visible button or switch with that label (a piece's tile in the Build dock by its prefab name too, a fold by its header) / the entry so named in a visible drop-down or list box (also in dialogs). |
 | `stroke`, `mapview`, `search`, `hit`, `zones`, `look` | A brush stroke, the map's place, its search (and a result picked) and zone filter, the View look switches. |
 | `set <label>\|<value>`, `type <hint>\|<text>`, `panel`, `message [text]` | A slider, box or list beside a label; a text box by its placeholder; the right-hand panel shown; the status bar's message (none: cleared). |

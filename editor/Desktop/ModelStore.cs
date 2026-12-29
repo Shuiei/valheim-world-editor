@@ -49,6 +49,11 @@ public sealed partial class ModelStore
         /// A texture by id, or null when it cannot be read.
         /// </summary>
         ImageData? Texture(string id);
+
+        /// <summary>
+        /// What a prefab stops a walker with, or null when the source knows nothing of it.
+        /// </summary>
+        DungeonSolids.Shape? Solids(string name) => null;
     }
 
     /// <summary>
@@ -68,6 +73,10 @@ public sealed partial class ModelStore
     /// Meshes read so far by id; lazy so two threads asking at once read a mesh once.
     /// </summary>
     private readonly ConcurrentDictionary<string, Lazy<MeshData?>> _meshes = new();
+    /// <summary>
+    /// The solid shapes read so far by prefab name, null for those that have none.
+    /// </summary>
+    private readonly ConcurrentDictionary<string, DungeonSolids.Shape?> _solids = new();
     /// <summary>
     /// Each mesh's box, kept when its vertices are let go (Forget).
     /// </summary>
@@ -115,6 +124,23 @@ public sealed partial class ModelStore
         {
             // Brief: when a bundle is damaged, each of its models fails.
             Log.CaughtBrief(e, $"reading the model {n}");
+            return null;
+        }
+    });
+
+    /// <summary>
+    /// What a prefab stops a walker with, read once and kept; null when there is none or it could not be read.
+    /// </summary>
+    public DungeonSolids.Shape? LoadSolids(string name) => _solids.GetOrAdd(name, n =>
+    {
+        try
+        {
+            return _source.Solids(n);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            // Brief: when a bundle is damaged, each of its prefabs fails.
+            Log.CaughtBrief(e, $"reading what the prefab {n} stops a walker with (nothing)");
             return null;
         }
     });

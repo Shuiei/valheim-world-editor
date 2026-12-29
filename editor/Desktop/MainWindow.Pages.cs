@@ -113,6 +113,7 @@ public sealed partial class MainWindow
             MapPage.Map.ViewChanged += () => Prefs.Set("map.view", new[] { MapPage.Map.Center.X, MapPage.Map.Center.Y, MapPage.Map.MetersPerPixel });
             MapPage.BackToWorlds += async () => await LeaveWorld();
             MapPage.EditRequested += async (x, z, size) => await EditArea(x, z, size);
+            MapPage.DungeonRequested += async (x, z, size, entrance, inspect) => await LookInsideFromMap(x, z, size, entrance, inspect);
             MapPage.SaveRequested += async () => await SaveWorld();
             MapPage.GenerateRequested += async zones => await GenerateZones(zones);
             MapPage.DiscardRequested += async () => await DiscardWorld();

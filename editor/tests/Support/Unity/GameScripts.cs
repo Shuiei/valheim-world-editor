@@ -171,6 +171,9 @@ public static class GameScripts
         ["LodFadeInOut"] = [Of("float", "m_fadeTime")],
         ["MineRock5"] = [Of("float", "m_health")],
         ["RandomFlyingBird"] = [Of("float", "m_flySpeed")],
+        ["Door"] = [Ref("m_keyItem"), Struct("EffectList", "m_openEffects", Of("int", "m_count"))],
+        ["Destructible"] = [Of("int", "m_destructibleType")],
+        ["HoverText"] = [Text("m_text"), Of("float", "m_hoverOffset")],
         ["Floating"] = [Of("float", "m_waterLevelOffset")],
     };
 

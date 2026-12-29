@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Numerics;
+using TerrainEditor.App;
 using TerrainEditor.Editing;
 
 namespace TerrainEditor.Desktop;
@@ -8,7 +9,7 @@ namespace TerrainEditor.Desktop;
 /// Where a ray meets the rooms of the area's dungeons: their models' triangles (the game's look), so the cursor can
 /// point at a room's floor or wall, as at the ground outside (building in a dungeon, measuring there). Pieces resting
 /// on a room are held by it in game: its walls and floors are not pieces, so they count as ground for the support check
-/// (WearNTear.UpdateSupport).
+/// (WearNTear.UpdateSupport). And where it meets a location's own parts (a dungeon's entrance).
 /// </summary>
 public static class RoomSurfaces
 {
@@ -18,14 +19,25 @@ public static class RoomSurfaces
     /// <param name="Max">The highest corner of their box.</param>
     private sealed record Mesh(Vector3[] Corners, Vector3 Min, Vector3 Max);
 
-    /// <summary>Each room model's triangles, by model store and room hash, made once (null: no model).</summary>
-    private static readonly ConcurrentDictionary<(ModelStore, int), Mesh?> Meshes = new();
+    /// <summary>Each model's triangles, by model store and model name, made once (null: no model).</summary>
+    private static readonly ConcurrentDictionary<(ModelStore, string), Mesh?> Meshes = new();
 
     /// <summary>A room's triangles from its model's parts, or null when the room or its model is unknown.</summary>
-    private static Mesh? MeshOf(ModelStore models, int room) => Meshes.GetOrAdd((models, room), key =>
+    private static Mesh? MeshOf(ModelStore models, int room) => Dungeons.RoomOf(room) is { } r ? MeshOf(models, r.Name) : null;
+
+    /// <summary>
+    /// The triangles a room is drawn with, in its own frame, three corners each: what a walker is stopped by in a room
+    /// whose colliders are not known. None when the room or its model is unknown.
+    /// </summary>
+    /// <param name="models">The game's models.</param>
+    /// <param name="room">The room's hash.</param>
+    internal static Vector3[] Drawn(ModelStore models, int room) => MeshOf(models, room)?.Corners ?? [];
+
+    /// <summary>A model's triangles from its parts, or null when the model is unknown.</summary>
+    private static Mesh? MeshOf(ModelStore models, string name) => Meshes.GetOrAdd((models, name), key =>
     {
-        var (m, hash) = key;
-        if (Dungeons.RoomOf(hash) is not { } r || m.LoadModel(r.Name) is not { } model)
+        var (m, wanted) = key;
+        if (m.LoadModel(wanted) is not { } model)
         {
             return null;
         }
@@ -78,27 +90,51 @@ public static class RoomSurfaces
         {
             foreach (var room in dg.Rooms)
             {
-                if (MeshOf(models, room.Hash) is not { } mesh)
+                if (MeshOf(models, room.Hash) is { } mesh)
                 {
-                    continue;
-                }
-                var inv = Quaternion.Inverse(room.Rotation);
-                var lo = Vector3.Transform(o - room.Position, inv);
-                var ld = Vector3.Transform(d, inv);
-                if (Picking.HitBox(lo, ld, mesh.Min - new Vector3(0.01f), mesh.Max + new Vector3(0.01f)) is not float enter || enter > best)
-                {
-                    continue;
-                }
-                var c = mesh.Corners;
-                for (int i = 0; i + 2 < c.Length; i += 3)
-                {
-                    if (Picking.HitTriangle(lo, ld, c[i], c[i + 1], c[i + 2]) is float t && t < best && o.Y + d.Y * t <= maxY)
-                    {
-                        best = t;
-                    }
+                    best = Nearer(mesh, room.Position, room.Rotation, Vector3.One, o, d, maxY, best);
                 }
             }
         }
         return best < float.MaxValue ? best : null;
+    }
+
+    /// <summary>
+    /// The distance along the ray (world space, d normalised) to the first surface of a location's own parts, or null.
+    /// </summary>
+    /// <param name="location">The location.</param>
+    /// <param name="models">The game's models; null: no hit.</param>
+    /// <param name="o">The ray's origin (world space).</param>
+    /// <param name="d">The ray's direction, normalised.</param>
+    internal static float? Hit(LocationParts.Shown location, ModelStore? models, Vector3 o, Vector3 d)
+    {
+        if (models?.NameOf(location.Location) is not { } name || models.LoadModel(name) is not { } model || MeshOf(models, name) is not { } mesh)
+        {
+            return null;
+        }
+        float best = Nearer(mesh, location.Position, BlueprintFormats.FromEuler(location.Rotation), model.RootScale, o, d, float.MaxValue, float.MaxValue);
+        return best < float.MaxValue ? best : null;
+    }
+
+    /// <summary>The distance to a placed model's first surface below maxY when it is nearer than best, else best.</summary>
+    private static float Nearer(Mesh mesh, Vector3 position, Quaternion rotation, Vector3 scale, Vector3 o, Vector3 d, float maxY, float best)
+    {
+        var inv = Quaternion.Inverse(rotation);
+        // In the model's own frame; the direction keeps its length in the world's metres, so distances stay the world's.
+        var lo = Vector3.Transform(o - position, inv) / scale;
+        var ld = Vector3.Transform(d, inv) / scale;
+        if (Picking.HitBox(lo, ld, mesh.Min - new Vector3(0.01f), mesh.Max + new Vector3(0.01f)) is not float enter || enter > best)
+        {
+            return best;
+        }
+        var c = mesh.Corners;
+        for (int i = 0; i + 2 < c.Length; i += 3)
+        {
+            if (Picking.HitTriangle(lo, ld, c[i], c[i + 1], c[i + 2]) is float t && t < best && o.Y + d.Y * t <= maxY)
+            {
+                best = t;
+            }
+        }
+        return best;
     }
 }

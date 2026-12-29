@@ -84,6 +84,9 @@ public static class HelpTopics
     /// <summary>The copies made before a world's first save (Settings, World backups).</summary>
     public static HelpTarget Backups { get; } = new("concepts/saving-and-history.md", "backups");
 
+    /// <summary>A dungeon inspected from its entrance: its layout and what is inside.</summary>
+    public static HelpTarget LookInside { get; } = new("dungeons.md", "look-inside-a-dungeon");
+
     /// <summary>A tool's page (a brush's part of the sculpt and paint page).</summary>
     /// <param name="mode">The tool.</param>
     /// <param name="brush">The brush, for <c>ToolMode.Brush</c>.</param>
@@ -107,6 +110,6 @@ public static class HelpTopics
 
     /// <summary>Every place above, each tool's included (HelpTopicsTests).</summary>
     public static IEnumerable<HelpTarget> All =>
-        [StartPage, RentedServer, Map, BulkEdits, Density, Generate, Bookmarks, WorldSettings, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, InspectorMany, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings, Recovery, Backups,
+        [StartPage, RentedServer, Map, BulkEdits, Density, Generate, Bookmarks, WorldSettings, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, InspectorMany, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings, Recovery, Backups, LookInside,
             .. Enum.GetValues<ToolMode>().Select(m => Tool(m)), .. Enum.GetValues<BrushTool>().Select(b => Tool(ToolMode.Brush, b))];
 }

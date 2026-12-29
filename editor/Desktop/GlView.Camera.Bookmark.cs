@@ -43,6 +43,6 @@ public sealed partial class GlView
         {
             Orbit(b.X, b.Z, StartYaw * 180 / MathF.PI, StartPitch * 180 / MathF.PI, PlaceDistance, b.Y > InteriorHeight ? b.Y : null);
         }
-        StopWalking();
+        TurnAroundTarget();
     }
 }
