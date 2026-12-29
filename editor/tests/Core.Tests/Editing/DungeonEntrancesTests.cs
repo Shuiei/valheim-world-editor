@@ -115,4 +115,14 @@ public class DungeonEntrancesTests
         Assert.True(Same(Quaternion.Identity, exit.Value.Rotation));
         Assert.Equal(new Vector3(64, 0, -64), DungeonEntrances.ZoneCentre(new Vector3(40, 9, -40)));
     }
+
+    [Theory]
+    [InlineData("Crypt3", "burial chamber")]
+    [InlineData("SunkenCrypt4", "sunken crypt")]
+    [InlineData("Mistlands_DvergrTownEntrance1", "infested mine")]
+    [InlineData("MorgenHole2", "Morgen hole")]
+    [InlineData("TheHole01", "TheHole01")]
+    [InlineData("SomeOtherPlace", "SomeOtherPlace")]
+    public void AnEntranceIsCalledWhatItIsElseByItsName(string location, string called) =>
+        Assert.Equal(called, DungeonEntrances.Describe(LocationPrefabs.Get("Crypt2")! with { Name = location }).English);
 }

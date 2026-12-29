@@ -37,4 +37,23 @@ public class GameTexturesTests
 
         Assert.All(Enumerable.Range(0, 16), i => Assert.Equal([200, 200, 200, 255], rgba.AsSpan(i * 4, 4).ToArray()));
     }
+
+    // The colour of the nearest opaque pixels goes 16 pixels out; past that, the opaque pixels' average.
+    [Fact]
+    public void ATransparentPixelFarFromAnyOpaqueOneTakesTheirAverage()
+    {
+        byte[] rgba = new byte[60 * 4];
+        Array.Fill(rgba, (byte)200);
+        for (int i = 0; i < 60; i++)
+        {
+            rgba[i * 4 + 3] = 0;
+        }
+        new byte[] { 10, 20, 30, 255, 30, 40, 50, 255 }.CopyTo(rgba, 0);
+
+        GameTextures.Bleed(rgba, 60, 1);
+
+        Assert.Equal([30, 40, 50, 0], rgba.AsSpan(2 * 4, 4).ToArray());
+        Assert.Equal([10, 20, 30, 0], rgba.AsSpan(59 * 4, 4).ToArray());
+        Assert.Equal([20, 30, 40, 0], rgba.AsSpan(30 * 4, 4).ToArray());
+    }
 }

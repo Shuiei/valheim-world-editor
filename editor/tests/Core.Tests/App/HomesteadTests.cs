@@ -266,4 +266,49 @@ public class HomesteadTests : IDisposable
         Assert.True(e.Matches("lake Vik"));
         Assert.False(e.Matches("hut stone"));
     }
+
+    [Theory]
+    [InlineData("...")]
+    [InlineData("  ")]
+    public void ANameOfNothingAFileCanBeCalledIsABlueprint(string name) => Assert.Equal("blueprint.blueprint", Homestead.FileName(name));
+
+    // A file without a #Creator: line or a #Pieces section: its details still go first.
+    [Fact]
+    public void DetailsGoAfterTheNameInAFileWithoutACreator()
+    {
+        string text = Homestead.WithDetails("#Comment:kept\n#Name:Old\nlast", new Homestead.Details("Hut", "Small", ["wood", "house"]));
+
+        Assert.Equal("#Name:Hut\n#Description:Small\n#Tags:wood, house\n#Comment:kept\nlast", text);
+    }
+
+    [Fact]
+    public void ABlueprintThatCannotBeReadIsLeftOut()
+    {
+        Directory.CreateDirectory(_dir);
+        string file = Path.Combine(_dir, "held.blueprint");
+        File.WriteAllText(file, "#Name:Held\n#Pieces\n");
+        using var log = Log.Listen();
+        // Held open by another program that shares it with nobody.
+        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Null(Homestead.Read(file));
+            Assert.Empty(Homestead.List(_dir));
+        }
+
+        Assert.Contains(log.Lines, l => l.Contains("reading a Homestead blueprint", StringComparison.Ordinal));
+        Assert.Equal("Held", Homestead.Read(file)?.Name);
+    }
+
+    [Fact]
+    public void ACopysNumbersAreReadAsNumbersOrTextAndAnObjectWithoutANameIsLeftOut()
+    {
+        var clip = JsonNode.Parse("""{ "objects": [ { "dx": 1 }, { "name": "wood_wall", "dx": "1.5", "dz": -2.25 } ] }""")!.AsObject();
+        // Made in the editor, not read from text.
+        clip["objects"]!.AsArray().Add(new JsonObject { ["name"] = "wood_floor", ["dy"] = 3.5, ["scale"] = 2 });
+
+        var pieces = Homestead.Pieces(clip);
+
+        Assert.Equal([("wood_wall", 1.5f, 0f, -2.25f, 0f), ("wood_floor", 0f, 3.5f, 0f, 2f)], pieces.Select(p => (p.Name, p.X, p.Y, p.Z, p.Scale)));
+        Assert.All(pieces, p => Assert.Empty(p.Data), throwIfEmpty: true);
+    }
 }

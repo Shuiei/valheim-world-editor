@@ -134,4 +134,23 @@ public class SeedPreviewTests
         };
         Assert.Equal(0.5f, SeedPreview.Score(stats, new SeedPreview.Wishes(BigStartLand: false, LandAroundStart: false, BiomesOnStartLand: true)), 4);
     }
+
+    [Fact]
+    public void ASampleIsTheGeneratorsBiomeAndHeightAtEachCellsMiddle()
+    {
+        var gen = SeedPreview.Generator("abc");
+        var (biome, height) = SeedPreview.Sample(gen, 0f, 0f, 100f, 3, 2, parallel: false, TestContext.Current.CancellationToken);
+
+        Assert.Equal((6, 6), (biome.Length, height.Length));
+        for (int k = 0; k < 6; k++)
+        {
+            float x = (k % 3 + 0.5f) * 100, z = (k / 3 + 0.5f) * 100;
+            var b = gen.GetBiome(x, z);
+            float ground = gen.GetBiomeHeight(b, x, z, out _);
+            Assert.Equal(ground, height[k]);
+            // Ground more than a metre under water is the sea, three in a Swamp.
+            bool sea = ground < gen.Rules.WaterLevel - (b == Heightmap.Biome.Swamp ? 3 : 1);
+            Assert.Equal(sea ? SeedPreview.Ocean : (byte)Array.IndexOf(SeedPreview.Biomes, b), biome[k]);
+        }
+    }
 }

@@ -245,4 +245,12 @@ public sealed class SaveBackupsTests : AppSettingsTestBase
         PrivateMember.Call(typeof(SaveBackups), "NeedRoom", null, "", 1L << 60);
         Assert.Contains(log.Lines, l => l.Contains("asking how much room is left for a world's backup", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void ARecordOfNothingNamesNoCopy()
+    {
+        Assert.Empty(SaveBackups.Recorded());
+        File.WriteAllText(SaveBackups.RecordPath, "null");
+        Assert.Empty(SaveBackups.Recorded());
+    }
 }

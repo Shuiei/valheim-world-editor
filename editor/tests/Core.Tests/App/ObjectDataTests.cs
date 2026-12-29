@@ -146,4 +146,23 @@ public class ObjectDataTests
         Assert.Equal(90f, m.Rotation.Y, 1);
         Assert.Contains(m.StringList, s => s.Value == "Moved");
     }
+
+    [Fact]
+    public void EachValueIsTextAsTheInspectorTakesItBack()
+    {
+        var z = new ZdoData();
+        z.SetFloat(1, 0.5f);
+        z.SetVec3(2, new Vector3(1.5f, -2f, 0f));
+        z.SetQuat(3, new Quaternion(0f, 0.6f, 0f, 0.8f));
+        z.SetInt(4, -7);
+        z.SetLong(5, 1L << 40);
+        z.SetString(6, "Hello");
+        z.SetBytes(7, [1, 2]);
+
+        // Its bytes are no text.
+        Assert.Equal([("floats", 1, "0.5"), ("vec3", 2, "1.5 -2 0"), ("quats", 3, "0 0.6 0 0.8"), ("ints", 4, "-7"), ("longs", 5, "1099511627776"), ("strings", 6, "Hello")], ObjectData.Texts(z));
+        Assert.Equal("-7", ObjectData.TextOf(z, "ints", 4));
+        Assert.Null(ObjectData.TextOf(z, "ints", 5));
+        Assert.Null(ObjectData.TextOf(z, "bytes", 7));
+    }
 }

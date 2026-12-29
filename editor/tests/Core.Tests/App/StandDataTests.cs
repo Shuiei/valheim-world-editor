@@ -151,4 +151,14 @@ public class StandDataTests
 
         Assert.Equal("12345", StandData.ReadItemStand(z).Item?.Item);
     }
+
+    [Fact]
+    public void WhatIsNoArmourStandWearsNothingAndWhatIsNoItemIsNotWorn()
+    {
+        var e = Assert.Throws<StandRefusalException>(() => StandData.ForArmourStand(Wall, [], null));
+        Assert.EndsWith("is not an armour stand.", e.Reason.English);
+
+        e = Assert.Throws<StandRefusalException>(() => StandData.ForArmourStand(Armour, [new StandData.Held("NoSuchItem_xyz")], null));
+        Assert.Equal("“NoSuchItem_xyz” is not an item of the game.", e.Reason.English);
+    }
 }

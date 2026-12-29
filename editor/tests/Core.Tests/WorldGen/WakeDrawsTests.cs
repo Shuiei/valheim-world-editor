@@ -103,4 +103,16 @@ public class WakeDrawsTests
         Assert.Empty(WakeDraws.Of("Bush01"));
         Assert.Empty(WakeDraws.Of("NoSuchPrefab"));
     }
+
+    // The game's list: a roll past every weight takes the first item without removing it, which the replica tells by the count.
+    [Theory]
+    [InlineData(0.5f, 0)]
+    [InlineData(1f, 0)]
+    [InlineData(1.5f, 1)]
+    [InlineData(9f, 2)]
+    public void ARollPicksTheFirstWeightItReaches(float roll, int picked) =>
+        Assert.Equal(picked, PrivateCall.Static(typeof(WakeDraws), "Picked", new List<float> { 1f, 2f }, roll));
+
+    [Fact]
+    public void ARollOverNothingPicksNone() => Assert.Equal(-1, PrivateCall.Static(typeof(WakeDraws), "Picked", new List<float>(), 0f));
 }
