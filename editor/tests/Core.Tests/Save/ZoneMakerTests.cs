@@ -136,4 +136,86 @@ public sealed class ZoneMakerTests : WorldCreatorTestBase
         Assert.True(size.Bytes > size.Objects * 10L);
         Assert.Equal(new ZoneMaker.Size(0, 0), ZoneMaker.Estimate(w, terrain, edits, plan with { Zones = [] }));
     }
+
+    /// <summary>A world whose only location is a camp of one stone, levelled round, in the middle of zone (6, 6); nothing grows there.</summary>
+    private static (WorldSave World, TerrainService Terrain, ZoneMaker.Plan Plan) WithCamp(TempWorld t)
+    {
+        var camp = new LocationRule
+        {
+            Prefab = "Camp",
+            Blueprint = true,
+            Contents = new LocationContents
+            {
+                Blueprint = "Stone",
+                Blueprints = new Dictionary<string, IReadOnlyList<BlueprintPart>> { ["Stone"] = [new("Pickable_Stone", Vector3.Zero, Quaternion.Identity, Vector3.One, null, 1f)] },
+                Level = new LevelArea(4f, 0f),
+            },
+        };
+        var w = t.Load();
+        w.Rules = new WorldRules { Locations = new LocationRuleSet { Locations = [camp] }, Vegetation = [] };
+        return (w, new TerrainService(w), new ZoneMaker.Plan([(6, 6)], [], 0, [At("Camp", 6, 6)], false));
+    }
+
+    [Fact]
+    public void TheGroundALocationLevelsIsMadeWithItsZone()
+    {
+        using var t = new TempWorld();
+        var (w, terrain, plan) = WithCamp(t);
+        var edits = new EditStore(w);
+        edits.Put(WorldWriterTestHelpers.Raised(40, 40, 1f, 7));
+        var made = ZoneMaker.Make(w, terrain, edits, plan);
+        Assert.Equal([(6, 6)], made.Zones);
+        Assert.Empty(made.LeftToGame);
+        Assert.Equal((StableHash.Of("Camp"), new Vector3(6 * 64f, 30f, 6 * 64f)), Assert.Single(made.Placed));
+        var objects = made.Batch.Chunks.SelectMany(c => c.Objects).Select(o => ZdoData.Parse(o)).ToList();
+        Assert.Single(objects, o => o.Prefab == StableHash.Of("Pickable_Stone"));
+        // Its zone's terrain object, with the ground as New world levels it round the camp.
+        var ground = Assert.Single(objects, o => o.Prefab == StableHash.Of("_TerrainCompiler"));
+        var zone = TerrainZone.Decode(ground.Position, ground.Prefab, ground.ByteList.Single(b => b.Key == StableHash.Of("TCData")).Value);
+        var own = new Dictionary<(int X, int Z), ZoneEdit>();
+        WorldCreator.Sites(terrain, w.Seed, 6, [new SeedLocations.Placed(SeedLocations.RulesFor(terrain.Generator).Locations[0], 6 * 64f, 30f, 6 * 64f)], own);
+        Assert.Contains(true, own[(6, 6)].Modified);
+        Assert.Equal(own[(6, 6)].Level, zone.LevelDelta);
+        Assert.Equal((6, 6), (zone.ZoneX, zone.ZoneZ));
+    }
+
+    [Fact]
+    public void ALocationThatWouldLevelEditedGroundIsLeftToTheGame()
+    {
+        using var t = new TempWorld();
+        var (w, terrain, plan) = WithCamp(t);
+        var edits = new EditStore(w);
+        edits.Put(WorldWriterTestHelpers.Raised(6, 6, 1f, 7));
+        var made = ZoneMaker.Make(w, terrain, edits, plan);
+        Assert.Empty(made.Zones);
+        Assert.Empty(made.Placed);
+        Assert.Equal(new ZoneMaker.Left(6, 6, "Camp", ZoneMaker.Why.Unknown), Assert.Single(made.LeftToGame));
+        Assert.DoesNotContain(made.Batch.Chunks.SelectMany(c => c.Objects), o => ZdoData.Parse(o).Prefab == StableHash.Of("Pickable_Stone"));
+    }
+
+    [Fact]
+    public void ALargePieceStandsInTheWayAtItsSize()
+    {
+        using var t = new TempWorld();
+        var w = t.Load();
+        var terrain = new TerrainService(w);
+        var plan = ZoneMaker.Choose(w, terrain, [(6, 6)]) with { Zones = [(6, 6)], LeftToGame = [], Instances = [] };
+        int free = ZoneMaker.Make(w, terrain, new EditStore(w), plan).Objects;
+        // Floors four times their size, 8 m apart: the whole zone under them.
+        var edits = new EditStore(w);
+        int id = 0;
+        edits.AddObjects(Enumerable.Range(0, 12 * 12)
+            .Select(i => new NewObject(--id, StableHash.Of("wood_floor"), new Vector3((6 * 64f) - 44f + (i % 12 * 8f), 60f, (6 * 64f) - 44f + (i / 12 * 8f)), Vector3.Zero, 4f)));
+        int covered = ZoneMaker.Make(w, terrain, edits, plan).Objects;
+        Assert.True(covered < free / 2, $"{covered} of {free}");
+    }
+
+    [Fact]
+    public void ASavedObjectsScaleIsTheOneItKeeps()
+    {
+        static float Scale(Action<ZdoData>? fill) => PrivateMember.Call<float>(typeof(ZoneMaker), "ScaleOf", null, ZdoData.Parse(MadeObjects.Zdo("Rock_3", Vector3.Zero, fill)));
+        Assert.Equal(1f, Scale(null));
+        Assert.Equal(1.5f, Scale(z => z.FloatList.Add((ZdoData.ScaleScalarKey, 1.5f))));
+        Assert.Equal(2f, Scale(z => z.Vec3List.Add((ZdoData.ScaleKey, new Vector3(2f, 3f, 2f)))));
+    }
 }

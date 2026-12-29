@@ -220,4 +220,29 @@ public sealed class SaveBackupsTests : AppSettingsTestBase
         Assert.Equal(0, new AppSettings { BackupBeforeSave = false, BackupsKept = 5 }.BackupsToKeep);
         Assert.Equal(1, new AppSettings { BackupsKept = 0 }.BackupsToKeep);
     }
+
+    [Fact]
+    public void AWorldThatIsADrivesRootHasNoRoomBesideIt()
+    {
+        string root = Path.GetPathRoot(Path.GetTempPath())!;
+        Assert.Equal($"{root} has no folder beside it.", Assert.Throws<IOException>(() => SaveBackups.Make(root, 1)).Message);
+    }
+
+    [Fact]
+    public void ACopyThereIsNoRoomForIsRefused()
+    {
+        // Two copies' worth: no drive has two exabytes free.
+        var ex = Assert.Throws<IOException>(() => PrivateMember.Call(typeof(SaveBackups), "NeedRoom", null, Data, 1L << 60));
+        // What is asked for, in megabytes (however the language groups the digits).
+        Assert.Contains("2199023255552", new string([.. ex.Message.Where(char.IsAsciiDigit)]), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ADriveThatDoesNotSayItsRoomIsTried()
+    {
+        using var log = Log.Listen();
+        // No path at all: there is no drive to ask.
+        PrivateMember.Call(typeof(SaveBackups), "NeedRoom", null, "", 1L << 60);
+        Assert.Contains(log.Lines, l => l.Contains("asking how much room is left for a world's backup", StringComparison.Ordinal));
+    }
 }

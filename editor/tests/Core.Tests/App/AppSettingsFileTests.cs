@@ -256,4 +256,47 @@ public class AppSettingsFileTests : AppSettingsTestBase
             AppSettings.PathOverride = old;
         }
     }
+
+    [Fact]
+    public void ListsStoredAsNothingReadAsEmpty()
+    {
+        string path = Path.Combine(Data, "settings.json");
+        string? old = AppSettings.PathOverride;
+        AppSettings.PathOverride = path;
+        try
+        {
+            File.WriteAllText(path, """{ "BepInExFolders": null, "AddOnsOff": null, "WorldFolders": [null, "/worlds"] }""");
+            var s = AppSettings.Load();
+            Assert.Empty(s.BepInExFolders);
+            Assert.Empty(s.AddOnsOff);
+            Assert.Equal(["/worlds"], s.WorldFolders);
+            File.WriteAllText(path, """{ "AddOnsOff": [null, "sam.trains"] }""");
+            Assert.Equal(["sam.trains"], AppSettings.Load().AddOnsOff);
+        }
+        finally
+        {
+            AppSettings.PathOverride = old;
+        }
+    }
+
+    [Fact]
+    public void BrokenSettingsThatCannotBeKeptAsideStillGiveTheDefaults()
+    {
+        string path = Path.Combine(Data, "settings.json");
+        string? old = AppSettings.PathOverride;
+        AppSettings.PathOverride = path;
+        try
+        {
+            File.WriteAllText(path, "{\"HistorySteps\": 5");
+            // A folder where the broken file would be kept.
+            Directory.CreateDirectory(path + ".bad");
+            using var log = Log.Listen();
+            Assert.Equal(new AppSettings().HistorySteps, AppSettings.Load().HistorySteps);
+            Assert.Contains(log.Lines, l => l.Contains("keeping the unreadable settings.json as settings.json.bad", StringComparison.Ordinal));
+        }
+        finally
+        {
+            AppSettings.PathOverride = old;
+        }
+    }
 }

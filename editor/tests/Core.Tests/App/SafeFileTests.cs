@@ -96,4 +96,48 @@ public class SafeFileTests
             Directory.Delete(dir, recursive: true);
         }
     }
+
+    [Fact]
+    public void APairThatWasNotThereIsNotLeftHalfWritten()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "vwe-safefile-" + Guid.NewGuid().ToString("N")[..8]);
+        string path = Path.Combine(dir, "map.png");
+        string companion = Path.Combine(dir, "map-heights.png");
+        try
+        {
+            // The picture is new; a folder where its companion goes stops the second move.
+            Directory.CreateDirectory(companion);
+
+            var ex = Assert.ThrowsAny<Exception>(() => SafeFile.WritePair(path, [3], companion, [4]));
+            Assert.True(ex is IOException or UnauthorizedAccessException, ex.ToString());
+
+            Assert.Empty(Directory.GetFiles(dir));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AFileThatCannotBePutBackIsSaidInTheLog()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "vwe-safefile-" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            string backup = Path.Combine(dir, "map.png.bak"), path = Path.Combine(dir, "map.png");
+            Directory.CreateDirectory(path);
+            File.WriteAllBytes(backup, [1]);
+            using var log = Log.Listen();
+
+            Assert.False(PrivateMember.Call<bool>(typeof(SafeFile), "PutBack", null, path, backup));
+
+            Assert.Contains(log.Lines, l => l.Contains("putting map.png back after a failed save", StringComparison.Ordinal));
+            Assert.Equal([1], File.ReadAllBytes(backup));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }

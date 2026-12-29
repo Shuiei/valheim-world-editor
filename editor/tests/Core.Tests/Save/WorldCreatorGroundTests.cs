@@ -101,4 +101,38 @@ public class WorldCreatorGroundTests
         Assert.Equal(1.5f, zone.LevelDelta[At(5, 6)]);
         Assert.Equal(new Vector4(0f, 0f, 1f, 0f), zone.Paint[At(7, 8)]);
     }
+
+    [Fact]
+    public void NothingWithinNoReachIsLevelledOrPainted()
+    {
+        using var w = new TempWorld();
+        var edit = Ground(w, new LocationContents { Level = new LevelArea(0f, 0f), Paint = new PaintArea(0f, 0f, new Vector3(1f, 0f, 0f), 1f) }, new Vector3(0.5f, 90f, 0.5f), out _)!;
+        Assert.DoesNotContain(true, edit.Modified);
+        Assert.DoesNotContain(true, edit.PaintModified);
+    }
+
+    [Fact]
+    public void PaintLikeUnpaintedGroundIsNoPaint()
+    {
+        using var w = new TempWorld();
+        var edit = Ground(w, new LocationContents { Paint = new PaintArea(3f, 0f, Vector3.Zero, 1f) }, new Vector3(0.5f, 40f, 0.5f), out _)!;
+        Assert.DoesNotContain(true, edit.PaintModified);
+    }
+
+    [Fact]
+    public void AnObjectSnapsToTheLevelledZoneAndToTheGeneratedOnesRoundIt()
+    {
+        using var w = new TempWorld();
+        var terrain = new TerrainService(w.Load(), null);
+        var edit = new ZoneEdit(0, 0);
+        edit.Modified[At(10, 10)] = true;
+        edit.Level[At(10, 10)] = 3f;
+        var levelled = WorldCreator.LevelledOf(edit, terrain, 0, Vector3.Zero, 0f);
+        float Snapped(WorldCreator.LevelledZone? zone, Vector3 at) => PrivateMember.Call<float>(typeof(WorldCreator), "SnapHeight", null, zone, terrain, at);
+        // The grid's points (10, 10) of this zone and of the next.
+        Vector3 here = new(-22, 0, -22), next = new(42, 0, -22);
+        Assert.Equal(terrain.BaseZone(0, 0)[At(10, 10)] + 3f, Snapped(levelled, here), 3);
+        Assert.Equal(terrain.BaseZone(0, 0)[At(10, 10)], Snapped(null, here), 3);
+        Assert.Equal(terrain.BaseZone(1, 0)[At(10, 10)], Snapped(levelled, next), 3);
+    }
 }
