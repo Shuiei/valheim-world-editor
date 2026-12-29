@@ -530,8 +530,8 @@ tools/release.sh /tmp/dist && tools/check-package.sh /tmp/dist/*.tar.gz
 whose total its log shows: a line's hits added up, its branches all taken when one report took them all) and sends that one file to
 [Codecov](https://app.codecov.io/gh/Shuiei/valheim-world-editor) (`codecov.yml`), which checks each of main's commits. A failed test sends nothing, so Codecov keeps the last full
 coverage rather than show part of it (rerun main's workflow from the start, not "Rerun failed tests",
-which would send only the rerun classes' coverage): `codecov/project` fails when the editor's line coverage is under
-**95%**. Pull requests run the tests without coverage, several times faster, so they get no coverage
+which would send only the rerun classes' coverage). The job fails when the editor's line coverage, as Codecov counts it
+(a line whose branches are not all taken is not covered), is under **95%**. Pull requests run the tests without coverage, several times faster, so they get no coverage
 check: a drop shows on `main` once merged. Codecov's page shows each file's covered and uncovered
 lines.
 
