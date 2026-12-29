@@ -44,6 +44,10 @@ public sealed partial class MapPage : IDisposable
     /// </summary>
     public event Action? SaveRequested, DiscardRequested, ReloadRequested;
     /// <summary>
+    /// World settings: the World page (bosses, modifiers, the day).
+    /// </summary>
+    public event Action? SettingsRequested;
+    /// <summary>
     /// Asks the user a yes/no question; the window sets it (tests answer yes).
     /// </summary>
     internal Func<string, Task<bool>> Confirm { get; set; } = _ => Task.FromResult(true);

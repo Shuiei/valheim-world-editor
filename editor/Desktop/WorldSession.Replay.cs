@@ -20,7 +20,7 @@ public sealed partial class WorldSession
         }
         var newer = WorldSave.Load(World.Directory);
         newer.Rules = World.Rules;
-        return EditReplay.Prepare(World, Edits, new EditReplay.Saved(_savedZones, _savedDeleted, _savedAdded), newer);
+        return EditReplay.Prepare(World, Edits, new EditReplay.Saved(_savedZones, _savedDeleted, _savedAdded) { Settings = _savedSettings }, newer);
     }
 
     /// <summary>
@@ -50,6 +50,8 @@ public sealed partial class WorldSession
         UseModifiers(new TerrainModifiers(Uplift.PlacedNow(World, Edits), World.Seed));
         // The game's save is the base now; the files of the session's own save may be part of it, so they stay.
         ForgetSaves();
+        // The settings waiting came along; the steps before them were made on the world as it was before the game changed it.
+        ForgetSettings();
         Area = null;
         var (history, steps, dropped) = Refit(kept, plan, r);
         History = history;

@@ -44,6 +44,6 @@ public sealed partial class ClaudeTools
 
     /// <summary>The changes not saved yet, in words.</summary>
     private string Pending() => _w.World is { } w
-        ? w.Pending is (0, 0, 0, 0) ? "nothing." : $"{w.Pending.Zones} zone(s) of ground, {w.Pending.Added} object(s) added, {w.Pending.Deleted} taken away."
+        ? !w.Pending.Any ? "nothing." : $"{w.Pending.Zones} zone(s) of ground, {w.Pending.Added} object(s) added, {w.Pending.Deleted} taken away{(w.Pending.Settings > 0 ? $", {w.Pending.Settings} world setting(s)" : "")}."
         : _w.Session is { } s ? $"{Workshop.Pieces(s.Scene)} building piece(s) on the plot, not saved as a blueprint." : "nothing.";
 }

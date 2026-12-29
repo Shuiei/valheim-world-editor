@@ -8,9 +8,9 @@ public sealed partial class ClaudeTools
     /// <summary>Why a world cannot be left now (changes the user has not saved), or null.</summary>
     private string? Unsaved()
     {
-        if (_w.World is { } w && w.Pending is not (0, 0, 0, 0))
+        if (_w.World is { } w && w.Pending.Any)
         {
-            return $"The open world has changes not {(w.IsLive ? "applied" : "saved")} ({w.Pending.Zones} zone(s), {w.Pending.Added} added, {w.Pending.Deleted} deleted): ask the user to {(w.IsLive ? "apply" : "save")} or discard them first.";
+            return $"The open world has changes not {(w.IsLive ? "applied" : "saved")} ({w.Pending.Zones} zone(s), {w.Pending.Added} added, {w.Pending.Deleted} deleted, {w.Pending.Settings} world setting(s)): ask the user to {(w.IsLive ? "apply" : "save")} or discard them first.";
         }
         if (_w.WorkshopDirty)
         {
@@ -27,7 +27,7 @@ public sealed partial class ClaudeTools
     {
         var s = w.Session;
         var scene = s?.Scene;
-        string page = w.MapShown ? "map" : w.InWorkshop ? "workshop" : s != null ? "area" : "start";
+        string page = w.MapShown ? "map" : w.WorldPageShown ? "worldSettings" : w.InWorkshop ? "workshop" : s != null ? "area" : "start";
         return new
         {
             page,
@@ -42,7 +42,7 @@ public sealed partial class ClaudeTools
                 water = scene.Water,
                 objects = scene.Things.Count(t => !t.Gone),
             },
-            pending = w.World is { } pw ? new { zones = pw.Pending.Zones, added = pw.Pending.Added, deleted = pw.Pending.Deleted } : null,
+            pending = w.World is { } pw ? new { zones = pw.Pending.Zones, added = pw.Pending.Added, deleted = pw.Pending.Deleted, worldSettings = pw.Pending.Settings } : null,
             canUndo = s?.CanUndo ?? false,
             message = w.LastMessageEn,
         };

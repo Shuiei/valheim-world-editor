@@ -98,6 +98,7 @@ public sealed partial class WorldSession : IDisposable
             Terrain = new TerrainService(world, modifiers),
             Live = live,
             Label = label,
+            _rulesKeys = world.Zones?.GlobalKeys,
         };
         s.RestoreHistory();
         return s;
@@ -231,6 +232,7 @@ public sealed partial class WorldSession : IDisposable
         _savedDeleted = [];
         _savedAdded = [];
         _savedEvents = [];
+        _savedSettings = SettingsEdit.None;
     }
 
     /// <summary>What a save or Apply live did.</summary>

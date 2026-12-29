@@ -36,11 +36,11 @@ public sealed partial class WorldSession
         WorldWriter.Result result;
         try
         {
-            // Saved already and objects differ from that save (placed then undone, deleted then put back): written even
+            // Saved already and objects or settings differ from that save (placed then undone, deleted then put back): written even
             // when nothing differs from the save opened, which the last one then no longer matches.
-            var (_, del, add, _) = Pending;
-            bool rewrite = _lastSave != null && del + add > 0;
-            result = WorldWriter.Save(World, changed, Edits.Deleted, Edits.Added, Edits.Resets, new WorldWriter.Options(KeepBase: !reread, Drop: _lastSave, Latest: known, Rewrite: rewrite), Edits.Events);
+            var pending = Pending;
+            bool rewrite = _lastSave != null && pending.Deleted + pending.Added + pending.Settings > 0;
+            result = WorldWriter.Save(World, changed, Edits.Deleted, Edits.Added, Edits.Resets, new WorldWriter.Options(KeepBase: !reread, Drop: _lastSave, Latest: known, Rewrite: rewrite), Edits.Events, Edits.Settings);
         }
         catch
         {
@@ -98,6 +98,7 @@ public sealed partial class WorldSession
             _savedDeleted = [.. Edits.Deleted];
             _savedAdded = [.. Edits.Added];
             _savedEvents = [.. Edits.Events];
+            _savedSettings = Edits.Settings;
             MarkHistoryApplied();
             KeepHistory();
         }

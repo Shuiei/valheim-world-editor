@@ -44,6 +44,8 @@ public static partial class WorldWriter
         public int NewNumber { get; set; }
         /// <summary>How many persistent events the save stopped and started.</summary>
         public int EventsChanged { get; set; }
+        /// <summary>How many of the world's settings the save changes, as the World page counts them.</summary>
+        public int SettingsChanged { get; set; }
     }
 
     /// <summary>Works out which objects the save takes out: the deleted ones, then those cleared by zone resets.</summary>

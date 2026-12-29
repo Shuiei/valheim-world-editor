@@ -382,6 +382,12 @@ time and after a game update). The kinds:
   drawing script (told by its class) up to its prefab, the tree read raw a level at a time (about 2 s);
   locations, rooms and dungeons are left out (their objects are listed alone). Its test copy keeps the prefabs
   it has.
+- `world-options`: what the World page offers: the world modifiers, switches and presets of the game's own
+  dialog (`ServerOptionsGUI`) with the global keys each stands for, the bosses and creatures whose defeat sets a
+  key, the length of a day, which keys are a world's settings and which its progress (the `GlobalKeys` enum), and
+  the game's names and texts for them in the languages the editor speaks (about 5 s, with the other kinds). A part
+  that can't be read is left out and said in the log; without the list of settings the page only shows the world's
+  keys. Its test copy is the whole of it.
 
 The tests use trimmed copies, `editor/tests/fixtures/<kind>.json` (what they meet; the driver's
 `gamedata <folder>` gives them to the smoke tests). After a game update, make them again with

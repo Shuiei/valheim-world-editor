@@ -46,6 +46,7 @@ public static partial class GameData
             Editing.LocationPrefabs.Use(json);
         }, TrimDungeons),
         new("wake-draws", null, WakeDraws.Use),
+        new("world-options", null, WorldOptions.Use),
     ];
 
     /// <summary>

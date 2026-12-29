@@ -13,7 +13,7 @@ public sealed class ZoneDb
     public int FileVersion { get; private set; }
 
     /// <summary>The game's network time when it saved, in seconds.</summary>
-    public double NetTime { get; private set; }
+    public double NetTime { get; set; }
 
     /// <summary>The zones the game has generated.</summary>
     public HashSet<(short X, short Z)> Generated { get; } = [];

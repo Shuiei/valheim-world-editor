@@ -131,7 +131,7 @@ public sealed partial class WorldSession
     /// zone resets. Once saved offline, the objects count what differs from that save. A persistent event started
     /// counts as an object added, one stopped as an object deleted.
     /// </summary>
-    public (int Zones, int Deleted, int Added, int Resets) Pending
+    public PendingChanges Pending
     {
         get
         {
@@ -143,7 +143,7 @@ public sealed partial class WorldSession
             if (_lastSave == null)
             {
                 var (stops, starts) = EventsPending();
-                return (Edits.ChangedZoneCount, Edits.DeletedCount + stops, Edits.AddedCount + starts, Edits.ResetCount);
+                return new(Edits.ChangedZoneCount, Edits.DeletedCount + stops, Edits.AddedCount + starts, Edits.ResetCount, SettingsPending);
             }
             // Saved already: what differs from that save (an undo after it is pending too), counted by what the next
             // save does to the world: an object placed and saved, then undone, is taken out (deleted); one deleted
@@ -156,7 +156,7 @@ public sealed partial class WorldSession
                 return (deleted.Count - keptDel + _savedAdded.Count - keptAdd, added.Count - keptAdd + _savedDeleted.Count - keptDel);
             });
             var (evStops, evStarts) = EventsPending();
-            return (Edits.ChangedZoneCount, del + evStops, add + evStarts, Edits.ResetCount);
+            return new(Edits.ChangedZoneCount, del + evStops, add + evStarts, Edits.ResetCount, SettingsPending);
         }
     }
 

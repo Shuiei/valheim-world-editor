@@ -13,9 +13,10 @@ public static class WorldRulesSource
     /// <summary>A world's rules, waiting for the providers without holding a thread.</summary>
     /// <param name="save">The world as read (its name, starting global keys, loaded keys and grid).</param>
     /// <param name="live">The game it runs in, when live; null for a saved world.</param>
-    public static async Task<WorldRules> ForWorld(WorldSave save, ILiveGame? live)
+    /// <param name="keys">The loaded keys to go by; null: those the save has.</param>
+    public static async Task<WorldRules> ForWorld(WorldSave save, ILiveGame? live, IReadOnlyList<string>? keys = null)
     {
-        var world = new WorldRulesRequest(save.Name, [.. save.StartingGlobalKeys], save.Zones?.GlobalKeys.ToList(), save.GridWidth, live);
+        var world = new WorldRulesRequest(save.Name, [.. save.StartingGlobalKeys], keys ?? save.Zones?.GlobalKeys.ToList(), save.GridWidth, live);
         return await ModExtensions.FirstRules(p => p.ForWorld(world)).ConfigureAwait(false) ?? WorldRules.Vanilla;
     }
 

@@ -6,7 +6,7 @@ public sealed partial class EditStore
 {
     /// <summary>
     /// Start over from a (re)loaded world: after saving, or to discard unsaved changes. Drops every pending
-    /// change, deletion, addition and reset, and the history.
+    /// change, deletion, addition, reset and world setting, and the history.
     /// </summary>
     public void ResetFrom(WorldSave world)
     {
@@ -21,6 +21,7 @@ public sealed partial class EditStore
             _addedTrash.Clear();
             _resets.Clear();
             _events.Clear();
+            Settings = SettingsEdit.None;
             _gameChanged.Clear();
             _planned.Clear();
             Load(world);
