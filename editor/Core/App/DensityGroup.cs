@@ -25,7 +25,7 @@ public static class DensityGroups
     /// <summary>
     /// Lights and fires by name, for those that burn no fuel (a dverger lantern, a ruin's brazier); not the unlit ones.
     /// </summary>
-    private static readonly Regex Light = new(@"^(?!vfx_|sfx_|fx_).*(torch|lantern|candle|brazier|fire_?pit|bonfire|hearth|fairylight)(?!.*_unlit$)|^(House)?Fire$", RegexOptions.IgnoreCase);
+    private static readonly Regex Light = new(@"^(?!vfx_|sfx_|fx_).*(torch|lantern|candle|brazier|fire_?pit|bonfire|hearth|fairylight)(?!.*_unlit$)|^(House)?Fire$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(5));
 
     /// <summary>The object that holds a zone's ground edits.</summary>
     private static readonly int Terrain = StableHash.Of("_TerrainCompiler");
