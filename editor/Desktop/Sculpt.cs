@@ -15,7 +15,47 @@ public static partial class Sculpt
     /// <param name="cz">The brush middle's grid z.</param>
     /// <param name="dt">Seconds since the last frame.</param>
     /// <param name="mask">How much each point may change (1 everywhere when null).</param>
-    public static (int X0, int Z0, int X1, int Z1)? Apply(Ground g, Brush b, Stroke s, float cx, float cz, float dt, Func<int, float>? mask = null)
+    public static (int X0, int Z0, int X1, int Z1)? Apply(Ground g, Brush b, Stroke s, float cx, float cz, float dt, Func<int, float>? mask = null) =>
+        s.Full is { } full && mask != null ? ApplyFaded(g, full, b, s, cx, cz, dt, mask) : ApplyFrame(g, b, s, cx, cz, dt, mask);
+
+    /// <summary>
+    /// One frame of a stroke under a Mask with a soft edge. A brush held down keeps pulling a point the rest of the way,
+    /// however small its share a frame, so a share of each frame would add up to a hard step at the limit in the end.
+    /// So the stroke works in full on a ground of its own, wherever the Mask lets anything through, and each point gets
+    /// its share of the way from where the stroke found it to there: the same fade however long the stroke.
+    /// </summary>
+    /// <param name="g">The ground.</param>
+    /// <param name="full">The stroke's own ground (<see cref="Stroke.Full"/>).</param>
+    /// <param name="b">The brush.</param>
+    /// <param name="s">The stroke.</param>
+    /// <param name="cx">The brush middle's grid x.</param>
+    /// <param name="cz">The brush middle's grid z.</param>
+    /// <param name="dt">Seconds since the last frame.</param>
+    /// <param name="mask">How much each point may change.</param>
+    /// <returns>The grid rectangle changed, or null when no point changed.</returns>
+    private static (int X0, int Z0, int X1, int Z1)? ApplyFaded(Ground g, Ground full, Brush b, Stroke s, float cx, float cz, float dt, Func<int, float> mask)
+    {
+        full.NoLimit = g.NoLimit;
+        if (ApplyFrame(full, b, s, cx, cz, dt, p => mask(p) > 0 ? 1 : 0) is not { } rect)
+        {
+            return null;
+        }
+        for (int gz = Math.Max(0, rect.Z0); gz <= Math.Min(g.H - 1, rect.Z1); gz++)
+        {
+            for (int gx = Math.Max(0, rect.X0); gx <= Math.Min(g.W - 1, rect.X1); gx++)
+            {
+                int p = gz * g.W + gx;
+                if (s.Touched.Contains(p))
+                {
+                    g.Blend(s.Start, full, p, mask(p));
+                }
+            }
+        }
+        return rect;
+    }
+
+    /// <summary>One frame of a stroke on a ground, each point by its weight in the brush times the mask (see <see cref="Apply"/>).</summary>
+    private static (int X0, int Z0, int X1, int Z1)? ApplyFrame(Ground g, Brush b, Stroke s, float cx, float cz, float dt, Func<int, float>? mask)
     {
         float reach = b.Reach;
         int x0 = Math.Max(1, (int)MathF.Floor(cx - reach)), x1 = Math.Min(g.W - 2, (int)MathF.Ceiling(cx + reach));

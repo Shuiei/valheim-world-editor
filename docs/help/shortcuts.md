@@ -163,6 +163,7 @@ always makes the step finer.
 | Middle click | Build with the kind of the piece under the pointer. |
 | `Enter` | Put down the line, circle, rectangle or grid. |
 | `Backspace` | Remove the line's last point. |
+| `,` / `.`, `R`, `Esc`, while the [symmetry](../build.md#symmetry)'s axis follows the pointer | Turn the axis by the **Turn by** step, by a quarter turn, or cancel (in Select too). |
 | `Esc` | Clear the line, figure or grid being drawn. |
 
 ### Paste

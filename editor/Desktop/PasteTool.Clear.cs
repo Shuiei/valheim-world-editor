@@ -30,11 +30,13 @@ public sealed partial class PasteTool
             {
                 Site.Add((gx, gz));
                 int p = gz * g.W + gx;
-                if (g.Locked(gx, gz) || shaped.Contains(p) || (mask?.Invoke(p) ?? 1) <= 0 || g.HeightOf(p) <= y)
+                float w = mask?.Invoke(p) ?? 1, h = g.HeightOf(p);
+                if (g.Locked(gx, gz) || shaped.Contains(p) || w <= 0 || h <= y)
                 {
                     continue;
                 }
-                g.SetHeight(p, y);
+                // Within the Mask's soft edge, a share of the way down.
+                g.SetHeight(p, w >= 1 ? y : h + (y - h) * w);
                 dug.Add(p);
                 (rx0, rx1, rz0, rz1) = (Math.Min(rx0, gx), Math.Max(rx1, gx), Math.Min(rz0, gz), Math.Max(rz1, gz));
             }

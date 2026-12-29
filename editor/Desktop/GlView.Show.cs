@@ -14,6 +14,7 @@ public sealed partial class GlView
     /// <param name="models">Its objects' models, null to draw them as boxes.</param>
     public void Show(WorldScene scene, ModelStore? models)
     {
+        Symmetry.Follow(Scene, scene);
         Scene = scene;
         Dungeon.Scene = scene;
         Dungeon.Changed -= Wake;

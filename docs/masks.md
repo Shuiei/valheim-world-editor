@@ -29,7 +29,9 @@ The Mask works with the sculpt brushes and the Paint brush, [Landform](landform.
 | **Mask** | On: the tool changes only ground that matches everything below. Off: no limit. |
 | Biome chips | **Meadows**, **Black Forest**, **Swamp**, **Mountain**, **Plains**, **Mistlands**, **Ashlands**, **Deep North**, **Ocean**: only these biomes. None picked: every biome. |
 | **Height** min / max | Only ground between these heights (m; the sea is at 30 m). Leave a box empty ("none") for no limit on that side. |
+| **Height soft edge** | How far inside the height limits the tool fades out, in metres. 0: a hard edge. See [Soft edges](#soft-edges). |
 | **Slope** min / max | Only ground between these steepnesses, 0° to 90°. A maximum of 0 lets only perfectly flat ground through. |
+| **Slope soft edge** | The same for the slope limits, in degrees. |
 | **Paint** | **Any ground**, **Only unpainted**, **Only painted**, **Only dirt**, **Only cultivated** or **Only paved**. |
 
 An orange warning shows under the settings when they let nothing through: a maximum slope of 0°, or a minimum above
@@ -37,6 +39,26 @@ the maximum.
 
 ![The Mask card with Slope min 30 and max 10, and its orange warning that nothing matches](images/mask-warning.jpg)
 *Slope min 30° is above max 10°, so the card warns in orange: "Slope min is above max: nothing matches."*
+
+### Soft edges
+
+With a hard edge (0), each ground point (one per metre) matches or not. Sculpting then leaves a step where the matching
+ground stops. A soft edge fades the tool out before it gets there.
+
+![The same Raise stroke over a mound, with a Height soft edge of 0 and of 3 m, and the Mask card](images/mask-soft-edge.jpg)
+*The same Raise stroke over the same mound, Height from 36 m. Left, soft edge 0: a cliff all round where the Mask
+starts. Right, soft edge 3 m: nothing at 36 m, more and more up to 39 m, the whole stroke above.*
+
+- **The fade is inside your limits.** At the limit the tool does nothing; as far inside as the soft edge is wide, it
+  works in full. Ground past a limit never changes.
+- **Only the limits you set fade.** With only a largest slope, flat ground is changed in full.
+- **A narrow range keeps a full middle.** When two soft edges do not fit between min and max, they meet in the middle.
+- **It comes on top of the rest:** the brush's **Falloff** and the **Soft edge** of Path and Region fade the tool as well.
+- **It stays the same however long you hold the brush.** Half way into the edge, the ground goes half as far as the
+  same stroke would take it without a Mask.
+- **[Place](place.md) thins the objects out** towards the limit. A single object (**One at a time**) goes where you
+  click, and pieces laid **End to end** go on up to the limit, without holes.
+- **Biomes and Paint have no soft edge:** ground matches them or not.
 
 ### No limit, on the same card
 
@@ -58,9 +80,8 @@ limit, whatever the switch says.
 
 ## Tips and limits
 
-- **The Mask has no soft edge.** Each ground point (one per metre) matches or not, so sculpting with it can leave a
-  step where matching ground meets the rest, most of all with Raise, Lower and a [Landform](landform.md). Go over
-  the step with the **Smooth** brush afterwards, with the Mask off.
+- **A step where the matching ground stops?** Give the limit a [soft edge](#soft-edges). For a step at the edge of a
+  biome or of painted ground, go over it with the **Smooth** brush afterwards, with the Mask off.
 - **During a brush stroke the Mask looks at the ground as it was when you pressed the button.** A Raise stroke under
   a height limit keeps rising past it until you let go. One-click edits (Landform, Path, Region,
   paste) look at the ground just before them.
@@ -70,7 +91,9 @@ limit, whatever the switch says.
 - **Nothing changed?** The status bar says "Nothing changed: the Mask leaves out all the ground under the brush (check
   its height, slope, biome and paint settings)."
 - **A paste obeys the Mask too, though the card is not shown while you paste.** A Mask left on limits the ground
-  the paste shapes (its objects all go in). Untick **Mask** before you copy and paste if you want the whole ground.
+  the paste shapes, and its soft edge blends that ground in (the objects all go in). Untick **Mask** before you copy and paste if you want the whole ground.
+- **Region's object actions** (Select objects, Regrow nature, a backup's objects) take every object the Mask lets
+  through, those in a soft edge too.
 - **The Mask is a setting, not a change**: it is not undone with `Ctrl+Z` and not saved in the world. It is off, its
   boxes empty, each time the editor starts.
 

@@ -67,6 +67,7 @@ public sealed partial class Scenes
             ("path-river", PathRiver),
             // Mask, Measure (masks.md, measure.md).
             ("mask", Mask),
+            ("mask-soft-edge", MaskSoftEdge),
             ("mask-warning", MaskWarning),
             ("measure", Measure),
             ("height-lines", HeightLines),
@@ -113,6 +114,8 @@ public sealed partial class Scenes
             ("workshop", Workshop),
             // Build (build.md).
             ("build-world", BuildWorld),
+            ("build-symmetry", BuildSymmetry),
+            ("build-symmetry-tower", BuildSymmetryTower),
             ("workshop-dungeon", WorkshopDungeon),
             ("support-stone-wood", SupportStoneWood),
             // Script (scripting.md).
