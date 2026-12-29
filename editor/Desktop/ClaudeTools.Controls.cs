@@ -18,7 +18,8 @@ public sealed partial class ClaudeTools
     internal static readonly HashSet<string> BlockedKeys =
     [
         "top.save", "top.apply", "top.discard", "top.reload", "top.auto",
-        "map.save", "map.apply", "map.discard", "map.reload",
+        "map.save", "map.apply", "map.discard", "map.reload", "map.undo", "map.redo",
+        "map.bulkDelete", "map.bulkReplace", "map.bulkValue", "map.bulkTake", "map.bulkStack", "map.bulkText",
         "area.saveBlueprint", "blueprints.saveClipboard", "place.savePreset", "place.deletePreset", "script.save",
         "blueprints.import", "blueprints.getHomestead", "build.add", "build.open",
         "start.game", "start.server", "start.editLive", "start.home",

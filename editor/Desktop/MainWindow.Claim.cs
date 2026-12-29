@@ -44,7 +44,7 @@ public sealed partial class MainWindow
     }
 
     /// <summary>
-    /// The inspector on the one selected object (the View panel makes room for it).
+    /// The inspector on the selected objects, one or several (the View panel makes room for it).
     /// </summary>
     internal void Inspect()
     {
@@ -54,7 +54,7 @@ public sealed partial class MainWindow
             Msg("select.msg.runestoneData");
             return;
         }
-        if (View.Selected.Count == 1 && Inspector.Open(View.Selected.First()))
+        if (View.Selected.Count == 1 ? Inspector.Open(View.Selected.First()) : Inspector.OpenMany(View.Selected))
         {
             // In the right-hand panels' place, History and Help as much as View (the choice stays, for when it closes).
             ShowRight(Inspector.Card);

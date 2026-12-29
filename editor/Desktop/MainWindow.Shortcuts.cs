@@ -79,14 +79,14 @@ public sealed partial class MainWindow
     }
 
     /// <summary>
-    /// The selection changed: the Select panel shows it, and an open Inspector follows a single selected object.
+    /// The selection changed: the Select panel shows it, and an open Inspector follows it.
     /// </summary>
     private void FollowSelection()
     {
         SelectPanel.Refresh();
         // Open: it follows the selection.
         var sel = View.Selected;
-        if (Inspector.IsOpen && sel.Count == 1 && sel.First() != Inspector.Index)
+        if (Inspector.IsOpen && sel.Count > 0 && !Inspector.Shows(sel))
         {
             Inspect();
         }
