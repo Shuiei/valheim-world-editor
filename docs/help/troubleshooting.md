@@ -96,8 +96,21 @@ not answer: is the server running, and started with BepInEx (not the plain start
 server that does run with BepInEx, usually means it runs in a container (Pterodactyl, Pelican, Docker): see
 [A server in a container](../guides/edit-a-rented-server.md#a-server-in-a-container).
 
-A game server rented from a host, with a web panel and FTP but no SSH login, cannot be reached live: edit its world's
-files instead, as in [A rented game server](../guides/edit-a-rented-server.md#a-rented-game-server).
+A game server rented from a host, with a web panel and SFTP but no SSH login, cannot be reached live: open its world by
+its files instead, as in [A rented game server](../guides/edit-a-rented-server.md#a-rented-game-server).
+
+### By its files only (SFTP)
+
+| Message | What to do |
+|---|---|
+| "No world was found on the server." | Type the world's folder in **World's folder on the server**: `worlds_local/<World>` in the server's save folder. Your panel's file manager shows where that is. |
+| "There is no complete world save in …" | The folder is another one, or the server never saved its world: start it once, stop it, then try again. |
+| "The server's world was saved since you downloaded it" | The server is running, or ran since. Stop it, press **Save to world** again and choose **Bring my changes over**. |
+| "The server seems to be saving its world right now" | Stop the server, wait for the panel to say so, then save again. If files of a save cut short stay there, the next save goes on. |
+| "Not uploaded to the server: …" | Your work is saved on your computer. The rest of the message says why: save again when it is solved. |
+| "The server does not allow it (…)" | The SFTP account may not write in the world's folder: check its rights in the panel. |
+| "… its disk may be full" | Free some space on the server: the new save is uploaded before the old one is removed, so both must fit. |
+| "Your changes start from a save the server never had" | The server's world changed after a save that was never uploaded. Open its world again: your save is put among the backups, and **Region** → **Back to a backup** takes parts of it back. |
 
 With **I made my own tunnel**, "Nothing answers on 127.0.0.1:…" or "No answer from 127.0.0.1:… within … s" means your
 tunnel is not open, or the server is not running with the plugin.

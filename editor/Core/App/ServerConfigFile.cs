@@ -59,7 +59,7 @@ internal static class ServerConfigFile
         foreach (ServerConfig.Server s in list)
         {
             // A line break would add a line of its own (another HostKey, say): never written.
-            if (!new[] { s.Host, s.User, s.Password, s.KeyFile, s.Token, s.GameFolder, s.HostKey }.All(ServerConfig.OneLine))
+            if (!new[] { s.Host, s.User, s.Password, s.KeyFile, s.Token, s.GameFolder, s.HostKey, s.WorldFolder }.All(ServerConfig.OneLine))
             {
                 throw new ArgumentException($"The saved server {s.Id} has a value with a line break.", nameof(list));
             }
@@ -74,6 +74,11 @@ internal static class ServerConfigFile
             sb.AppendLine($"BridgePort = {s.BridgePort}");
             sb.AppendLine($"GameFolder = {s.GameFolder}");
             sb.AppendLine($"HostKey = {s.HostKey}");
+            // Only for a server reached by files only: a server edited live is written as before.
+            if (s.WorldFolder != null)
+            {
+                sb.AppendLine($"WorldFolder = {s.WorldFolder}");
+            }
         }
         return sb.ToString();
     }

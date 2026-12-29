@@ -10,10 +10,11 @@ public static partial class WorldWriter
     /// failure the new files are removed and the refusal is returned; nothing old is touched.
     /// </summary>
     /// <returns>The refusal, or null when the save is written and checked (the plan then holds its files and read-back).</returns>
-    internal static Result? Commit(WorldSave world, Planned plan, IReadOnlyList<ZoneReset> resets, IReadOnlyList<EventEdit>? events = null, SettingsEdit? settings = null)
+    internal static Result? Commit(WorldSave world, Planned plan, IReadOnlyList<ZoneReset> resets, IReadOnlyList<EventEdit>? events = null, SettingsEdit? settings = null, IReadOnlySet<string>? taken = null)
     {
         string dir = world.Directory;
-        plan.NewNumber = Math.Max(world.SaveNumber, LatestNumber(dir)) + 1;
+        taken ??= new HashSet<string>();
+        plan.NewNumber = taken.Select(RemoteListing.NumberOf).Append(Math.Max(world.SaveNumber, LatestNumber(dir))).Max()!.Value + 1;
         try
         {
             // 2. Changed chunk files under a new version.
@@ -23,7 +24,7 @@ public static partial class WorldWriter
                 plan.Additions.TryGetValue(file, out var a);
                 plan.Removals.TryGetValue(file, out var r);
                 uint version = file.Version + 1;
-                while (File.Exists(Path.Combine(dir, ChunkFile.NameFor(file.Chunk, file.Size, version))))
+                while (taken.Contains(ChunkFile.NameFor(file.Chunk, file.Size, version)) || File.Exists(Path.Combine(dir, ChunkFile.NameFor(file.Chunk, file.Size, version))))
                 {
                     version++;
                 }

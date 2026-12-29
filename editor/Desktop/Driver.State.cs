@@ -16,6 +16,8 @@ public static partial class Driver
             ["page"] = w.MapShown ? "map" : w.WorldPageShown ? "world" : s != null ? "editor" : "start",
             ["objects"] = s?.Scene.Things.Count(t => !t.Gone) ?? 0,
             ["pending"] = w.World?.Pending.Zones ?? 0,
+            // A server's world whose last save is still on this computer alone.
+            ["notUploaded"] = w.World?.NotUploaded == true,
             ["frames"] = w.MapShown ? w.MapPage!.Map.FramesDrawn : w.View.FramesDrawn,
             ["glErrors"] = w.View.GlErrors + (w.MapPage?.Map.GlErrors ?? 0),
             ["selected"] = w.View.Selected.Count,

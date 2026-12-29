@@ -61,9 +61,7 @@ public sealed partial class WorldPage
                 ShowTime(settings, editable);
             }
             _changesRow.IsVisible = !Session.IsLive;
-            var pending = Session.Pending;
-            Pending.Text = MapPage.PendingText(pending, Session.IsLive);
-            SaveButton.IsEnabled = DiscardButton.IsEnabled = pending.Any;
+            MapPage.ShowPending(Session, Pending, SaveButton, DiscardButton);
             UndoButton.IsEnabled = Session.SettingsUndoLabel != null;
             RedoButton.IsEnabled = Session.SettingsRedoLabel != null;
             ToolTip.SetTip(UndoButton, Session.SettingsUndoLabel is { } u ? Lang.T("top.undoNamed", u.Shown) : Lang.T("top.undoNone"));

@@ -46,9 +46,10 @@ public sealed partial class WorldSave
     public static HashSet<int> ModifierPrefabs { get; set; } = [];
 
     /// <summary>
-    /// The world's folder, or for a live world a description of its source ("live: " and the bridge address).
+    /// The world's folder, or for a live world a description of its source ("live: " and the bridge address). Set again
+    /// only when the folder itself is moved (a server's world, whose newer save takes its copy's place).
     /// </summary>
-    public required string Directory { get; init; }
+    public required string Directory { get; set; }
 
     /// <summary>The rolling save number (the n of _main.n.*) loaded; 0 for a live world.</summary>
     public required int SaveNumber { get; init; }

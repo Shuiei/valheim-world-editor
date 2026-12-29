@@ -40,10 +40,8 @@ public partial class MainWindow
     /// </summary>
     private async Task<bool> MayLeaveForWorkshop()
     {
-        if (World is { } w && w.Pending.Any)
+        if (World is { } w && LeaveQuestion(w, () => w.IsLive ? Lang.T("workshop.ask.leaveWorld.textLive", Describe(w.Pending)) : Lang.T("workshop.ask.leaveWorld.text", Describe(w.Pending))) is string text)
         {
-            string what = Describe(w.Pending);
-            string text = w.IsLive ? Lang.T("workshop.ask.leaveWorld.textLive", what) : Lang.T("workshop.ask.leaveWorld.text", what);
             if (!await Ask(Lang.T("save.ask.leave.title"), text, Lang.T("common.leaveAnyway"), Lang.T("common.stay")))
             {
                 return false;

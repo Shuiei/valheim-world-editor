@@ -12,6 +12,11 @@ removes nothing old until it has read the new one back correctly (see
 [Saving a world](saving-and-history.md#saving-a-world)). A new world goes into a new folder, never over a world of
 the same name. Close the game first: a running game writes over the files the editor saved.
 
+**A rented server's world**, only when you save: the save is uploaded beside the old one, read back, and made the
+server's by its last file; the old one is removed after that. Cut short at any point, the server has a complete save, the
+old or the new one. Only the world's own files are touched (see
+[Edit a rented or panel-hosted server](../guides/edit-a-rented-server.md)).
+
 **A live game**, only when you apply. The game then saves the changes itself, as it saves what players build.
 
 **Your blueprints**: a `.blueprint` file and its `.png` picture in Homestead's folder in Valheim's save folder, when you
@@ -25,6 +30,7 @@ save a blueprint. **Delete** removes both, after asking.
 | Your settings and choices | `settings.json`, `prefs.json`, `place.json` (Place presets, favourites, recent kinds), `stamps.json`, `selections.json` |
 | Saved servers | `servers.cfg`: address, user, token, the server's identity, and the password when you ticked **Save password** (see below) |
 | History | `history/`, one file per world (see [History](saving-and-history.md#history)) |
+| Rented servers' worlds | `server-worlds/`: the working copy of each world opened by its files, its last five downloads, and the saves of yours that were never uploaded (delete those you do not need) |
 | Your work | `scripts/` (saved scripts), `heightmaps/` (exported heightmaps), `blueprints/export` (`.vbuild` files) |
 | What it learned from your game | `game-index.json` and other `game-*.json` files (where things are in Valheim's files), `mod-catalogue.json` (mods' objects seen in a live game), `mod-bundles/` (mods' models, copied out of their DLLs) |
 | The log | `ValheimWorldEditor.log`, a new one each run; `perf-native.log` only while **Record frame rates** is on |
@@ -46,6 +52,7 @@ of them your choice:
 | When | What goes where |
 |---|---|
 | You connect to a **dedicated server** | An SSH connection, encrypted, to that server only, with the account you give. The plugin is reached through it, never over the open internet (see [How it connects](live-editing.md#how-it-connects)). |
+| You open a **rented server** by its files | An SFTP connection, encrypted, to that server only. The world comes down, and each save goes up. |
 | You edit **your own game** live | Nothing leaves the computer: the editor talks to the plugin on `127.0.0.1`. |
 | You connect **Claude** | Claude's app on your computer talks to the editor on `127.0.0.1`. What the editor answers (the area's data, pictures of the 3D view) goes to Claude, as anything you give Claude does. |
 | You click a link | **Get Homestead**, or a help page opened on GitHub, opens in your web browser. |

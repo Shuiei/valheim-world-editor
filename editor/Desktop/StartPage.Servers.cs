@@ -74,6 +74,7 @@ public sealed partial class StartPage
             },
         };
         ServerPanel.Children.Add(Card(ServerForm));
+        BuildFilesForm();
     }
 
     /// <summary>
@@ -90,6 +91,11 @@ public sealed partial class StartPage
         ((TextBlock)ServerForm.Header!).Text = any ? Lang.T("start.label.connectAnother") : Lang.T("start.label.connectServer");
         foreach (var s in servers)
         {
+            if (s.WorldFolder != null)
+            {
+                SavedServers.Children.Add(FilesRow(s));
+                continue;
+            }
             var token = s.Token == null ? new TextBox { PlaceholderText = Lang.T("start.label.pluginToken"), Width = 180 }.Tip("start.savedToken") : null;
             var pass = s.Password == null && s.KeyFile == null ? new TextBox { PlaceholderText = Lang.T("start.label.password"), PasswordChar = '•', Width = 180 }.Tip("start.savedPassword") : null;
             // A key file with a passphrase: never saved, so asked here (it could not connect again).

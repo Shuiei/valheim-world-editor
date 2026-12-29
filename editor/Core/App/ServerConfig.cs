@@ -43,8 +43,17 @@ public static class ServerConfig
         /// <summary>The server's SSH host key, remembered on first connection: a different key is refused.</summary>
         public string? HostKey { get; set; }
 
-        /// <summary>user@host:port, what tells saved servers apart.</summary>
-        public string Id => $"{User}@{Host}:{SshPort}";
+        /// <summary>
+        /// The world's folder on a server reached by files only (SFTP: a rented server); null for one edited live. An
+        /// editor from before knows no such server and shows it as one edited live.
+        /// </summary>
+        public string? WorldFolder { get; set; }
+
+        /// <summary>
+        /// What tells saved servers apart: user@host:port, with the world's folder for one reached by files only (the
+        /// same server can be saved both ways, and with several worlds).
+        /// </summary>
+        public string Id => WorldFolder == null ? $"{User}@{Host}:{SshPort}" : $"{User}@{Host}:{SshPort} {WorldFolder}";
     }
 
     /// <summary>Tests: another file, so they never touch the user's servers.</summary>
@@ -72,7 +81,7 @@ public static class ServerConfig
             foreach (Server s in list)
             {
                 // Kept out of the log, whatever fails later.
-                Log.Private(s.Host, s.User, s.KeyFile, s.GameFolder);
+                Log.Private(s.Host, s.User, s.KeyFile, s.GameFolder, s.WorldFolder);
                 Log.Secret(s.Password, s.Token);
             }
             return [.. list.Where(s => s.Host.Length > 0 && s.User.Length > 0)];
@@ -80,7 +89,7 @@ public static class ServerConfig
     }
 
     /// <summary>
-    /// Adds or updates a server (matched by user, host and SSH port), most recent first. With no name it
+    /// Adds or updates a server (matched by its <see cref="Server.Id"/>), most recent first. With no name it
     /// keeps the saved one's, else takes the host.
     /// </summary>
     /// <exception cref="ArgumentException">A value (other than the name) holds a line break.</exception>

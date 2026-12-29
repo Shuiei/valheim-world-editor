@@ -22,7 +22,7 @@ public sealed partial class MainWindow
             return;
         }
         View.SelectTool.Commit();
-        if (!s.Pending.Any)
+        if (!s.Pending.Any && s.Scene.Owner?.NotUploaded != true)
         {
             await Tell(Lang.T("save.msg.noChanges"));
             return;
@@ -32,8 +32,7 @@ public sealed partial class MainWindow
             await ApplyNow();
             return;
         }
-        string what = Describe(s.Pending);
-        if (!await ConfirmSave(SaveConfirmText(what, s.Scene.World.Directory)))
+        if (!await ConfirmSave(SaveQuestion(s.Scene.Owner, s.Pending, s.Scene.World.Directory)))
         {
             return;
         }
@@ -50,7 +49,7 @@ public sealed partial class MainWindow
         int? newer = null;
         try
         {
-            var o = await SaveAsking(s.Scene.Owner, () => s.SaveOutcome(generate));
+            var o = await SaveAsking(s.Scene.Owner, () => s.SaveOutcome(generate), generate != null);
             var res = o.Saved!;
             string msg = o.Message;
             if (res.Skipped.Count > 0)
@@ -59,9 +58,11 @@ public sealed partial class MainWindow
             }
             msg += LeftText(o.Made?.LeftToGame ?? []);
             Msg(o.Report);
+            // Behind the message already: a server's world is uploaded, or waits for the next save.
+            UpdateSaveBar();
             // The log stays English.
             Options.Say("Save: " + o.Report.English);
-            newer = res.Saved ? null : s.Scene.Owner?.GameSaveSince();
+            newer = NewerSave(s.Scene.Owner, res.Saved);
             if (newer == null && !o.NoBackup)
             {
                 await Tell(msg);
@@ -94,10 +95,11 @@ public sealed partial class MainWindow
     /// </summary>
     /// <param name="w">The world.</param>
     /// <param name="save">Saves it.</param>
+    /// <param name="generates">The save generates zones: something to write, with no change waiting too.</param>
     /// <returns>What was done; <see cref="WorldSession.Outcome.NoBackup"/>: nothing, and the user was told.</returns>
-    private async Task<WorldSession.Outcome> SaveAsking(WorldSession? w, Func<WorldSession.Outcome> save)
+    private async Task<WorldSession.Outcome> SaveAsking(WorldSession? w, Func<WorldSession.Outcome> save, bool generates)
     {
-        var o = await Task.Run(save);
+        var o = await SaveFiles(w, save, generates);
         // Quit meanwhile: nothing is asked over a closed window.
         if (!o.NoBackup || w == null || HasQuit)
         {
@@ -110,6 +112,6 @@ public sealed partial class MainWindow
         }
         w.WithoutBackup = true;
         Busy(Lang.T("save.msg.saving"));
-        return await Task.Run(save);
+        return await SaveFiles(w, save, generates);
     }
 }

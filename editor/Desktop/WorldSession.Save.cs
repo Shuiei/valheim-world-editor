@@ -78,7 +78,7 @@ public sealed partial class WorldSession
             bool rewrite = _lastSave != null && pending.Deleted + pending.Added + pending.Settings > 0;
             // On the ground as it goes into the files, the discs of No limit ground included.
             made = generate == null ? null : ZoneMaker.Make(World, Terrain, Edits, generate);
-            result = WorldWriter.Save(World, changed, Edits.Deleted, Edits.Added, Edits.Resets, new WorldWriter.Options(KeepBase: !reread, Drop: _lastSave, Latest: known, Rewrite: rewrite, Made: made), Edits.Events, Edits.Settings);
+            result = WorldWriter.Save(World, changed, Edits.Deleted, Edits.Added, Edits.Resets, new WorldWriter.Options(KeepBase: !reread, Drop: _lastSave, Latest: known, Rewrite: rewrite, Taken: Remote?.Taken, Made: made), Edits.Events, Edits.Settings);
         }
         catch
         {

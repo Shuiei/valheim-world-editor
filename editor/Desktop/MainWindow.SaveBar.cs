@@ -31,10 +31,16 @@ public sealed partial class MainWindow
         }
         PendingText.Text = s.PendingText;
         bool dirty = s.Pending.Any;
-        SaveButton.IsEnabled = dirty;
+        // A server's world saved here but not there: Save uploads it.
+        bool waiting = !dirty && s.Scene.Owner?.NotUploaded == true;
+        if (waiting)
+        {
+            PendingText.Text = Lang.T("remote.pending");
+        }
+        SaveButton.IsEnabled = dirty || waiting;
         SaveButton.Content = s.IsLive ? Lang.T("save.label.apply") : Lang.T("save.label.save");
         SaveButton.Tip(s.IsLive ? "top.apply" : "top.save");
-        SetPendingPill(dirty);
+        SetPendingPill(dirty || waiting);
         _liveBadge.IsVisible = s.IsLive;
         UndoButton.IsEnabled = s.CanUndo;
         RedoButton.IsEnabled = s.CanRedo;

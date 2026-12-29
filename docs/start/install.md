@@ -131,7 +131,8 @@ For a **dedicated server**, install BepInEx (following BepInExPack's instruction
 profile), then start the server once so it writes its token. The editor connects to it over SSH, through its own
 encrypted tunnel, so the server must give you SSH access to its machine: see
 [Edit a dedicated server while people play](../guides/edit-a-server-live.md). A game server rented from a host often
-has no SSH access: see [Edit a rented or panel-hosted server](../guides/edit-a-rented-server.md).
+has no SSH access: the editor opens and saves its world over SFTP, see
+[Edit a rented or panel-hosted server](../guides/edit-a-rented-server.md).
 
 ## Add-ons for mods
 

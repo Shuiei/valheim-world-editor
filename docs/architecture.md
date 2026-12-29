@@ -125,6 +125,9 @@ flowchart LR
    Before the first save of a session, `WorldSession.BackUp` copies the world's folder beside it
    (`editor/Core/App/SaveBackups.cs`, when Settings asks for it); a copy that cannot be made stops the save before
    anything is written, and the window asks whether to save without one.
+   A server's world reached by its files (`WorldSession.Remote`, a `RemoteWorld`) goes through
+   `WorldSession.SaveRemote` instead: the server's folder is looked at first, the working copy is saved as above (with
+   no copy beside it: each download is kept already), then uploaded (below).
 6. **While changes wait.** `RecoveryKeeper` (`editor/Desktop/RecoveryKeeper.cs`) looks every second whether the
    edits' version changed; once the editing pauses for a second, or has gone on for 15, and never during a stroke or a
    save, it takes a snapshot on the window's thread (`WorldSession.TakeRecovery`: no zone or step is copied, nothing
@@ -159,6 +162,7 @@ against a crash too (`MainWindow.WorkshopRecovery.cs`), under the key `RecoveryF
 | Look | `Ui` (+ `.Styles`, `.Text`, `.Help`), `Icons`, `ViewCut` | The palette, the font (Averia Serif Libre, carried in the program: `editor/Desktop/Assets/Fonts`, `NOTICE.md`), the corners (`Ui.CardRadius`, `Ui.ControlRadius`) and the styles of every control, applied once to the application. Panels are made with `Ui.Card` and the palette's brushes, not colours of their own. `Icons.Paths` are looked up by name as a control is made: a name that is not there throws then, not in the build. `ViewCut` is the status bar's Cut slider, one for the world, the Workshop and a dungeon. |
 | Ground actions | `GroundOps`, `HeightsBefore`, `Erosion.Region`, `BrushRows` | What Raise, Lower, Flatten, Smooth, Naturalize, Restore and Paint do to a grid point, written once. `Sculpt` (a brush stroke), `AreaTool` (a selection) and `PathTool` (a line) only say where and weigh the points; `Erosion.Region` is the Erode the last two apply in one go. `BrushRows` builds the rows of the brush settings more than one panel shows (Bumps, Bump size, New pattern, Rest angle), all set on the one `Brush`. |
 | Save | `WorldSave`, `ValheimReader`, `WorldWriter`, `WorldCreator`, `ZdoReader`, `ZdoBuilder` (`ZdoTools.cs`), `ZdoData`, `InventoryData`, `ChunkMath` (`editor/Core/Save/`) | Byte formats follow the game's `ZPackage`. |
+| Servers by files | `RemoteWorld` (`.Check`, `.Prepare`, `.Copies`, `.Send`), `RemoteListing`, `RemoteRecord`, `RemoteFolders`, `IRemoteFiles`, `SftpFiles` (`editor/Core/Remote/`) | Below. |
 | Pending changes | `EditStore`, `ZoneEdit`, `NewObject`, `ObjectField`, `ZoneReset`, `HeightGrid`, `Uplift` (`editor/Core/Editing/`) | `EditStore` takes its own lock: strokes and buttons use it from different threads. |
 | Building, dungeons | `Hammer`, `Stability`, `Dungeons`, `DungeonGen`, `DungeonPlan`, `DungeonDresser`, `LocationPrefabs` (`editor/Core/Editing/`) | The hammer's snapping, the support check and the room joining, from the game's data; what the game makes of a location it spawns (for new worlds). `Dungeons.UseMod` lays the open world's Expand World Data room and dungeon files (`DungeonRules`) over the game's catalogue when an area opens; `Dungeons.Scope` does it for one flow of work (the tests). |
 | Mods' objects | `ObjectLinks`, `LinkRule`, `LinkSet`, `ObjectLink`, `LinkIndex` (`editor/Core/App/ObjectLinks.cs`), `ObjectTies`, `TieRule` (objects tied to a root naming them: groups, and ids made new in pasted copies; `EditSession.Ties.cs`), `ModKeys`, `ModManifests`, `ModCatalogue`, `ModExtensions`, `AddOns`, `ModComponents`, `ObjectView`, `CopyView`, `GroundCuts` (`editor/Core/App/`) | Objects mods link into one, mods' extensions (below); mods' data names, manifests and prefabs. |
@@ -501,6 +505,16 @@ saying so. Unity's `== null` also catches destroyed objects, so it must not beco
 parameters are found by name (`__instance`, `__result`). The plugin's csproj points its `HintPath`s
 at a local BepInEx and the game's `Managed` folder; CI does not build it.
 
+## Servers reached by files only
+
+A rented server gives SFTP and no shell: no tunnel, no plugin. `SftpFiles` logs in as the tunnel does (`SshLogin`,
+`TunnelHostKey`) and asks for file transfer alone; nothing runs on the server. `RemoteWorld` keeps a working copy in
+`server-worlds/<World>-<key>/<World>` of the data folder (one place per server and folder, so the history finds it again),
+its backups beside it (`<World>_backup_server-…`: downloads, five kept; `<World>_backup_notuploaded-…`: saves of the player's
+that never got there), where `Backups.Find` lists them. Each look, download and upload makes its own connection. In
+`servers.cfg` such a server has a `WorldFolder` line; one without is a live server. The tests stand a folder in for the
+server (`StandInServer`), losing the connection at every step.
+
 ## Claude and scripts
 
 **Scripts** (`editor/Desktop/ScriptHost.cs`, user docs in [scripting.md](scripting.md)): the user's C#
@@ -551,6 +565,16 @@ either breaks it, the user's own scripts and the docs.
 - The new save is read back and compared with what was meant (`WorldWriter.Verify`): one object lost
   or gained, a zone not asked for changed, and the new files are removed. Nothing of the old save is
   touched before the read-back passes.
+- A server's world reached by its files (`RemoteWorld`, `editor/Core/Remote/`) is only ever saved in its working copy, then
+  uploaded in the same order (`RemoteWorld.Send`): the changed files under temporary names, read back; named; the
+  folder looked at again; the `.ok` marker named last; then the older save's files dropped, its marker first. Before the
+  marker, a failure takes the upload's files back; after it, nothing is taken back, since the marker may be there
+  although its answer was lost: `server-copy.json` in the working copy (`RemoteRecord`) holds what was being sent, and
+  the next look settles it. A new save never takes a name the server's folder has, nor one the game would give its next
+  save (`RemoteWorld.Taken`, `WorldWriter.Options.Taken`). Names from the server are matched whole against those a save's files
+  have (`RemoteListing`), links refused, sizes capped.
+- Changes go onto a server's newer save only from a save the server had (`RemoteWorld.Shared`): from any other,
+  `EditReplay` would take what only this computer had for something the game removed.
 - The save the world was opened from stays while it is open (`Options.KeepBase`): each save is made
   from it with every change since, and the session's previous save is dropped (`Options.Drop`). Only
   on leaving is the folder pruned to the latest save.
@@ -587,7 +611,7 @@ either breaks it, the user's own scripts and the docs.
   itself. The copy is made under `….partial` and renamed once all of it is on disk. Only folders written down in
   `backups.json`, still beside their world and holding nothing but the files copied at their sizes, are ever deleted.
   `editor/Core/App/Backups.cs` finds these, the game's (`_backup_auto-…`) and older editors', to restore an area
-  from one.
+  from one. `RemoteWorld` keeps its own, of what it downloads from a server.
 - What is pending is never brought back into a world without a question, and nothing kept against a crash is written to
   a world but by the next save or **Apply live** (`WorldSession.Recover` only changes the `EditStore`).
 - Ground edits are clamped as the game clamps them (`EditStore.MaxLevel`, ±8 m); beyond that only

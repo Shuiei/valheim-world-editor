@@ -79,8 +79,11 @@ public static partial class WorldWriter
     /// put back): the new save is written even when nothing differs from the save it is made from, so that it takes the
     /// earlier one's place.
     /// </param>
+    /// <param name="Taken">
+    /// File names the save must not use though the folder has them not: those of the server's folder it is uploaded to.
+    /// </param>
     /// <param name="Made">Zones the editor generated (ZoneMaker), written with the save; null for none.</param>
-    public sealed record Options(bool KeepBase = false, IReadOnlyCollection<string>? Drop = null, int? Latest = null, bool Rewrite = false, ZoneMaker.Made? Made = null);
+    public sealed record Options(bool KeepBase = false, IReadOnlyCollection<string>? Drop = null, int? Latest = null, bool Rewrite = false, IReadOnlySet<string>? Taken = null, ZoneMaker.Made? Made = null);
 
     /// <summary>Writes a new save of the world with these changes, or nothing at all (see the type's steps).</summary>
     /// <param name="world">The world as loaded; its save is the base of the new one.</param>
@@ -152,7 +155,7 @@ public static partial class WorldWriter
         {
             return Refused(Said.Of("save.writer.nothingSaved"), skipped);
         }
-        if (Commit(world, plan, resets, events, settings) is Result failed)
+        if (Commit(world, plan, resets, events, settings, options.Taken) is Result failed)
         {
             return failed;
         }

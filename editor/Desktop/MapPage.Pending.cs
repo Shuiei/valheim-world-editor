@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using TerrainEditor.App;
 
 namespace TerrainEditor.Desktop;
@@ -8,7 +9,8 @@ namespace TerrainEditor.Desktop;
 public sealed partial class MapPage
 {
     /// <summary>
-    /// Shows what is waiting to be saved or applied; Save and Discard are enabled only when something is.
+    /// Shows what is waiting to be saved or applied; Save and Discard are enabled only when something is
+    /// (Save alone when a save is still to be uploaded to its server).
     /// </summary>
     public void UpdatePending()
     {
@@ -16,11 +18,26 @@ public sealed partial class MapPage
         {
             return;
         }
-        var pending = _session.Pending;
-        Pending.Text = PendingText(pending, _session.IsLive);
-        SaveButton.IsEnabled = DiscardButton.IsEnabled = pending.Any;
+        ShowPending(_session, Pending, SaveButton, DiscardButton);
         ShowSteps();
         Map.RequestNextFrameRendering();
+    }
+
+    /// <summary>
+    /// What is waiting in a world, on the map's and the World page's line, with their Save and Discard on when there is
+    /// something for them.
+    /// </summary>
+    /// <param name="s">The world.</param>
+    /// <param name="line">The line.</param>
+    /// <param name="save">Save: also for a server's world saved here but not there, which it uploads.</param>
+    /// <param name="discard">Discard.</param>
+    internal static void ShowPending(WorldSession s, TextBlock line, Button save, Button discard)
+    {
+        var pending = s.Pending;
+        bool waiting = !pending.Any && s.NotUploaded;
+        line.Text = waiting ? Lang.T("remote.pending") : PendingText(pending, s.IsLive);
+        discard.IsEnabled = pending.Any;
+        save.IsEnabled = waiting || pending.Any;
     }
 
     /// <summary>

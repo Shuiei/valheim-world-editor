@@ -211,7 +211,8 @@ The copy goes next to the world as `<World>_backup_terraineditor-<date>`, and th
 two newest are kept for each world: **World backups** in [Settings](../editor-basics.md#settings) changes how many, or
 turns them off. The editor deletes only copies it made itself and that nobody changed since. If the copy cannot be made
 (a full disk), nothing is saved, and the editor asks whether to save without one. Live there is no copy: the game's
-computer keeps the world.
+computer keeps the world. Of a [rented server's world](../guides/edit-a-rented-server.md#a-rented-game-server) the
+editor keeps the last five downloads instead, whatever that setting says.
 
 ![The message after the first save, naming the copy of the world's folder made before it](../images/backup-made.jpg)
 *After the first save: the message names the copy of the world as it was.*

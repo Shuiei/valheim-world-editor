@@ -55,6 +55,23 @@ public sealed class WorldSessionBackupTests : IDisposable
         Assert.Equal(2, Backups.Find(_run.Dir).Count);
     }
 
+    // Each download of a server's world is kept already: the working copy is not copied again before its first save.
+    [Fact]
+    public void AServersWorldIsNotCopiedAgain()
+    {
+        using var server = new StandInServer();
+        var remote = new RemoteWorld("user@host:22", StandInServer.Folder, server.Connect, Path.Combine(_run.Data, "copies")) { Server = "box" };
+        remote.Look();
+        remote.Prepare(goOn: false);
+        using var world = WorldSession.OpenRemote(remote);
+        Change(world, 5);
+
+        var o = world.SaveRemote(world.Save);
+
+        Assert.True(o.Done, o.Message);
+        Assert.Contains("_backup_server-", Assert.Single(Backups.Find(world.World.Directory)).Path);
+    }
+
     // World settings are something to save as well: with nothing else waiting, the world is copied too.
     [Fact]
     public void ASaveOfWorldSettingsAloneCopiesTheWorld()

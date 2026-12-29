@@ -64,7 +64,7 @@ public sealed partial class MainWindow
             return;
         }
         string waiting = w.Pending == default ? "" : "\n\n" + Lang.T("generate.ask.pending", Describe(w.Pending));
-        string text = Lang.T("generate.ask.text", plan!.Zones.Count, size.Objects, Megabytes(size.Bytes), Ui.Tilde(w.World.Directory))
+        string text = Lang.T("generate.ask.text", plan!.Zones.Count, size.Objects, Megabytes(size.Bytes), FolderOf(w))
             + (plan.Already > 0 ? "\n\n" + Lang.T("generate.ask.already", plan.Already) : "") + LeftText(plan.LeftToGame) + waiting;
         // Shown on the map while asked: which of them are left out can be seen.
         MapPage?.ShadeToGenerate(plan.Zones);

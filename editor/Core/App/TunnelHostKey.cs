@@ -4,8 +4,9 @@ using Renci.SshNet.Common;
 namespace TerrainEditor.App;
 
 /// <summary>
-/// Trust on first use for a tunnel's server: the host key seen is remembered by the caller; a key that differs from
-/// the one saved for the address is refused, and the connection failure says so.
+/// Trust on first use for a server reached over SSH (a tunnel's, or one reached by files only): the host key seen is
+/// remembered by the caller; a key that differs from the one saved for the address is refused, and the connection
+/// failure says so.
 /// </summary>
 internal sealed class TunnelHostKey
 {
@@ -27,7 +28,7 @@ internal sealed class TunnelHostKey
 
     /// <summary>Hooks the check into a client: its host key is accepted only when it is the saved one (or none is saved).</summary>
     /// <param name="client">The client about to connect.</param>
-    internal void Attach(SshClient client)
+    internal void Attach(BaseClient client)
     {
         client.HostKeyReceived += (_, e) =>
         {

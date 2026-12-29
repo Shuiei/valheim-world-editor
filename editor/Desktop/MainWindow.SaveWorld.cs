@@ -37,8 +37,7 @@ public sealed partial class MainWindow
             await Tell(message);
             return;
         }
-        string what = Describe(w.Pending);
-        if (!await ConfirmSave(SaveConfirmText(what, w.World.Directory)))
+        if (!await ConfirmSave(SaveQuestion(w, w.Pending, w.World.Directory)))
         {
             return;
         }
@@ -63,7 +62,7 @@ public sealed partial class MainWindow
         bool told = false;
         try
         {
-            var o = await SaveAsking(w, () => w.Save(generate));
+            var o = await SaveAsking(w, () => w.Save(generate), generate != null);
             told = o.NoBackup;
             msg = o.Message;
             if (o.Saved is { } r)
@@ -74,7 +73,7 @@ public sealed partial class MainWindow
                 }
             }
             msg += LeftText(o.Made?.LeftToGame ?? []);
-            newer = o.Done ? null : w.GameSaveSince();
+            newer = NewerSave(w, o.Done);
         }
         catch (Exception ex)
         {

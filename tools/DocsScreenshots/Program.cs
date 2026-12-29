@@ -66,6 +66,11 @@ foreach (string name in names)
         Console.WriteLine("live: skipped ($DOCS_LIVE must be \"<bridge address> <token>\")");
         continue;
     }
+    if (name == "rented-server" && Scenes.Sftp is not { Length: 4 })
+    {
+        Console.WriteLine("rented-server: skipped ($DOCS_SFTP must be \"<address> <port> <user> <password>\")");
+        continue;
+    }
     bool withRiverheim = name == "new-world-riverheim";
     if (withRiverheim && riverheim == null)
     {

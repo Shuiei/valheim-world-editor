@@ -18,6 +18,8 @@ rest of the world.
    ![The Region tool on Back to a backup: the Backup list set to Editor and a date, a box drawn round a hill and trees](../images/backup-list.jpg)
    *The copy the editor made before the first save, chosen in **Backup**.*
 
+   For a rented server's world, "Editor · date" is a download the editor kept.
+
 5. Choose the kind chips to bring back. For a building, turn on **Your buildings**.
 6. Leave **Ground (height and paint)** and **Objects of the kinds chosen above** ticked, or untick the one you do not
    want back.
