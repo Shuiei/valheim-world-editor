@@ -37,6 +37,17 @@ public sealed partial class EditReplay
     {
         /// <summary>No save made in the session.</summary>
         public static Saved None { get; } = new(new HashSet<(int X, int Z)>(), new HashSet<int>(), new HashSet<NewObject>());
+
+        /// <summary>
+        /// Zones known to have the ground the editor left there, whatever their data looks like (No limit ground is in
+        /// the files as ground discs): no clash. Empty unless the caller can tell (work recovered after a crash).
+        /// </summary>
+        public IReadOnlySet<(int X, int Z)> AsLeft { get; init; } = new HashSet<(int X, int Z)>();
+
+        /// <summary>
+        /// Objects of the save read whose data the caller knows could not be read (ids there): taken as maybe changed.
+        /// </summary>
+        public IReadOnlySet<int> Unread { get; init; } = new HashSet<int>();
     }
 
     /// <summary>Something the game changed too, of what the editor changed.</summary>

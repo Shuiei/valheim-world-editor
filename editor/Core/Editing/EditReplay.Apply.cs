@@ -61,8 +61,13 @@ public sealed partial class EditReplay
     /// </param>
     /// <param name="edits">The pending edits, taken by <see cref="Prepare"/>.</param>
     /// <param name="nextId">Gives an id to an object that comes back (negative, from the session).</param>
+    /// <param name="into">
+    /// The store that takes the changes, when it is not the one they were taken from: that of <see cref="Newer"/> as just
+    /// opened, with nothing pending (work recovered after a crash). It is not started over: No limit ground it took back
+    /// with its history stays.
+    /// </param>
     /// <exception cref="InvalidOperationException">Applied already.</exception>
-    public Replayed? Apply(Func<ReplayClash, bool> keepMine, EditStore edits, Func<int> nextId)
+    public Replayed? Apply(Func<ReplayClash, bool> keepMine, EditStore edits, Func<int> nextId, EditStore? into = null)
     {
         if (_version < 0)
         {
@@ -74,7 +79,14 @@ public sealed partial class EditReplay
         }
         // Read before the store changes: what comes back is the save read's.
         var back = _comeBack.Select(s => (Old: s, Object: Gone(s, nextId()))).ToList();
-        edits.ResetFrom(Newer);
+        if (into == null)
+        {
+            edits.ResetFrom(Newer);
+        }
+        else
+        {
+            edits = into;
+        }
         _version = -1;
         List<int> deletes = [.. _deletes];
         List<NewObject> adds = [.. _adds];

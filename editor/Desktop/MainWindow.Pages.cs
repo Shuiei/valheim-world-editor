@@ -76,6 +76,12 @@ public sealed partial class MainWindow
         Msg(Said.Empty);
         ShowMap();
         SayPutAside();
+        if (World is { } opened)
+        {
+            KeepAgainstCrash(opened);
+            // Not waited for: the world is open, whoever asked for it (Claude too) goes on.
+            RecoveryOffered = OfferRecovery(opened);
+        }
     }
 
     /// <summary>

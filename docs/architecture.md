@@ -122,15 +122,30 @@ flowchart LR
    (`editor/Desktop/HistoryFile.cs`, in `history/` of the data folder), with the No limit ground of the
    zones saved as discs (`WorldSession.DiscZones`), which comes back when the world is opened again while
    the files still hold what was written there (`EditStore.PutPlanned`).
+   Before the first save of a session, `WorldSession.BackUp` copies the world's folder beside it
+   (`editor/Core/App/SaveBackups.cs`, when Settings asks for it); a copy that cannot be made stops the save before
+   anything is written, and the window asks whether to save without one.
    A server's world reached by its files (`WorldSession.Remote`, a `RemoteWorld`) goes through
-   `WorldSession.SaveRemote` instead: the server's folder is looked at first, the working copy is saved as above, then
-   uploaded (below).
-6. **Leave.** `WorldSession.Dispose` prunes the folder down to the latest save (`WorldWriter.Prune`)
+   `WorldSession.SaveRemote` instead: the server's folder is looked at first, the working copy is saved as above (with
+   no copy beside it: each download is kept already), then uploaded (below).
+6. **While changes wait.** `RecoveryKeeper` (`editor/Desktop/RecoveryKeeper.cs`) looks every second whether the
+   edits' version changed; once the editing pauses for a second, or has gone on for 15, and never during a stroke or a
+   save, it takes a snapshot on the window's thread (`WorldSession.TakeRecovery`: no zone or step is copied, nothing
+   writes into those the store holds) and writes it on another (`RecoveryFile`, in `recovery/` of the data folder). The
+   file goes when nothing is pending, at once when the writer returns a save (`WorldSession.Settled`), and when the
+   world is left. Each editor holds a lock beside its own file, so only one left by an editor that ended without
+   closing is offered (`RecoveryFile.Find`, `MainWindow.OfferRecovery`). The file holds the pending changes, the
+   history, and the objects and ground they touch as the world had them: `WorldSession.PrepareRecovery` makes the
+   changes again on that small world and brings them onto the one just opened through `EditReplay`, as `Replay` does.
+   When the save is the very one they were made on (`SaveStamp`) nothing can clash and the steps stay as they were;
+   else, and always live, clashes are asked about and the steps are marked as from an earlier session.
+7. **Leave.** `WorldSession.Dispose` prunes the folder down to the latest save (`WorldWriter.Prune`)
    and closes the live connection.
 
 The Workshop (`editor/Desktop/Workshop.cs`, `editor/Desktop/MainWindow.Workshop.cs`) is an `EditSession` over a
 plot that is no world: it has nothing to save; its building becomes a Homestead blueprint
-(`editor/Core/App/Homestead.cs`, `editor/Core/App/BlueprintStore.cs`).
+(`editor/Core/App/Homestead.cs`, `editor/Core/App/BlueprintStore.cs`). A building not saved as a blueprint is kept
+against a crash too (`MainWindow.WorkshopRecovery.cs`), under the key `RecoveryFile.PlotKey`.
 
 ## Main types by area
 
@@ -154,7 +169,7 @@ plot that is no world: it has nothing to save; its building becomes a Homestead 
 | Game data | `GameLook`, `GameBundles`, `GameData`, `GameCatalogues*`, `GameLocations`, `GameTextures`, `Crunch`, `GameShader`, `TerrainShader` (`editor/Core/App/`) | Below. |
 | Live | `LiveBridge`, `LiveSync` (`editor/Core/Save/`), `Tunnel`, `ServerConfig`, `LocalGame` (`editor/Core/App/`) | Below. |
 | Claude, scripts | `ClaudeServer`, `ClaudeTools`, `ClaudeBuilder`, `ClaudeGuide`, `ClaudeRelay`, `ScriptHost`, `ScriptApi.csx` (`editor/Desktop/`) | Below. |
-| Remembered | `AppSettings` (`settings.json`), `ServerConfig` (`servers.cfg`), `Prefs` (`prefs.json`), `PlaceMemory`, `Stamps`, `SavedSelections`, `Places` | All in the data folder (`AppSettings.UserDataDir`), pointed elsewhere by `--data` and by the tests. |
+| Remembered | `AppSettings` (`settings.json`), `ServerConfig` (`servers.cfg`), `Prefs` (`prefs.json`), `PlaceMemory`, `Stamps`, `SavedSelections`, `Places`, `RecoveryFile` (`recovery/`), `SaveBackups` (`backups.json`: the copies it made) | All in the data folder (`AppSettings.UserDataDir`), pointed elsewhere by `--data` and by the tests. |
 
 ### Threads
 
@@ -553,8 +568,14 @@ either breaks it, the user's own scripts and the docs.
   them, the rest asked about before undo through `HistoryFile.Restored.Replayed`). Nothing is
   written to disk until the next save.
 - A zone reset never clears players' tombstones (`WorldWriter.TombstonePrefab`).
-- The writer makes no backup folder. `editor/Core/App/Backups.cs` only finds the game's (`_backup_auto-…`)
-  and older editors' backups, to restore an area from one. Only `RemoteWorld` makes some, of a server's world.
+- The writer makes no backup folder. The session has one made before its first save (`App.SaveBackups`),
+  under `<World>_backup_terraineditor-<date>`, a name the game lists as a backup of that world and never deletes by
+  itself. The copy is made under `….partial` and renamed once all of it is on disk. Only folders written down in
+  `backups.json`, still beside their world and holding nothing but the files copied at their sizes, are ever deleted.
+  `editor/Core/App/Backups.cs` finds these, the game's (`_backup_auto-…`) and older editors', to restore an area
+  from one. `RemoteWorld` keeps its own, of what it downloads from a server.
+- What is pending is never brought back into a world without a question, and nothing kept against a crash is written to
+  a world but by the next save or **Apply live** (`WorldSession.Recover` only changes the `EditStore`).
 - Ground edits are clamped as the game clamps them (`EditStore.MaxLevel`, ±8 m); beyond that only
   through `Uplift`'s ground discs (`EditStore.MaxLift`). Live, after the discs are applied, the session
   goes back to its No limit ground over them (`WorldSession.KeepLiftForm`, `EditStore.PutPlanned`; a
@@ -619,7 +640,8 @@ them in a refactor loses users' data or breaks a client:
   `Token`; its GUID `Tie.WorldEditorBridge` names the file).
 - The game-data JSON (`game-<kind>.json` and `editor/tests/fixtures/<kind>.json`, written by
   `editor/Core/App/CatalogueJson.cs` in a fixed form); `HistoryFile`'s binary layout (`VWEH` and its
-  `Version`: raise it when the layout changes).
+  `Version`: raise it when the layout changes) and `RecoveryFile`'s (`VWER`, its own `Version`), which writes its steps
+  with `HistoryFile.WriteStep`: a change to a step's layout raises both.
 - Blueprint formats of other mods (Homestead and PlanBuild `.blueprint`, `.vbuild`:
   `editor/Core/App/BlueprintFormats.cs`, `editor/Core/App/Homestead.cs`), and the clipboard's copy format.
 - The driver's commands and its `@@ ok` JSON (tests and `tools/DocsScreenshots`), MCP tool and

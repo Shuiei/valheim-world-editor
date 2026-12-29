@@ -91,28 +91,9 @@ public static partial class HistoryFile
         {
             return null;
         }
-        var all = keep.SelectMany(n => readPoints[n]).ToList();
-        int ox = all.Count > 0 ? all.Min(p => p.X) : 0, oz = all.Count > 0 ? all.Min(p => p.Z) : 0;
-        int width = all.Count > 0 ? all.Max(p => p.X) - ox + 1 : 1;
-        var fitted = new List<EditSession.Change>();
-        var at = new Dictionary<int, EditSession.Change>();
-        var keptIds = new Dictionary<EditSession.Change, int[]>();
-        foreach (int n in keep)
-        {
-            var (c, revertOf) = read[n];
-            var f = c with
-            {
-                Points = [.. readPoints[n].Select(p => (p.Z - oz) * width + (p.X - ox))],
-                RevertOf = revertOf >= 0 && revertOf < n && at.TryGetValue(revertOf, out var reverted) ? reverted : null,
-            };
-            fitted.Add(f);
-            at[n] = f;
-            keptIds[f] = readIds[n];
-        }
-        int undoKept = keep.Count(n => n < undoCount);
+        var kept = OnOneGrid(read, readPoints, readIds, keep, undoCount);
         w.Edits.KeepGone(gone);
         TakeLiftedBack(w, lifted);
-        var kept = new EditSession.Kept([.. fitted.Take(undoKept)], [.. fitted.Skip(undoKept)], ox, oz, width, 0, 0, keptIds);
-        return new Restored(kept, fitted.Count, changed, savedAt.ToLocalTime());
+        return new Restored(kept, keep.Count, changed, savedAt.ToLocalTime());
     }
 }

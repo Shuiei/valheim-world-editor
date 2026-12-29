@@ -15,6 +15,8 @@ public sealed partial class WorldSession
     /// and the history goes across it (<see cref="TakeBackHistory"/>).
     /// A save the game made after the world was read (a play test between two saves) is never thrown
     /// away: the save is refused before anything changes, No limit ground included.
+    /// Before the session's first save the world's folder is copied beside it (<see cref="BackUp"/>); when it cannot be,
+    /// nothing is written either.
     /// </summary>
     public Outcome Save()
     {
@@ -23,6 +25,31 @@ public sealed partial class WorldSession
         {
             return new Outcome(false, newer, false, new WorldWriter.Result(false, newer.Shown, null, 0, 0, []) { Report = newer });
         }
+        if (BackUp(out string? backup) is { } refused)
+        {
+            return refused;
+        }
+        Interlocked.Increment(ref _saving);
+        try
+        {
+            var o = Write(known);
+            if (backup == null || !o.Done)
+            {
+                return o;
+            }
+            var said = o.Report + Said.Of("save.backup.made", backup);
+            return o with { Report = said, Saved = o.Saved! with { Message = said.Shown, Report = said } };
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _saving);
+        }
+    }
+
+    /// <summary><see cref="Save"/>'s work, once the save may be made.</summary>
+    /// <param name="known">The world's save number, as the session knows it.</param>
+    private Outcome Write(int known)
+    {
         // Zone resets: the world is read again after the save, from which the history's objects cannot be read; it is
         // taken now (No limit ground going back to the session after the save needs none, see below).
         var resets = Edits.Resets;
@@ -49,6 +76,11 @@ public sealed partial class WorldSession
                 Unlift(lift);
             }
             throw;
+        }
+        if (result.Saved)
+        {
+            // In the files now: not to be brought back after a crash from here on.
+            Settled?.Invoke();
         }
         // Not saved: the No limit ground stays as it was (the area and its history too), unless the edits changed
         // meanwhile: then it stays as discs, and the area is read again.

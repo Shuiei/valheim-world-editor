@@ -3,16 +3,23 @@
 Put one place back as it was in a backup, after griefing, a bad raid or an edit you regret, without rolling back the
 rest of the world.
 
-**You need:** a backup of the world from before the damage: the game's own backups next to the world folder
-(`<World>_backup_auto-<date>`), or a server backup copied to this computer. The game closed, or
+**You need:** a backup of the world from before the damage: the game's own next to the world folder
+(`<World>_backup_auto-<date>`), the copy the editor made before your first save
+(`<World>_backup_terraineditor-<date>`), or a server backup copied to this computer. The game closed, or
 [live mode](edit-a-server-live.md).
 
 1. Open the world and find the place on the [map](../map.md). Press **Edit in 3D**.
 2. Press `B` ([Region](../area.md)), choose **Polygon** and click round the damaged place, a little wider than it.
 3. Choose **Recover**, then **Back to a backup** in **Action**.
-4. In **Backup**, choose a date before the damage ("Game · date", or for a rented server's world "Editor · date": the
-   downloads the editor keeps). For a server backup or another copy, choose
-   **Another folder…** and pick it (live, this is the only way). The line under it says which save it is.
+4. In **Backup**, choose a date before the damage ("Game · date" or "Editor · date"). For a server backup or
+   another copy, choose **Another folder…** and pick it (live, this is the only way). The line under it says which save
+   it is.
+
+   ![The Region tool on Back to a backup: the Backup list set to Editor and a date, a box drawn round a hill and trees](../images/backup-list.jpg)
+   *The copy the editor made before the first save, chosen in **Backup**.*
+
+   For a rented server's world, "Editor · date" is a download the editor kept.
+
 5. Choose the kind chips to bring back. For a building, turn on **Your buildings**.
 6. Leave **Ground (height and paint)** and **Objects of the kinds chosen above** ticked, or untick the one you do not
    want back.

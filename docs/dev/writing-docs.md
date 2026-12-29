@@ -105,7 +105,7 @@ Fixed names, so pages can link to each other. A tool page keeps its file name (l
 | `map.md`, `terrain.md` (sculpt and paint brushes), `landform.md`, `path.md`, `masks.md`, `measure.md`, `area.md` (the Region tool: the page keeps its first name), `place.md`, `build.md`, `select.md`, `workshop.md`, `dungeons.md`, `new-world.md`, `draw-world.md`, `live-mode.md`, `scripting.md`, `claude.md` | Tool reference | One tool or screen each, on the template. |
 | `shape.md`, `mountain.md` | Pointer | One line each, to `landform.md`, which took both tools in. Not carried in the Help window, not listed in `README.md`. |
 | `concepts/areas-and-zones.md` | Concept | `## Zones`, `## The area`, `## The locked edge`, `## Follow` |
-| `concepts/saving-and-history.md` | Concept | `## Pending changes`, `## Saving a world`, `## Applying live`, `## History`, `## Backups` |
+| `concepts/saving-and-history.md` | Concept | `## Pending changes`, `## Saving a world`, `## Applying live`, `## History`, `## After a crash`, `## Backups` |
 | `concepts/ground-limits.md` | Concept | `## The game's 8 m limit`, `## No limit`, `## Locations level the ground`, `## Limit marks` |
 | `concepts/live-editing.md` | Concept | `## How it connects`, `## What is sent and when`, `## Following the game`, `## Several editors and players` |
 | `concepts/objects.md` | Concept | `## What an object is`, `## Player-built pieces`, `## Snapping`, `## The support check`, `## Growing rules`, `## Spawn points` |

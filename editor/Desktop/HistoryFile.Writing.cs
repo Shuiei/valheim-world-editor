@@ -43,73 +43,14 @@ public static partial class HistoryFile
         o.Write(s.RedoCount);
         foreach (var c in s.Steps)
         {
-            o.Write(c.Label);
-            o.Write(c.Ticks);
-            o.Write(c.Removed);
-            o.Write(c.Applied);
-            o.Write(c.RevertOf);
-            // Version 3: whether the step came from an earlier session.
-            o.Write(c.Earlier);
-            // Each step's points and zones are in the frame of the area it was made in.
-            var f = c.Frame;
-            o.Write(c.Points.Length);
-            foreach (int p in c.Points)
-            {
-                o.Write(p % f.W + f.Ox);
-                o.Write(p / f.W + f.Oz);
-            }
-            // Version 3: the generated ground at each point, which the ground values are on.
-            foreach (float b in c.Bases)
-            {
-                o.Write(b);
-            }
-            // Version 4: the game's window shift at each point, which the ground values are held to.
-            foreach (float h in c.Holds)
-            {
-                o.Write(h);
-            }
-            WriteState(o, c.Before);
-            WriteState(o, c.After);
-            o.Write(c.Zones.Length);
-            foreach (var (x, z) in c.Zones)
-            {
-                o.Write(x + f.X0);
-                o.Write(z + f.Z0);
-            }
-            var kept = c.Things.Where(t => index.ContainsKey(t.Id)).ToList();
-            o.Write(kept.Count);
-            foreach (var (id, before, after) in kept)
-            {
-                o.Write(index[id]);
-                o.Write(before);
-                o.Write(after);
-            }
-            o.Write(c.Resets.Length);
-            foreach (var (reset, before, after) in c.Resets)
-            {
-                o.Write(reset.X);
-                o.Write(reset.Z);
-                o.Write(reset.KeepBuildings);
-                o.Write(reset.Ground);
-                o.Write(before);
-                o.Write(after);
-            }
-            // Version 2: the hidden objects (mods' data holders), as the things.
-            var hidden = c.Hidden.Where(t => index.ContainsKey(t.Id)).ToList();
-            o.Write(hidden.Count);
-            foreach (var (id, before, after) in hidden)
-            {
-                o.Write(index[id]);
-                o.Write(before);
-                o.Write(after);
-            }
+            WriteStep(o, c, index);
         }
         // Version 3: the No limit ground of the zones the files hold as ground discs.
         WriteLifted(o, s.Lifted);
     }
 
     /// <summary>Writes a vector as three floats.</summary>
-    private static void WriteVector(BinaryWriter o, Vector3 v)
+    internal static void WriteVector(BinaryWriter o, Vector3 v)
     {
         o.Write(v.X);
         o.Write(v.Y);
@@ -117,7 +58,7 @@ public static partial class HistoryFile
     }
 
     /// <summary>Reads a vector written by <c>WriteVector</c>.</summary>
-    private static Vector3 ReadVector(BinaryReader i) => new(i.ReadSingle(), i.ReadSingle(), i.ReadSingle());
+    internal static Vector3 ReadVector(BinaryReader i) => new(i.ReadSingle(), i.ReadSingle(), i.ReadSingle());
 
     /// <summary>
     /// Writes a step's ground values; the point count is written by the caller, so it is not repeated here.
@@ -163,7 +104,7 @@ public static partial class HistoryFile
     /// Reads <paramref name="count"/> floats. The array is made once their bytes are read: a damaged count is refused
     /// at the end of the file, not allocated first.
     /// </summary>
-    private static float[] ReadFloats(BinaryReader i, int count)
+    internal static float[] ReadFloats(BinaryReader i, int count)
     {
         byte[] raw = i.ReadExactBytes(checked(count * 4));
         float[] a = new float[count];
@@ -176,14 +117,14 @@ public static partial class HistoryFile
 
     /// <summary>A count from the file: never negative.</summary>
     /// <exception cref="InvalidDataException">A negative count (a damaged file).</exception>
-    private static int ReadCount(BinaryReader i) =>
+    internal static int ReadCount(BinaryReader i) =>
         i.ReadInt32() is int n and >= 0 ? n : throw new InvalidDataException("a negative count");
 
     /// <summary>
     /// A list's first capacity for a count from the file: the count, up to a few thousand (a damaged count past what
     /// the file holds is not allocated up front; the list grows with what is read).
     /// </summary>
-    private static int Capacity(int count) => Math.Min(count, 4096);
+    internal static int Capacity(int count) => Math.Min(count, 4096);
 
     // ---- Reading.
 

@@ -10,6 +10,8 @@ Find what you see in the table, then follow its section: each says why it happen
 | A world card is greyed out, or a world will not open | [A world will not open or is greyed out](#a-world-will-not-open-or-is-greyed-out) |
 | Saving ends with "Nothing changed" or "Not saved" | [Saving says nothing changed](#saving-says-nothing-changed) |
 | "The game saved this world" when you save | [The game saved while you were editing](#the-game-saved-while-you-were-editing) |
+| "Nothing was saved: the world's folder could not be copied first" | [Saving says nothing changed](#saving-says-nothing-changed) |
+| The editor closed before you saved | [After a crash](../concepts/saving-and-history.md#after-a-crash) |
 | Live: players do not see a change, or the editor does not see theirs | [A live change does not show](#a-live-change-does-not-show) |
 | Flicker, lines or a black 3D view on Windows | [Flicker or lines on Windows](#flicker-or-lines-on-windows) |
 | "Windows protected your PC", or macOS will not open the app | [Windows or macOS blocks the app](#windows-or-macos-blocks-the-app) |
@@ -146,6 +148,7 @@ The editor checks every save by reading it back: if anything is wrong, it remove
 | "This world uses save format …; the editor saves only formats … to …." | A newer format: update the editor. An older one: load and save the world in an up-to-date Valheim, then open it again. |
 | "Not saved: … zone …: not generated yet (…; visit it in game first)" | No player has been there, so the world has no data to change. Walk there in game, then edit again. |
 | "Not saved: … the world has no terrain object to copy yet (edit the ground once in game first)" | Dig or level the ground once anywhere in game, save the game, then save again. |
+| "Nothing was saved: the world's folder could not be copied first. …" | The backup made before your first save failed, for the reason that follows. Free some room (it takes twice the world's size), or choose **Save without a backup**. Settings, **World backups** turns it off for good. |
 | "Nothing could be saved." | Everything was in the "Not saved" list above. |
 
 A brush stroke that does nothing with "Nothing changed: the Mask leaves out all the ground under the brush" is the

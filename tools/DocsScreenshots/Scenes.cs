@@ -123,6 +123,7 @@ public sealed partial class Scenes
             ("map-edited-zones", MapEditedZones),
             ("concept-area-zones", ConceptAreaZones),
             ("game-saved-replay", GameSavedReplay),
+            ("after-crash", AfterCrash),
             ("start", Start),
             ("settings", Settings),
             ("claude-history", ClaudeHistory),
