@@ -7,8 +7,8 @@ public sealed partial class Scenes
     private const int NewZoneX = 21, NewZoneZ = -3;
 
     /// <summary>
-    /// map-generate.jpg: a spot picked beside the generated zones and a radius set, the zones it takes in shaded green;
-    /// map-generate-ask.jpg: the question, those zones still shaded behind it; generate-before-after.jpg: the spot in 3D
+    /// map-generate.webp: a spot picked beside the generated zones and a radius set, the zones it takes in shaded green;
+    /// map-generate-ask.webp: the question, those zones still shaded behind it; generate-before-after.webp: the spot in 3D
     /// before (left) and after (right), the same camera.
     /// </summary>
     private void Generate(Editor e)
@@ -29,15 +29,15 @@ public sealed partial class Scenes
         e.Send($"mappick {NewZoneX} {NewZoneZ}");
         e.Send("set zone(s) round|4");
         e.Send("wait 3000");
-        e.Shot(Out("map-generate.jpg"));
+        e.Shot(Out("map-generate.webp"));
         e.Send("click Generate round it…");
         e.Send("wait 8000");
-        e.Shot(Out("map-generate-ask.jpg"));
+        e.Shot(Out("map-generate-ask.webp"));
         e.Send("click Generate");
         e.Send("wait 9000");
         e.Send("click OK");
         NewZones(e, after);
-        Halves(Out("generate-before-after.jpg"), GeneratePair, before, after, new HalvesCut(740, Left: RailRight));
+        Halves(Out("generate-before-after.webp"), GeneratePair, before, after, new HalvesCut(740, Left: RailRight));
     }
 
     /// <summary>The picked zone and those round it in 3D, the same view each time.</summary>
@@ -54,10 +54,10 @@ public sealed partial class Scenes
     /// <summary>The tool rail's right edge in the window: no tool panel is open in these views.</summary>
     private const int RailRight = 92;
 
-    /// <summary>generate-before-after.jpg's halves.</summary>
+    /// <summary>generate-before-after.webp's halves.</summary>
     private static readonly Pair GeneratePair = new("Before", "After Generate");
 
-    /// <summary>new-world-zones.jpg: the New world page with Generate the zones round the start switched on.</summary>
+    /// <summary>new-world-zones.webp: the New world page with Generate the zones round the start switched on.</summary>
     private void NewWorldZones(Editor e)
     {
         WaitForLook(e);
@@ -69,6 +69,6 @@ public sealed partial class Scenes
         e.Send("click Generate world");
         e.Send("click Generate the zones round the start");
         e.Send("wait 15000");
-        e.Shot(Out("new-world-zones.jpg"));
+        e.Shot(Out("new-world-zones.webp"));
     }
 }

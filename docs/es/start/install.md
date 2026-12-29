@@ -33,7 +33,7 @@ mod: Thunderstore y Hexium solo ofrecen su plugin (consulta [El plugin para edit
 3. Si Windows dice «Windows protegió su PC», haz clic en **Más información** (indica el editor del programa) y luego
    en **Ejecutar de todas formas**. Windows lo pregunta hasta que SmartScreen conoce la firma del editor.
 
-<!-- picture: install-smartscreen.jpg: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
+<!-- picture: install-smartscreen.webp: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
 
 ## Arrancarlo en Linux
 

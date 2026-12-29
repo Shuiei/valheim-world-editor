@@ -21,7 +21,7 @@ its bed is below 30 m.
    deep), set **Soft edge** to about 5 m for gentle banks, and press **Flatten (Enter)**.
 8. Click **Save to world** (or **Apply live**).
 
-![A river dug across the zone, the water shown](../images/path-river.jpg)
+![A river dug across the zone, the water shown](../images/path-river.webp)
 *A river dug with River / canal (water): the sea fills it.*
 
 ## Check it worked

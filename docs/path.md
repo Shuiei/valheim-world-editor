@@ -5,7 +5,7 @@ causeways, ditches and rivers.
 
 **Where:** tool rail, **EDIT** section · **Key:** `P` · **Works in:** saved worlds, live
 
-![The Path tool's five points across two mounds, Flatten chosen, before Apply](images/path.jpg)
+![The Path tool's five points across two mounds, Flatten chosen, before Apply](images/path.webp)
 *A line of five points drawn over two mounds, with **Flatten** chosen, its **Height** taken from the flat
 ground with `Alt`+click, and **Natural look** on. Nothing has changed yet: the band shows the path's width and soft
 edges until you press **Apply (Enter)**; the circles at the last point are the pointer's.*
@@ -24,7 +24,7 @@ edges until you press **Apply (Enter)**; the circles at the last point are the p
 
 The panel shows how many points the line has and how long it is.
 
-![The same line applied: a level road cut through both mounds, paved along its middle, the line still drawn](images/path-road.jpg)
+![The same line applied: a level road cut through both mounds, paved along its middle, the line still drawn](images/path-road.webp)
 *The line from the first picture, same camera: **Flatten** cut a level road through both mounds, then
 **Paint paved** with **Width** 4 m and **Soft edge** 1 m paved its middle. The line stays for the next action.*
 
@@ -44,7 +44,7 @@ The panel shows how many points the line has and how long it is.
 | **Bumps**, **Bump size**, **New pattern** | **Naturalize** and **Natural look**: how tall and how wide the bumps are, and another random pattern for them. They are the [Naturalize](terrain.md#naturalize) brush's: set here, there or in the [Region](area.md) tool, they are the same values. |
 | **Rest angle** | **Erode**: the steepest slope that stays put, 10° to 60° (default 33°). The [Erode](terrain.md#erode) brush's, the same value. |
 
-![Two trenches dug with Lower 3 m side by side: left with steep walls, right with wide sloping banks](images/path-soft-edge.jpg)
+![Two trenches dug with Lower 3 m side by side: left with steep walls, right with wide sloping banks](images/path-soft-edge.webp)
 *Two straight lines on flat ground, each **Lower** by 3 m with **Width** 6 m, seen along them. Left: **Soft edge** 0,
 a trench with steep, straight walls. Right: **Soft edge** 8 m, the banks slope gently into the ground.*
 
@@ -71,7 +71,7 @@ selection, the Path tool by a line, and the ground changes the same way.
 
 ### Ramp
 
-![A ramp seen from the side, rising evenly from the ground onto a raised pad, the Path panel with Start and End](images/path-ramp.jpg)
+![A ramp seen from the side, rising evenly from the ground onto a raised pad, the Path panel with Start and End](images/path-ramp.webp)
 *A ramp of two points seen from the side, from the ground at its foot (**Start** 35.2 m) to the top of a pad
 raised 8 m (**End** 43 m). It rises evenly the whole way.*
 
@@ -81,7 +81,7 @@ moving the ends updates them. `Alt`+click the ground picks the start height, `Ct
 
 ### River or canal
 
-![A river dug across the zone with River / canal, the water shown](images/path-river.jpg)
+![A river dug across the zone with River / canal, the water shown](images/path-river.webp)
 *A river dug across the zone with **River / canal (water)**: the sea fills it.*
 
 Valheim has no flowing water: the water in rivers is the sea, at the same level (30 m) everywhere. So a river only

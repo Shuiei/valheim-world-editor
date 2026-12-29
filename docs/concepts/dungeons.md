@@ -31,7 +31,7 @@ leaves these to the game.
 
 ### Rooms, openings and end caps
 
-![A Burial Chambers dungeon of the game's own rooms, cut open, orange and blue squares where rooms meet](../images/dungeon-rooms.jpg)
+![A Burial Chambers dungeon of the game's own rooms, cut open, orange and blue squares where rooms meet](../images/dungeon-rooms.webp)
 *A game dungeon 5000 m up, its roofs cut away: each room is one entry of the list. The squares mark where two rooms
 meet: blue with a door, orange without.*
 

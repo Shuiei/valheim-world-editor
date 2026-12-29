@@ -104,7 +104,7 @@ não tem grupo). As peças vêm de dois lugares:
 
 Os mods que criam as peças em código (Railroads) são listados pelo [complemento](modding.md) deles, que as nomeia.
 
-<!-- picture: workshop-mod-pieces.jpg, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
+<!-- picture: workshop-mod-pieces.webp, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
 
 | Configuração | O que faz |
 |---|---|

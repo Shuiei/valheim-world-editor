@@ -1,4 +1,4 @@
-<!-- source: cccbe33c -->
+<!-- source: 1876e31b -->
 # Trouver une graine avec ce que vous voulez près du départ
 
 Laissez l'éditeur parcourir de nombreuses graines et en choisir une dont le départ a, à proximité, les biomes, les

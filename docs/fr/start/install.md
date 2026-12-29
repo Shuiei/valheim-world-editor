@@ -35,7 +35,7 @@ mod : Thunderstore et Hexium ne proposent que son plugin (voir
    nomme l'éditeur du logiciel), puis sur **Exécuter quand même**. Windows le demande tant que SmartScreen ne connaît
    pas la signature de l'éditeur.
 
-<!-- picture: install-smartscreen.jpg: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
+<!-- picture: install-smartscreen.webp: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
 
 ## Le lancer sous Linux
 

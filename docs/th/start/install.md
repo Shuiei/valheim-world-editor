@@ -32,7 +32,7 @@ Thunderstore และ Hexium มีเฉพาะปลั๊กอินข�
 3. หาก Windows แสดง "Windows protected your PC" ให้คลิก **More info** (จะแสดงชื่อผู้เผยแพร่) แล้วคลิก **Run anyway**
    Windows จะถามแบบนี้ จนกว่า SmartScreen จะรู้จักลายเซ็นของเอดิเตอร์
 
-<!-- picture: install-smartscreen.jpg: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
+<!-- picture: install-smartscreen.webp: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
 
 ## เปิดบน Linux
 

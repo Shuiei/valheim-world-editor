@@ -6,7 +6,7 @@ without a mod: a normal game or server reads what you set.
 **Where:** the [world map](map.md), **World settings** in the side panel · **Key:** none · **Works in:** saved worlds
 (live: to look at only)
 
-![The World settings page: Eikthyr and The Elder checked, Day 12 at 8:00, Combat on Hard, 4 world settings waiting in the bar](images/world-settings.jpg)
+![The World settings page: Eikthyr and The Elder checked, Day 12 at 8:00, Combat on Hard, 4 world settings waiting in the bar](images/world-settings.webp)
 *Two bosses marked as defeated, the clock moved on to day 12, **Combat** on **Hard**: four changes, counted at the top
 until you save them.*
 
@@ -21,7 +21,7 @@ until you save them.*
    [pending change](concepts/saving-and-history.md#pending-changes), and the bar at the top counts it.
 3. At the top, press **Save to world…**: changes made in the 3D editor are saved with it.
 
-![The question before saving: Write 10 world setting(s) into the world files?, the world's folder, three reminders, Save and Cancel](images/world-settings-save.jpg)
+![The question before saving: Write 10 world setting(s) into the world files?, the world's folder, three reminders, Save and Cancel](images/world-settings-save.webp)
 *The last question before anything is written: how much changes, and in which folder.*
 
 **Map** goes back to the map. The changes stay pending until you save or discard them.
@@ -62,7 +62,7 @@ the game says about it. The card opens on what the world is set to now.
 | Switches (**No Build Cost**, **No Map**…) | On or off. |
 | **Reset** | Every modifier and switch back to normal. Greyed out when they all are. |
 
-![Preset Hardcore highlighted: Combat Very Hard, Death penalty Hardcore, Raid Rate More, No Map checked; left, two other global keys](images/world-settings-preset.jpg)
+![Preset Hardcore highlighted: Combat Very Hard, Death penalty Hardcore, Raid Rate More, No Map checked; left, two other global keys](images/world-settings-preset.webp)
 *The preset **Hardcore** set the lists and **No Map** in one click. On the left, two keys added by hand, each with what
 it stands for.*
 

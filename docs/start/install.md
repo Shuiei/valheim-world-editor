@@ -31,7 +31,7 @@ Thunderstore and Hexium carry only its plugin (see [The plugin for live editing]
 3. If Windows says "Windows protected your PC", click **More info** (it names the publisher), then **Run anyway**.
    Windows asks this until SmartScreen knows the editor's signature.
 
-<!-- picture: install-smartscreen.jpg: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
+<!-- picture: install-smartscreen.webp: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
 
 ## Start it on Linux
 
@@ -65,7 +65,7 @@ The editor opens in its own window, on the start page's **Home**. The first time
 card says **Preparing the game's look** while the editor reads the game's files for a few seconds. Worlds, servers
 and the Workshop open once it says **The game's look is ready.**
 
-![The start page's Home](../images/start-home.jpg)
+![The start page's Home](../images/start-home.webp)
 *The start page: the side menu on the left, Home on the right. Once a world is opened, it shows under Recent.*
 
 ## When Valheim is not found
@@ -73,7 +73,7 @@ and the Workshop open once it says **The game's look is ready.**
 The editor looks in every Steam library by itself (Flatpak Steam too). If it does not find the game, the card says
 **Get the game's look** and "Valheim was not found on this computer."
 
-![Home with Valheim not found: the Get the game's look card with its four steps, the folder box, Browse… and Use](../images/start-valheim-missing.jpg)
+![Home with Valheim not found: the Get the game's look card with its four steps, the folder box, Browse… and Use](../images/start-valheim-missing.webp)
 *The card's steps say where to find the folder; paste it into the box (or **Browse…**), then **Use**.*
 
 1. In Steam, right-click Valheim in your Library, then **Manage › Browse local files**. The folder that opens is the
@@ -115,13 +115,13 @@ For your own game:
    *running*. The editor finds the plugin and its token by itself, mod manager profiles included. Click **Edit
    live**.
 
-![My game on the start page, the game running](../images/start-game.jpg)
+![My game on the start page, the game running](../images/start-game.webp)
 ***My game** with the game running: the card names the world, the players connected and where the plugin was found
 (here an r2modman profile), with **Edit live**.*
 
 Until the game runs, **My game** says what is missing, step by step.
 
-![My game before setup: the card "Your game needs BepInEx and the WorldEditorBridge plugin" with its three steps](../images/start-game-setup.jpg)
+![My game before setup: the card "Your game needs BepInEx and the WorldEditorBridge plugin" with its three steps](../images/start-game-setup.webp)
 ***My game** before BepInEx is installed: the three steps, done once. The page notices the game by itself once it runs.*
 
 Then follow [Edit the world you are playing](../guides/edit-your-game-live.md).

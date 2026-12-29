@@ -217,7 +217,7 @@ masuri ng macOS kung sino ang gumawa nito.
 2. Sa **System Settings › Privacy & Security**, i-click ang **Open Anyway** sa tabi ng ValheimWorldEditor.
 3. O kaya, sa Terminal: `xattr -dr com.apple.quarantine /Applications/ValheimWorldEditor.app`.
 
-<!-- picture: os-blocked.jpg: two halves side by side: left, Windows SmartScreen "Windows protected your PC" after More info, showing the publisher and Run anyway; right, macOS System Settings › Privacy & Security scrolled to the "ValheimWorldEditor was blocked" line with Open Anyway -->
+<!-- picture: os-blocked.webp: two halves side by side: left, Windows SmartScreen "Windows protected your PC" after More info, showing the publisher and Run anyway; right, macOS System Settings › Privacy & Security scrolled to the "ValheimWorldEditor was blocked" line with Open Anyway -->
 
 Pagkatapos noon, bumubukas ito sa isang double-click. Eksperimental ang Mac build (Apple silicon, macOS 12 pataas).
 

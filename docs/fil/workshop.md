@@ -109,7 +109,7 @@ station nito para sa piece na wala nito). Galing sa dalawang lugar ang mga piece
 Ang mga mod na gumagawa ng mga piece nila sa code (Railroads) ay inililista sa pamamagitan ng [add-on](modding.md) nila,
 na nagpapangalan sa mga ito.
 
-<!-- picture: workshop-mod-pieces.jpg, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
+<!-- picture: workshop-mod-pieces.webp, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
 
 | Setting | Ang ginagawa nito |
 |---|---|

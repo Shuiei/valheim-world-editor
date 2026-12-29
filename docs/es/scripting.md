@@ -1,4 +1,4 @@
-<!-- source: f2b8214d -->
+<!-- source: a10abe62 -->
 # Script
 
 Escribe unas pocas líneas de C# que den forma, pinten y llenen el área abierta según una regla: una cordillera, un

@@ -7,7 +7,7 @@ Welt an, die das Spiel daraus macht.
 **Wo:** Startseite, **Erstellen** → **Eine neue Welt** → **Welt zeichnen** · **Taste:** keine · **Funktioniert in:**
 der Startseite (es muss keine Welt geöffnet sein)
 
-<!-- picture: draw-world.jpg: Welt zeichnen, eine Insel mit einer Bergkette, einem Schwarzwald, Ebenen, einem Fluss und dem Startpunkt -->
+<!-- picture: draw-world.webp: Welt zeichnen, eine Insel mit einer Bergkette, einem Schwarzwald, Ebenen, einem Fluss und dem Startpunkt -->
 
 Du zeichnest die Masterkarte: die ganze Welt von oben gesehen, Norden oben, ein Pixel etwa 10 m. Die Zeichnung
 bestimmt die Form des Landes und wo jedes Biom liegt. Alles andere bleibt beim Spiel: die Hügel, Felsen und Bäume jedes
@@ -228,7 +228,7 @@ Zeile unter **Welt**, die sagt, wonach sie sich richtet.
 Installiere dieselben Expand-World-Mods und Einstellungen auf dem Server und im Spiel jedes Spielers, wie Expand World
 es verlangt.
 
-![Die Ansicht Welt einer gezeichneten Welt unter Expand World Size, Radius 20000 und Streckung 2, mit ihrer Zeile unter Welt](../images/draw-world-expand-world.jpg)
+![Die Ansicht Welt einer gezeichneten Welt unter Expand World Size, Radius 20000 und Streckung 2, mit ihrer Zeile unter Welt](../images/draw-world-expand-world.webp)
 
 *Unter Expand World Size (Radius 20000, Streckung 2) ergibt die Zeichnung eine doppelt so breite Welt; die Zeile unter
 Welt sagt, wonach sich die Welt richtet.*

@@ -1,4 +1,4 @@
-<!-- source: 164ad5c4 -->
+<!-- source: 448ba5c6 -->
 # Pagsukat at mga overlay
 
 Mag-click ng dalawang punto at basahin ang layo, ang pagitan ng taas at ang dahilig sa pagitan nila. Ipinapakita ng

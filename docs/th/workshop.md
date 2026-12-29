@@ -101,7 +101,7 @@
 
 ม็อดที่สร้างชิ้นส่วนในโค้ด (Railroads) จะแสดงผ่าน[แอดออน](modding.md) ของม็อด ซึ่งบอกชื่อชิ้นส่วนไว้
 
-<!-- picture: workshop-mod-pieces.jpg, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
+<!-- picture: workshop-mod-pieces.webp, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
 
 | การตั้งค่า | ทำอะไร |
 |---|---|

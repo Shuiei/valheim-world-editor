@@ -6,7 +6,7 @@ namespace TerrainEditor.DocsScreenshots;
 public sealed partial class Scenes
 {
     /// <summary>
-    /// shape.jpg: the Landform tool's Formula presets at the default radius of 16 m, front row Mound, Cone, Plateau,
+    /// shape.webp: the Landform tool's Formula presets at the default radius of 16 m, front row Mound, Cone, Plateau,
     /// back row Crater, Moat (ring ditch), Ridged hill, each named on the picture, the slope colours on so their slopes
     /// read; the panel shows the Mound and its formula, its ring and preview on the mound.
     /// </summary>
@@ -33,20 +33,20 @@ public sealed partial class Scenes
         e.Send("choose Mound");
         Move(e, P(40, 20));
         e.Send("wait 300");
-        string shot = Out("shape.jpg");
+        string shot = Out("shape.webp");
         e.Shot(shot);
         // Where each shape shows on the picture: the front row's names below them, the back row's above.
         Label(shot, ShapeNames);
     }
 
-    /// <summary>shape.jpg's names: where each shape shows on the picture, the front row's below them, the back row's above.</summary>
+    /// <summary>shape.webp's names: where each shape shows on the picture, the front row's below them, the back row's above.</summary>
     private static readonly Name[] ShapeNames =
     [
         new("Mound", 600, 578), new("Cone", 828, 634), new("Plateau", 1102, 698),
         new("Crater", 690, 360), new("Moat (ring ditch)", 875, 384), new("Ridged hill", 1088, 414),
     ];
 
-    /// <summary>shape-formula-error.jpg: the Landform panel alone, its Formula kind, an unfinished formula and the error under it.</summary>
+    /// <summary>shape-formula-error.webp: the Landform panel alone, its Formula kind, an unfinished formula and the error under it.</summary>
     private void ShapeFormulaError(Editor e)
     {
         Bare(e);
@@ -60,13 +60,13 @@ public sealed partial class Scenes
         RunXdotool("type", "--delay", "20", "h * smooth(1 - d / ");
         RunXdotool("mousemove", "1915", "1075");
         e.Send("wait 500");
-        string shot = Out("shape-formula-error.jpg");
+        string shot = Out("shape-formula-error.webp");
         e.Shot(shot);
         Crop(shot, new SKRectI(90, 62, 428, 606));
     }
 
     /// <summary>
-    /// mountain-preview.jpg: the Landform panel's Mountain kind with a lone peak's orange preview and ring under the pointer in the
+    /// mountain-preview.webp: the Landform panel's Mountain kind with a lone peak's orange preview and ring under the pointer in the
     /// middle of a 5 × 5 area; inset top right, the pointer near the area's edge with the ring red.
     /// </summary>
     private void MountainPreview(Editor e)
@@ -85,12 +85,12 @@ public sealed partial class Scenes
         e.Send("wait 3000");
         Move(e, P(0, 0));
         e.Send("wait 1000");
-        string shot = Out("mountain-preview.jpg");
+        string shot = Out("mountain-preview.webp");
         e.Shot(shot);
         Camera(e, 0, 0, 200, 45, 480);
         Move(e, P(-100, 10));
         e.Send("wait 1000");
-        string edge = Out("mountain-preview-edge.jpg");
+        string edge = Out("mountain-preview-edge.webp");
         e.Shot(edge);
         // The edge picture's ground and red ring, top right over the sky.
         Inset(shot, edge, new SKRectI(424, 250, 1014, 800), new SKRectI(1080, 80, 1420, 397));
@@ -98,7 +98,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// mountain-peak.jpg, mountain-ridge.jpg, mountain-volcano.jpg and mountain-hills.jpg: the Landform tool's Mountain presets
+    /// mountain-peak.webp, mountain-ridge.webp, mountain-volcano.webp and mountain-hills.webp: the Landform tool's Mountain presets
     /// past the game's ±8 m, each in turn on a 5 × 5 area cleared of trees and rocks and levelled (Ctrl+Z between
     /// them), seen from low down; the peak with the biome's trees grown on it, the others bare so their shape shows.
     /// </summary>
@@ -109,10 +109,10 @@ public sealed partial class Scenes
         Level(e, P(-159, -159), P(159, 159), soft: 0);
         MountainShot[] mountains =
         [
-            new("Lone peak", "mountain-peak.jpg", 90, 125, 0.4, 7, new(20, 8, 300, 60)),
-            new("Ridge", "mountain-ridge.jpg", 60, 135, 0.5, 8, new(20, 18, 260, 50)),
-            new("Volcano", "mountain-volcano.jpg", 70, 125, 0.3, 7, new(20, 12, 280, 55)),
-            new("Rolling hills", "mountain-hills.jpg", 30, 135, 0.1, 20, new(110, 22, 230, 40)),
+            new("Lone peak", "mountain-peak.webp", 90, 125, 0.4, 7, new(20, 8, 300, 60)),
+            new("Ridge", "mountain-ridge.webp", 60, 135, 0.5, 8, new(20, 18, 260, 50)),
+            new("Volcano", "mountain-volcano.webp", 70, 125, 0.3, 7, new(20, 12, 280, 55)),
+            new("Rolling hills", "mountain-hills.webp", 30, 135, 0.1, 20, new(110, 22, 230, 40)),
         ];
         foreach (var m in mountains)
         {
@@ -174,7 +174,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// path.jpg (the Path tool's points across two mounds, Flatten chosen, before Apply) and path-road.jpg
+    /// path.webp (the Path tool's points across two mounds, Flatten chosen, before Apply) and path-road.webp
     /// (the same line and camera after Flatten with a natural look, then Paint paved narrower along it).
     /// </summary>
     private void PathTool(Editor e)
@@ -196,18 +196,18 @@ public sealed partial class Scenes
             Click(e, p);
         }
         e.Send("wait 300");
-        e.Shot(Out("path.jpg"));
+        e.Shot(Out("path.webp"));
         e.Send("key Return");
         e.Send("choose Paint paved");
         e.Send("set Width|4");
         e.Send("set Soft edge|1");
         e.Send("key Return");
         e.Send("wait 300");
-        e.Shot(Out("path-road.jpg"));
+        e.Shot(Out("path-road.webp"));
     }
 
     /// <summary>
-    /// path-soft-edge.jpg: two straight trenches dug with Lower (3 m), Width 6, side by side: left Soft edge 0
+    /// path-soft-edge.webp: two straight trenches dug with Lower (3 m), Width 6, side by side: left Soft edge 0
     /// (straight steep walls), right Soft edge 8 m (blended banks).
     /// </summary>
     private void PathSoftEdge(Editor e)
@@ -233,11 +233,11 @@ public sealed partial class Scenes
         Move(e, P(11, -18));
         Camera(e, 12, 4, 200, 22, 58);
         e.Send("wait 300");
-        e.Shot(Out("path-soft-edge.jpg"));
+        e.Shot(Out("path-soft-edge.webp"));
     }
 
     /// <summary>
-    /// path-ramp.jpg: a pad raised 8 m with a sheer side, and a ramp of two points from the ground at its foot to
+    /// path-ramp.webp: a pad raised 8 m with a sheer side, and a ramp of two points from the ground at its foot to
     /// its top, seen from the side with the panel's Start and End.
     /// </summary>
     private void PathRamp(Editor e)
@@ -260,10 +260,10 @@ public sealed partial class Scenes
         Click(e, P(-12, 1));
         e.Send("key Return");
         e.Send("wait 300");
-        e.Shot(Out("path-ramp.jpg"));
+        e.Shot(Out("path-ramp.webp"));
     }
 
-    /// <summary>path-river.jpg: a river dug across the zone with Path's River / canal, the water shown.</summary>
+    /// <summary>path-river.webp: a river dug across the zone with Path's River / canal, the water shown.</summary>
     private void PathRiver(Editor e)
     {
         Bare(e, water: true);
@@ -278,7 +278,7 @@ public sealed partial class Scenes
         e.Send("key Return");
         e.Send("key H");
         Camera(e, 4, 0, 200, 38, 62);
-        e.Shot(Out("path-river.jpg"));
+        e.Shot(Out("path-river.webp"));
     }
 
     /// <summary>

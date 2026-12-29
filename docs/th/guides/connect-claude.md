@@ -1,4 +1,4 @@
-<!-- source: e9f26daf -->
+<!-- source: 1d0658fa -->
 # ให้ Claude ปั้นพื้นดินหรือก่อสร้าง
 
 เชื่อมต่อ Claude Code หรือ Claude Desktop กับเอดิเตอร์ แล้วสั่ง Claude ด้วยคำพูดธรรมดา ให้ปั้นพื้นดิน
@@ -21,7 +21,7 @@
 7. ดู Claude ทำงานในมุมมอง 3D แต่ละขั้นตอนของ Claude จะแสดงใน **ประวัติ** เป็น "Claude: …"
 8. เก็บผลไว้ด้วย **บันทึกลงโลก** **นำไปใช้แบบไลฟ์** หรือ **บันทึกพิมพ์เขียว** หรือย้อนกลับ (ด้านล่าง)
 
-<!-- picture: claude-code-mcp.jpg: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
+<!-- picture: claude-code-mcp.webp: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
 
 ## ตรวจว่าได้ผล
 

@@ -21,7 +21,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// build-symmetry.jpg: one axis through the middle of a gatehouse on the Workshop's plot: the gate's leaf and the
+    /// build-symmetry.webp: one axis through the middle of a gatehouse on the Workshop's plot: the gate's leaf and the
     /// torch put down on one side stand on the other too, and the wall that follows the pointer beside the left tower
     /// shows see-through beside the right one as well.
     /// </summary>
@@ -39,11 +39,11 @@ public sealed partial class Scenes
         // The camera looks at a point nearer than the gatehouse: the Build dock hides the lower part of the view.
         PlotCamera(e, 0, -9, 20, 32, 28, -8, 0);
         e.Send("wait 1000");
-        e.Shot(Out("build-symmetry.jpg"));
+        e.Shot(Out("build-symmetry.webp"));
     }
 
     /// <summary>
-    /// build-symmetry-tower.jpg: a round tower, 8 times round a point: one wall put down three times, higher each time,
+    /// build-symmetry-tower.webp: a round tower, 8 times round a point: one wall put down three times, higher each time,
     /// and one torch; the fence that follows the pointer shows see-through all round it.
     /// </summary>
     private void BuildSymmetryTower(Editor e)
@@ -63,7 +63,7 @@ public sealed partial class Scenes
         e.Send("key R");
         PlotCamera(e, 0, -7, 20, 35, 30, -10, 0);
         e.Send("wait 1000");
-        e.Shot(Out("build-symmetry-tower.jpg"));
+        e.Shot(Out("build-symmetry-tower.webp"));
     }
 
     /// <summary>On the plot just opened: pieces put on the 1 m grid without snapping or support tints, with this symmetry.</summary>

@@ -34,7 +34,7 @@ lang nito ang dala ng Thunderstore at Hexium (tingnan ang [Ang plugin para sa li
    publisher), saka ang **Run anyway**. Itatanong ito ng Windows hangga't hindi pa kilala ng SmartScreen ang signature
    ng editor.
 
-<!-- picture: install-smartscreen.jpg: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
+<!-- picture: install-smartscreen.webp: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
 
 ## Simulan ito sa Linux
 

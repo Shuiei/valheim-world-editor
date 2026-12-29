@@ -4,43 +4,30 @@ using SkiaSharp;
 namespace TerrainEditor.DocsScreenshots;
 
 /// <summary>
-/// The pictures: the window saved as a JPEG, and the locations note closed before it is taken.
+/// The pictures: the window saved as a WebP file, and the locations note closed before it is taken.
 /// </summary>
 public sealed partial class Editor
 {
     /// <summary>
-    /// The pictures' JPEG quality, 0 to 100: $DOCS_QUALITY, else 85. The translations' pictures are taken lower (every
-    /// language's set is carried in the app).
+    /// The pictures' WebP quality, 0 to 100: $DOCS_QUALITY, else 82 (what the English ones are at, their small texts as
+    /// sharp as in the window). The translations' pictures are taken lower (each language's Help is a download).
     /// </summary>
     /// <exception cref="InvalidOperationException">$DOCS_QUALITY is not a number from 0 to 100.</exception>
     public static int Quality { get; } = Environment.GetEnvironmentVariable("DOCS_QUALITY") is { Length: > 0 } q
-        ? int.TryParse(q, System.Globalization.CultureInfo.InvariantCulture, out int n) && n is >= 0 and <= 100 ? n : throw new InvalidOperationException($"DOCS_QUALITY={q}: a JPEG quality from 0 to 100")
-        : 85;
+        ? int.TryParse(q, System.Globalization.CultureInfo.InvariantCulture, out int n) && n is >= 0 and <= 100 ? n : throw new InvalidOperationException($"DOCS_QUALITY={q}: a WebP quality from 0 to 100")
+        : 82;
 
-    /// <summary>
-    /// The pictures are WebP files instead of JPEGs ($DOCS_FORMAT=webp): each scene's x.jpg is written as x.webp. The
-    /// translations' pictures are, being carried in the app for every language (about a third smaller).
-    /// </summary>
-    /// <exception cref="InvalidOperationException">$DOCS_FORMAT is neither jpg nor webp.</exception>
-    public static bool WebP { get; } = Environment.GetEnvironmentVariable("DOCS_FORMAT") switch
-    {
-        null or "" or "jpg" => false,
-        "webp" => true,
-        var f => throw new InvalidOperationException($"DOCS_FORMAT={f}: jpg or webp"),
-    };
-
-    /// <summary>A picture encoded for the docs: WebP for a .webp file, else JPEG, at <see cref="Quality"/>.</summary>
+    /// <summary>A picture encoded for the docs: WebP, at <see cref="Quality"/>.</summary>
     /// <param name="picture">The picture.</param>
     /// <param name="path">The file it goes to.</param>
     public static SKData Encode(SKBitmap picture, string path) =>
-        picture.Encode(path.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) ? SKEncodedImageFormat.Webp : SKEncodedImageFormat.Jpeg, Quality)
-        ?? throw new InvalidOperationException($"{path}: the picture could not be encoded");
+        picture.Encode(SKEncodedImageFormat.Webp, Quality) ?? throw new InvalidOperationException($"{path}: the picture could not be encoded");
 
     /// <summary>
-    /// The whole window, saved for the docs (JPEG, or WebP for a .webp file) at <see cref="Quality"/> (the status bar's message cleared unless
-    /// kept: it would tell how the scene was set up).
+    /// The whole window, saved for the docs as WebP at <see cref="Quality"/> (the status bar's message cleared unless kept: it would
+    /// tell how the scene was set up).
     /// </summary>
-    /// <param name="path">The JPEG file to write.</param>
+    /// <param name="path">The WebP file to write.</param>
     /// <param name="keepMessage">Keep the status bar's message in the picture.</param>
     /// <returns>The app's state when the picture was taken.</returns>
     public JsonElement Shot(string path, bool keepMessage = false)
@@ -63,9 +50,9 @@ public sealed partial class Editor
         }
         try
         {
-            using var jpeg = Encode(img, path);
+            using var webp = Encode(img, path);
             using var file = File.Create(path);
-            jpeg.SaveTo(file);
+            webp.SaveTo(file);
         }
         finally
         {

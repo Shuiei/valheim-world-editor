@@ -18,7 +18,7 @@ Draw a level road with an even ramp up the hill, paved along its middle.
    (Enter)** again on the same line.
 10. Click **Save to world** (or **Apply live**).
 
-![A level road cut through two mounds and paved along its middle](../images/path-road.jpg)
+![A level road cut through two mounds and paved along its middle](../images/path-road.webp)
 *A road made with Flatten through two mounds, then Paint paved (Width 4 m, Soft edge 1 m) on the same
 line.*
 

@@ -44,7 +44,7 @@ The folder can be changed later in **Settings** → **Valheim game folder** (**A
 again). If the card says **The game's look could not be read**, press **Try again** or check the folder in Settings;
 if it fails again, report it with the log ([below](#the-log-and-bug-reports)).
 
-![Home with Valheim not found: the Get the game's look card with its four steps, the folder box, Browse… and Use](../images/start-valheim-missing.jpg)
+![Home with Valheim not found: the Get the game's look card with its four steps, the folder box, Browse… and Use](../images/start-valheim-missing.webp)
 *"Valheim was not found on this computer.": choose the folder with `valheim_Data`, then **Use**.*
 
 ## My game shows steps to do
@@ -120,7 +120,7 @@ its files instead, as in [A rented game server](../guides/edit-a-rented-server.m
 With **I made my own tunnel**, "Nothing answers on 127.0.0.1:…" or "No answer from 127.0.0.1:… within … s" means your
 tunnel is not open, or the server is not running with the plugin.
 
-![The A dedicated server form filled in for 127.0.0.1, SSH port 2222, after Connect: the message "No answer from 127.0.0.1:2222" under the button](../images/start-server-error.jpg)
+![The A dedicated server form filled in for 127.0.0.1, SSH port 2222, after Connect: the message "No answer from 127.0.0.1:2222" under the button](../images/start-server-error.webp)
 *Connect pressed with nothing answering at the address: "No answer from 127.0.0.1:2222. Check the address and that SSH
 is enabled on the server." Check **Server address** and **SSH port**.*
 
@@ -172,7 +172,7 @@ A running game keeps the world in memory and writes over the files. If it saved 
 3. Look the result over: your changes are now pending on the game's save. Nothing is written yet.
 4. Close Valheim (or stop the server), then press **Save to world** again.
 
-![The question The game saved this world: what happened, what Bring my changes over does, and the Bring my changes over and Not now buttons](../images/game-saved-replay.jpg)
+![The question The game saved this world: what happened, what Bring my changes over does, and the Bring my changes over and Not now buttons](../images/game-saved-replay.webp)
 *Save refused because the game saved the world after the editor read it: **Bring my changes over** makes your changes again on the game's save.*
 
 **Not now** leaves everything as it was. Bringing your changes over may drop some History steps (the message says
@@ -238,7 +238,7 @@ check who made it.
 2. In **System Settings › Privacy & Security**, click **Open Anyway** next to ValheimWorldEditor.
 3. Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/ValheimWorldEditor.app`.
 
-<!-- picture: os-blocked.jpg: two halves side by side: left, Windows SmartScreen "Windows protected your PC" after More info, showing the publisher and Run anyway; right, macOS System Settings › Privacy & Security scrolled to the "ValheimWorldEditor was blocked" line with Open Anyway -->
+<!-- picture: os-blocked.webp: two halves side by side: left, Windows SmartScreen "Windows protected your PC" after More info, showing the publisher and Run anyway; right, macOS System Settings › Privacy & Security scrolled to the "ValheimWorldEditor was blocked" line with Open Anyway -->
 
 After that it opens with a double-click. The Mac build is experimental (Apple silicon, macOS 12 or later).
 

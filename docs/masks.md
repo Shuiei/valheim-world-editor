@@ -6,7 +6,7 @@ level a valley floor without touching its sides, plant only on unpainted ground.
 **Where:** the **Mask** card next to the tool's panel · **Key:** none (`Alt`+`Shift`+click sets a height range) ·
 **Works in:** saved worlds, live
 
-![The same wide Paved stroke across a mound, with the Mask off and on, and the Mask card](images/mask.jpg)
+![The same wide Paved stroke across a mound, with the Mask off and on, and the Mask card](images/mask.webp)
 *The same wide stroke of Paved paint across a mound. Left, Mask off: everything is paved. Right, Mask on with slopes
 under 15°: the flat ground is paved, the mound's steep sides are not. The Mask card is next to the tool panel.*
 
@@ -37,7 +37,7 @@ The Mask works with the sculpt brushes and the Paint brush, [Landform](landform.
 An orange warning shows under the settings when they let nothing through: a maximum slope of 0°, or a minimum above
 the maximum.
 
-![The Mask card with Slope min 30 and max 10, and its orange warning that nothing matches](images/mask-warning.jpg)
+![The Mask card with Slope min 30 and max 10, and its orange warning that nothing matches](images/mask-warning.webp)
 *Slope min 30° is above max 10°, so the card warns in orange: "Slope min is above max: nothing matches."*
 
 ### Soft edges
@@ -45,7 +45,7 @@ the maximum.
 With a hard edge (0), each ground point (one per metre) matches or not. Sculpting then leaves a step where the matching
 ground stops. A soft edge fades the tool out before it gets there.
 
-![The same Raise stroke over a mound, with a Height soft edge of 0 and of 3 m, and the Mask card](images/mask-soft-edge.jpg)
+![The same Raise stroke over a mound, with a Height soft edge of 0 and of 3 m, and the Mask card](images/mask-soft-edge.webp)
 *The same Raise stroke over the same mound, Height from 36 m. Left, soft edge 0: a cliff all round where the Mask
 starts. Right, soft edge 3 m: nothing at 36 m, more and more up to 39 m, the whole stroke above.*
 

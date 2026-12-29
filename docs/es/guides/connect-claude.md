@@ -1,4 +1,4 @@
-<!-- source: e9f26daf -->
+<!-- source: 1d0658fa -->
 # Dejar que Claude modele o construya
 
 Conecta Claude Code o Claude Desktop al editor y pídele a Claude con tus propias palabras que modele el suelo, plante
@@ -22,7 +22,7 @@ o construya.
 7. Mira cómo trabaja Claude en la vista 3D. Cada uno de sus pasos aparece en **Historial** como «Claude: …».
 8. Consérvalo con **Guardar en el mundo**, **Aplicar en vivo** o **Guardar plano**, o deshazlo (abajo).
 
-<!-- picture: claude-code-mcp.jpg: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
+<!-- picture: claude-code-mcp.webp: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
 
 ## Comprueba que ha funcionado
 

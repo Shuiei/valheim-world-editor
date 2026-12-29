@@ -8,7 +8,7 @@ and to restart it. A game server rented from a host (a web panel and FTP, no SSH
 one that a game panel such as Pterodactyl runs in a container: see
 [Edit a rented or panel-hosted server](edit-a-rented-server.md).
 
-![The dedicated server form: name, server address and SSH port, user and password, SSH key file, plugin token, the server's Valheim folder, Save password and Connect](../images/start-server.jpg)
+![The dedicated server form: name, server address and SSH port, user and password, SSH key file, plugin token, the server's Valheim folder, Save password and Connect](../images/start-server.webp)
 *The form under **A dedicated server**. After the first connection the server is saved above it, for one-click access.*
 
 1. On the server, install BepInEx ([BepInExPack for Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/),
@@ -79,7 +79,7 @@ If the store is locked, unlock it when it asks. When it cannot be read, the row 
 password and the token. On a computer with no password store the editor says so and saves neither: you type them each
 time, or use a key file for the login.
 
-![The dedicated server form on a computer with no password store: Save password greyed out, and under it, in red, that passwords and plugin tokens are not saved and that a key file still works](../images/start-server-no-store.jpg)
+![The dedicated server form on a computer with no password store: Save password greyed out, and under it, in red, that passwords and plugin tokens are not saved and that a key file still works](../images/start-server-no-store.webp)
 *A computer with no password store: nothing is saved, and the form says so.*
 
 `HostKey` is the server's identity, remembered on the first connection. If it ever changes, the editor refuses to

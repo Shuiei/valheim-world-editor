@@ -1,4 +1,4 @@
-<!-- source: 133e1e92 -->
+<!-- source: 37c05dc0 -->
 # Despejar árboles y rocas y nivelar un solar
 
 Quita los árboles, las rocas y los arbustos de un lugar y nivélalo para tener un solar plano donde construir.

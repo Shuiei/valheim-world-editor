@@ -1,4 +1,4 @@
-<!-- source: 133e1e92 -->
+<!-- source: 37c05dc0 -->
 # Bäume und Felsen räumen, einen Bauplatz ebnen
 
 Entferne Bäume, Felsen und Büsche von einer Stelle und ebne sie zu einem flachen Platz, auf dem du bauen kannst.

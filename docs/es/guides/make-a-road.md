@@ -1,4 +1,4 @@
-<!-- source: 20a95afa -->
+<!-- source: 0ba1f310 -->
 # Hacer un camino o una rampa colina arriba
 
 Dibuja un camino llano con una rampa uniforme que sube la colina, pavimentado por el centro.

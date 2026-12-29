@@ -1,4 +1,4 @@
-<!-- source: 20a95afa -->
+<!-- source: 0ba1f310 -->
 # Gumawa ng kalsada o rampa paakyat ng burol
 
 Gumuhit ng patag na kalsada na may pantay na rampang paakyat ng burol, sementado sa gitna nito.

@@ -1,4 +1,4 @@
-<!-- source: f2b8214d -->
+<!-- source: a10abe62 -->
 # Script
 
 Écrivez quelques lignes de C# qui façonnent, peignent et remplissent le secteur ouvert selon une règle : une chaîne de

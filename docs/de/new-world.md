@@ -174,7 +174,7 @@ großen Karte, bevor du ihn wählst. Wünsche zu Händlern oder Bossen machen di
 - Nichts wird erstellt bis **Welt erstellen**: **Start** und das Schließen der Seite hinterlassen keine Spur. Um eine
   erstellte Welt zu entfernen, lösche ihren Ordner aus dem Weltordner, in dem sie gespeichert wurde.
 
-![Eine neue Welt, Generator Riverheim 1.2.1 mit seinem Hinweis, und die Welt eines Riverheim-Seeds mit Start, Bossen und Händlern](../images/new-world-riverheim.jpg)
+![Eine neue Welt, Generator Riverheim 1.2.1 mit seinem Hinweis, und die Welt eines Riverheim-Seeds mit Start, Bossen und Händlern](../images/new-world-riverheim.webp)
 *Ist das Add-on Riverheim aktiv, zeigt **Generator** Riverheim und seine Version, und der Hinweis darunter sagt, was eine
 Riverheim-Welt von ihren Spielern verlangt. Karte und Fakten sind die eigene Welt von Riverheim für diesen Seed.*
 

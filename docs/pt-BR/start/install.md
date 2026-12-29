@@ -33,7 +33,7 @@ o Thunderstore e o Hexium só distribuem o plugin dele (veja [O plugin para edit
    programa) e depois em **Executar assim mesmo**. O Windows pergunta isso até o SmartScreen conhecer a assinatura do
    editor.
 
-<!-- picture: install-smartscreen.jpg: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
+<!-- picture: install-smartscreen.webp: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
 
 ## Iniciar no Linux
 
