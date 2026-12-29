@@ -130,17 +130,17 @@ public class GameBundlesIndexTests
         using var game = new TestGame();
         var b = game.Bundle("models");
         b.Prefab("Rock", r => r.Mono("ZNetView", new Fields { ["m_persistent"] = true }));
-        b.Contents("assets/stone.mat", TestAssets.Material(b, "stone"));
+        b.Contents("assets/Heightmap_basematerial.mat", TestAssets.Material(b, "Heightmap_basematerial"));
         game.Save();
         string cache = Path.Combine(game.Root, "index.json");
         Assert.Equal(["Rock"], game.Bundles(cache).Index.Keys);
         File.WriteAllText(cache, File.ReadAllText(cache).Replace("\"Rock\":", "\"Bad\":\"models\",\"None\":null,\"Rock\":", StringComparison.Ordinal)
-            .Replace("\"stone.mat\":", "\"bad.mat\":\"models:x\",\"none.mat\":null,\"stone.mat\":", StringComparison.Ordinal));
+            .Replace("\"Heightmap_basematerial.mat\":", "\"bad.mat\":\"models:x\",\"none.mat\":null,\"Heightmap_basematerial.mat\":", StringComparison.Ordinal));
 
         var again = game.Bundles(cache);
 
         Assert.Equal(["Rock"], again.Index.Keys);
-        Assert.Equal("models", again.Asset("stone.mat")!.Bundle);
+        Assert.Equal("models", again.Asset("Heightmap_basematerial.mat")!.Bundle);
         Assert.Null(again.Asset("bad.mat"));
         Assert.Null(again.Asset("none.mat"));
     }

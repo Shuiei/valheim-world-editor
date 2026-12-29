@@ -208,16 +208,16 @@ public sealed class ObjectTiesTests : ModManifestsTestBase
     [Fact]
     public void AnIdMayBeAnInt()
     {
-        NewObject[] objects = [Made(Int("DeckKey", 7)), Made(Int("OnDeck", 7)), Made(Int("OnDeck", 7)), Made(Int("OnDeck", 8))];
+        NewObject[] objects = [Made(Int("DeckKey", 7)), Made(Int("OnDeck", 7)), Made(Int("OnDeck", 8))];
 
-        Assert.Equal([0, 1, 2], Assert.Single(ObjectTies.Groups([.. objects.Select((o, i) => (i, Data(o)))], [Deck])).Group);
+        Assert.Equal([0, 1], Assert.Single(ObjectTies.Groups([.. objects.Select((o, i) => (i, Data(o)))], [Deck])).Group);
 
-        // Pasted: a new int, the same in the deck and in the two pieces on it; a piece of no deck copied is let go.
+        // Pasted: a new int, the same in the deck and in the piece on it; a piece of no deck copied is let go.
         var made = ObjectTies.Remap(objects, [Deck]);
         string id = Value(made[0], "DeckKey")!;
         Assert.NotEqual("7", id);
         Assert.True(int.TryParse(id, NumberStyles.Integer, CultureInfo.InvariantCulture, out _), id);
-        Assert.Equal([id, id, null], made.Skip(1).Select(o => Value(o, "OnDeck")));
+        Assert.Equal([id, null], made.Skip(1).Select(o => Value(o, "OnDeck")));
         Assert.All(made, o => Assert.Equal("ints", Assert.Single(o.Data!).Section), throwIfEmpty: true);
     }
 

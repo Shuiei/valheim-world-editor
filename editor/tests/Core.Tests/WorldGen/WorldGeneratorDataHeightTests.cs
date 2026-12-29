@@ -98,7 +98,8 @@ public class WorldGeneratorDataHeightTests
         foreach (var (x, z) in GeneratorPoints.Rings(500, 4000, 700, 8))
         {
             float h = g.GetBiomeHeight(Heightmap.Biome.Mistlands, x, z, out var mask);
-            Assert.Equal(plain.GetBiomeHeight(Heightmap.Biome.Meadows, x, z, out _), h, 3);
+            // The same world's meadows: its streams are not the plain world's, whose Mistlands have other ground.
+            Assert.Equal(g.GetBiomeHeight(Heightmap.Biome.Meadows, x, z, out _), h, 3);
             plain.GetBiomeHeight(Heightmap.Biome.Mistlands, x, z, out var own);
             Assert.Equal(own, mask);
         }

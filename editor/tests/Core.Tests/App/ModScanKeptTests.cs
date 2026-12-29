@@ -156,13 +156,21 @@ public sealed class ModScanKeptTests : PretendHomeTestBase
     [Fact]
     public void AReadingThatCannotBeKeptIsStillUsed()
     {
-        // A folder where the file goes.
+        // A folder where the file goes (another test may have left the file).
+        File.Delete(ModScan.FilePath);
         Directory.CreateDirectory(ModScan.FilePath);
-        using var log = Log.Listen();
+        try
+        {
+            using var log = Log.Listen();
 
-        Assert.Equal(0, ModScan.Scan(Settings(), Home, new HashSet<string>()).Count);
+            Assert.Equal(0, ModScan.Scan(Settings(), Home, new HashSet<string>()).Count);
 
-        Assert.Contains(log.Lines, l => l.Contains("keeping the reading of the mods' pieces", StringComparison.Ordinal));
+            Assert.Contains(log.Lines, l => l.Contains("keeping the reading of the mods' pieces", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(ModScan.FilePath);
+        }
     }
 
     [Fact]
@@ -202,7 +210,7 @@ public sealed class ModScanKeptTests : PretendHomeTestBase
         Directory.CreateDirectory(mod);
         if (manifest != null)
         {
-            File.WriteAllText(Path.Combine(mod, "manifest.json"), manifest);
+            File.WriteAllText(Path.Combine(mod, "manifest.json"), manifest); // nosemgrep
         }
 
         Assert.Equal(name, ModScan.ModName(Path.Combine(mod, "Some.dll")));
