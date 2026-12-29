@@ -178,7 +178,9 @@ public sealed partial class WorldSession
         EarlierAllowed = false;
         RestoredSaid = true;
         var (zones, deleted, added, resets) = Pending;
-        var text = Said.Of("recovery.done", zones, deleted, added, resets) + Said.Of(IsLive ? "recovery.toApply" : "recovery.toSave");
+        // Nothing waits when the crash came just after a save, before what was kept went.
+        var text = Pending is (0, 0, 0, 0) && r.GameGround.Count + r.Dropped.Count == 0 ? Said.Of("recovery.already")
+            : Said.Of("recovery.done", zones, deleted, added, resets) + Said.Of(IsLive ? "recovery.toApply" : "recovery.toSave");
         if (r.GameGround.Count > 0 || r.Dropped.Count > 0)
         {
             text += Said.Of("replay.gameKept", r.GameGround.Count, work.Plan.Clashes.Count(c => c.Kind != ReplayClash.Ground && !keepMine(c.Kind)));

@@ -30,12 +30,15 @@ public static partial class SettingsDialog
                 IsEnabled = _settings.BackupBeforeSave,
             }.Tip("settings.backupsKept");
             _backups.IsCheckedChanged += (_, _) => _backupsKept.IsEnabled = _backups.IsChecked == true;
+            var help = Ui.HelpButton(() => HelpTopics.Backups);
+            // Level with the heading, whose room is above it.
+            help.VerticalAlignment = VerticalAlignment.Bottom;
             return new StackPanel
             {
                 Spacing = 6,
                 Children =
                 {
-                    H2(Lang.T("settings.backups")),
+                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { H2(Lang.T("settings.backups")), help } },
                     _backups,
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new TextBlock { Text = Lang.T("settings.backupsKeptLabel"), VerticalAlignment = VerticalAlignment.Center }, _backupsKept } },
                     Hint(Lang.T("settings.backupsHint")),

@@ -33,7 +33,7 @@ public static class Backups
         try
         {
             return [.. Directory.GetDirectories(parent, prefix + "*")
-                .Where(Places.HasWorld)
+                .Where(d => !d.EndsWith(SaveBackups.Unfinished, StringComparison.Ordinal) && Places.HasWorld(d))
                 .Select(d => new Info(d, Path.GetFileName(d), Directory.GetLastWriteTime(d), Path.GetFileName(d)[prefix.Length..].StartsWith("auto", StringComparison.Ordinal) ? "game" : "editor"))
                 .OrderByDescending(b => b.Date)];
         }

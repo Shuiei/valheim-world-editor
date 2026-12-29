@@ -1290,6 +1290,7 @@
   "recovery.notNow": "Not now",
   "recovery.reading": "Bringing your work back…",
   "recovery.done": "Your work is back, not saved yet: {0} zone(s) of ground, {1} object(s) to delete, {2} to add, {3} zone(s) to reset.",
+  "recovery.already": "Your work is in the world already: nothing is left to save.",
   "recovery.toSave": "Check it, then save.",
   "recovery.toApply": "Check it, then apply it to the game.",
   "recovery.history": "History: {0} step(s), which you can undo.",

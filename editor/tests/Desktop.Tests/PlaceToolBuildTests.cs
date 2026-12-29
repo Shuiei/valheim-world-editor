@@ -29,8 +29,8 @@ public class PlaceToolBuildTests
         float ox = s.OriginX, oz = s.OriginZ;
         // Straight down onto grid point 40.37, 50.1 (the ground there at 30 + 0.5 × 40.37).
         var at = new Vector3(ox + 40.37f, 0, oz + 50.1f);
-        const float ground = 30 + 0.5f * 40.37f;
-        t.AimRay = (at with { Y = 100 }, -Vector3.UnitY, 100 - ground);
+        const float Ground = 30 + 0.5f * 40.37f;
+        t.AimRay = (at with { Y = 100 }, -Vector3.UnitY, 100 - Ground);
 
         var fine = t.Preview(new Vector2(40.37f, 50.1f)).Single();
         t.Fine = false;

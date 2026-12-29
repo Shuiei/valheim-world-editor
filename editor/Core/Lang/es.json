@@ -1290,6 +1290,7 @@
   "recovery.notNow": "Ahora no",
   "recovery.reading": "Recuperando tu trabajo…",
   "recovery.done": "Tu trabajo ha vuelto, aún sin guardar: {0} zona(s) de suelo, {1} objeto(s) que eliminar, {2} que añadir, {3} zona(s) que restablecer.",
+  "recovery.already": "Tu trabajo ya está en el mundo: no queda nada por guardar.",
   "recovery.toSave": "Revísalo y luego guarda.",
   "recovery.toApply": "Revísalo y luego aplícalo al juego.",
   "recovery.history": "Historial: {0} paso(s), que puedes deshacer.",

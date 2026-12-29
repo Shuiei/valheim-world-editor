@@ -1290,6 +1290,7 @@
   "recovery.notNow": "Pas maintenant",
   "recovery.reading": "Reprise de votre travail…",
   "recovery.done": "Votre travail est de retour, pas encore enregistré : {0} zone(s) de sol, {1} objet(s) à supprimer, {2} à ajouter, {3} zone(s) à réinitialiser.",
+  "recovery.already": "Votre travail est déjà dans le monde : il ne reste rien à enregistrer.",
   "recovery.toSave": "Vérifiez-le, puis enregistrez.",
   "recovery.toApply": "Vérifiez-le, puis appliquez-le au jeu.",
   "recovery.history": "Historique : {0} étape(s), que vous pouvez annuler.",

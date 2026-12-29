@@ -57,6 +57,8 @@ internal static partial class RecoveryFile
                 return null;
             }
             var slot = new Slot(path, held);
+            // What a crash cut short while the file was written anew: nobody writes it any more.
+            DropPart(path + ".new");
             // Deleted by the editor that held it, just before.
             if (!File.Exists(path))
             {

@@ -58,11 +58,19 @@ public static class Dialogs
         away.Click += (_, _) => { result = RecoveryAnswer.ThrowAway; dialog.Close(); };
         var later = new Button { Content = Lang.T("recovery.notNow"), IsCancel = true }.Tip("recovery.notNow");
         later.Click += (_, _) => dialog.Close();
+        dialog.KeyDown += (_, e) =>
+        {
+            if (e.Key == Avalonia.Input.Key.F1)
+            {
+                HelpWindow.Open(HelpTopics.Recovery);
+                e.Handled = true;
+            }
+        };
         dialog.Content = new StackPanel
         {
             Margin = new Thickness(18),
             Spacing = 16,
-            Children = { new SelectableTextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 13 }, ButtonRow(back, away, later) },
+            Children = { new SelectableTextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 13 }, ButtonRow(Ui.HelpButton(() => HelpTopics.Recovery), back, away, later) },
         };
         await dialog.ShowDialog(owner);
         return result;

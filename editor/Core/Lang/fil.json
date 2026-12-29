@@ -1290,6 +1290,7 @@
   "recovery.notNow": "Hindi ngayon",
   "recovery.reading": "Ibinabalik ang gawa mo…",
   "recovery.done": "Nakabalik na ang gawa mo, hindi pa nase-save: {0} zone ng lupa, {1} object na buburahin, {2} na idaragdag, {3} zone na ire-reset.",
+  "recovery.already": "Nasa mundo na ang gawa mo: wala nang kailangang i-save.",
   "recovery.toSave": "Tingnan ito, saka mag-save.",
   "recovery.toApply": "Tingnan ito, saka i-apply sa laro.",
   "recovery.history": "Kasaysayan: {0} hakbang na puwede mong i-undo.",

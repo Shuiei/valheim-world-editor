@@ -1290,6 +1290,7 @@
   "recovery.notNow": "Nicht jetzt",
   "recovery.reading": "Deine Arbeit wird zurückgeholt…",
   "recovery.done": "Deine Arbeit ist wieder da, noch nicht gespeichert: {0} Zone(n) Boden, {1} Objekt(e) zu löschen, {2} hinzuzufügen, {3} Zone(n) zurückzusetzen.",
+  "recovery.already": "Deine Arbeit ist schon in der Welt: Es gibt nichts mehr zu speichern.",
   "recovery.toSave": "Prüfe sie, dann speichere.",
   "recovery.toApply": "Prüfe sie, dann wende sie im Spiel an.",
   "recovery.history": "Verlauf: {0} Schritt(e), die du rückgängig machen kannst.",

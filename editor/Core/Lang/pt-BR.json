@@ -1290,6 +1290,7 @@
   "recovery.notNow": "Agora não",
   "recovery.reading": "Recuperando seu trabalho…",
   "recovery.done": "Seu trabalho está de volta, ainda não salvo: {0} zona(s) de terreno, {1} objeto(s) a excluir, {2} a adicionar, {3} zona(s) a redefinir.",
+  "recovery.already": "Seu trabalho já está no mundo: não há mais nada para salvar.",
   "recovery.toSave": "Confira e depois salve.",
   "recovery.toApply": "Confira e depois aplique ao jogo.",
   "recovery.history": "Histórico: {0} passo(s), que você pode desfazer.",
