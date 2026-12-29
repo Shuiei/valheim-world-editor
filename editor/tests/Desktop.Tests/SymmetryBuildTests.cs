@@ -53,6 +53,8 @@ public class SymmetryBuildTests
         r.S.Undo();
         Assert.Empty(Standing(r.S));
         // On the axis: once.
+        r.In.Moved(r.At(64, 64), r.Size);
+        Assert.Single(r.In.Shown);
         r.Click(64, 64);
         Assert.Single(Standing(r.S));
         Assert.Equal("Placed Wood Wall. Ctrl+Z takes it back.", r.Last);

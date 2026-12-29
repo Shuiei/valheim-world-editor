@@ -111,7 +111,8 @@ public class SymmetryTests
         Assert.Empty(one.Mirrors([Piece(0, "scale_wall_roof_26", 5, 0)], new PieceIndex([Piece(9, "scale_wall_roof_26_flipped", -5, 0)])));
         // The game lets arches cross at one place: turned another way they do not stand in for each other.
         Assert.Single(one.Mirrors([Piece(0, "stone_arch", 5, 0)], new PieceIndex([Piece(9, "stone_arch", -5, 0, 90)])));
-        Assert.Empty(one.Mirrors([Piece(0, "stone_arch", 5, 0)], new PieceIndex([Piece(9, "stone_arch", -5, 0)])));
+        // Half an arch, its reflection is turned half round.
+        Assert.Empty(one.Mirrors([Piece(0, "stone_arch", 5, 0)], new PieceIndex([Piece(9, "stone_arch", -5, 0, 180)])));
     }
 
     [Fact]
