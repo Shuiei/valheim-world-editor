@@ -88,13 +88,17 @@ public class GameCataloguesFrontScanTests
             long other = 0;
             Piece(b, "elsewhere", r => other = r.Child("out", c => c.Position = (1, 0, 0)).Tr);
             Piece(b, "borrower", r => Script(r, "Smelter", "m_outputPoint", other));
-            // A field of another game version, and not a thing one places.
-            Piece(b, "changed", r => Script(r, "Smelter", "m_output", r.Child("out", c => c.Position = (1, 0, 0)).Tr));
+            // Not a thing one places.
             Piece(b, "decor", r => Script(r, "Smelter", "m_outputPoint", r.Child("out", c => c.Position = (1, 0, 0)).Tr), "WearNTear");
         });
 
         Assert.Equal("oven 180, smelter 90", fronts);
     }
+
+    // (On its own: a bundle has one layout for each script.)
+    [Fact]
+    public void AScriptWithoutTheFieldOfThisGamesVersionTellsNoFront() =>
+        Assert.Equal("", Scan(b => Piece(b, "changed", r => Script(r, "Smelter", "m_output", r.Child("out", c => c.Position = (1, 0, 0)).Tr))));
 
     [Fact]
     public void ASignsFrontIsTheSideOfItsText()
