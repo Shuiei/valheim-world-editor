@@ -28,7 +28,7 @@ public static partial class GameCatalogues
                 return;
             }
             var (pp, q, s) = root ? (default(V3), Quat.Root, scale) : ChildFrame(tr, pos, rot, scale);
-            if (RayLayers.Contains(Int(Get(g, "m_Layer", 0L))))
+            if (_layers.Contains(Int(Get(g, "m_Layer", 0L))))
             {
                 AddColliders(b, colliders, new ColliderFrame(pp, q, s), cols, meshes);
             }

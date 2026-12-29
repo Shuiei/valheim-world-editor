@@ -11,6 +11,9 @@ using TerrainEditor.Save;
 //   create <folder> <name> <seed> [radius] [--flat] [--drawn <master map.png>]
 //                                 a new world from a seed, its middle generated radius zones out
 //                                 (refuses a folder that already holds a world) (CreateCheck)
+//   generate <world copy> <radius> [<zone x> <zone z>]
+//                                 the zones of a COPY of a world (under /tmp only) generated
+//                                 and saved as the map's Generate does (GenerateCheck)
 //   look <seed> [metres]          the biomes and water around the middle of a seed's world (LookCheck)
 //   objects <world> [prefab]      the most common kinds of saved objects; with a prefab (name or
 //                                 hash), each of its objects with its saved bytes, to check them
@@ -35,7 +38,7 @@ using TerrainEditor.Save;
 //                                 against where the game put them (SnapCheck)
 if (args.Length < 2)
 {
-    Console.Error.WriteLine("usage: WorldCheck verify <dump> [seed] | verify-ingame <world> <file> | selftest-save <world copy> | inspect <world> | summary <world> | create <folder> <name> <seed> [radius] [--flat] [--drawn <png>] | look <seed> [metres] | objects <world> [prefab] | altbiomes <dump> <seed> [valheim folder] [--drawn <png> [--size <r>[:<s>]]] | locations <dump> <seed> [valheim folder] [--drawn <png> [--size <r>[:<s>]]] | regrow <world> <zones> [--no-alts] [--all-kinds] | contents <world> <bepinex folder> <name part> | vegetation <world> <bepinex folder> <zone file> <rules> | snap <world> <name part>");
+    Console.Error.WriteLine("usage: WorldCheck verify <dump> [seed] | verify-ingame <world> <file> | selftest-save <world copy> | inspect <world> | summary <world> | create <folder> <name> <seed> [radius] [--flat] [--drawn <png>] | generate <world copy> <radius> [<zone x> <zone z>] | look <seed> [metres] | objects <world> [prefab] | altbiomes <dump> <seed> [valheim folder] [--drawn <png> [--size <r>[:<s>]]] | locations <dump> <seed> [valheim folder] [--drawn <png> [--size <r>[:<s>]]] | regrow <world> <zones> [--no-alts] [--all-kinds] | contents <world> <bepinex folder> <name part> | vegetation <world> <bepinex folder> <zone file> <rules> | snap <world> <name part>");
     return 2;
 }
 if (args[0] == "create")
@@ -88,6 +91,8 @@ switch (args[0])
         return SaveSelfTestCheck.Run(worldDir, world);
     case "inspect":
         return InspectCheck.Run(world);
+    case "generate":
+        return GenerateCheck.Run(args, world, terrain);
     case "summary":
         return SummaryCheck.Run(world, terrain, stopwatch);
     case "objects":

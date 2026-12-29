@@ -121,6 +121,37 @@ public sealed class ZoneDb
         return (stopped, started);
     }
 
+    /// <summary>
+    /// Marks zones as generated and the locations built in them as placed; a world without a location list yet gets the
+    /// one laid out for it.
+    /// </summary>
+    /// <param name="made">The zones made (ZoneMaker).</param>
+    /// <exception cref="InvalidOperationException">The list holds other locations than the zones were made from.</exception>
+    public void Take(ZoneMaker.Made made)
+    {
+        if (made.Plan.LaysOut)
+        {
+            Locations.Clear();
+            Locations.AddRange(made.Plan.Instances);
+            (LocationVersion, LocationsGenerated) = (WorldCreator.LocationVersion, true);
+        }
+        int placed = 0;
+        for (int i = 0; i < Locations.Count; i++)
+        {
+            var (hash, at, _) = Locations[i];
+            if (made.Placed.Contains((hash, at)))
+            {
+                Locations[i] = (hash, at, true);
+                placed++;
+            }
+        }
+        if (placed != made.Placed.Count)
+        {
+            throw new InvalidOperationException("the world's list of locations changed meanwhile");
+        }
+        Generated.UnionWith(made.Zones.Select(z => ((short)z.X, (short)z.Z)));
+    }
+
     /// <summary>The uncompressed ZoneSystem package, as the live bridge sends it.</summary>
     public static ZoneDb FromPackage(byte[] package, double netTime)
     {

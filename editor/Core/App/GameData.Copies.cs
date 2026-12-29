@@ -52,12 +52,13 @@ public static partial class GameData
     };
 
     /// <summary>
-    /// vegetation (a list of rules): the game's rules the copy has, by name and prefab.
+    /// vegetation (a list of rules): the game's rules the copy has, by name and prefab, without their colliders (most of
+    /// the file: the meshes of every tree and rock).
     /// </summary>
-    private static List<JsonElement> TrimVegetation(JsonElement game, JsonElement copy)
+    private static List<Dictionary<string, JsonElement>> TrimVegetation(JsonElement game, JsonElement copy)
     {
         var kept = copy.EnumerateArray().Select(RuleKey).ToHashSet();
-        return [.. game.EnumerateArray().Where(r => kept.Contains(RuleKey(r)))];
+        return [.. game.EnumerateArray().Where(r => kept.Contains(RuleKey(r))).Select(r => r.EnumerateObject().Where(p => p.Name != "solid").ToDictionary(p => p.Name, p => p.Value))];
     }
 
     /// <summary>

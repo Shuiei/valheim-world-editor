@@ -106,7 +106,7 @@ public sealed partial class MainWindow
         View.Perf = _perf;
         WireViewReports();
         // Once really closed (Closing also comes when "Keep editing" keeps the window open).
-        Closed += (_, _) => { MapPage?.Dispose(); _perf.Flush(); Prefs.Flush(); PlacePanel.Memory.Flush(); HelpWindow.Current?.Close(); };
+        Closed += (_, _) => { _closed = true; MapPage?.Dispose(); _perf.Flush(); Prefs.Flush(); PlacePanel.Memory.Flush(); HelpWindow.Current?.Close(); };
         RememberPrefs();
         LoadedInfo.Text = Lang.T("world.msg.loading");
         Opened += async (_, _) => await OnOpenedAsync(load);

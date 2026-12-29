@@ -36,6 +36,15 @@ public sealed class HelpLanguagesTests
         [Zz + "/guides/back-up-a-world.md"] = "# Sauvegarder\n\nVoir [la carte](../map.md#titre-3).\n",
     }, take);
 
+    /// <summary>Which of the English map page's headings this one is, counted from 1: its number in the made-up translation.</summary>
+    /// <param name="id">The English heading's id.</param>
+    private static int MapHeading(string id)
+    {
+        var ids = HelpDocs.Read("map.md").Descendants<HeadingBlock>().Select(HelpText.Id).ToList();
+        Assert.Contains(id, ids);
+        return ids.IndexOf(id) + 1;
+    }
+
     [Fact]
     public void ALanguageFolderIsATopFolderWithItsOwnFirstPageAndPagesStayEnglish()
     {
@@ -153,7 +162,7 @@ public sealed class HelpLanguagesTests
         Assert.Equal(
             english.Select((id, i) => KeyValuePair.Create(id, "titre-" + (i + 1))).OrderBy(a => a.Key, StringComparer.Ordinal),
             aliases.OrderBy(a => a.Key, StringComparer.Ordinal));
-        Assert.Equal("titre-7", aliases["shortcuts"]);
+        Assert.Equal($"titre-{MapHeading("shortcuts")}", aliases["shortcuts"]);
         // Other headings than the English page's: no English ids.
         Assert.Empty(HelpDocs.AnchorAliases("select.md", Zz + "/select.md"));
         Assert.Empty(HelpDocs.AnchorAliases("map.md", "map.md"));
@@ -219,20 +228,21 @@ public sealed class HelpLanguagesTests
     public void TheHelpWindowShowsTheTranslationAtAnEnglishPlace()
     {
         using var fake = Translated();
+        int shortcuts = MapHeading("shortcuts");
         With(new HelpTarget("map.md", "shortcuts"), w =>
         {
             Assert.Equal(Zz + "/map.md", w.ShownFile);
             Assert.Equal(Lang.T("docs.titleOf", "Titre 1"), w.Title);
-            Assert.Same(w.View!.Anchors["titre-7"], w.View.Anchors["shortcuts"]);
+            Assert.Same(w.View!.Anchors[$"titre-{shortcuts}"], w.View.Anchors["shortcuts"]);
             Assert.False(w.Note.IsVisible);
             Assert.False(w.EnglishButton.IsVisible);
             // The contents: the translation's names, the translated part at the English place marked.
             var on = w.Side.Children.OfType<Button>().Where(b => b.Classes.Contains("on")).Select(b => ((TextBlock)b.Content!).Text).ToList();
-            Assert.Equal(["La carte du monde", "Titre 7"], on);
+            Assert.Equal(["La carte du monde", $"Titre {shortcuts}"], on);
             var opened = new List<Uri>();
             w.OpenUrl = u => { opened.Add(u); return Task.FromResult(true); };
             w.BrowserButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-            Assert.Equal([HelpDocs.OnGitHub(new HelpTarget(Zz + "/map.md", "titre-7"))], opened);
+            Assert.Equal([HelpDocs.OnGitHub(new HelpTarget(Zz + "/map.md", $"titre-{shortcuts}"))], opened);
             // A link of the translation: the English page's place, shown translated.
             w.Follow("select.md#titre-2");
             Assert.Equal(new HelpTarget("select.md", "titre-2"), w.Shown);

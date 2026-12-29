@@ -237,7 +237,8 @@ After saving:
 - The new ground counts as generated: the game's hoe and pickaxe work ±8 m from it. To take a saved shape away,
   **Restore** it (back to the ground the world generated), or work it down again with No limit on.
 - Very steep walls come out a little softer than drawn.
-- Zones no player has visited yet keep their old ground; the message says how many. Visit them in game first.
+- Zones no player has visited yet keep their old ground; the message says how many.
+  [Generate them](map.md#generate-zones), or visit them in game, first.
 - The in-game map does not show the new shape.
 
 ## Shortcuts

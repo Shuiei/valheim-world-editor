@@ -41,7 +41,11 @@ public static partial class WorldCreator
     /// How many metres the bare zone's ground spans from lowest to highest (0 without one).
     /// </param>
     /// <param name="Locations">How many locations were spawned in the generated zones.</param>
-    public sealed record Created(string Directory, int Seed, int Zones, int Objects, (int X, int Z)? Flat = null, float FlatSpan = 0, int Locations = 0);
+    public sealed record Created(string Directory, int Seed, int Zones, int Objects, (int X, int Z)? Flat = null, float FlatSpan = 0, int Locations = 0)
+    {
+        /// <summary>The zones within the radius left to the game, and why.</summary>
+        public IReadOnlyList<ZoneMaker.Left> Left { get; init; } = [];
+    }
 
     /// <summary>
     /// The most even zone of dry Meadows within <c>radius</c> zones of the middle (not on its edge), none of

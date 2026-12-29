@@ -39,6 +39,35 @@ public class WorldCreatorContentsTests
         Assert.Equal(expected, Built(w, LocationContents.None).Select(o => (o.Prefab, o.At)));
     }
 
+    /// <summary>The start temple with these objects more, built with these contents.</summary>
+    private static List<ZdoData> BuiltWith(TempWorld w, LocationContents contents, params Dungeons.Content[] more) =>
+        [.. PrivateMember.Call<List<(Vector3 At, byte[] Zdo)>>(typeof(WorldCreator), "Built", null, Temple with { Contents = [.. Temple.Contents, .. more] }, contents, new WorldCreator.Placing(new Vector3(100, 30, 200), Quaternion.Identity, 7, WorldCreator.Damage.None), new TerrainService(w.Load(), null))
+            .Select(o => ZdoData.Parse(o.Zdo))];
+
+    [Fact]
+    public void ItsOwnRocksKeepTheScaleThePrefabGivesThem()
+    {
+        using var w = new TempWorld();
+        var bush = new Dungeons.Content("Bush01", new Vector3(0, 5, 0), Quaternion.Identity, -1, Scale: new Vector3(1.5f, 2f, 1.5f));
+        int was = BuiltWith(w, LocationContents.None).Count(o => o.Prefab == StableHash.Of("Bush01"));
+        var bushes = BuiltWith(w, LocationContents.None, bush).Where(o => o.Prefab == StableHash.Of("Bush01")).ToList();
+        Assert.Equal(was + 1, bushes.Count);
+        Assert.Contains(bushes, o => ZdoData.TryGet(o.Vec3List, ZdoData.ScaleKey, out var scale) && scale == new Vector3(1.5f, 2f, 1.5f));
+    }
+
+    [Fact]
+    public void ItsOwnPiecesAreMarkedAsTheGameMarksThem()
+    {
+        using var w = new TempWorld();
+        int mark = StableHash.Of("preSnow");
+        var floor = new Dungeons.Content("wood_floor", new Vector3(0, 5, 0), Quaternion.Identity, -1);
+        Assert.Contains((mark, 1), Assert.Single(BuiltWith(w, LocationContents.None, floor), o => o.Prefab == StableHash.Of("wood_floor")).IntList);
+        // Not a rock, nor a piece a mod's file adds.
+        Assert.DoesNotContain(BuiltWith(w, LocationContents.None).Where(o => TerrainEditor.Terrain.PrefabCatalog.Get(o.Prefab)!.WearHealth <= 0), o => o.IntList.Any(i => i.Key == mark));
+        var added = new LocationContents { Objects = [new ContentObject("wood_floor", new Vector3(1, 0, 2), Vector3.Zero, Vector3.One, null, 1f, false)] };
+        Assert.DoesNotContain(BuiltWith(w, added).Where(o => o.Prefab == StableHash.Of("wood_floor")), o => o.IntList.Any(i => i.Key == mark));
+    }
+
     [Fact]
     public void ItsOwnObjectsAreSwappedRemovedRaisedAndGivenData()
     {

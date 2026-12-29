@@ -29,8 +29,8 @@ public static partial class WorldCreator
     /// generates their zones (ZoneSystem.PlaceLocations and SpawnLocation): laid out by SeedLocations (none when the
     /// game's rules are not read), stood on the generator's ground or the water, turned along the slope or at random
     /// from the zone's seed as their kind asks, with their networked objects (those their random parts keep, rolled
-    /// from that seed) and a location proxy. A location with an interior (a dungeon's entrance: the game lays out its
-    /// rooms itself) or one the game's files do not describe has no objects: its zone is left to the game.
+    /// from that seed) and a location proxy. One the game lays out itself (<see cref="LeftWhy"/>) has no objects: its zone
+    /// is left to the game.
     /// </summary>
     /// <param name="terrain">The new world's terrain (its generator).</param>
     /// <param name="seed">The world's seed number.</param>
@@ -63,10 +63,9 @@ public static partial class WorldCreator
                 int hash = StableHash.Of(p.Rule.Prefab);
                 // Snapped to the game's literal 30 (ZoneSystem.PlaceLocations), whatever the rules put the water at.
                 var position = new Vector3(p.X, p.Rule.SnapToWater != 0 ? ValheimGen.WorldGenerator.LiteralWaterLevel : p.Y, p.Z);
-                // One whose changed contents (a blueprint location's included) the editor cannot build, or one spawned with
-                // a random seed: its zone is left to the game, like a dungeon's.
+                // One the editor does not build: its zone is left to the game.
                 var contents = p.Rule.Contents ?? ValheimGen.LocationContents.None;
-                if (!Builds(p.Rule, contents, terrain, out var prefab))
+                if (LeftWhy(p.Rule, contents, terrain, out var prefab) != null)
                 {
                     sites.Add(new Site(zone, p.Rule.Prefab, hash, position, null));
                     continue;
@@ -140,15 +139,25 @@ public static partial class WorldCreator
     }
 
     /// <summary>
-    /// Whether New world builds a kind's locations, with the location prefab it is made of (null for a blueprint
-    /// location, made of its blueprint): not when its zone is left to the game, nor for a location with an interior or
-    /// one the game's files do not describe.
+    /// Why a kind's zone is left to the game; null when the editor builds its locations, with the location prefab they are
+    /// made of (null for a blueprint location, made of its blueprint). A location with an interior, or with a dungeon
+    /// generator among its objects (a village, whose houses are its rooms), is laid out by the game itself.
     /// </summary>
-    private static bool Builds(ValheimGen.LocationRule rule, ValheimGen.LocationContents contents, ValheimGen.TerrainService terrain, out LocationPrefabs.Prefab? prefab)
+    internal static ZoneMaker.Why? LeftWhy(ValheimGen.LocationRule rule, ValheimGen.LocationContents contents, ValheimGen.TerrainService terrain, out LocationPrefabs.Prefab? prefab)
     {
         prefab = contents.Blueprint == null ? LocationPrefabs.Get(rule.Base) : null;
-        return !LeftToGame(rule, terrain) && (contents.Blueprint != null || prefab is { Interior: false });
+        if (LeftToGame(rule, terrain) || contents.Blueprint == null && prefab == null)
+        {
+            return ZoneMaker.Why.Unknown;
+        }
+        return prefab == null ? null : LaidOutByTheGame(prefab);
     }
+
+    /// <summary>Whether the game lays a location out itself: a dungeon's rooms, or a village's houses. Null when it does not.</summary>
+    internal static ZoneMaker.Why? LaidOutByTheGame(LocationPrefabs.Prefab prefab) =>
+        prefab.Interior ? ZoneMaker.Why.Dungeon
+            : DungeonEntrances.Dungeon(prefab) != null ? ZoneMaker.Why.Village
+            : null;
 
     /// <summary>
     /// Whether a kind's zone is left to the game: one whose changed contents (a blueprint location's included) the

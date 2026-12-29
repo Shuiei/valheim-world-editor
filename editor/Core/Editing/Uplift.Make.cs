@@ -25,8 +25,12 @@ public static partial class Uplift
     /// Whether a lifted zone is still as the discs the world holds were worked out from (EditStore.AsPlanned): applied
     /// live, or in the save the world was read from; null: every group is planned.
     /// </param>
+    /// <param name="everywhere">
+    /// Whether the save has room for any zone (one that generates zones starts the chunk files missing); else only for
+    /// those a chunk file covers (<see cref="Generated"/>).
+    /// </param>
     public static Plan? Make(WorldSave world, ValheimGen.TerrainService terrain, EditStore edits, Func<int> nextId, Func<int, int, ZoneEdit?>? standing = null,
-        Func<int, int, bool>? asPlanned = null)
+        Func<int, int, bool>? asPlanned = null, bool everywhere = false)
     {
         var lifted = edits.Copies(e => e.HasLift);
         var groups = Clusters(lifted.Select(e => (e.ZoneX, e.ZoneZ))).Where(c => asPlanned == null || !c.All(z => asPlanned(z.X, z.Z))).ToList();
@@ -34,10 +38,10 @@ public static partial class Uplift
         {
             return null;
         }
-        var shared = Gather(world, edits, standing);
+        var shared = Gather(world, edits, standing, everywhere ? (x, z) => ChunkMath.InWorld(x, z, world.GridWidth) : (x, z) => Generated(world, x, z));
         var plans = groups
             .Select(c => c.ToHashSet())
-            .Select(c => MakeBlock(world, terrain, edits, nextId, [.. lifted.Where(e => c.Contains((e.ZoneX, e.ZoneZ)))], shared))
+            .Select(c => MakeBlock(terrain, edits, nextId, [.. lifted.Where(e => c.Contains((e.ZoneX, e.ZoneZ)))], shared))
             .ToList();
         return plans.Count == 1 ? plans[0] : new Plan([.. plans.SelectMany(p => p.Zones)], [.. plans.SelectMany(p => p.Delete)], [.. plans.SelectMany(p => p.Add)],
             plans.Sum(p => p.Discs), plans.Sum(p => p.OldDiscs), plans.Sum(p => p.Cleared), plans.Max(p => p.Worst))
@@ -53,13 +57,15 @@ public static partial class Uplift
     /// <param name="Placed">The placed objects with modifiers that are not discs.</param>
     /// <param name="Natural">The natural objects a lift may take away.</param>
     /// <param name="Standing">A zone's edits as the ground the natural objects stand on now has them.</param>
-    private sealed record Shared(List<(int Id, Vector3 Position)> Discs, List<PlacedObject> Placed, List<(int Id, Vector3 Position)> Natural, Func<int, int, ZoneEdit?> Standing);
+    /// <param name="Room">Whether the save has room for a zone.</param>
+    private sealed record Shared(List<(int Id, Vector3 Position)> Discs, List<PlacedObject> Placed, List<(int Id, Vector3 Position)> Natural, Func<int, int, ZoneEdit?> Standing, Func<int, int, bool> Room);
 
     /// <summary>Gathers <see cref="Shared"/> from the world and the edits.</summary>
     /// <param name="world">The world.</param>
     /// <param name="edits">The edits, for the discs added and the objects deleted.</param>
     /// <param name="standing">See <see cref="Make"/>; null: the world's files.</param>
-    private static Shared Gather(WorldSave world, EditStore edits, Func<int, int, ZoneEdit?>? standing)
+    /// <param name="room">Whether the save has room for a zone.</param>
+    private static Shared Gather(WorldSave world, EditStore edits, Func<int, int, ZoneEdit?>? standing, Func<int, int, bool> room)
     {
         var deleted = edits.Deleted;
         if (standing == null)
@@ -74,7 +80,7 @@ public static partial class Uplift
         return new Shared(CurrentDiscs(world, edits), [.. world.Placed.Where(p => !IsDisc(p.Location))],
             [.. world.Objects.Where(o => !deleted.Contains(o.Id)
                 && ObjectKinds.Of(PrefabCatalog.NameOf(o.Prefab), false) is ObjectKind.Trees or ObjectKind.Rocks or ObjectKind.Ore or ObjectKind.Bushes or ObjectKind.Pickables)
-                .Select(o => (o.Id, o.Position))], standing);
+                .Select(o => (o.Id, o.Position))], standing, room);
     }
 
     /// <summary>
