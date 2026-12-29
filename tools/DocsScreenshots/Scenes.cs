@@ -141,6 +141,7 @@ public sealed partial class Scenes
             ("start-missing", StartMissing),
             ("start-setup", StartSetup),
             ("start-server-error", StartServerError),
+            ("start-server-no-store", StartServerNoStore),
             ("save-confirm", SaveConfirm),
             // A rented server's world over SFTP (guides/edit-a-rented-server.md), with $DOCS_SFTP.
             ("rented-server", RentedServer),

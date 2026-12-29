@@ -36,16 +36,15 @@ public sealed partial class StartPage
         {
             RecentTiles.Children.Add(tile);
         }
-        foreach (var s in ServerConfig.Load().Where(s => s.WorldFolder == null && s.Token != null && (s.Password != null || s.KeyFile != null)))
+        foreach (var s in ServerConfig.Load().Where(s => s.WorldFolder == null && s.HasToken && (s.HasPassword || s.KeyFile != null)))
         {
             var server = s;
             RecentTiles.Children.Add(Tile(null, "server", Color.FromRgb(40, 51, 70), s.Name, Lang.T("start.tile.server"), $"{s.User}@{s.Host}", async () =>
-                await Connect(new Tunnel.Request(server.Host, server.SshPort, server.User, server.Password, server.KeyFile, null, server.Token, null,
-                    server.Password != null, server.Name, server.GameFolder), _homeError, Lang.T("start.msg.connectingTo", server.Name))));
+                await ConnectSaved(server, null, null, null, _homeError)));
         }
-        foreach (var s in ServerConfig.Load().Where(s => s.WorldFolder != null && (s.Password != null || s.KeyFile != null)))
+        foreach (var s in ServerConfig.Load().Where(s => s.WorldFolder != null && (s.HasPassword || s.KeyFile != null)))
         {
-            RecentTiles.Children.Add(Tile(null, "server", Color.FromRgb(40, 51, 70), s.Name, Lang.T("start.tile.files"), s.WorldFolder!, async () => await OpenSaved(s, s.Password, null, _homeError)));
+            RecentTiles.Children.Add(Tile(null, "server", Color.FromRgb(40, 51, 70), s.Name, Lang.T("start.tile.files"), s.WorldFolder!, async () => await OpenSaved(s, null, null, _homeError)));
         }
         if (RecentTiles.Children.Count == 0)
         {

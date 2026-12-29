@@ -31,6 +31,7 @@ public sealed partial class MainWindow
             };
             StartPage.Confirm = text => Dialogs.Ask(this, "Valheim World Editor", text, Lang.T("common.yes"));
             StartPage.Choose = (text, first, second) => Ask("Valheim World Editor", text, first, second);
+            StartPage.Tell = text => Dialogs.Tell(this, "Valheim World Editor", text);
             StartPage.ShowProgress = ShowProgress;
             StartPage.PickFolder = title => Pickers.Folder(StorageProvider, title);
             StartPage.PickFile = title => Pickers.File(StorageProvider, title);

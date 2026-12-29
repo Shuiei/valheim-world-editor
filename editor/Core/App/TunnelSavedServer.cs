@@ -19,6 +19,8 @@ internal static class TunnelSavedServer
         SshPort = port,
         User = user,
         Password = r.SavePassword ? r.Password : null,
+        // Saved before and not read now (a key file logged in without it): it stays.
+        PasswordKept = r.SavePassword && r.Password == null,
         KeyFile = string.IsNullOrWhiteSpace(r.KeyPath) ? null : r.KeyPath.Trim(),
         Token = opened.Token,
         BridgePort = opened.BridgePort,

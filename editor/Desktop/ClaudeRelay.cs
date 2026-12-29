@@ -41,6 +41,15 @@ public static partial class ClaudeRelay
         JsonNode? id = message["id"]?.DeepClone();
         string? method = message["method"] is JsonValue m && m.TryGetValue(out string? name) ? name : null;
         var s = settings();
+        SecretAnswer read = s.ClaudeConnect ? await ClaudeTokens.Read(s) : SecretAnswer.Done;
+        if (read.Trouble != null)
+        {
+            if (id != null)
+            {
+                await output.WriteLineAsync(Error(id, -32000, $"Valheim World Editor's token could not be read. {read.Why.English}"));
+            }
+            return protocol;
+        }
         if (!s.ClaudeConnect || string.IsNullOrEmpty(s.ClaudeToken))
         {
             if (id != null)

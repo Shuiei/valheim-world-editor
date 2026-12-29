@@ -5,6 +5,17 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.150.0 — unreleased
+
+### Changed
+- **Saved passwords and tokens are kept by your system's password store**, no longer in plain text in `servers.cfg`:
+  Windows' own encryption for your account, the Mac's Keychain, or on Linux GNOME Keyring, KWallet or KeePassXC. The
+  token Claude connects with moves out of `settings.json` too. What an older editor saved moves by itself when the
+  editor starts, and leaves the file only once the store has given it back. **forget** removes a server's password and
+  token from the store as well. On a computer with no password store the editor says so and does not save them; a key
+  file still works. A copied `servers.cfg` no longer brings the passwords, and an older editor asks for them again. In
+  all seven languages. (#785)
+
 ## v1.149.0 — unreleased
 
 ### Added

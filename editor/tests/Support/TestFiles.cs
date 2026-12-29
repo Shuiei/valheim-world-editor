@@ -6,13 +6,15 @@ namespace WorldEditor.Tests;
 public static class TestFiles
 {
     /// <summary>
-    /// Before any test runs: the user's settings, servers, game folders and data folder are never the tests'.
+    /// Before any test runs: the user's settings, servers, passwords, game folders and data folder are never the tests'.
     /// </summary>
     [System.Runtime.CompilerServices.ModuleInitializer]
     internal static void KeepTheUsersFiles()
     {
         TerrainEditor.App.AppSettings.PathOverride = Path.Combine(Path.GetTempPath(), $"vwe-settings-{Environment.ProcessId}.json");
         TerrainEditor.App.ServerConfig.PathOverride = Path.Combine(Path.GetTempPath(), $"vwe-servers-{Environment.ProcessId}.cfg");
+        // Passwords and tokens: kept in memory, never in the user's own password store.
+        TerrainEditor.App.SecretKeeper.Store = new TerrainEditor.App.MemorySecretStore();
         // "My game" looks only where a test says, never in the player's own Valheim or profiles.
         TerrainEditor.App.LocalGame.SearchDefaultPlaces = false;
         // Never the game's own Homestead folder (a test run once left blueprints in it).

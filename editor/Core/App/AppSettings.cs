@@ -118,9 +118,33 @@ public sealed partial class AppSettings
     public string ClaudeAddress { get; set; } = "127.0.0.1";
 
     /// <summary>
-    /// The token callers of the MCP server for Claude must send.
+    /// The token callers of the MCP server for Claude must send: null while the system's password store has it
+    /// (<c>ClaudeTokenKept</c>) and it was not read yet (<see cref="ClaudeTokens"/>). Never written by itself: see
+    /// <c>ClaudeTokenInFile</c>.
     /// </summary>
+    [JsonIgnore]
     public string? ClaudeToken { get; set; }
+
+    /// <summary>Whether the system's password store has the token.</summary>
+    public bool ClaudeTokenKept { get; set; }
+
+    /// <summary>
+    /// Whether the settings file holds the token itself: one from before, or a computer with no password store.
+    /// </summary>
+    [JsonIgnore]
+    public bool ClaudeTokenInFile { get; set; }
+
+    /// <summary>The token as the settings file has it: only when it is kept there.</summary>
+    [JsonInclude, JsonPropertyName("ClaudeToken")]
+    internal string? ClaudeTokenWritten
+    {
+        get => ClaudeTokenInFile ? ClaudeToken : null;
+        private set
+        {
+            ClaudeToken = value;
+            ClaudeTokenInFile = !string.IsNullOrEmpty(value);
+        }
+    }
 
     /// <summary>
     /// A world in the recent list.
@@ -211,6 +235,8 @@ public sealed partial class AppSettings
     /// </summary>
     private AppSettings WithoutNulls()
     {
+        // A token in the file is newer than the one kept (an older editor wrote it): it counts, until it is kept in turn.
+        ClaudeTokenKept &= !ClaudeTokenInFile;
         BepInExFolders = [.. (BepInExFolders ?? []).Where(f => f != null)];
         WorldFolders = [.. (WorldFolders ?? []).Where(f => f != null)];
         AddOnsOff = [.. (AddOnsOff ?? []).Where(f => f != null)];

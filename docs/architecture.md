@@ -169,6 +169,7 @@ against a crash too (`MainWindow.WorkshopRecovery.cs`), under the key `RecoveryF
 | Game data | `GameLook`, `GameBundles`, `GameData`, `GameCatalogues*`, `GameLocations`, `GameTextures`, `Crunch`, `GameShader`, `TerrainShader` (`editor/Core/App/`) | Below. |
 | Live | `LiveBridge`, `LiveSync` (`editor/Core/Save/`), `Tunnel`, `ServerConfig`, `LocalGame` (`editor/Core/App/`) | Below. |
 | Claude, scripts | `ClaudeServer`, `ClaudeTools`, `ClaudeBuilder`, `ClaudeGuide`, `ClaudeRelay`, `ScriptHost`, `ScriptApi.csx` (`editor/Desktop/`) | Below. |
+| Secrets | `editor/Core/Secrets/`: `SecretKeeper` asks the system's password store (`ISecretStore`: `ProtectedFileStore` with Windows' DPAPI, `KeychainStore`, `SecretServiceStore` over D-Bus) for the servers' passwords and tokens (`ServerConfig.Secrets.cs`) and Claude's token (`ClaudeTokens`) | Off the window's thread, one question at a time, given up after a minute. A secret counts as kept once it is read back. `--secret-store` and the tests put a stand-in in its place. |
 | Remembered | `AppSettings` (`settings.json`), `ServerConfig` (`servers.cfg`), `Prefs` (`prefs.json`), `PlaceMemory`, `Stamps`, `SavedSelections` and `Bookmarks` (one list per world name, read and written by `PerWorldFile`), `Places`, `RecoveryFile` (`recovery/`), `SaveBackups` (`backups.json`: the copies it made) | All in the data folder (`AppSettings.UserDataDir`), pointed elsewhere by `--data` and by the tests. |
 
 ### Threads

@@ -157,7 +157,7 @@ An add-on is code that runs inside the editor: install only those you trust. See
 
 ## Where the editor keeps its files
 
-Its settings, saved servers (`servers.cfg`), what it remembers between runs, the index of the game's files
+Its settings, saved servers (`servers.cfg`, without their passwords), what it remembers between runs, the index of the game's files
 (`game-index.json`) and its log (`ValheimWorldEditor.log`, a new one each run) are in:
 
 - Windows: `%LOCALAPPDATA%\ValheimWorldEditor`

@@ -745,6 +745,18 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// start-server-no-store.jpg: the form of A dedicated server on a computer with no password store (the app is
+    /// started without one): Save password greyed out, and why.
+    /// </summary>
+    private void StartServerNoStore(Editor e)
+    {
+        WaitForLook(e);
+        e.Send("click A dedicated server");
+        e.Send("wait 800");
+        e.Shot(Out("start-server-no-store.jpg"));
+    }
+
+    /// <summary>
     /// A TCP port of this computer where nothing listens: 2222 when it is free (a plain number in the picture), else one
     /// the system gives out and takes back.
     /// </summary>
