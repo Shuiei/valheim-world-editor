@@ -13,7 +13,9 @@ mod keeps in a world, following what the mod does with them. Railroads itself is
 
 - **Draws track, stations and trains** in the 3D view. The mod builds them while the game runs from model files of
   its own, which no asset bundle holds, so the editor cannot find them by itself: the add-on reads those files from
-  the `meshes` folder beside your `Railroads.dll` and draws every piece from them, in wood, stone and iron colours:
+  the `meshes` folder beside your `Railroads.dll` and draws every piece from them, in the game's own wood, stone and
+  iron, read from your installed Valheim as the mod takes them (editor 1.151.0 or later; plain colours before, or
+  without Valheim on the computer):
   each straight, curve, slope, switch, crossing, loop and junction, the buffer stop, the drawbridge (its leaves, chains
   and counterweights lowered or raised, as the mod keeps it), the station signs, consoles, old stations (with their
   legs) and the feedback post, the crossing lights (with their 2 lamps, unlit) and the crossing barrier (its
@@ -23,6 +25,8 @@ mod keeps in a world, following what the mod does with them. Railroads itself is
   torches, or a Yule tree) of the vehicles, the workshop's Christmas decorations, the words on the boards and
   signs, the wagons' loads and what hangs on the locomotive's item stand are left out, and couplers stand straight out
   (in the game they turn towards the next vehicle on slopes). The pieces are picked by what is drawn.
+
+  ![A row of locomotives, before and since version 0.10.0: iron plates, dark wood, a mixed blue, red paint and plain wood](images/painted.jpg)
 - **Names the mod's data** in the inspector (station name, train name and number, coal, lamps' fuel, wagon sign,
   restaurant name, whether a drawbridge is raised, the torch at each of a vehicle's lamps, its paint, what a piece was paid with
   and the rest), and shows in words what a
@@ -194,8 +198,11 @@ torch and none were kept as written. No train was driven against a buffer stop: 
   its builder (**Builder's name**), the players on its list (**Allowed players**) and admins drive it.
 - **Looks.** Since Railroads 0.5.7 the train workshop paints a vehicle's wood and covers it with dark wood or iron:
   **Paint** and **Wood look** in the inspector say which and change them, at no price. Since 0.6.0 it also mixes any
-  colour, kept as one number (**Mixed colour**), which takes the paint's place: set it to 0 to see the paint. The editor
-  shows a colour close to the game's, without the wood's grain.
+  colour, kept as one number (**Mixed colour**), which takes the paint's place: set it to 0 to see the paint. As in
+  the game, the colour tints the wood and its grain shows through, and iron is the mod's own picture of plates, from its
+  `textures` folder. Dark wood is the plain wood's grain darkened to the mod's shade.
+- **Metal.** The editor draws no metal shine, on the game's own pieces either: iron is paler in the shade than in the
+  game.
 - **Pushed wagons.** Since Railroads 0.5.10 wagons also couple at the locomotive's front, which then pushes them (**At
   the front** in the inspector, **Wagons** those behind).
 - **Turned wagons.** Since Railroads 0.4.4 a wagon keeps the way it faced when it was coupled (a portal wagon can face
@@ -203,7 +210,8 @@ torch and none were kept as written. No train was driven against a buffer stop: 
 
 ## Install
 
-1. The Valheim World Editor 1.138.0 or later (an older one would uncouple a train you paste).
+1. The Valheim World Editor 1.138.0 or later (an older one would uncouple a train you paste); 1.151.0 or later to see
+   the pieces in the game's materials.
 2. From the editor's [Releases](https://github.com/Shuiei/valheim-world-editor/releases) page,
    `ValheimWorldEditor-addon-Railroads-<version>.zip`: unpack it into the `addons` folder next to the editor (on
    macOS, next to `ValheimWorldEditor.app`), so that you have `addons/Railroads/worldeditor.json`.

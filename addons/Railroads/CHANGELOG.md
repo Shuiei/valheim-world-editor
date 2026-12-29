@@ -3,6 +3,16 @@
 Changes to the Railroads add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
+## v0.10.0 — unreleased
+
+### Changed
+- **Drawn in the game's wood, stone and iron.** Track, stations and trains have the textures the mod gives them, read
+  from your installed Valheim, and their curves are shaded smoothly. Paint and mixed colours tint the wood, whose grain
+  shows through, as in the game; dark wood keeps the grain too, and a vehicle covered with iron has the mod's own plates.
+  Needs the editor 1.151.0; in an older one, or without Valheim on the computer, the pieces keep their plain colours.
+- **Truer paints.** The barrier's red stripes, the unlit lamps, the sleigh bells and the string lights' wire are as dark
+  as the mod paints them; they were too pale.
+
 ## v0.9.1 — 2026-12-29
 
 ### Fixed

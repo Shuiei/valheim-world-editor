@@ -15,6 +15,12 @@ public static class RailroadsMod
     /// <summary>The folder beside the plugin holding the mod's model files (<see cref="ModelFile"/>).</summary>
     public const string MeshFolder = "meshes";
 
+    /// <summary>The folder beside the plugin holding the mod's pictures.</summary>
+    public const string TextureFolder = "textures";
+
+    /// <summary>The picture of the iron plates a vehicle can be covered with (0.5.7).</summary>
+    public const string PlatesPicture = "iron_color.png";
+
     /// <summary>The prefab of the locomotive.</summary>
     public const string Locomotive = "bf_locomotive";
 
