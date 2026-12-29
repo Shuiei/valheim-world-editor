@@ -39,8 +39,15 @@ public static partial class WorldWriter
             ChunkFile? target = findChunk(edit.ZoneX, edit.ZoneZ);
             if (target == null)
             {
-                plan.Skipped.Add(ChunkMath.InWorld(edit.ZoneX, edit.ZoneZ, world.GridWidth) ? $"zone {edit.ZoneX}, {edit.ZoneZ}: not generated yet (no world data there; visit it in game first)" : $"zone {edit.ZoneX}, {edit.ZoneZ}: outside the world");
+                plan.Skipped.Add(ChunkMath.InWorld(edit.ZoneX, edit.ZoneZ, world.GridWidth) ? $"zone {edit.ZoneX}, {edit.ZoneZ}: not generated yet (no world data there; generate it on the map, or visit it in game first)" : $"zone {edit.ZoneX}, {edit.ZoneZ}: outside the world");
                 plan.NotSaved.Add((edit.ZoneX, edit.ZoneZ));
+                continue;
+            }
+            if (!anyTerrain && plan.Made != null)
+            {
+                // A world with no ground edited yet, its zones generated here: the object is made as a new world's is.
+                (plan.Additions.TryGetValue(target, out var own) ? own : plan.Additions[target] = []).Add(WorldCreator.TerrainObject(edit));
+                plan.Created++;
                 continue;
             }
             if (template == null)

@@ -19,9 +19,9 @@ public class RegrowSpotsTests
     private static object Draw(float rx = 0f, float ry = 0f, float rz = 0f, float scale = 1f) =>
         PrivateMember.New(DrawType, rx, ry, rz, scale);
 
-    /// <summary>One Regrow call over the flat test ground of a world's terrain, no rules and no clear areas.</summary>
+    /// <summary>One Regrow call over the flat test ground of a world's terrain, no rules, no clear areas and nothing in the way.</summary>
     private static object NewPass(ValheimGen.TerrainService terrain) =>
-        PrivateMember.New(PrivateMember.Nested(typeof(Regrow), "Pass"), terrain, RegrowFixtures.FlatGround(), new List<ValheimGen.VegetationRule>(), null);
+        PrivateMember.New(PrivateMember.Nested(typeof(Regrow), "Pass"), terrain, RegrowFixtures.FlatGround(), new List<ValheimGen.VegetationRule>(), null, null);
 
     [Fact]
     public void NoGroupsAreTriedWhenTheChanceOfAnyMisses()

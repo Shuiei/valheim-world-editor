@@ -201,6 +201,33 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// map-bulk-summary.jpg: every birch of the world ticked in the search results, and the question before oaks take
+    /// their place: how many objects, of which kinds, in how many zones; map-bulk-done.jpg: the oaks found, those put
+    /// in among them, and the change's Undo on the map.
+    /// </summary>
+    private void MapBulk(Editor e)
+    {
+        e.Send($"world {World}");
+        e.Send("mapview -300 0 2.6");
+        e.Send("search Birch1");
+        e.Send("wait 1500");
+        // Every result, those past the 300 the list shows too.
+        e.Send("click All");
+        e.Send("click Replace with…");
+        e.Send("wait 3000");
+        e.Send("type wood_wall|Oak1");
+        e.Send("wait 300");
+        e.Send("click Show what changes…");
+        e.Send("wait 3000");
+        e.Shot(Out("map-bulk-summary.jpg"));
+        e.Send("click Yes");
+        e.Send("wait 3000");
+        e.Send("search Oak1");
+        e.Send("wait 1500");
+        e.Shot(Out("map-bulk-done.jpg"));
+    }
+
+    /// <summary>
     /// map-reset.jpg: Reset zones across the world, the Meadows zones marked for reset (red, asked first), then the
     /// Black Forest ones shown matching (blue), the side panel scrolled down to the count line under the buttons.
     /// </summary>

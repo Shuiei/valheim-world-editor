@@ -49,3 +49,4 @@ chest or read the sign in game.
 - [Inspector](../select.md#inspector) (on the Select page)
 - [What an object is](../concepts/objects.md#what-an-object-is)
 - [Find an object, a chest's item or a sign](find-things.md)
+- [Change many objects at once](change-many-objects.md): the same item in every chest, the same word on every sign

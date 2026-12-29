@@ -30,6 +30,7 @@ from a task below. In the editor, `F1` or the small **?** at the top of a panel 
 - [Restore one area from a backup](guides/restore-from-backup.md)
 - [Generate zones again](guides/reset-zones.md)
 - [Find an object, a chest's item or a sign](guides/find-things.md)
+- [Change many objects at once](guides/change-many-objects.md)
 - [Edit a world made with Expand World, Riverheim or Tunnelheim](guides/use-mods-worlds.md)
 
 ## Shape the land
@@ -53,7 +54,8 @@ from a task below. In the editor, `F1` or the small **?** at the top of a panel 
 
 - [The editor window](editor-basics.md): the start page, the top bar, the tool rail, the camera, the area, saving,
   History, the View panel and Cut.
-- [The world map](map.md): find a place, open it in 3D, search the whole world.
+- [The world map](map.md): find a place, open it in 3D, search the whole world and change what is found, generate zones
+  nobody has visited.
 - [World settings](world-settings.md): bosses defeated, world modifiers, global keys and the day.
 - [Sculpt and paint](terrain.md): the ground brushes, stamps and No limit.
 - [Landform](landform.md): a whole landform in one click, from a formula of your own (hills, craters, plateaus,

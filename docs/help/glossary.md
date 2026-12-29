@@ -76,8 +76,8 @@ See [How the game keeps dungeons](../concepts/dungeons.md#how-the-game-keeps-dun
 **Game look.** Drawing the world with the game's own textures and models, read from your Valheim. Off: plain colours,
 faster. See [View panel](../editor-basics.md#view-panel).
 
-**Generated zone.** A zone the game has already made, because a player came near it. Only generated zones have data
-the editor can save into. See [Zones](../concepts/areas-and-zones.md#zones).
+**Generated zone.** A zone already made, because a player came near it or the editor
+[generated it](../map.md#generate-zones). Only generated zones have data the editor can save into. See [Zones](../concepts/areas-and-zones.md#zones).
 
 **Global key.** A mark the game or a mod leaves in a world: a boss defeated, a world modifier, a rate. See
 [World settings](../world-settings.md#other-global-keys).

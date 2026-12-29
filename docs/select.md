@@ -37,7 +37,7 @@ The Select panel, top to bottom.
 | **Same kind** | Selects every shown object of the kinds selected now: select one beech, get all the beeches. |
 | **Invert** | Selects every shown object that is not selected now, and only those (`Ctrl+I`). |
 | **Hide** / **Show hidden** | Hides the selected objects in the view, to reach what they cover (`Ctrl+H`), and shows them again (`Alt+H`). Hidden objects are not drawn or picked; nothing changes in the world. Opening another area forgets what was hidden. |
-| **Inspect data (I)** | Opens the [Inspector](#inspector) on the one selected object. |
+| **Inspect data (I)** | Opens the [Inspector](#inspector) on the selected object, or on all of them [together](#several-objects-at-once). |
 | **Make player built** | Gives the selected pieces that have no builder the player chosen in **Built by** on [the building bar](build.md#the-building-bar), so the game treats them as player built. Use it on a ruin you want to repair and keep. See [Player-built pieces](concepts/objects.md#player-built-pieces). |
 | **Replace with** + **pick** + **Replace the selection** | Choose a kind (or click **pick**, then an object in the world), then replace every selected object by it, at the same place and facing. The new objects hold nothing of the old ones' data. |
 | **A drag draws** | **A box on the screen (what is seen)** or **An outline on the ground (all above it)**: see [Select many at once](#select-many-at-once). |
@@ -176,6 +176,29 @@ At the top: the object's name, id, place and turn. For a spawn point or a nest, 
 > Change a value only when you know what it does: the game may reset or ignore values it does not expect. `Ctrl+Z`
 > puts the old object back until you save.
 
+### Several objects at once
+
+Select several objects and press `I`: the Inspector shows what they share, and a change goes to all of them as one undo
+step.
+
+![A hut and its torch open in the Inspector together: the shared builder, a mixed health, and the Repair, Fill fuel and Change builder buttons](images/inspector-many.jpg)
+*41 pieces selected. They share a builder; two walls are damaged by different amounts, so their health is "mixed" and
+"2 of 41 have it"; only the torch has fuel.*
+
+A value that is the same everywhere is shown; one that differs is marked "mixed", and a mixed box left empty changes
+nothing. A new value goes to the objects that have that value already; one put in with **Add** goes to all. Contents,
+item stands and armour stands are changed one object at a time.
+
+| Button | What it does |
+|---|---|
+| **Repair** | Gives damaged building pieces their full health. |
+| **Fill fuel** | Gives fires, torches, smelters and ovens all the fuel they hold. |
+| **Change builder…** | Makes the pieces another player's: one who built in this world, one of this computer's characters, or a player id. |
+
+Full health and full fuel come from the game's files. Where they give none (trees and creatures, a fire that burns for
+ever, most mods' pieces), the object is left as it is, and the status bar says how many were. To change objects across
+the whole world, search for them on the [map](map.md#change-many-results-at-once).
+
 ## Ships and other linked objects
 
 Some mods build objects out of others: a ship mod's vessel is a root and the pieces built on it, a train mod's
@@ -204,7 +227,7 @@ Claude's tools do the same. See [What an object is](concepts/objects.md#what-an-
 | `Alt+Z` | Switch **Select through**. |
 | `Shift+F` or Numpad `.` | Frame the selection (`F` alone switches the eye). |
 | `Del` | Delete the selection. |
-| `I` | Open the Inspector on the one selected object. |
+| `I` | Open the Inspector on the selected objects. |
 | `,` `.` or `Alt` + wheel | Turn by the building bar's **Turn by** step, 22.5° at first (`Shift`, finer: 1°). |
 | `R` | Turn a quarter turn. |
 | `PgUp` / `PgDn` or `Ctrl` + wheel | Lift or lower by the building bar's **Lift** step, 0.5 m at first (`Shift`, finer: a fifth of it). |

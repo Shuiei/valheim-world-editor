@@ -20,11 +20,16 @@ any mod, console players on crossplay included (unless you choose a world genera
 2. Type a seed and press **Generate world** (or `Enter`), or press **Roll** for another random one. To let the
    editor search, see [Find a seed](#find-a-seed).
 3. Look at the map and the facts beside it. Optional: switch on the kinds of dungeon you care about.
-4. Type the world's **Name**, choose where it is **Saved in**, and press **Create world**. The editor writes the world
-   and opens its map.
-5. Start Valheim, load the new world and walk around the parts you want to edit. The game makes each place only as
-   players come near it.
-6. Open the world again in the editor to reshape what the game has made.
+4. Type the world's **Name** and choose where it is **Saved in**.
+5. Optional: to edit the land round the start at once, switch on **Generate the zones round the start** and set how many
+   zones.
+6. Press **Create world**. The editor writes the world and opens its map.
+7. Pick a spot in the generated zones and press **Edit in 3D**. To edit elsewhere, [generate zones](map.md#generate-zones)
+   there from the map, or play the world: the game makes each place as players come near it.
+
+![The New world page with Generate the zones round the start switched on, 5 zones each way, beside a seed's map](images/new-world-zones.jpg)
+*With **Generate the zones round the start** on, the new world holds its trees, rocks and places there from the
+first moment.*
 
 **Start** (top left) goes back to the start page; nothing is made.
 
@@ -40,6 +45,7 @@ any mod, console players on crossplay included (unless you choose a world genera
 | **Name** | The world's name, as the game lists it. It is also its folder's name, so it cannot hold `/ \ : * ? " < > \|`. |
 | **Saved in** | Which of the game's world folders it goes in: your local worlds (`worlds_local`) or the Steam cloud worlds (`worlds`), those that exist on this computer. The folder the installed game saves to comes first (on Linux, the Windows build run through Proton keeps its worlds inside its Steam prefix), so the game lists the world. |
 | **Generator** | Shown only when an add-on for a world generation mod is in use and the mod is found: the mod's generator or **The game's**. See [Tips and limits](#tips-and-limits). |
+| **Generate the zones round the start** | Off at first. Also makes the zones round the start temple with the world, as many each way as the number says (1 to 16; 5 at first), so you can edit there at once. Zones with a dungeon and a few other places are left to the game, which makes them when a player comes near: the message after says which. Only for the game's own worlds. |
 | **Create world** | Makes the world and opens its map. A world of the same name already in that folder is never written over: you are asked for another name. |
 
 ## The map
@@ -142,10 +148,10 @@ you choose it. Wishes for traders or bosses make the search a few times slower.
 
 ## Tips and limits
 
-- **Play the world before you edit it.** A new world holds no trees, rocks or buildings yet, only its name, seed and
-  an empty zone list. The game lays out the start, traders, altars and dungeons the first time it loads the world
-  (where this page showed them), and makes each zone as players come near. The editor can only reshape zones the game
-  has made; until then the map shows the seed's land with nothing on it.
+- **Only generated zones can be edited.** Without **Generate the zones round the start**, a new world holds no trees,
+  rocks or places yet, only its name, seed and an empty zone list. The game lays out the start, traders, altars and
+  dungeons the first time it loads the world (where this page showed them), and makes each zone as players come near.
+  [Generate zones](map.md#generate-zones) on the map makes them without playing.
 - The world is written in the save format of Valheim 1.0.20 and later, as the game writes a new world: an older
   game or server refuses it, so update it first. A world of the same name is never written over.
 - If the bosses and traders cannot be read from your game's files, the page says so: the map still shows the biomes,
@@ -168,5 +174,5 @@ Riverheim world asks of its players. The map and the facts are Riverheim's own w
 
 - [Find a seed with what you want near the start](guides/find-a-seed.md)
 - [Edit a world made with Expand World, Riverheim or Tunnelheim](guides/use-mods-worlds.md)
-- [Areas and zones](concepts/areas-and-zones.md#zones): why the game must make a zone before you can edit it
+- [Areas and zones](concepts/areas-and-zones.md#zones): why a zone must be generated before you can edit it
 - [Dungeons](dungeons.md): edit a dungeon once the game has made it

@@ -104,6 +104,7 @@ public sealed partial class Scenes
             ("select-hide", SelectHide),
             ("select-zone", SelectZone),
             ("inspector", Inspector),
+            ("inspector-many", InspectorMany),
             // Dungeons (dungeons.md).
             ("dungeon", Dungeon),
             ("dungeon-frost", DungeonFrost),
@@ -119,7 +120,10 @@ public sealed partial class Scenes
             ("script-error", ScriptError),
             // The map, the start page, a new world (map.md, README, new-world.md).
             ("map", Map),
+            ("map-bulk", MapBulk),
             ("map-reset", MapReset),
+            ("generate", Generate),
+            ("new-world-zones", NewWorldZones),
             ("map-edited-zones", MapEditedZones),
             ("concept-area-zones", ConceptAreaZones),
             ("game-saved-replay", GameSavedReplay),

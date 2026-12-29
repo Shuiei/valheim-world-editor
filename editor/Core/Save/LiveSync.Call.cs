@@ -49,8 +49,26 @@ public sealed partial class LiveSync
         /// </summary>
         public List<(int Source, int From, int To)> MoveFor { get; } = [];
 
+        /// <summary>How many objects it destroys, makes and moves.</summary>
+        public int Size => Destroy.Count + Create.Count + Moves.Count;
+
         /// <summary>Whether there is nothing to send.</summary>
-        public bool Empty => Destroy.Count + Create.Count + Moves.Count == 0;
+        public bool Empty => Size == 0;
+
+        /// <summary>Adds what another call does.</summary>
+        public void Take(Call other)
+        {
+            Destroy.AddRange(other.Destroy);
+            Create.AddRange(other.Create);
+            CreateFor.AddRange(other.CreateFor);
+            CreateWhat.AddRange(other.CreateWhat);
+            Skipped.AddRange(other.Skipped);
+            DestroyIds.AddRange(other.DestroyIds);
+            RestoreIds.AddRange(other.RestoreIds);
+            DropNew.AddRange(other.DropNew);
+            Moves.AddRange(other.Moves);
+            MoveFor.AddRange(other.MoveFor);
+        }
     }
 
     /// <summary>

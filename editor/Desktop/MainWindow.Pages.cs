@@ -110,11 +110,17 @@ public sealed partial class MainWindow
             MapPage.BackToWorlds += async () => await LeaveWorld();
             MapPage.EditRequested += async (x, z, size) => await EditArea(x, z, size);
             MapPage.SaveRequested += async () => await SaveWorld();
+            MapPage.GenerateRequested += async zones => await GenerateZones(zones);
             MapPage.DiscardRequested += async () => await DiscardWorld();
             MapPage.SettingsRequested += ShowWorldPage;
             MapPage.ReloadRequested += async () => await ReloadWorld();
             MapPage.Confirm = text => Dialogs.Ask(this, "Valheim World Editor", text, Lang.T("common.yes"));
             MapPage.Tell = text => Dialogs.Tell(this, "Valheim World Editor", text);
+            MapPage.AllowEarlier = step => AllowEarlier(World, [step]);
+            MapPage.AskKind = kinds => BulkDialogs.AskKind(this, kinds);
+            MapPage.AskValue = values => BulkDialogs.AskValue(this, values);
+            MapPage.AskStack = () => BulkDialogs.AskStack(this);
+            MapPage.AskReplaceText = find => BulkDialogs.AskReplaceText(this, find);
         }
         Title = $"{World.World.Name} · Valheim World Editor {BuildInfo.Version}";
         MapPage.Show(World);

@@ -96,7 +96,7 @@ The world stays open with its History: you can still undo a step and save again 
 ## If it did not work
 
 - **"Not saved: … not generated yet"**: you edited a zone no player has visited, so the world has no data there.
-  Pick a spot you have walked through, or visit it in game first.
+  Pick a spot you have walked through, or save again and answer **Generate** when the editor offers to make the zone.
 - **"… the world has no terrain object to copy yet"**: nobody ever dug or levelled the ground in this world. In
   game, use the hoe or the pickaxe once anywhere, save, quit, and save again in the editor.
 - **"Valheim saved this world … after the editor read it"**: the game was running, or saved the world, while you

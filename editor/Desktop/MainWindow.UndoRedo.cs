@@ -22,9 +22,14 @@ public sealed partial class MainWindow
     /// saved again by the game): asked once per open world before undoing or redoing them.
     /// </summary>
     /// <returns>Whether to go ahead.</returns>
-    internal async Task<bool> AllowEarlier(IEnumerable<EditSession.Change> steps)
+    internal Task<bool> AllowEarlier(IEnumerable<EditSession.Change> steps) => AllowEarlier(Session?.Scene.Owner, steps);
+
+    /// <summary><see cref="AllowEarlier(IEnumerable{EditSession.Change})"/> for a world, an area open in it or not.</summary>
+    /// <param name="owner">The world; null for none (the Workshop).</param>
+    /// <param name="steps">The steps to undo or redo.</param>
+    private async Task<bool> AllowEarlier(WorldSession? owner, IEnumerable<EditSession.Change> steps)
     {
-        if (Session?.Scene.Owner is not { EarlierMayDiffer: true } w || !steps.Any(c => c.Earlier))
+        if (owner is not { EarlierMayDiffer: true } w || !steps.Any(c => c.Earlier))
         {
             return true;
         }

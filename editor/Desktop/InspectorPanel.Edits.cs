@@ -15,7 +15,7 @@ public sealed partial class InspectorPanel
             {
                 set.Add(new FieldChange(f.Section, f.Key.ToString(CultureInfo.InvariantCulture), null));
             }
-            else if (f.Now != f.Value && f.Section != "bytes")
+            else if (f.Edited && f.Section != "bytes")
             {
                 set.Add(new FieldChange(f.Section, f.Key.ToString(CultureInfo.InvariantCulture), f.Now));
             }

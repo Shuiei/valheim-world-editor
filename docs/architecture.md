@@ -219,6 +219,18 @@ no data tables. Everything is read at run time from the player's install:
   `ModToolContext` is its `IToolContext`; `ToolCommit` makes a `ToolEdit` one step (`EditSession.CommitObjects`): data
   holders are not things, so they go in the step's `Change.Hidden` by object id (`EditSession.Hidden.cs`, kept from
   format 2 of the history file), the rest as things; a changed object is a copy (`DataCopy`) whose source is the old one.
+- Bulk edits: `BulkEdits` (`editor/Core/App/BulkEdits*.cs`) works out a `BulkPlan` for many objects and changes nothing: what
+  goes, what comes, what is left and why (`BulkSkip`), and the edits it was made on (`BulkPlan.Current`: a plan of a
+  world changed since is dropped, never applied). The map's search results (`MapPage.Bulk.cs`) commit it with
+  `WorldSession.CommitWorld`, the Inspector on several objects (`InspectorPanel.Many.cs`) as a step of its area.
+- Steps across the whole world hold their objects by id in `Change.Hidden`, no ground and no things, so the history file's
+  format is as it was. Such a step (`Change.Anywhere`) can be undone from the map (`WorldSession.NextUndo`) or in any area,
+  where `EditSession.SetHiddenGone` brings the scene's things along. Never over a later step on the same objects: the
+  map passes it over, and an area keeps it aside with that step (`EditSession.KeepAsideShared`).
+- A changed object that stands for the one it was copied from says so (`NewObject.Remakes`): it is made by
+  `BulkEdits.Changed`, for one object or many, so a live game changes its own object in place (`LiveSync.SourceOf`). A call
+  of more than `LiveSync.PartSize` objects goes in parts, whole zones together and an object with what takes its place
+  (`LiveSync.Parts.cs`).
 - Mods' copies: `ModExtensions.CopyArea` and `PasteArea` (`editor/Core/App/ModExtensions.Copies.cs`) call the running
   `IAreaCopier`s. `ModCopies.Keep` asks them when `MainWindow.CopyToClipboard` makes a copy (`CopyData.Middle` and
   `Poly` are its region) and keeps their bytes in `CopyData.Kept` (`"mods"` in the clipboard format, so in blueprint
@@ -364,6 +376,18 @@ Regrow keeps the ground clear round locations as `PlaceVegetation` does, before 
 gives the world's location instances (`Regrow.ClearAreas`: the world's zone file, or New world's laid out
 locations), and each zone starts with its own location's square (with Expand World Data: its neighbours' wide
 ones too, as circles widened by the rule's clear radius, and the areas the mod's vegetation adds as it grows).
+
+**Generated zones** (`ZoneMaker`, `editor/Core/Save/ZoneMaker*.cs`) are made in the game's order: the zone's location,
+its vegetation, its zone control, then its place in the `.db2`'s list of generated zones, and the location's placed mark.
+New world and the map's Generate share it. `Choose` sorts the zones asked for: generated already, to make, or left to the
+game with a reason (a dungeon or a camp the game lays out itself, a kind the world keeps one of while several spots are
+open, a kind with no rule). In a world the game has laid out, the `.db2`'s own list says what stands where and nothing
+is laid out again; a list made by another `LocationVersion` is refused (`Problem`), as the game would lay it out anew on
+loading and take the zones for its new places. A new world of the game's own rules gets the whole layout, which is the
+game's to the last bit, marked laid out. `Make` gives a `Made` for `WorldWriter` (`Options.Made`, `WorldWriter.Made.cs`):
+the objects go into the chunk files of the same numbered save as the pending edits, and the read back checks that only
+those zones and objects came. A vegetation rule's ray down (`m_blockCheck`) meets the solids of what grew before it
+(`Regrow.Blockers`, `Solids`: the prefabs' colliders from the `vegetation` game data). A live world never gets it.
 
 New world builds a location whose contents Expand World Data's file changes the way the mod spawns it
 (`WorldCreator.Contents.cs`): `LocationRule.Contents` (`LocationContents`, made by `ExpandWorldMod.Contents.cs`

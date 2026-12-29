@@ -28,6 +28,11 @@ Yes, in a saved world, without a mod: on the world map, press **World settings**
 global keys, and moves the world's day on. The day never goes back, and each player's character keeps its own memory of
 the bosses. See [World settings](../world-settings.md).
 
+## Can I delete or change all objects of one kind?
+
+Yes: search for the kind on the map, tick **All N results**, then delete, replace or change them in one step. See
+[Change many objects at once](../guides/change-many-objects.md).
+
 ## Is my work lost if the editor crashes?
 
 No. Open the world (or the Workshop) again and choose **Bring it back**: at most the last few seconds are missing. See
@@ -44,6 +49,12 @@ who join need nothing, and that includes ground raised past the game's 8 m limit
 Yes: an edited world is still a normal Valheim world, and the editor's ground past 8 m needs no mod. The exceptions
 are worlds that need a mod themselves: one made with Riverheim, or a server running Homestead, turns away players
 without the mod, and console players cannot install mods. See [A new world](../new-world.md#tips-and-limits).
+
+## Can I edit places nobody has visited yet?
+
+Yes, in a saved world: [generate the zones](../map.md#generate-zones) from the map first, or answer **Generate** when a
+save offers it. Trees, rocks, ruins and creature spawns are made as the game would, and nobody needs a mod. Zones with a
+dungeon or a village are left to the game, so visit those in game before you edit them.
 
 ## Can I edit while the game is running?
 

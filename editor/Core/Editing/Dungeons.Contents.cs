@@ -44,7 +44,8 @@ public static partial class Dungeons
     /// <param name="Rotation">World space.</param>
     /// <param name="Snap">The height above the ground its SnapToGround puts it at; null for none.</param>
     /// <param name="Data">The data Expand World Data's files give it; null for none.</param>
-    public sealed record Made(string Prefab, Vector3 Position, Quaternion Rotation, float? Snap = null, IReadOnlyList<ValheimGen.ContentField>? Data = null);
+    /// <param name="Scale">Its own scale, on each axis; null for 1.</param>
+    public sealed record Made(string Prefab, Vector3 Position, Quaternion Rotation, float? Snap = null, IReadOnlyList<ValheimGen.ContentField>? Data = null, Vector3? Scale = null);
 
     /// <summary>The dungeon's seed (DungeonGenerator.GetSeed): the world's seed and the dungeon's zone and place.</summary>
     public static int Seed(int worldSeed, Vector3 dungeonPosition)

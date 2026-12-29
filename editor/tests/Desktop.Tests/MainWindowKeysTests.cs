@@ -12,7 +12,7 @@ namespace TerrainEditor.Desktop.Tests;
 /// <summary>
 /// The 3D editor's keys in the window: V and L for the right-hand panels, the Paste tool's F, Esc and Ctrl + wheel, the
 /// Area tool's Enter and Backspace, the Dungeon tool's R and Delete, Esc for the Measure tool's tape, I and Esc for the
-/// inspector; the walking and flying eyes; Inspect on a runestone or on more than one object; and the key table's
+/// inspector; the walking and flying eyes; Inspect on one runestone or several; and the key table's
 /// order and which keys it marks handled.
 /// </summary>
 [Collection("World files")]
@@ -198,20 +198,18 @@ public class MainWindowKeysTests
     }
 
     [AvaloniaFact]
-    public void ARunestoneIsNotInspectedNorAreTwoObjects()
+    public void ARunestoneIsNotInspectedNorAreTwo()
     {
         var stone = new WorldScene.Thing(4, StableHash.Of("Runestone_Meadows"), new Vector3(0, 30, 0), Vector3.Zero, 1, false);
-        var beech = new WorldScene.Thing(5, StableHash.Of("Beech1"), new Vector3(10, 30, 10), Vector3.Zero, 1, false);
-        var (w, _) = Open(stone, beech);
-        w.View.Select([0]);
-        w.Inspect();
-        Assert.Equal("A runestone holds no data of its own: the game builds it from its location. It can only be deleted.", w.MessageText.Text);
-        Assert.False(w.Inspector.IsOpen);
-        w.MessageText.Text = "";
-        w.View.Select([0, 1]);
-        w.Inspect();
-        Assert.False(w.Inspector.IsOpen);
-        Assert.Equal("", w.MessageText.Text);
+        var (w, _) = Open(stone, stone with { Id = 5, Position = new Vector3(10, 30, 10) });
+        foreach (int[] selected in (int[][])[[0], [0, 1]])
+        {
+            w.MessageText.Text = "";
+            w.View.Select(selected);
+            w.Inspect();
+            Assert.Equal("A runestone holds no data of its own: the game builds it from its location. It can only be deleted.", w.MessageText.Text);
+            Assert.False(w.Inspector.IsOpen);
+        }
     }
 
     [AvaloniaFact]

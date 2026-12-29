@@ -26,7 +26,7 @@ public sealed partial class MapPage
         Grid.SetColumn(FindButton, 1);
         Grid.SetRowSpan(FindButton, 2);
         searchRow.Children.Add(FindButton);
-        return Section(Lang.T("map.head.search"), true, searchRow, SearchInfo, Hits);
+        return Section(Lang.T("map.head.search"), true, searchRow, SearchInfo, Hits, BuildBulk());
     }
 
     // ---- Search: every object of the world by kind, items in containers, or texts.
@@ -53,7 +53,8 @@ public sealed partial class MapPage
         if (q.Length == 0)
         {
             _hits = [];
-            Hits.ItemsSource = null;
+            _found = null;
+            ShowRows(null, 0);
             SearchInfo.Text = "";
             Map.Pins = [];
             Map.RequestNextFrameRendering();
@@ -83,18 +84,19 @@ public sealed partial class MapPage
         }
         _searching = false;
         _searchWhat = what;
+        _found = new FoundIn(s.World, s.Edits.ObjectsVersion, q, what);
         _hits = res.Hits;
         Map.Pins = [.. _hits.Select(h => new Vector2(h.X, h.Z))];
         Map.PinChosen = -1;
         if (res.Total == 0)
         {
             SearchInfo.Text = Lang.T("map.msg.nothingFound");
-            Hits.ItemsSource = null;
+            ShowRows(null, 0);
         }
         else
         {
             SearchInfo.Text = Found(res, what);
-            Hits.ItemsSource = _hits.Take(300).Select(h => $"{h.Name}   {h.X:0}, {h.Z:0}{(h.Match != null ? "\n   " + h.Match : "")}").ToList();
+            ShowRows(_hits, res.Total);
         }
         Map.RequestNextFrameRendering();
     }

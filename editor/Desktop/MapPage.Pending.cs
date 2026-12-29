@@ -19,6 +19,7 @@ public sealed partial class MapPage
         var pending = _session.Pending;
         Pending.Text = PendingText(pending, _session.IsLive);
         SaveButton.IsEnabled = DiscardButton.IsEnabled = pending.Any;
+        ShowSteps();
         Map.RequestNextFrameRendering();
     }
 

@@ -11,13 +11,13 @@ public static partial class WorldWriter
     /// <param name="patches">New TCData by object start offset, or null.</param>
     /// <param name="additions">Objects to append, or null.</param>
     /// <param name="removals">Start offsets of objects to leave out, or null.</param>
-    /// <param name="sourcePath">The chunk file as it is.</param>
+    /// <param name="sourcePath">The chunk file as it is; null for one the save starts.</param>
     /// <param name="targetPath">The new chunk file; must not exist yet.</param>
     /// <param name="file">The chunk file as read.</param>
     /// <returns>How many objects the new file holds.</returns>
-    private static int WriteChunk(string sourcePath, string targetPath, ChunkFile file, Dictionary<long, (ZdoLocation Loc, byte[] Data)>? patches, List<byte[]>? additions, HashSet<long>? removals)
+    private static int WriteChunk(string? sourcePath, string targetPath, ChunkFile file, Dictionary<long, (ZdoLocation Loc, byte[] Data)>? patches, List<byte[]>? additions, HashSet<long>? removals)
     {
-        byte[] source = File.ReadAllBytes(sourcePath);
+        byte[] source = sourcePath == null ? [] : File.ReadAllBytes(sourcePath);
         int count = file.Count + (additions?.Count ?? 0) - file.Objects.Count(o => removals?.Contains(o.Start) == true);
         using (FileStream fs = new(targetPath, FileMode.CreateNew, FileAccess.Write))
         using (BinaryWriter w = new(fs))

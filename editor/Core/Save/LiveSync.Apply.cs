@@ -6,8 +6,9 @@ namespace TerrainEditor.Save;
 public sealed partial class LiveSync
 {
     /// <summary>
-    /// Sends the object changes since the last apply to the game in one call, and records what the game accepted
-    /// (nothing when the call fails, so it is sent again next time). New objects of kinds the editor cannot write are
+    /// Sends the object changes since the last apply to the game in one call, or in several when there are very many
+    /// (<see cref="Parts"/>), and records what the game accepted
+    /// (nothing of a call that fails, so it is sent again next time). New objects of kinds the editor cannot write are
     /// skipped. With a bridge that moves objects (1.40.0 on), an object moved in the editor (a saved object deleted, with
     /// one copy of it elsewhere that differs only by where it stands and how it is turned: a move, or a cut then pasted)
     /// moves in the game under its own ZDOID, so what mods know of it holds; moved back the same way on undo. With a
@@ -18,10 +19,15 @@ public sealed partial class LiveSync
     /// that keeps its records from being destroyed keeps them. If the game started again since (another run of the
     /// plugin, which does not know what the last one did), the apply fails instead until the world is read again.
     /// </summary>
+    /// <param name="world">The world the ids are of.</param>
+    /// <param name="edits">The editor's deletions and new objects.</param>
+    /// <param name="live">The game.</param>
+    /// <param name="partly">Told what went in, before the exception is thrown, when a call fails after others were done.</param>
     /// <returns>A one-line summary for the user in both languages, empty when there was nothing to send.</returns>
-    public async Task<Said> Apply(WorldSave world, EditStore edits, LiveBridge live)
+    public async Task<Said> Apply(WorldSave world, EditStore edits, LiveBridge live, Action<Said>? partly = null)
     {
         List<Said> said = [];
+        Tally done = new();
         Call? unanswered;
         lock (_lock)
         {
@@ -38,18 +44,26 @@ public sealed partial class LiveSync
             {
                 throw new InvalidOperationException("the game started again after an apply whose answer was lost, so whether it was done is unknown: reload the world from the game before applying again, so no object is made twice");
             }
-            said.Add(await Send(world, live, unanswered));
+            said.Add(Told(await Send(world, live, unanswered)));
         }
-        Call call = Plan(world, edits, plugin.CanMove, plugin.CanUpdate);
-        if (!call.Empty)
+        try
         {
-            if (plugin.CanCallOnce)
+            foreach (Call part in Parts(world, edits, Plan(world, edits, plugin.CanMove, plugin.CanUpdate)))
             {
-                call.Id = Guid.NewGuid().ToString("N");
-                call.Run = plugin.Run;
+                if (plugin.CanCallOnce)
+                {
+                    part.Id = Guid.NewGuid().ToString("N");
+                    part.Run = plugin.Run;
+                }
+                done += await Send(world, live, part);
             }
-            said.Add(await Send(world, live, call));
         }
-        return Said.Join("; ", said);
+        catch (Exception) when (said.Count > 0 || done.Calls > 0)
+        {
+            partly?.Invoke(All());
+            throw;
+        }
+        return All();
+        Said All() => Said.Join("; ", done.Calls > 0 ? [.. said, Told(done)] : said);
     }
 }

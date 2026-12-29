@@ -37,6 +37,12 @@ public sealed partial class MainWindow
         {
             return;
         }
+        var generate = s.Scene.Owner is { } world ? await OfferToGenerate(world) : null;
+        // The window closed, or the area left, while that was worked out and asked.
+        if (HasQuit || Session != s)
+        {
+            return;
+        }
         SaveButton.IsEnabled = false;
         Msg("save.msg.saving");
         // The veil keeps the keys (Ctrl+S, Ctrl+Z), the mouse and Follow off the area while it is written.
@@ -44,13 +50,14 @@ public sealed partial class MainWindow
         int? newer = null;
         try
         {
-            var o = await SaveAsking(s.Scene.Owner, s.SaveOutcome);
+            var o = await SaveAsking(s.Scene.Owner, () => s.SaveOutcome(generate));
             var res = o.Saved!;
             string msg = o.Message;
             if (res.Skipped.Count > 0)
             {
                 msg = Lang.T("save.msg.skipped", msg, string.Join("\n• ", res.Skipped));
             }
+            msg += LeftText(o.Made?.LeftToGame ?? []);
             Msg(o.Report);
             // The log stays English.
             Options.Say("Save: " + o.Report.English);
@@ -91,7 +98,8 @@ public sealed partial class MainWindow
     private async Task<WorldSession.Outcome> SaveAsking(WorldSession? w, Func<WorldSession.Outcome> save)
     {
         var o = await Task.Run(save);
-        if (!o.NoBackup || w == null)
+        // Quit meanwhile: nothing is asked over a closed window.
+        if (!o.NoBackup || w == null || HasQuit)
         {
             return o;
         }

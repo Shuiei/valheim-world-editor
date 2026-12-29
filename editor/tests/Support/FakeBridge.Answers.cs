@@ -15,7 +15,7 @@ public sealed partial class FakeBridge
     {
         string path = ctx.Request.Url!.AbsolutePath;
         int status = ctx.Request.Headers["X-Bridge-Token"] == Token ? Status : 401;
-        if (StatusFails && path == "/status")
+        if ((StatusFails && path == "/status") || (path == "/objects" && ObjectCalls.Count >= FailAfterObjectCalls))
         {
             status = 500;
         }

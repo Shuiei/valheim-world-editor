@@ -64,10 +64,10 @@ public sealed class ToolCommitTests
         Assert.Equal(12, first.SourceId);
 
         // Changed again before an apply: still a change of the world's object (the game never had the first copy).
-        Assert.Equal(12, ToolCommit.SourceOf(s, first.Id));
+        Assert.Equal(12, new LiveSync().SourceOf(s.Edits, first.Id));
         // The world's own and an unknown one stand for themselves.
-        Assert.Equal(12, ToolCommit.SourceOf(s, 12));
-        Assert.Equal(-999, ToolCommit.SourceOf(s, -999));
+        Assert.Equal(12, new LiveSync().SourceOf(s.Edits, 12));
+        Assert.Equal(-999, new LiveSync().SourceOf(s.Edits, -999));
     }
 
     // A tool may turn what it adds or changes (ICopy.SetTurn): it is made with that turn.

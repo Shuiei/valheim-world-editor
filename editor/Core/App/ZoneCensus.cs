@@ -55,6 +55,10 @@ internal static class ZoneCensus
         {
             return given.Value is { } v && v != "0";
         }
+        if (!n.Fresh && n.Raw is { } raw)
+        {
+            return ZdoData.Parse(raw).GetLong(ObjectField.CreatorKey) is { } creator && creator != 0;
+        }
         if (!n.Fresh && n.SourceId is int s && s >= 0 && s < world.ObjectRefs.Count)
         {
             return world.ObjectRefs[s].IsPiece;

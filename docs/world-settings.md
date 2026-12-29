@@ -112,7 +112,8 @@ Moving on is like leaving the world alone for that long. When somebody comes nea
   editor makes before your first save: once players have been in the
   world, what grew or burnt cannot be put back.
 - **Live,** the page shows the running game's settings and changes nothing.
-- **Worlds of Expand World Data:** what **Regrow nature** plants follows the bosses as you have them on this page.
+- **Worlds of Expand World Data:** what **Regrow nature** plants, and what grows in the zones the map's
+  [Generate](map.md#generate-zones) makes, follows the bosses as you have them on this page.
 
 ## Related
 

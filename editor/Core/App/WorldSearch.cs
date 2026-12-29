@@ -16,7 +16,11 @@ public static class WorldSearch
     /// <param name="Y">Height (metres).</param>
     /// <param name="Z">World z (metres).</param>
     /// <param name="Match">What matched ("Item ×stack", "key: text"); null for a kind search.</param>
-    public sealed record Hit(int Id, string Name, float X, float Y, float Z, string? Match);
+    public sealed record Hit(int Id, string Name, float X, float Y, float Z, string? Match)
+    {
+        /// <summary>For an items search: the matched item's prefab name; null else, and for an item the game's files do not name.</summary>
+        public string? Item { get; init; }
+    }
 
     /// <summary>A search's results.</summary>
     /// <param name="Hits">The hits, at most the limit.</param>

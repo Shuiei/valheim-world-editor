@@ -135,7 +135,7 @@ The editor checks every save by reading it back: if anything is wrong, it remove
 | "Valheim saved this world (save #…) after the editor read it" | See [The game saved while you were editing](#the-game-saved-while-you-were-editing). |
 | "Saving failed (…). Nothing changed." / "The saved world did not read back correctly (…). Nothing changed." | Check the reason in brackets (a full disk, a folder you cannot write). Close Valheim if it uses the world, then save again. |
 | "This world uses save format …; the editor saves only formats … to …." | A newer format: update the editor. An older one: load and save the world in an up-to-date Valheim, then open it again. |
-| "Not saved: … zone …: not generated yet (…; visit it in game first)" | No player has been there, so the world has no data to change. Walk there in game, then edit again. |
+| "Not saved: … zone …: not generated yet (…; generate it on the map, or visit it in game first)" | No player has been there, so the world has no data to change. Save again and answer **Generate** when asked, or [generate the zones](../map.md#generate-zones) on the map. A zone left to the game (a dungeon, a village) must be visited in game. |
 | "Not saved: … the world has no terrain object to copy yet (edit the ground once in game first)" | Dig or level the ground once anywhere in game, save the game, then save again. |
 | "Nothing was saved: the world's folder could not be copied first. …" | The backup made before your first save failed, for the reason that follows. Free some room (it takes twice the world's size), or choose **Save without a backup**. Settings, **World backups** turns it off for good. |
 | "Nothing could be saved." | Everything was in the "Not saved" list above. |

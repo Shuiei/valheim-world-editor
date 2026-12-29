@@ -25,6 +25,8 @@ public sealed partial class WorldSession : IDisposable
     public LiveBridge? Live { get; init; }
     /// <summary>Live: which object changes the game already has.</summary>
     public LiveSync LiveSync { get; } = new();
+    /// <summary>Live: <see cref="LiveSync"/>, for an object changed in place (<see cref="BulkEdits.Changed"/>); null offline.</summary>
+    public LiveSync? InGame => IsLive ? LiveSync : null;
     /// <summary>The world is the running game's (Apply live, not Save).</summary>
     public bool IsLive => Live != null;
     /// <summary>

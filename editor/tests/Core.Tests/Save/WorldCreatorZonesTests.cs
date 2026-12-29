@@ -89,7 +89,9 @@ public sealed class WorldCreatorZonesTests : WorldCreatorTestBase
         Assert.Equal((laidOut.X, laidOut.Z), (templeAt.X, templeAt.Z));
         Assert.InRange(templeAt.Y - laidOut.Y, -0.5f, 0.5f);
         Assert.Contains(w.Zones!.Locations, l => l.Hash == templeHash && l.Position == laidOut && l.Placed);
-        Assert.False(w.Zones.LocationsGenerated);
+        // The whole of the seed's layout is listed, the rest still to be placed: the game takes it as its own.
+        Assert.True(w.Zones.LocationsGenerated);
+        Assert.Contains(w.Zones.Locations, l => !l.Placed);
         Assert.True(made.Locations >= 1, $"{made.Locations} locations");
         var (_, _, stoneAt, _, _) = Assert.Single(w.Objects, o => o.Prefab == StableHash.Of("BossStone_Eikthyr"));
         Assert.InRange(System.Numerics.Vector3.Distance(stoneAt, templeAt), 1f, 30f);
@@ -116,6 +118,22 @@ public sealed class WorldCreatorZonesTests : WorldCreatorTestBase
                 Assert.Equal(WorldSave.LocationProxyPrefab, BitConverter.ToInt32(objects[^1].Zdo, 14));
             }
         }
+    }
+
+    // This seed's start temple is four zones from the middle: asked for round the start, the zones lie round it.
+    [Fact]
+    public void TheZonesCanLieRoundTheStart()
+    {
+        Fixtures.UseLocations();
+        string folder = Folder("Start");
+        var made = WorldCreator.Create(folder, "Start", "yjRO99yNTI", radius: 1, start: true);
+        Assert.Equal(9, made.Zones);
+        var db = WorldSave.Load(folder).Zones!;
+        Assert.Equal(Enumerable.Range(1, 3).SelectMany(z => Enumerable.Range(-5, 3).Select(x => ((short)x, (short)z))).Order(), db.Generated.Order());
+        var (_, at, placed) = Assert.Single(db.Locations, l => l.Hash == StableHash.Of("StartTemple"));
+        Assert.True(placed);
+        Assert.Equal((-4, 2), ChunkMath.SectorOf(at.X, at.Z));
+        Assert.Throws<ArgumentException>(() => { _ = WorldCreator.Create(Folder("Both"), "Both", "yjRO99yNTI", radius: 2, flat: true, start: true); });
     }
 
     [Fact]

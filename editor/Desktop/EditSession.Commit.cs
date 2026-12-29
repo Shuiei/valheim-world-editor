@@ -39,7 +39,7 @@ public sealed partial class EditSession
             Edits.AddObjects([.. added, .. newHidden]);
         }
         SetGone(changes.Where(c => c.Item3).Select(c => (c.Item1, true)));
-        SetHiddenGone(hidden.Where(h => h.After).Select(h => (h.Id, true)));
+        var also = SetHiddenGone(hidden.Select(h => (h.Id, h.After)));
         SetResets(resets, after: true);
         SetEvents(events, after: true);
         if (points.Length == 0 && changes.Count == 0 && hidden.Count == 0 && resets.Length == 0 && events.Length == 0)
@@ -47,9 +47,9 @@ public sealed partial class EditSession
             return indices;
         }
         AddChange(new Change(label, points, before, after, zones) { Things = [.. changes], Resets = resets, Hidden = [.. hidden], Events = events });
-        if (changes.Count > 0)
+        if (changes.Count + also.Count > 0)
         {
-            Notify(changes.Select(c => c.Item1));
+            Notify(changes.Select(c => c.Item1).Concat(also));
         }
         if (indices.Count > 0)
         {

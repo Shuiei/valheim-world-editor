@@ -1,5 +1,4 @@
 using System.Numerics;
-using TerrainEditor.Save;
 
 namespace TerrainEditor.Editing;
 
@@ -9,7 +8,7 @@ public static partial class Uplift
     /// The zones' new edits: what the discs leave, within ±8 m, with the discs' dirt painted back. Zones not generated
     /// yet keep no edit but their lift is dropped.
     /// </summary>
-    /// <param name="world">The world (which zones are generated).</param>
+    /// <param name="room">Whether the save has room for a zone.</param>
     /// <param name="terrain">The terrain service (the base masks).</param>
     /// <param name="block">The block worked on.</param>
     /// <param name="targets">The ground asked for, the lift and the zones' edits.</param>
@@ -17,7 +16,7 @@ public static partial class Uplift
     /// <param name="final">The discs' positions and heights.</param>
     /// <param name="ground">The ground the discs make.</param>
     /// <returns>The zones' edits, and the largest height still off where the lift or the region matter.</returns>
-    private static (List<ZoneEdit> Zones, float Worst) BuildZoneEdits(WorldSave world, ValheimGen.TerrainService terrain, Block block, BlockTargets targets, bool[] region, List<Vector3> final, float[] ground)
+    private static (List<ZoneEdit> Zones, float Worst) BuildZoneEdits(Func<int, int, bool> room, ValheimGen.TerrainService terrain, Block block, BlockTargets targets, bool[] region, List<Vector3> final, float[] ground)
     {
         float worst = 0;
         bool[] painted = new bool[block.N];
@@ -28,7 +27,7 @@ public static partial class Uplift
         var result = new List<ZoneEdit>();
         foreach (var ((zx, zz), e) in targets.Zones)
         {
-            if (!Generated(world, zx, zz))
+            if (!room(zx, zz))
             {
                 // Nothing can be saved there: the lift is just dropped.
                 if (e.HasLift)

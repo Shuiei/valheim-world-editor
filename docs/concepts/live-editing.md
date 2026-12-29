@@ -70,7 +70,9 @@ The game shares each change with every player connected, as it does with what pl
 world. Objects placed live are made by the server, so players see them like something just built or planted.
 
 The plugin does all this in the game's own loop, a few requests per frame, so the game never reads or changes its
-world from two places at once. A big change (thousands of objects) can make the server hitch for a moment. If the game
+world from two places at once. A big change (thousands of objects) goes in parts of about 2,000 objects, whole zones
+together, and can make the server hitch for a moment. If a part fails, the parts before it are in the game: apply
+again to send the rest. If the game
 does not take a request within 30 seconds, the plugin drops it: nothing of it is done and nothing is marked applied, so
 apply again. When the answer is lost on the way back instead (a dropped tunnel), the editor cannot know whether it was
 done; sending it again is safe, as the plugin recognises a request it already did and does not make its objects twice.

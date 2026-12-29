@@ -29,18 +29,18 @@ public static partial class WorldWriter
                 }
                 string path = Path.Combine(dir, ChunkFile.NameFor(file.Chunk, file.Size, version));
                 plan.NewFiles.Add(path);
-                int count = WriteChunk(Path.Combine(dir, file.FileName), path, file, p, a, r);
+                int count = WriteChunk(plan.Fresh.Contains(file) ? null : Path.Combine(dir, file.FileName), path, file, p, a, r);
                 plan.Updated[file] = (version, count);
             }
             // 3. New save number: index, world data, metadata.
             string main = Path.Combine(dir, $"_main.{plan.NewNumber}");
             // Each file is listed before it is written: a failure halfway removes it too.
             plan.NewFiles.AddRange([main + ".chunks", main + ".db2", main + ".fwl2", main + ".ok"]);
-            WriteIndex(main + ".chunks", world.SaveVersion, [.. world.Chunks.Select(c => plan.Updated.TryGetValue(c, out var u) ? (c.Chunk, c.Size, u.Version, u.Count) : (c.Chunk, c.Size, c.Version, c.IndexCount))]);
+            WriteIndex(main + ".chunks", world.SaveVersion, [.. world.Chunks.Concat(plan.Fresh).Select(c => plan.Updated.TryGetValue(c, out var u) ? (c.Chunk, c.Size, u.Version, u.Count) : (c.Chunk, c.Size, c.Version, c.IndexCount))]);
             int? eventsLeft = null;
             string from = Path.Combine(dir, $"_main.{world.SaveNumber}");
             var kept = settings is { IsEmpty: false } ? WriteSettings(from, main, settings, plan) : null;
-            if (resets.Count > 0 || events is { Count: > 0 } || kept != null)
+            if (resets.Count > 0 || events is { Count: > 0 } || kept != null || plan.Made != null)
             {
                 var db = ZoneDb.Load(from + ".db2");
                 if (kept != null)
@@ -53,6 +53,10 @@ public static partial class WorldWriter
                 foreach (ZoneReset r in resets)
                 {
                     db.ResetZone(r.X, r.Z);
+                }
+                if (plan.Made is { } made)
+                {
+                    db.Take(made);
                 }
                 if (events is { Count: > 0 })
                 {
@@ -77,10 +81,14 @@ public static partial class WorldWriter
             DirectorySync.Flush(dir);
             // 5. Read back and compare with what was meant to be written (nothing old removed yet).
             plan.Read = WorldSave.Load(dir);
-            string? problem = Check(plan.Read, world, [.. plan.Changed.Where(e => !plan.NotSaved.Contains((e.ZoneX, e.ZoneZ)))], plan.Created + plan.AddedCount, plan.Removed, plan.GroundReset, resets);
+            string? problem = Check(plan.Read, world, [.. plan.Changed.Where(e => !plan.NotSaved.Contains((e.ZoneX, e.ZoneZ)))], plan.Created + plan.AddedCount + (plan.Made?.Objects ?? 0), plan.Removed, plan.GroundReset, resets);
             if (problem == null && eventsLeft is int left && plan.Read.Zones?.Events?.Count != left)
             {
                 problem = $"{plan.Read.Zones?.Events?.Count ?? 0} persistent events, expected {left}";
+            }
+            if (plan.Made is { } zones)
+            {
+                problem ??= CheckMade(plan.Read, world, zones, resets.Select(r => (r.X, r.Z)).ToHashSet());
             }
             problem ??= kept == null ? null : CheckSettings(plan.Read, main, kept);
             if (problem != null)
@@ -106,7 +114,7 @@ public static partial class WorldWriter
         if (!options.KeepBase)
         {
             old.AddRange(MainExtensions.Select(ext => Path.Combine(dir, $"_main.{world.SaveNumber}{ext}")));
-            old.AddRange(plan.Updated.Keys.Select(c => Path.Combine(dir, c.FileName)));
+            old.AddRange(plan.Updated.Keys.Except(plan.Fresh).Select(c => Path.Combine(dir, c.FileName)));
         }
         if (options.Drop != null)
         {

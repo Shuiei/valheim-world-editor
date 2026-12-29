@@ -179,4 +179,15 @@ public sealed partial class MainWindow
     /// Close without asking about what is not saved.
     /// </summary>
     private bool _closeAnyway;
+
+    /// <summary>
+    /// The window is closed: nothing can be shown over it any more.
+    /// </summary>
+    private bool _closed;
+
+    /// <summary>
+    /// Whether the user quit while something was being worked out or asked: the window is closed, or about to be with its
+    /// changes given up. Nothing more is asked, told or written then.
+    /// </summary>
+    private bool HasQuit => _closed || _closeAnyway;
 }

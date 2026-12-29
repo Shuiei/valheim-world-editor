@@ -6,7 +6,7 @@ namespace TerrainEditor.Desktop;
 
 public sealed partial class WorldSession
 {
-    /// <summary>How many saves are under way (<see cref="Save"/>).</summary>
+    /// <summary>How many saves are under way (<see cref="Save()"/>).</summary>
     private int _saving;
 
     /// <summary>A save or an Apply live is under way: what is pending is being written, and changes under it.</summary>

@@ -15,12 +15,13 @@ public sealed partial class WorldSession
     /// Before the first save of the session: the world's folder copied beside it (<see cref="SaveBackups"/>), when
     /// Settings asks for it and there is something to save. Nothing is written into the world before the copy is whole.
     /// </summary>
+    /// <param name="generate">The zones the save generates: something to save, with no change waiting too.</param>
     /// <param name="made">The copy's folder name, to tell the user; null when none was made now.</param>
     /// <returns>Why the copy could not be made: the save must not go on. Null: it may.</returns>
-    private Outcome? BackUp(out string? made)
+    private Outcome? BackUp(ZoneMaker.Plan? generate, out string? made)
     {
         made = null;
-        if (_backedUp || WithoutBackup || SaveBackups.Kept <= 0 || !Pending.Any)
+        if (_backedUp || WithoutBackup || SaveBackups.Kept <= 0 || (generate == null && !Pending.Any))
         {
             return null;
         }
