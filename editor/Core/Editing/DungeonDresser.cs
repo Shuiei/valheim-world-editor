@@ -102,7 +102,7 @@ internal sealed partial class DungeonDresser
         (float U, float V, float Yaw)? corner = null)
     {
         var d = new DungeonDresser(mat, b, style, s, rnd, o, "Cluster");
-        _ = corner is var (u, v, yaw) ? Array.Exists(ClusterSpots(f, kind, u, v, yaw), at => d.Cluster(f, kind, at)) : d.Cluster(f, kind, default);
+        _ = corner is var (u, v, yaw) ? Array.Exists(ClusterSpots(f, kind, u, v, yaw), at => d.Cluster(f, kind, at)) : d.Cluster(f, kind, new ClusterSpot(0, 0, 0));
     }
 
     /// <summary>The dresser each room kind has, by kind (tests: the table Furnish looks each room up in).</summary>

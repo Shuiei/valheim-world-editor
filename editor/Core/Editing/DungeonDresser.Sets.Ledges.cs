@@ -91,7 +91,7 @@ internal sealed partial class DungeonDresser
     /// <param name="Seat">A seat for one.</param>
     /// <param name="Bench">The bench (a seat for one where the material has no bench).</param>
     /// <param name="BenchHalf">Half the bench's length.</param>
-    private readonly record struct Dining(string Table, float Half, float Deep, float Top, string Seat, string Bench, float BenchHalf);
+    internal readonly record struct Dining(string Table, float Half, float Deep, float Top, string Seat, string Bench, float BenchHalf);
 
     /// <summary>The material's dining table, bench and seat.</summary>
     private Dining Furniture => _mat.Name switch

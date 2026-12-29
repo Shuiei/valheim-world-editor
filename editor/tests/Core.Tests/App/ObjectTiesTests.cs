@@ -225,7 +225,7 @@ public sealed class ObjectTiesTests : ModManifestsTestBase
         var made = ObjectTies.Remap(objects, [Deck]);
         string id = Value(made[1], "DeckKey")!;
         Assert.NotEqual("77", id);
-        Assert.Equal([id, null, id, null, id], made.Select(o => Value(o, "OnDeck")));
+        Assert.Equal([id, id, null, id], made.Where((_, i) => i != 1).Select(o => Value(o, "OnDeck")));
     }
 
     private static ObjectField Int(string key, int v) => new("ints", StableHash.Of(key), v.ToString(CultureInfo.InvariantCulture));

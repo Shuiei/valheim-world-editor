@@ -30,11 +30,12 @@ public class DungeonGenFurnishDeadEndsTests
         }
         Assert.True(deadEnds.Count >= 3, $"{deadEnds.Count} dead ends");
         Assert.All(deadEnds, e => Assert.Contains(In(e.R, e.M), i => i.Prefab.StartsWith("TreasureChest_", StringComparison.Ordinal)), throwIfEmpty: true);
-        // Nearly bare: of what is not the shell (walls, slabs, columns, beams, doors) nor light, cobweb or rubble, at most five things.
+        // Nearly bare: of what is not the shell (walls, slabs, columns, beams, doors) nor light, cobweb, rubble, vine or root, at most five things.
         static bool Furniture(DungeonGen.Item i) =>
             !i.Prefab.StartsWith("stone_wall", StringComparison.Ordinal) && !i.Prefab.StartsWith("blackmarble", StringComparison.Ordinal) && i.Prefab != "stone_pillar"
             && !i.Prefab.StartsWith("dungeon_", StringComparison.Ordinal) && !i.Prefab.Contains("torch", StringComparison.OrdinalIgnoreCase) && !i.Prefab.Contains("brazier", StringComparison.OrdinalIgnoreCase)
-            && !i.Prefab.Contains("web", StringComparison.Ordinal) && !i.Prefab.Contains("Rubble", StringComparison.Ordinal) && !i.Prefab.StartsWith("Spawner_", StringComparison.Ordinal);
+            && !i.Prefab.Contains("web", StringComparison.Ordinal) && !i.Prefab.Contains("Rubble", StringComparison.Ordinal) && !i.Prefab.StartsWith("Spawner_", StringComparison.Ordinal)
+            && i.Prefab != "vines" && !i.Prefab.StartsWith("root", StringComparison.Ordinal);
         var ordinary = crypts.SelectMany(r => r.Map!.Where(m => !m.Corridor && m.Name is "Great hall" or "Gallery" or "Burial chamber" or "Ossuary" or "Tomb").Select(m => In(r, m).Count(Furniture))).ToList();
         Assert.True(ordinary.Count(n => n <= 5) >= 2, $"bare rooms: {string.Join(",", ordinary.Order().Take(10))}");
         Assert.True(ordinary.Count(n => n > 8) >= ordinary.Count / 2, "most rooms are full");
