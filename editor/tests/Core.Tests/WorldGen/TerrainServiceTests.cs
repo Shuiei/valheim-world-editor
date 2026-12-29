@@ -138,7 +138,9 @@ public class TerrainServiceTests
                 }
                 else
                 {
+#pragma warning disable S1244 // Exactly 1 is ground already all dirt.
                     Assert.True(painted[o] > bare[o] || bare[o] == 1f, $"vertex {j}, {i} has no dirt");
+#pragma warning restore S1244
                     Assert.Equal(bare[o + 3], painted[o + 3]);
                 }
             }

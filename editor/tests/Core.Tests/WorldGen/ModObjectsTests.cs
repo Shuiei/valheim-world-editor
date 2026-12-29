@@ -44,4 +44,13 @@ public class ModObjectsTests
         ModObjects.AddData(fields, data, "Bush");
         Assert.Equal([a], fields);
     }
+
+    [Fact]
+    public void NoChoiceIsNothingAndASwapToNoNameRemovesThePrefab()
+    {
+        Assert.Equal(0, ModObjects.Pick<int>([]));
+        Assert.Null(ModObjects.Pick<IReadOnlyList<ContentField>>([]));
+        var swaps = new Dictionary<string, IReadOnlyList<Weighted<string>>> { ["Rock"] = [new(1f, null!)] };
+        Assert.Equal("", ModObjects.Swapped("Rock", swaps));
+    }
 }

@@ -202,4 +202,68 @@ public sealed class ObjectTiesTests : ModManifestsTestBase
         Assert.Same(copy[1], made[1]);
         Assert.False(ObjectTies.AnyIn(copy, [Train, Deck]));
     }
+
+    private static ObjectField Int(string key, int v) => new("ints", StableHash.Of(key), v.ToString(CultureInfo.InvariantCulture));
+
+    [Fact]
+    public void AnIdMayBeAnInt()
+    {
+        NewObject[] objects = [Made(Int("DeckKey", 7)), Made(Int("OnDeck", 7)), Made(Int("OnDeck", 8))];
+
+        Assert.Equal([0, 1], Assert.Single(ObjectTies.Groups([.. objects.Select((o, i) => (i, Data(o)))], [Deck])).Group);
+
+        // Pasted: a new int, the same in the deck and in the piece on it; a piece of no deck copied is let go.
+        var made = ObjectTies.Remap(objects, [Deck]);
+        string id = Value(made[0], "DeckKey")!;
+        Assert.NotEqual("7", id);
+        Assert.True(int.TryParse(id, NumberStyles.Integer, CultureInfo.InvariantCulture, out _), id);
+        Assert.Equal([id, null], made.Skip(1).Select(o => Value(o, "OnDeck")));
+        Assert.All(made, o => Assert.Equal("ints", Assert.Single(o.Data!).Section), throwIfEmpty: true);
+    }
+
+    [Fact]
+    public void AByteArrayIsOneIdWhereTheRuleGivesNoSize()
+    {
+        NewObject[] objects = [Made(Bytes("DeckKey", Id(1), Id(2))), Made(Bytes("OnDeck", Id(1), Id(2))), Made(Bytes("OnDeck", Id(1)))];
+
+        Assert.Equal([0, 1], Assert.Single(ObjectTies.Groups([.. objects.Select((o, i) => (i, Data(o)))], [Deck])).Group);
+
+        var made = ObjectTies.Remap(objects, [Deck]);
+        Assert.Equal(24, Convert.FromBase64String(Value(made[0], "DeckKey")!).Length);
+        Assert.Equal(Value(made[0], "DeckKey"), Value(made[1], "OnDeck"));
+        Assert.Null(Value(made[2], "OnDeck"));
+    }
+
+    [Fact]
+    public void AGroupSharingObjectsWithTwoOthersJoinsThem()
+    {
+        // Two trains, a wagon of the first a deck, a wagon of the second standing on it.
+        NewObject[] objects =
+        [
+            Made(Bytes("Wagons", Id(1))),
+            Made(Bytes("Self", Id(1)), Long("DeckKey", 77)),
+            Made(Bytes("Wagons", Id(2))),
+            Made(Bytes("Self", Id(2)), Long("OnDeck", 77)),
+        ];
+
+        var (group, rule) = Assert.Single(ObjectTies.Groups([.. objects.Select((o, i) => (i, Data(o)))], [Train, Deck]));
+
+        Assert.Equal([0, 1, 2, 3], group);
+        Assert.Equal(Train, rule);
+    }
+
+    [Theory]
+    [InlineData("ints", "seven")]
+    [InlineData("longs", "seven")]
+    [InlineData("bytes", "not base64")]
+    [InlineData("bytes", "")]
+    public void AnIdThatCannotBeReadIsLeftAsItIs(string section, string value)
+    {
+        NewObject[] copy = [Made(new ObjectField(section, StableHash.Of("DeckKey"), value)), Made(new ObjectField(section, StableHash.Of("OnDeck"), value))];
+
+        var made = ObjectTies.Remap(copy, [Deck]);
+
+        Assert.Same(copy[0], made[0]);
+        Assert.Same(copy[1], made[1]);
+    }
 }

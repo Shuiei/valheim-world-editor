@@ -66,4 +66,25 @@ public class SeedLocationsRulesTests
         Assert.Null(map.RandomPoint((Heightmap.Biome)4096, true));
         Assert.NotNull(map.RandomPoint(Heightmap.Biome.Meadows, true));
     }
+
+    // The game's walk through a set: the plains count as a biome but give the forests, the ocean is tested as the
+    // meadows, and a set the walk finds nothing of gives the Mistlands.
+    [Fact]
+    public void TheGamesWalkGivesOtherBiomesThanTheSetsOwn()
+    {
+        ValheimGen.UnityEngine.Random.InitState(7);
+        var three = Heightmap.Biome.Plains | Heightmap.Biome.AshLands | Heightmap.Biome.DeepNorth;
+        var drawn = Enumerable.Range(0, 200).Select(_ => SeedLocations.BiomeMap.RandomBiome(three)).ToHashSet();
+        // The last of the set is never drawn.
+        Assert.Equal([Heightmap.Biome.BlackForest, Heightmap.Biome.AshLands], drawn.Order());
+        Assert.Equal(Heightmap.Biome.Mistlands, SeedLocations.BiomeMap.RandomBiome(Heightmap.Biome.Mistlands | Heightmap.Biome.Ocean));
+    }
+
+    [Fact]
+    public void ABiomeTheMapDoesNotKnowIsLacking()
+    {
+        var map = new SeedLocations.BiomeMap(Seed(), true, TestContext.Current.CancellationToken);
+        Assert.False(map.LacksAny(Heightmap.Biome.Meadows | Heightmap.Biome.Swamp));
+        Assert.True(map.LacksAny(Heightmap.Biome.Meadows | (Heightmap.Biome)4096));
+    }
 }

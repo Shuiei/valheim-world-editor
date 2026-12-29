@@ -112,4 +112,12 @@ public class ModManifestsReadingTests
         string many = "[" + string.Join(",", Enumerable.Repeat("\"x\"", 33)) + "]";
         Assert.Null(Read("LinkOptions", JsonNode.Parse("{\"references\":" + many + "}")!.AsObject()));
     }
+
+    [Fact]
+    public void WorldGeneratorsWithoutAnIdOrANameAreNone()
+    {
+        Assert.Null(ModManifests.GeneratorNames(JsonNode.Parse("""{ " ": "Blank id", "blank.name": "  ", "number": 3 }""")));
+        Assert.Null(ModManifests.GeneratorNames(JsonNode.Parse("[]")));
+        Assert.Equal("Drawn Worlds", ModManifests.GeneratorNames(JsonNode.Parse("""{ "drawn": " Drawn Worlds " }"""))!["drawn"]);
+    }
 }

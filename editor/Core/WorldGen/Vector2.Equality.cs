@@ -3,7 +3,9 @@
 namespace ValheimGen;
 
 /// <summary>The equality members of Vector2: exact component equality, hashing and the approximate ==.</summary>
+#pragma warning disable S3898 // It does implement it (the rule does not see it in Codacy's analysis).
 internal partial struct Vector2 : IEquatable<Vector2>
+#pragma warning restore S3898
 {
     /// <summary>
     /// Unity's approximate equality: the points are less than 1e-5 apart. (Equals stays exact.)

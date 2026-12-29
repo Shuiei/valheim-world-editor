@@ -24,4 +24,29 @@ public class EditStoreGameGroundTests
         Assert.Equal(EditStore.GameGround.Kept, edits.TakeGameGround(zone.ZoneX, zone.ZoneZ, null));
         Assert.Contains((zone.ZoneX, zone.ZoneZ), edits.GameChanged);
     }
+
+    [Fact]
+    public void TheWaitingGroundComesInOnceTheEditorsChangesAreUndone()
+    {
+        var world = WorldSave.LoadLive(File.ReadAllBytes(Fixtures.Snapshot), "test");
+        var edits = new EditStore(world);
+        var zone = Assert.Single(world.TerrainZones);
+        var key = (zone.ZoneX, zone.ZoneZ);
+        var before = edits.Get(zone.ZoneX, zone.ZoneZ)!;
+        var changed = before.Clone();
+        changed.Modified[0] = true;
+        changed.Level[0] = before.Level[0] > 0f ? -1f : 1f;
+        edits.Put(changed);
+        // The game has no ground of its own there any more.
+        Assert.Equal(EditStore.GameGround.Kept, edits.TakeGameGround(zone.ZoneX, zone.ZoneZ, null));
+        Assert.Equal([key], edits.PendingOverGame());
+        Assert.Empty(edits.TakeWaitingGround());
+
+        edits.Put(before);
+
+        Assert.Empty(edits.PendingOverGame());
+        Assert.Equal([key], edits.TakeWaitingGround());
+        Assert.Empty(edits.GameChanged);
+        Assert.Null(edits.Get(zone.ZoneX, zone.ZoneZ));
+    }
 }

@@ -27,7 +27,9 @@ public class ServerConfigFileTests
     [Fact]
     public void APasswordKeepsItsSpacesAfterTheSeparator()
     {
+#pragma warning disable S2068 // A made-up password: what is tested is its spaces.
         var list = ServerConfigFile.Parse(["[S]", "Password =  pw "]);
+#pragma warning restore S2068
         Assert.Equal(" pw ", Assert.Single(list).Password);
     }
 

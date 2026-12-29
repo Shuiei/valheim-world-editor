@@ -151,4 +151,28 @@ public class SeedLocationsAltBiomeLayoutTests(AltBiomeSeed seed) : IClassFixture
         Assert.NotSame(first, Layout.Of(gen, [Everywhere("Test")], Map, TestContext.Current.CancellationToken));
         Assert.Equal(2, made);
     }
+
+    // Expand World Data's rules naming alt biomes: each area whose middle passes one gets those (whatever they ask for),
+    // and nothing else; an alt biome the list does not have is left out.
+    [Fact]
+    public void TheWorldRulesForceAltBiomesOntoAreas()
+    {
+        var dark = Everywhere("Dark");
+        dark.Enabled = false;
+        Alt[] alts = [Everywhere("Test"), dark];
+        IReadOnlyDictionary<string, int> GivenBy(params string[] forced)
+        {
+            var rule = new BiomeRule { AltBiomes = forced, MaxDistance = 3000f, WiggleDistanceWidth = 0f };
+            var gen = TerrainEditor.App.SeedPreview.Generator(AltBiomeSeed.Name, new WorldRules { DataInstalled = true, World = [rule] });
+            return new Layout(seed.Map, gen, alts, TestContext.Current.CancellationToken).Given;
+        }
+        // A rule naming none forces none.
+        int all = GivenBy()["Test"];
+
+        var given = GivenBy("dark", "Unheard of");
+
+        Assert.InRange(given["Dark"], 1, all - 1);
+        Assert.Equal(all, given["Dark"] + given["Test"]);
+        Assert.Equal(all, GivenBy("Unheard of")["Test"]);
+    }
 }

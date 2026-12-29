@@ -1,3 +1,4 @@
+using System.Reflection.PortableExecutable;
 using TerrainEditor.App;
 using Xunit;
 
@@ -48,5 +49,49 @@ public sealed class ModBundlesEmbeddedReadTests : AppSettingsTestBase
         string dll = Path.Combine(Data, "Mod.dll");
         TestDll.Write(dll, [("a.bundle", "UnityFSbody"u8.ToArray())]);
         Assert.Null(FromDll(dll, "missing.bundle"));
+    }
+
+    /// <summary>A DLL holding one bundle, its bytes changed by <paramref name="change"/> (told where its headers are).</summary>
+    private string Changed(Action<byte[], PEHeaders> change)
+    {
+        string dll = Path.Combine(Data, "Mod.dll");
+        TestDll.Write(dll, [("a.bundle", "UnityFSbody"u8.ToArray())]);
+        byte[] bytes = File.ReadAllBytes(dll);
+        using (var pe = new PEReader(new MemoryStream(bytes)))
+        {
+            change(bytes, pe.PEHeaders);
+        }
+        File.WriteAllBytes(dll, bytes);
+        return dll;
+    }
+
+    [Fact]
+    public void ADllOfNoDotNetCodeHasNoBundles()
+    {
+        // Its .NET header's place in the file's table of directories emptied, as in a native DLL.
+        string dll = Changed((bytes, headers) =>
+            bytes.AsSpan(headers.PEHeaderStartOffset + (headers.PEHeader!.Magic == PEMagic.PE32Plus ? 112 : 96) + (14 * 8), 8).Clear());
+        Assert.Empty(EmbeddedBundles(dll));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(100_000)]
+    public void AResourceOfAnImpossibleLengthIsNoBundle(int length)
+    {
+        string dll = Changed((bytes, _) => BitConverter.GetBytes(length).CopyTo(bytes, bytes.AsSpan().IndexOf("UnityFSbody"u8) - 4));
+        Assert.Empty(EmbeddedBundles(dll));
+        Assert.Null(FromDll(dll, "a.bundle"));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void AResourcePastTheResourcesIsNoBundle(int size)
+    {
+        // The size of the resources, in the .NET header after their place.
+        string dll = Changed((bytes, headers) => BitConverter.GetBytes(size).CopyTo(bytes, headers.CorHeaderStartOffset + 28));
+        Assert.Empty(EmbeddedBundles(dll));
+        Assert.Null(FromDll(dll, "a.bundle"));
     }
 }

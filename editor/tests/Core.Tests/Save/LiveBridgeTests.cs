@@ -204,4 +204,26 @@ public class LiveBridgeTests
         Assert.Equal(0, oldApi);
         Assert.Empty(oldMods);
     }
+
+    [Fact]
+    public async Task CheckExplainsAnAnswerThatIsNoBridges()
+    {
+        using var bridge = new FakeBridge { Status = 500 };
+        Assert.Contains("answered with an error (500)", await LiveBridge.Check($"http://127.0.0.1:{bridge.Port}", bridge.Token, TimeSpan.FromSeconds(5)));
+        bridge.Status = 403;
+        Assert.Contains("refused the token", await LiveBridge.Check($"http://127.0.0.1:{bridge.Port}", bridge.Token, TimeSpan.FromSeconds(5)));
+    }
+
+    [Fact]
+    public async Task ARefusedZoneResetSaysWhy()
+    {
+        using var bridge = new FakeBridge { Status = 404 };
+        using var live = new LiveBridge($"http://127.0.0.1:{bridge.Port}", bridge.Token);
+        var e = await Assert.ThrowsAsync<InvalidOperationException>(() => live.ResetZones([new ZoneReset(1, 1, true, false)]));
+        Assert.Contains("too old to reset zones live", e.Message);
+
+        bridge.Status = 500;
+        e = await Assert.ThrowsAsync<InvalidOperationException>(() => live.ResetZones([new ZoneReset(1, 1, true, false)]));
+        Assert.StartsWith("bridge zones/reset: 500", e.Message);
+    }
 }

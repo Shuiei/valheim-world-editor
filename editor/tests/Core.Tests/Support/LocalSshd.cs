@@ -64,7 +64,7 @@ public sealed class LocalSshd : IDisposable
         {
             psi.ArgumentList.Add(a);
         }
-        _p = Process.Start(psi)!;
+        _p = Process.Start(psi)!; // nosemgrep
         var log = new StringBuilder();
         _p.ErrorDataReceived += (_, e) => { lock (log) { log.AppendLine(e.Data); } };
         _p.BeginErrorReadLine();
@@ -121,7 +121,7 @@ public sealed class LocalSshd : IDisposable
         {
             psi.ArgumentList.Add(a);
         }
-        using var p = Process.Start(psi)!;
+        using var p = Process.Start(psi)!; // nosemgrep
         string output = p.StandardOutput.ReadToEnd();
         p.WaitForExit();
         return output;

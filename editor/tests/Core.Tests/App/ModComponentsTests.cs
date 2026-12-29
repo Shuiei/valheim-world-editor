@@ -66,4 +66,29 @@ public sealed class ModComponentsTests : IDisposable
         ModComponents.Refresh(game.Bundles(), ["TerrainOp"]);
         Assert.Equal(2, ModComponents.Of("TerrainOp").Count);
     }
+
+    [Fact]
+    public void ANullFieldIsHandedOverAsNone()
+    {
+        var parsed = ModComponents.Parse("""{"Ship": [{"prefab": "raft", "object": "raft", "fields": {"m_none": null}}]}""");
+
+        Assert.Null(Assert.Single(parsed["Ship"]).Fields["m_none"]);
+    }
+
+    [Fact]
+    public void WhatWasKeptAndIsDamagedGivesNone()
+    {
+        using var game = CatalogueGame.Make();
+        game.Save();
+        ModComponents.Refresh(game.Bundles(), ["TerrainOp"]);
+        Assert.NotEmpty(ModComponents.Of("TerrainOp"));
+        string cache = GameData.CacheFile("mod-components");
+        File.WriteAllText(cache, File.ReadLines(cache).First() + "\n{ broken");
+        using var log = Log.Listen();
+
+        ModComponents.Refresh(game.Bundles(), ["TerrainOp"]);
+
+        Assert.Empty(ModComponents.Of("TerrainOp"));
+        Assert.Single(log.Lines, l => l.Contains("while reading the game's components for mods' extensions (they get none)", StringComparison.Ordinal));
+    }
 }

@@ -96,4 +96,29 @@ public class WorldSaveLivePiecesTests
         Assert.DoesNotContain(world.Locations, l => l.Location == MadeObjects.MadeUpLocation);
         Assert.DoesNotContain(world.Placed, p => p.Location == MadeObjects.MadeUpLocation);
     }
+
+    [Fact]
+    public void LiveOneOfABuildersPiecesOrOfALocationsPlacesGoesAndTheOthersStay()
+    {
+        var world = WorldSave.LoadLive(File.ReadAllBytes(Fixtures.Snapshot), "live");
+        var at = new Vector3(640, 30, 640);
+        Vector3 first = at + new Vector3(5, 0, 5), second = at + new Vector3(-20, 0, 5);
+        List<(long, uint, byte[])> made =
+        [
+            (4242, 1, MadeObjects.Piece("wood_fence", at, 777)),
+            (4242, 2, MadeObjects.Location(first, MadeObjects.MadeUpLocation)),
+            (4242, 3, MadeObjects.Piece("wood_fence", at + Vector3.UnitX, 777)),
+            (4242, 4, MadeObjects.Location(second, MadeObjects.MadeUpLocation)),
+        ];
+        world.MergeLive([(10, 10)], made, _ => false, _ => false);
+        Assert.Equal(2, world.Creators[777]);
+
+        var gone = world.MergeLive([(10, 10)], made[..2], _ => false, _ => false)!;
+
+        Assert.Equal(2, gone.Vanished.Count);
+        Assert.Equal(1, world.Creators[777]);
+        Assert.Equal(777, world.TopBuilder);
+        Assert.Equal(first, Assert.Single(world.Placed, p => p.Location == MadeObjects.MadeUpLocation).Position);
+        Assert.Equal(first, Assert.Single(world.Locations, l => l.Location == MadeObjects.MadeUpLocation).Position);
+    }
 }

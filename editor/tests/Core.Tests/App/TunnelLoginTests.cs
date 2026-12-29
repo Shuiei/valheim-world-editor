@@ -87,7 +87,7 @@ public sealed class TunnelLoginTests : TunnelTestBase, IClassFixture<LocalSshd>
         // Each refused in its own way: DSA (not supported), PKCS#8 with no key in it, an OpenSSH key cut short.
         string[] refused =
         [
-            "-----BEGIN DSA PRIVATE KEY-----\nAAAA\n-----END DSA PRIVATE KEY-----\n",
+            "-----BEGIN DSA PRIVATE KEY-----\nAAAA\n-----END DSA PRIVATE KEY-----\n", // nosemgrep
             "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n",
             "-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n-----END OPENSSH PRIVATE KEY-----\n",
             "-----BEGIN RSA PRIVATE KEY-----\nAAAA\n-----END RSA PRIVATE KEY-----\n",

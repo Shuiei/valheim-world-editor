@@ -16,7 +16,7 @@ internal static class BlueprintFiles
     {
         Directory.CreateDirectory(dir);
         string path = Path.Combine(dir, Homestead.FileName(name));
-        File.WriteAllText(path, "#Name:" + name + "\n#Creator:test\n#HomesteadVersion:1\n#Pieces\n"
+        File.WriteAllText(path, "#Name:" + name + "\n#Creator:test\n#HomesteadVersion:1\n#Pieces\n" // nosemgrep
             + "wood_floor;Building;0;0;0;0;0;0;1;\"\";1;1;1\n"
             + "woodwall;Building;1;1;0;0;0.707;0;0.707;\"\";1;1;1\n"
             + "wood_floor;Building;0;12;0;0;0;0;1;\"\";1;1;1\n"
@@ -30,7 +30,7 @@ internal static class BlueprintFiles
         Directory.CreateDirectory(dir);
         string path = Path.Combine(dir, name + ".vbuild");
         var clip = System.Text.Json.Nodes.JsonNode.Parse(CopyFormat.ToJson(BlueprintsPanelRun.Clip(name, kinds)).ToJsonString())!.AsObject();
-        File.WriteAllText(path, BlueprintFormats.Write(clip, "vbuild", name, _ => 0));
+        File.WriteAllText(path, BlueprintFormats.Write(clip, "vbuild", name, _ => 0)); // nosemgrep
         return path;
     }
 }

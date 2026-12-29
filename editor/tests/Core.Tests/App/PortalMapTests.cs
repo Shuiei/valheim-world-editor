@@ -93,4 +93,28 @@ public class PortalMapTests
         Assert.False(PortalMap.IsPortal(Fixtures.Hash("Beech1")));
         Assert.False(PortalMap.IsPortal(Fixtures.Hash("no_such_prefab_at_all")));
     }
+
+    [Fact]
+    public void SavedPortalsAreReadFromTheWorldsFiles()
+    {
+        using var w = new TempWorld();
+        WorldSave world = w.Load();
+        int before = PortalMap.Find(world, new EditStore(world)).Portals.Count;
+        Vector3 here = world.Objects.First(o => o.Prefab == Fixtures.Hash("Beech1")).Position;
+        var saved = WorldWriter.Save(world, [], added: [Portal(-1, here.X, here.Z, "home"), Portal(-2, here.X + 2, here.Z, "home")]);
+        Assert.True(saved.Saved, saved.Message);
+
+        world = w.Load();
+        var edits = new EditStore(world);
+        var r = PortalMap.Find(world, edits);
+        Assert.Equal(before + 2, r.Portals.Count);
+        var mine = r.Portals.Where(p => p.Tag == "home" && p.Y == 10).ToList();
+        Assert.Equal([here.X, here.X + 2], mine.Select(p => p.X));
+        Assert.All(mine, p => Assert.Equal(("portal_wood", true), (p.Name, p.Id >= 0)), throwIfEmpty: true);
+
+        // One deleted, the other gone from a live game since: neither is on the map.
+        edits.SetDeleted([mine[0].Id], true);
+        world.Vanished.Add(mine[1].Id);
+        Assert.Equal(before, PortalMap.Find(world, edits).Portals.Count);
+    }
 }

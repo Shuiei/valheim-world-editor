@@ -141,7 +141,9 @@ public sealed partial class MapData
         var layers = BuildGlobalRows();
         lock (LastGlobalLock)
         {
+#pragma warning disable S2696 // One overview for every map, written under its lock.
             _lastGlobal = (key, new WeakReference<Layers>(layers));
+#pragma warning restore S2696
         }
         return layers;
     }

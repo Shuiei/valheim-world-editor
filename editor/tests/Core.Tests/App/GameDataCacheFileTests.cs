@@ -50,4 +50,20 @@ public sealed class GameDataCacheFileTests : AppSettingsTestBase
         File.WriteAllText(file, "stamp-1\n");
         Assert.Equal("", Cached(file, "stamp-1"));
     }
+
+    [Fact]
+    public void ACacheThatCannotBeReadIsReadFromTheGameAgain()
+    {
+        string file = Path.Combine(Data, "game-held.json");
+        File.WriteAllText(file, "stamp\ntext");
+        using var log = Log.Listen();
+        // Held open by another program that shares it with nobody.
+        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Null(Cached(file, "stamp"));
+        }
+
+        Assert.Contains(log.Lines, l => l.Contains("reading the cache game-held.json", StringComparison.Ordinal));
+        Assert.Equal("text", Cached(file, "stamp"));
+    }
 }

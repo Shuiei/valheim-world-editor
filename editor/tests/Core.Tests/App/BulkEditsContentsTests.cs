@@ -86,4 +86,17 @@ public class BulkEditsContentsTests
 
         Assert.Equal(["FineWood", "Wood"], hits.Where(h => h.Id == chest).Select(h => h.Item).Order(StringComparer.Ordinal));
     }
+
+    [Fact]
+    public void WhatTheGamesFilesDoNotNameIsLeft()
+    {
+        using var w = new BulkWorld();
+        int unknown = w.AddChest(("mod_gone_item", 3)), notAnItem = w.AddChest(("wood_fence", 1));
+        int thing = w.Add("mod_gone_piece", z => z.SetString(Text, "old"));
+
+        // An item of a mod no longer there is never meant, whatever is asked; one with no largest stack is not set.
+        Assert.Equal(1, w.Edit(BulkEdits.TakeItems(In([unknown], "mod_gone_item")), unknown).Skipped[BulkSkip.Missing]);
+        Assert.Equal(1, w.Edit(BulkEdits.SetStacks(In([notAnItem], "wood_fence"), 5), notAnItem).Skipped[BulkSkip.NoMaximum]);
+        Assert.Equal(1, w.Edit(BulkEdits.ReplaceText("old", "new", matchCase: true), thing).Skipped[BulkSkip.Missing]);
+    }
 }

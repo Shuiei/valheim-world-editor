@@ -174,4 +174,31 @@ public sealed class WorldWriterMadeTests : WorldCreatorTestBase
             Assert.Equal(chunk, ChunkMath.BaseChunk(z.Item1 + 7, z.Item2 + 7));
         });
     }
+
+    [Fact]
+    public void ANewObjectOutsideTheWorldIsLeftOutWhileZonesAreMade()
+    {
+        WorldCreator.Create(Folder("Out"), "Out", Seed);
+        var w = WorldSave.Load(Folder("Out"));
+        var edits = new EditStore(w);
+        edits.AddObjects([new NewObject(-1, StableHash.Of("wood_floor"), new(400 * 64f, 50f, 0f), System.Numerics.Vector3.Zero, 0f)]);
+
+        var r = WorldWriter.Save(w, [], added: edits.Added, options: new WorldWriter.Options(Made: Make(w, edits, (3, 3))));
+
+        Assert.True(r.Saved, r.Message);
+        Assert.Contains("zone 400, 0 is outside the world", Assert.Single(r.Skipped));
+    }
+
+    [Fact]
+    public void AnObjectMissingFromAMadeZoneIsNamed()
+    {
+        using var t = new TempWorld();
+        var w = t.Load();
+        var made = Make(w, new EditStore(w), (6, 6));
+        var r = WorldWriter.Save(w, [], options: new WorldWriter.Options(KeepBase: true, Made: made));
+        Assert.True(r.Saved, r.Message);
+        // One more than was written.
+        made.Batch.Add(6 * 64f, 6 * 64f, MadeObjects.Zdo("wood_floor", new(6 * 64f, 50f, 6 * 64f)));
+        Assert.Equal("zone 6, 6 has 0 wood_floor, expected 1", WorldWriter.CheckMade(r.Read!, w, made, new HashSet<(int X, int Z)>()));
+    }
 }

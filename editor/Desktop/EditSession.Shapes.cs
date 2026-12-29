@@ -93,7 +93,9 @@ public sealed partial class EditSession
                         bad++;
                         continue;
                     }
+#pragma warning disable S1244 // A move of exactly 0 changes nothing.
                     if (v == 0)
+#pragma warning restore S1244
                     {
                         continue;
                     }

@@ -155,4 +155,59 @@ public class BulkEditsValuesTests
         Assert.Equal([bad], plan.Remove);
         Assert.Equal(1, plan.Skipped[BulkSkip.Unread]);
     }
+
+    [Fact]
+    public void APieceTheGamesFilesDoNotNameIsNeitherRepairedNorFilled()
+    {
+        using var w = new BulkWorld();
+        int piece = w.Add("mod_gone_piece", z => { z.SetFloat(Health, 1); z.SetFloat(Fuel, 1); });
+
+        Assert.Equal(1, w.Edit(BulkEdits.Repair, piece).Skipped[BulkSkip.NoMaximum]);
+        Assert.Equal(1, w.Edit(BulkEdits.FillFuel, piece).Skipped[BulkSkip.NoMaximum]);
+    }
+
+    [Fact]
+    public void ABuilderWithoutANameLeavesTheWardNone()
+    {
+        using var w = new BulkWorld();
+        int name = StableHash.Of("creatorName");
+        int ward = w.Add("guard_stone", z => { z.SetLong(ObjectField.CreatorKey, 5); z.SetString(name, "Old"); });
+        int renamed = w.Add("guard_stone", z => { z.SetLong(ObjectField.CreatorKey, 7); z.SetString(name, "Old"); });
+        int same = w.Add("guard_stone", z => { z.SetLong(ObjectField.CreatorKey, 7); z.SetString(name, ""); });
+
+        var plan = w.Edit(BulkEdits.SetBuilder(7, null), ward, renamed, same);
+
+        Assert.Equal([renamed, ward], plan.Remove);
+        Assert.Equal(7, w.Copy(plan, ward).GetLong(ObjectField.CreatorKey));
+        Assert.Equal("", ObjectData.TextOf(w.Copy(plan, ward), "strings", name));
+        Assert.Equal(1, plan.Skipped[BulkSkip.Same]);
+    }
+
+    [Fact]
+    public void TheGroundAndPlacedLocationsAreLeft()
+    {
+        using var w = new BulkWorld();
+        int proxy = w.Add("LocationProxy", z => z.SetFloat(Health, 1));
+        int ground = w.World.ObjectRefs.FindIndex(o => o.IsTerrain);
+        Assert.True(ground >= 0);
+
+        var plan = w.Edit(BulkEdits.SetValues([new("floats", Health, "50", Everywhere: true)]), proxy, ground);
+
+        Assert.True(plan.Empty);
+        Assert.Equal(2, plan.Skipped[BulkSkip.Kept]);
+    }
+
+    [Fact]
+    public void AChangedCopyInALiveWorldComesFromTheGamesObject()
+    {
+        using var rig = new LiveSyncRig();
+        var z = new ZdoData { Prefab = rig.Tree.Prefab, Position = rig.Tree.Position };
+
+        var live = BulkEdits.Changed(rig.Edits, rig.Sync, rig.Tree.Id, z);
+        var saved = BulkEdits.Changed(rig.Edits, null, rig.Tree.Id, z);
+
+        Assert.Equal((rig.Tree.Id, rig.Tree.Id), (live.SourceId, live.Remakes));
+        Assert.Null(saved.SourceId);
+        Assert.Equal(rig.Tree.Id, saved.Remakes);
+    }
 }
