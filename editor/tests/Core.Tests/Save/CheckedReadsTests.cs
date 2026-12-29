@@ -151,4 +151,17 @@ public class CheckedReadsTests
 
         Assert.Throws<EndOfStreamException>(() => r.ReadExactBytes(data.Length + 1));
     }
+
+    [Fact]
+    public void BrotliDataUnpacksWithinItsLimitAndIsRefusedPastIt()
+    {
+        using var ms = new MemoryStream();
+        using (var br = new BrotliStream(ms, CompressionMode.Compress, leaveOpen: true))
+        {
+            br.Write("hello"u8);
+        }
+
+        Assert.Equal("hello"u8.ToArray(), CheckedReads.Unbrotli(ms.ToArray(), 5));
+        Assert.Throws<InvalidDataException>(() => CheckedReads.Unbrotli(ms.ToArray(), 4));
+    }
 }

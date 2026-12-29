@@ -133,4 +133,22 @@ public class StandDataTests
         var after = With(StandData.ForArmourStand(Armour, [new StandData.Held("HelmetBronze")], null));
         Assert.Single(StandData.ReadArmourStand(after, slots.Length).Slots, h => h != null);
     }
+
+    [Theory]
+    [InlineData(10, "customization")]
+    [InlineData(12, "hands")]
+    [InlineData(99, "item")]
+    public void AnItemTypeHasItsWords(int type, string words)
+    {
+        Assert.Equal(words, StandData.TypeWords(type).English);
+    }
+
+    [Fact]
+    public void AnItemTheGameDoesNotNameIsNamedByItsHash()
+    {
+        var z = new ZdoData();
+        z.SetInt(StableHash.Of("item"), 12345);
+
+        Assert.Equal("12345", StandData.ReadItemStand(z).Item?.Item);
+    }
 }

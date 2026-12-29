@@ -85,4 +85,53 @@ public class SeedPreviewTests
         // Stopped at once: what was found so far (nothing), no error.
         Assert.Empty(SeedPreview.Search(wishes, 50, 3, cancel: new CancellationToken(true)));
     }
+
+    /// <summary>A preview's figures with nothing that scores but these distances to the traders and bosses.</summary>
+    private static SeedPreview.Stats Bare(Dictionary<string, float>? nearest = null)
+    {
+        var distance = SeedPreview.Biomes.ToDictionary(b => b, _ => 500f);
+        return new SeedPreview.Stats(0.5f, new Dictionary<Heightmap.Biome, float>(), 0, (0, 0), 0, 0, distance, new Dictionary<Heightmap.Biome, bool>(), nearest);
+    }
+
+    [Fact]
+    public void ADistanceScoresByHowFarWithinTheWishItIs()
+    {
+        var none = new SeedPreview.Wishes(BigStartLand: false, LandAroundStart: false);
+        Assert.Equal(0, SeedPreview.Score(Bare(), none));
+        // Half way of what is wished: 1 and half more.
+        Assert.Equal(1.5f, SeedPreview.Score(Bare(), none with { MaxSwampDistance = 1000 }), 4);
+        // A trader half as far again as wished takes half off.
+        Assert.Equal(1f, SeedPreview.Score(Bare(new() { ["Haldor"] = 1500 }), none with { MaxSwampDistance = 1000, MaxHaldorDistance = 1000 }), 4);
+        // One the world has nowhere takes 2 off; a score never goes under 0.
+        Assert.Equal(1f, SeedPreview.Score(Bare([]), none with { MaxSwampDistance = 1000, MaxPlainsDistance = 1000, MaxHildirDistance = 1000 }), 4);
+        Assert.Equal(0, SeedPreview.Score(Bare([]), none with { MaxHildirDistance = 1000 }));
+    }
+
+    [Fact]
+    public void TheEarlyBossesScoreTogether()
+    {
+        var wishes = new SeedPreview.Wishes(BigStartLand: false, LandAroundStart: false, MaxBossDistance: 1000);
+        var near = SeedPreview.EarlyBosses.ToDictionary(b => b, _ => 500f);
+        Assert.Equal(1.5f, SeedPreview.Score(Bare(near), wishes), 4);
+        // One of the five nowhere: (4 x 1.5 - 2) / 5.
+        near.Remove("Moder");
+        Assert.Equal(0.8f, SeedPreview.Score(Bare(near), wishes), 4);
+    }
+
+    [Fact]
+    public void BiomesOnTheStartsLandScoreButTheAshlandsAndDeepNorth()
+    {
+        var stats = Bare() with
+        {
+            SameLand = new Dictionary<Heightmap.Biome, bool>
+            {
+                [Heightmap.Biome.Meadows] = true,
+                [Heightmap.Biome.BlackForest] = true,
+                [Heightmap.Biome.Swamp] = false,
+                [Heightmap.Biome.AshLands] = true,
+                [Heightmap.Biome.DeepNorth] = true,
+            },
+        };
+        Assert.Equal(0.5f, SeedPreview.Score(stats, new SeedPreview.Wishes(BigStartLand: false, LandAroundStart: false, BiomesOnStartLand: true)), 4);
+    }
 }

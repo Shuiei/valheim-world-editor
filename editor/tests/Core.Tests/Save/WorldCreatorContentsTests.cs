@@ -230,4 +230,36 @@ public class WorldCreatorContentsTests
         Assert.Contains((mark, 2), bush.IntList);
         Assert.Equal(new Vector3(2), Assert.Single(bush.Vec3List).Value);
     }
+
+    [Fact]
+    public void AnAddedObjectThatSnapsStandsOnTheGround()
+    {
+        using var w = new TempWorld();
+        int own = Built(w, LocationContents.None).Count;
+        var (_, at, _) = Assert.Single(Built(w, new LocationContents { Objects = [new ContentObject("Pickable_Stone", new Vector3(1, 50, 2), Vector3.Zero, Vector3.One, null, 1f, true)] }).Skip(own));
+
+        float ground = PrivateMember.Call<float>(typeof(WorldCreator), "GroundHeight", null, new TerrainService(w.Load(), null), new Vector3(101, 30, 202));
+        Assert.Equal(new Vector3(101, ground, 202), at);
+    }
+
+    [Fact]
+    public void AScaleNotUniformIsDrawnForEachAxis()
+    {
+        using var w = new TempWorld();
+        int own = Built(w, LocationContents.None).Count;
+        var (_, _, bytes) = Assert.Single(Built(w, new LocationContents
+        {
+            Objects = [new ContentObject("Bush01", Vector3.Zero, Vector3.Zero, Vector3.One, null, 1f, false)],
+            ScaleMin = new Vector3(2, 4, 6),
+            ScaleMax = new Vector3(3, 5, 7),
+            ScaleUniform = false,
+        }).Skip(own));
+
+        var scale = Assert.Single(ZdoData.Parse(bytes).Vec3List).Value;
+        Assert.InRange(scale.X, 2f, 3f);
+        Assert.InRange(scale.Y, 4f, 5f);
+        Assert.InRange(scale.Z, 6f, 7f);
+        // Not one draw for the three.
+        Assert.NotEqual(scale.X + 2, scale.Y);
+    }
 }
