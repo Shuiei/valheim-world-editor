@@ -44,5 +44,6 @@ buildings** and **Also undo their ground edits** switches as the map.
 ## Related
 
 - [World map](../map.md#reset-zones-across-the-world)
+- [Generate zones](../map.md#generate-zones) nobody has visited yet
 - [Zones](../concepts/areas-and-zones.md#zones)
 - [Back up a world before editing](back-up-a-world.md)

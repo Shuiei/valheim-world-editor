@@ -77,7 +77,7 @@ make up the rest, within ±8 m of the disc ground. Where the hill is under 5 m u
 | **The new ground counts as generated** | In game, the hoe and the pickaxe work ±8 m from the disc ground. Once the world is opened again, the status bar's "original" height is the disc ground too. **Restore** still brings ground back to the world's first ground, under the discs too. To take a saved shape away, restore it, undo it in History, or work it down again with No limit on: the discs are worked out again at the next save, and go where they are not needed any more. |
 | **Trees and rocks are taken away** | Trees, rocks, ore, bushes and pickables where the ground moved more than 2 m would be buried or float, so they go. Building pieces stay. |
 | **Very steep walls come out softer** | A disc cannot follow a cut narrower than itself. |
-| **Zones nobody has visited** | Keep their old ground: their lift is dropped, and the message says how many. Visit them in game first. |
+| **Zones nobody has visited** | Keep their old ground: their lift is dropped, and the message says how many. [Generate them](../map.md#generate-zones), or visit them in game, first. |
 | **The discs load first** | A player's game makes the discs before the pieces and trees around them, so the ground is finished in the first moments of a visit. On a server, the WorldEditorBridge plugin keeps it that way. |
 | **Seen from afar** | The new shape appears as you come near, like a village's levelled ground. |
 | **The in-game map** | Is drawn from the seed, so it does not show the new shape. |

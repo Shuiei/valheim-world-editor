@@ -122,6 +122,8 @@ public sealed partial class Scenes
             ("map", Map),
             ("map-bulk", MapBulk),
             ("map-reset", MapReset),
+            ("generate", Generate),
+            ("new-world-zones", NewWorldZones),
             ("map-edited-zones", MapEditedZones),
             ("concept-area-zones", ConceptAreaZones),
             ("game-saved-replay", GameSavedReplay),

@@ -31,7 +31,7 @@ public static partial class GameCatalogues
             /// <summary>
             /// The Transforms read raw: GameObject, children (Transform path ids), local position and rotation.
             /// </summary>
-            private readonly Dictionary<long, (long Go, long[] Children, V3 Pos, Quat Rot)> _transforms = [];
+            private readonly Dictionary<long, (long Go, long[] Children, V3 Pos, Quat Rot, V3 Scale)> _transforms = [];
             /// <summary>
             /// Each ZNetView's m_Enabled, read raw.
             /// </summary>

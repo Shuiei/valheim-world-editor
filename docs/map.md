@@ -1,7 +1,7 @@
 # World map
 
-See the whole world, pick the place to edit in 3D, search every object, chest and sign, change what the search found, reset
-zones anywhere at once, and save what is waiting.
+See the whole world, pick the place to edit in 3D, search every object, chest and sign, change what the search found,
+generate zones nobody has visited, reset zones anywhere at once, and save what is waiting.
 
 **Where:** opens with every world; **Map** in the editor's top bar goes back to it · **Key:** none (`F1` opens this
 page) · **Works in:**
@@ -125,6 +125,49 @@ back; **Redo: …** does it again. `Ctrl+Z` in any area does the same, and so do
 The map takes back only changes made across the world. A later change in an area to the same objects comes first: open
 that area and undo it there.
 
+## Generate zones
+
+Make zones the game has not made yet, with their trees, rocks, ore, ruins and creature spawns, so that you can edit
+places nobody has visited. Saved worlds only: a running game makes its own zones as players move.
+
+![A spot picked beside the generated land, Generate round it… set to 4 zones, and the zones it takes in shaded green on the map](images/map-generate.jpg)
+*The number next to **Generate round it…** is the radius in zones. The zones it takes in turn green; those generated
+already are left out.*
+
+1. Close the game (or stop the server), and [back up the world](guides/back-up-a-world.md).
+2. Click a spot on the map.
+3. Next to **Generate round it…**, set how many zones round it (0 for that zone alone).
+4. Press **Generate round it…**. A question says how many zones will be made, about how many objects and megabytes they
+   add, and which zones are left to the game.
+5. Press **Generate**. The zones are written into the world at once, by a save, together with the changes that were
+   waiting.
+
+![The question before generating: the number of zones, about how many objects and megabytes, the world's folder, and the zones left to the game with why](images/map-generate-ask.jpg)
+*Nothing is written before you press **Generate**. Zones with a dungeon are left to the game, which makes them when a
+player comes near.*
+
+To generate a whole ring or biome instead, open **Reset zones across the world**, choose biomes and **From the centre …
+to … m**, and press **Generate…** there. Only those two choices count, as the others are about what stands in a zone.
+
+![The same spot in 3D before and after: bare ground on the left, forest and rocks on the right](images/generate-before-after.jpg)
+*The same spot before and after **Generate**.*
+
+**What is generated** is what the game would make from the seed: the same places, and nearly all the same trees and
+rocks at the same spots. Zones generated already are never touched. The world stays a normal one: the game, servers and
+players need no mod for it.
+
+**What is left to the game**, and listed with the reason:
+
+- zones with a dungeon entrance or a cave: the game lays the rooms out itself;
+- camps and villages the game lays out itself (Fuling villages, Meadows farms and the like);
+- places the world keeps only one of, such as a trader with several possible spots: the first spot players reach gets it;
+- places the editor does not know, for example a mod's.
+
+The game makes these zones as usual when a player comes near.
+
+**To take generated zones back**, [reset them](#reset-zones-across-the-world): they are then not generated, as before.
+**Discard** and undo do not take them back, as they are saved already.
+
 ## Reset zones across the world
 
 ![Reset zones across the world: Meadows zones marked for reset in red, Black Forest zones matching in blue, the count line under the buttons](images/map-reset.jpg)
@@ -163,6 +206,7 @@ dungeons, for example after a Valheim update, in places nobody built. To reset t
 | **Mark for reset…** | Marks every matching zone for reset (red), after asking. |
 | **Unmark matching** | Cancels the reset of the matching zones that are marked; the other marks stay. |
 | **Unmark all** | Cancels every zone reset that is marked, also those marked with the Region tool. |
+| **Generate…** | Generates the zones not made yet in the chosen biomes and distances (saved worlds only). See [Generate zones](#generate-zones). |
 
 The next time a player comes near a reset zone, the game generates it again from the seed, its location (ruin,
 dungeon, altar) included. Live, that happens at once where players are; after a live reset the editor reads the world
@@ -199,6 +243,10 @@ it, ready for **Edit in 3D**.
   **Discard** drops everything pending. To undo a change made in an area, open the area in 3D and press `Ctrl+Z` or use
   History: see
   [Undo a step, take back one change, or discard everything](guides/undo-changes.md).
+- **Generating is limited to 2,500 zones at once** (about 28 zones round a spot). Choose a smaller part, and repeat.
+- **"The current game has not laid out this world's places"**: the world was last played in an older Valheim, or made
+  by an older editor. Load it once in the game, leave, and open it again. Worlds of a world generation mod need the
+  same, so that their places are the mod's own.
 - **Search finds nothing?** Check the spelling and the **Look for** choice; bookkeeping objects need a leading `_`.
 - **Worlds made with Expand World**: with its add-on installed and on, a wider world shows whole, the location icons
   come from its data, and the readout adds the territory and the status effects a player gets there ("territory

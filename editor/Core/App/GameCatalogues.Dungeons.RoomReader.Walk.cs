@@ -32,6 +32,7 @@ public static partial class GameCatalogues
                     _interior = Placement(pos, rot, root);
                 }
                 _snap = SnapOf(g.Behaviours);
+                _scale = _open.ScaleOf(g.Tr);
                 foreach (var (k, pid) in g.Behaviours)
                 {
                     AddBehaviour(gid, g.Name, k, pid, pos, rot, root);
@@ -44,6 +45,9 @@ public static partial class GameCatalogues
 
             /// <summary>The snap-to-ground offset of the object being walked, when it has a SnapToGround.</summary>
             private double? _snap;
+
+            /// <summary>The own scale of the object being walked (the game makes it anew at that scale, its parents' left out).</summary>
+            private V3 _scale;
 
             /// <summary>
             /// The offset above the ground an object's SnapToGround puts it at, when it has one (the game snaps it as it

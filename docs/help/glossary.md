@@ -76,8 +76,8 @@ See [How the game keeps dungeons](../concepts/dungeons.md#how-the-game-keeps-dun
 **Game look.** Drawing the world with the game's own textures and models, read from your Valheim. Off: plain colours,
 faster. See [View panel](../editor-basics.md#view-panel).
 
-**Generated zone.** A zone the game has already made, because a player came near it. Only generated zones have data
-the editor can save into. See [Zones](../concepts/areas-and-zones.md#zones).
+**Generated zone.** A zone already made, because a player came near it or the editor
+[generated it](../map.md#generate-zones). Only generated zones have data the editor can save into. See [Zones](../concepts/areas-and-zones.md#zones).
 
 **Ground disc.** An invisible location the editor writes to hold ground past the game's 8 m limit. See
 [No limit](../concepts/ground-limits.md#no-limit).

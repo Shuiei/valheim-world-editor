@@ -107,7 +107,7 @@ public sealed partial class MapPage : IDisposable
         var search = BuildSearch();
         var zones = BuildZones();
         // The spot picked, and its edits up close.
-        _pickBox = new StackPanel { Spacing = 6, IsVisible = false, Children = { PickTitle, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { EditButton, SizeBox } } } };
+        _pickBox = new StackPanel { Spacing = 6, IsVisible = false, Children = { PickTitle, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { EditButton, SizeBox } }, BuildGenerateSpot() } };
         _editedSection = BuildEdited();
         var side = BuildSide(worlds, search, zones);
         var surface = new Border { Background = Brushes.Transparent };

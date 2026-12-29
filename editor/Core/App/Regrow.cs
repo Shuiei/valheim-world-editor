@@ -11,8 +11,8 @@ namespace TerrainEditor.App;
 /// vegetation rules (ZoneSystem.m_vegetation and the LocationLists, read from the player's Valheim:
 /// GameData; the tests use editor/tests/fixtures/vegetation.json) and the same random draws
 /// (ZoneSystem.PlaceVegetation, Unity's Random seeded per zone and rule), on the ground as it is now. What
-/// the editor cannot know is skipped: the physics checks against objects already standing (IsBlocked,
-/// snapping onto rocks); the clear ground round locations is kept when the caller gives the world's locations
+/// the editor cannot know is skipped: snapping onto rocks, and the check against what already stands (IsBlocked) unless
+/// the caller says what does (Blockers); the clear ground round locations is kept when the caller gives the world's locations
 /// (ClearAreas), and the alt biomes are laid out as the game lays them out (SeedLocations.AltBiomeLayout), their own
 /// rules growing in their areas only. The page drops spots
 /// taken by objects that are there and keeps those in the selection. A world whose rules carry Expand World Data's
@@ -25,7 +25,11 @@ public static partial class Regrow
     private static volatile List<Rule> _rules = [];
 
     /// <summary>The rules as GameCatalogues.VegetationJson writes them.</summary>
-    public static void Use(string json) => _rules = JsonSerializer.Deserialize<List<Rule>>(json)!;
+    public static void Use(string json)
+    {
+        _rules = JsonSerializer.Deserialize<List<Rule>>(json)!;
+        Solids.Use(json);
+    }
 
     /// <summary>How many of the game's vegetation rules are loaded (0 before <see cref="Use"/>).</summary>
     public static int RuleCount => _rules.Count;
@@ -72,14 +76,19 @@ public static partial class Regrow
     /// <param name="x1">Last zone column (inclusive).</param>
     /// <param name="z1">Last zone row (inclusive).</param>
     /// <param name="areas">The clear areas of the world's locations; none by default.</param>
-    public static List<Spot> Zones(TerrainService terrain, EditStore edits, int seed, int x0, int z0, int x1, int z1, ClearAreas? areas = null)
+    /// <param name="blockers">
+    /// What stands in the way, which each thing grown is added to; null (the default) when nothing is checked.
+    /// </param>
+    /// <param name="grows">The zones to place in, of the block; all of them by default.</param>
+    public static List<Spot> Zones(TerrainService terrain, EditStore edits, int seed, int x0, int z0, int x1, int z1, ClearAreas? areas = null, Blockers? blockers = null,
+        Func<int, int, bool>? grows = null)
     {
         // The ground one zone around too: groups reach up to 20 m past their zone.
         var (w, h, heights) = HeightGrid.Read(terrain, edits, x0 - 1, z0 - 1, x1 + 1, z1 + 1);
         Ground ground = new(heights, w, h, (x0 - 1) * 64f - 32f, (z0 - 1) * 64f - 32f);
         List<Spot> spots = [];
         // Each zone's biomes, paint mask and ocean depths are read once for the whole call: groups reach into neighbours.
-        var pass = new Pass(terrain, ground, RulesFor(terrain), areas);
+        var pass = new Pass(terrain, ground, RulesFor(terrain), areas, blockers);
         // Unity's Random has one state per thread: put back what this thread had.
         Rnd.RandomState saved = Rnd.State;
         try
@@ -88,7 +97,10 @@ public static partial class Regrow
             {
                 for (int zx = x0; zx <= x1; zx++)
                 {
-                    PlaceZone(pass, seed, zx, zz, spots);
+                    if (grows?.Invoke(zx, zz) ?? true)
+                    {
+                        PlaceZone(pass, seed, zx, zz, spots);
+                    }
                 }
             }
         }

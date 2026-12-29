@@ -174,7 +174,7 @@ The result says what was saved ("Saved 4 zone(s), 2 deleted object(s), 12 new ob
 what could not be, with the reason:
 
 - a zone, or a new object in a zone, that is **not generated yet**: no player has been there, so the world has no
-  data there. Visit it in game first.
+  data there. The save offers to generate those zones first; answer **Generate** and the change is saved with them.
 - new ground in a world that has **no terrain object to copy yet**: nobody ever dug or levelled the ground in game.
   Edit the ground once anywhere in game first.
 
@@ -395,8 +395,8 @@ Every key and mouse action, tool by tool: [Shortcuts](help/shortcuts.md). On a M
   [The game's 8 m limit](concepts/ground-limits.md#the-games-8-m-limit).
 - The outer line of points of the area is locked, so the area always joins its neighbours. To edit there, move the
   area or make it bigger. See [The locked edge](concepts/areas-and-zones.md#the-locked-edge).
-- Zones no player has visited have no data in the world's files: edits there cannot be saved. Visit them in game
-  first.
+- Zones no player has visited have no data in the world's files. When you save edits there, the editor offers to
+  generate those zones; see also [Generate zones](map.md#generate-zones).
 - Dropping a `.blueprint` or `.vbuild` file on the 3D view adds it to your blueprint library; in the Workshop it is
   also added to the plot where you drop it.
 - Something went wrong? `Ctrl+Z` undoes, **History** takes back one change, **Discard** drops everything not saved.

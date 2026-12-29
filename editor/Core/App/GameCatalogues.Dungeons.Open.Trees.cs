@@ -27,7 +27,7 @@ public static partial class GameCatalogues
                 else if (type == TransformType)
                 {
                     long[] children = d.ChildIds(52);
-                    _transforms[pid] = (d.I64(4), children, (d.F32(28), d.F32(32), d.F32(36)), new Quat(d.F32(12), d.F32(16), d.F32(20), d.F32(24)));
+                    _transforms[pid] = (d.I64(4), children, (d.F32(28), d.F32(32), d.F32(36)), new Quat(d.F32(12), d.F32(16), d.F32(20), d.F32(24)), (d.F32(40), d.F32(44), d.F32(48)));
                 }
                 else if (type == MonoBehaviourType)
                 {

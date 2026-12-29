@@ -377,6 +377,18 @@ gives the world's location instances (`Regrow.ClearAreas`: the world's zone file
 locations), and each zone starts with its own location's square (with Expand World Data: its neighbours' wide
 ones too, as circles widened by the rule's clear radius, and the areas the mod's vegetation adds as it grows).
 
+**Generated zones** (`ZoneMaker`, `editor/Core/Save/ZoneMaker*.cs`) are made in the game's order: the zone's location,
+its vegetation, its zone control, then its place in the `.db2`'s list of generated zones, and the location's placed mark.
+New world and the map's Generate share it. `Choose` sorts the zones asked for: generated already, to make, or left to the
+game with a reason (a dungeon or a camp the game lays out itself, a kind the world keeps one of while several spots are
+open, a kind with no rule). In a world the game has laid out, the `.db2`'s own list says what stands where and nothing
+is laid out again; a list made by another `LocationVersion` is refused (`Problem`), as the game would lay it out anew on
+loading and take the zones for its new places. A new world of the game's own rules gets the whole layout, which is the
+game's to the last bit, marked laid out. `Make` gives a `Made` for `WorldWriter` (`Options.Made`, `WorldWriter.Made.cs`):
+the objects go into the chunk files of the same numbered save as the pending edits, and the read back checks that only
+those zones and objects came. A vegetation rule's ray down (`m_blockCheck`) meets the solids of what grew before it
+(`Regrow.Blockers`, `Solids`: the prefabs' colliders from the `vegetation` game data). A live world never gets it.
+
 New world builds a location whose contents Expand World Data's file changes the way the mod spawns it
 (`WorldCreator.Contents.cs`): `LocationRule.Contents` (`LocationContents`, made by `ExpandWorldMod.Contents.cs`
 with the data entries of `ExpandWorldMod.DataEntries.cs`) holds the swaps, data and added objects, and says why the game

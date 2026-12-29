@@ -1,6 +1,7 @@
 using TerrainEditor.App;
 using TerrainEditor.Editing;
 using TerrainEditor.Save;
+using WorldEditor.Tests;
 using Xunit;
 
 namespace TerrainEditor.Desktop.Tests;
@@ -52,6 +53,27 @@ public sealed class WorldSessionBackupTests : IDisposable
         Change(next, 7);
         Assert.True(next.Save().Done);
         Assert.Equal(2, Backups.Find(_run.Dir).Count);
+    }
+
+    // Generating zones writes into the world too: with no change waiting, it is copied first all the same.
+    [Fact]
+    public void GeneratingZonesAloneCopiesTheWorld()
+    {
+        Fixtures.UseLocations();
+        using var world = WorldSession.Open(_run.Dir);
+        int number = world.World.SaveNumber;
+        var plan = world.PlanZones([(6, 6)]);
+        Assert.Single(plan.Zones);
+        Assert.Equal((0, 0, 0, 0), world.Pending);
+
+        var o = world.Save(plan);
+
+        Assert.True(o.Done, o.Message);
+        var copy = Assert.Single(Backups.Find(_run.Dir));
+        Assert.EndsWith(Said.Of("save.backup.made", Path.GetFileName(copy.Path)).English, o.Report.English);
+        Assert.Equal(number, WorldSave.Load(copy.Path).SaveNumber);
+        Assert.DoesNotContain(((short)6, (short)6), WorldSave.Load(copy.Path).Zones!.Generated);
+        Assert.Contains(((short)6, (short)6), WorldSave.Load(_run.Dir).Zones!.Generated);
     }
 
     [Fact]

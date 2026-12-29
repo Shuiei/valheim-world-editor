@@ -198,6 +198,36 @@ public class WorldSessionWorldStepsTests
         }
     }
 
+    // One save writes the change and new zones, whose own birches are not the step's.
+    [AvaloniaFact]
+    public void AStepSavedWithGeneratedZonesIsUndoneWithoutThem()
+    {
+        Fixtures.UseLocations();
+        WithWorld((_, w) =>
+        {
+            int changed = Beeches(w).Count;
+            int With5() => Beeches(w).Count(id => ObjectData.TextOf(ZdoData.Parse(ObjectData.Bytes(w.World, w.Edits, id)!), "floats", Health) == "5");
+            SetHealth(w, "5");
+            var plan = w.PlanZones([(6, 6), (7, 6)]);
+            Assert.NotEmpty(plan.Zones);
+
+            var o = w.Save(plan);
+
+            Assert.True(o.Done, o.Message);
+            int all = Beeches(w).Count;
+            Assert.Equal(changed, With5());
+            w.UndoWorld();
+            Assert.Equal((all, 0), (Beeches(w).Count, With5()));
+            w.RedoWorld();
+            Assert.Equal((all, changed), (Beeches(w).Count, With5()));
+            // Undone and saved again: the zones stay generated.
+            w.UndoWorld();
+            Assert.True(w.Save().Done);
+            Assert.All(plan.Zones, z => Assert.Contains(((short)z.X, (short)z.Z), w.World.Zones!.Generated));
+            Assert.Equal((all, 0), (Beeches(w).Count, With5()));
+        });
+    }
+
     [AvaloniaFact]
     public void TheMapKeepsWhatWasChangedInPlace()
     {

@@ -3,15 +3,16 @@ namespace TerrainEditor.Save;
 public static partial class WorldCreator
 {
     /// <summary>
-    /// The objects of a new world grouped by the base chunk file each goes into, in chunk order. Objects in the
-    /// portals' chunk are never added.
+    /// New objects grouped by the base chunk each goes into, in chunk order. Objects in the portals' chunk are never
+    /// added.
     /// </summary>
-    internal sealed class ChunkBatch
+    /// <param name="width">The world's sectors a side (the game's by default).</param>
+    public sealed class ChunkBatch(int width = ChunkMath.VanillaWidth)
     {
         /// <summary>The objects of each chunk, by chunk.</summary>
         private readonly SortedDictionary<ushort, List<byte[]>> _byChunk = [];
 
-        /// <summary>How many objects were added (the middle zone's terrain object is counted by its caller).</summary>
+        /// <summary>How many objects were added (those only put in are counted by their caller).</summary>
         public int Objects { get; set; }
 
         /// <summary>The chunks with their objects, in chunk order.</summary>
@@ -24,12 +25,20 @@ public static partial class WorldCreator
         public void Add(float x, float z, byte[] zdo)
         {
             var (sx, sz) = ChunkMath.SectorOf(x, z);
-            ushort chunk = ChunkMath.BaseChunk(sx, sz);
+            ushort chunk = ChunkMath.BaseChunk(sx, sz, width);
             if (chunk == ChunkMath.PortalChunk)
             {
                 return;
             }
             Put(chunk, zdo);
+            Objects++;
+        }
+
+        /// <summary>Adds a zone's terrain object, holding its ground changes (none: an empty one).</summary>
+        /// <param name="edit">The zone's ground.</param>
+        public void AddTerrain(Editing.ZoneEdit edit)
+        {
+            Put(ChunkMath.BaseChunk(edit.ZoneX, edit.ZoneZ, width), TerrainObject(edit));
             Objects++;
         }
 

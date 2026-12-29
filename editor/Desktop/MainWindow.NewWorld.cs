@@ -1,4 +1,5 @@
 using TerrainEditor.App;
+using TerrainEditor.Save;
 
 namespace TerrainEditor.Desktop;
 
@@ -50,7 +51,7 @@ public sealed partial class MainWindow
     {
         var page = NewWorld = new NewWorldPage();
         page.BackRequested += () => { page.Dispose(); NewWorld = null; ShowStart(); };
-        page.CreateRequested += async (folder, name, seed) => await CreateWorld(folder, name, seed, page.Rules);
+        page.CreateRequested += async (folder, name, seed) => await CreateWorld(folder, name, seed, page.Rules, page.Radius);
         Title = Lang.T("world.title.newWorld", BuildInfo.Version);
         _pages.Content = page.View;
     }
@@ -72,7 +73,7 @@ public sealed partial class MainWindow
             DrawWorld = null;
             ShowStart();
         };
-        page.CreateRequested = CreateWorld;
+        page.CreateRequested = (folder, name, seed, rules) => CreateWorld(folder, name, seed, rules);
         Title = Lang.T("world.title.drawWorld", BuildInfo.Version);
         _pages.Content = page.View;
     }
@@ -84,14 +85,25 @@ public sealed partial class MainWindow
     /// <param name="name">The world's name.</param>
     /// <param name="seed">The seed.</param>
     /// <param name="rules">What the world follows (Expand World's rules, or the game's); null: as the New world page would.</param>
+    /// <param name="radius">How many zones round the start temple's to generate, each way; 0 leaves them all to the game.</param>
     /// <returns>Null when made, else why it could not be, in English (what Claude is told).</returns>
-    internal async Task<string?> CreateWorld(string folder, string name, string seed, ValheimGen.WorldRules? rules = null)
+    internal async Task<string?> CreateWorld(string folder, string name, string seed, ValheimGen.WorldRules? rules = null, int radius = 0)
     {
         Busy(Lang.T("newWorld.msg.making", name));
+        WorldCreator.Created? made = null;
         try
         {
+            if (radius > 0)
+            {
+                // The zones' places are laid out by the game's own rules: read by now, or waited for.
+                await GameLocations.UseGameRules(GameLook.Bundles);
+                if (!ValheimGen.SeedLocations.Available || Regrow.RuleCount == 0)
+                {
+                    throw new InvalidOperationException(Lang.T("generate.no.rules"));
+                }
+            }
             var with = rules ?? WorldGenerators.ForNewWorld(AppSettings.Load());
-            await Task.Run(() => TerrainEditor.Save.WorldCreator.Create(folder, name, seed, rules: with));
+            made = await Task.Run(() => WorldCreator.Create(folder, name, seed, radius, rules: with, start: true));
             Console.WriteLine($"New world: made {name} (seed {seed}) in {folder}.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
@@ -115,15 +127,19 @@ public sealed partial class MainWindow
         DrawWorld?.Dispose();
         DrawWorld = null;
         await OpenWorld(() => Task.Run(() => WorldSession.Open(folder)), Lang.T("newWorld.msg.opening", name));
-        var made = Said.Of("newWorld.msg.made", name, seed);
+        var said = radius > 0 ? Said.Of("newWorld.msg.madeZones", name, seed, made.Zones, made.Objects) : Said.Of("newWorld.msg.made", name, seed);
         // Opened: on its map, where the status bar is not shown.
         if (World != null)
         {
-            Say(made);
+            Say(said);
         }
         else
         {
-            Msg(made);
+            Msg(said);
+        }
+        if (made.Left.Count > 0)
+        {
+            await Tell(said.Shown + LeftText(made.Left));
         }
         return null;
     }

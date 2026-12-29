@@ -40,6 +40,7 @@ public sealed partial class NewWorldPage : IDisposable
                 GeneratorRow(),
                 WorldKind,
                 Generation,
+                ZonesRow(),
                 Create,
                 Problem,
             },
