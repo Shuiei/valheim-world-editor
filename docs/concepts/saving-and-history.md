@@ -21,6 +21,7 @@ reads "All saved" or "All applied" in grey when nothing waits:
 | **zones** | Zones whose ground (height or paint) really differs from the save. Raising then lowering back to the same height counts nothing. |
 | **deleted** | Objects of the world that will be removed. |
 | **added** | New objects: placed, pasted, copied or made by a tool. |
+| **world setting(s)** | Bosses, world modifiers, global keys and the time changed on the [World settings](../world-settings.md) page. A modifier counts as one, however many keys the game keeps for it. |
 | **reset** | Zones marked to be made again by the game (see [Resetting zones](areas-and-zones.md#resetting-zones)). |
 
 Once you have saved, the counts are what differs from that save, so undoing a saved step makes it pending again. In
