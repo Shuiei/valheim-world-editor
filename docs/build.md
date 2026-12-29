@@ -23,6 +23,8 @@ To put up a wall and a fence in a world:
 5. For a fence, pick it, then at the dock's foot choose **Lay** → **Line**, click points on the ground and press
    `Enter`.
 
+A yellow arrow on the ground shows where the piece's front will be: see [Which side is the front](#which-side-is-the-front).
+
 Each click, row or `Enter` is one undo step (`Ctrl+Z`). Nothing is written to the world until you **Save to world**
 (or **Apply live**). To move, turn or delete pieces, use [Select](select.md), which shares the building bar.
 
@@ -76,6 +78,26 @@ more room.
   wall, flatten the ground along the line first ([Path](path.md), Flatten).
 - The lift (`PgUp`, `PgDn`) raises the whole line or grid above the ground: a floor laid 2 m up is a roof.
 - At most 2000 pieces per line or grid.
+
+## Which side is the front
+
+![A see-through chair about to be put down with its back to a wall, a yellow arrow on the floor before its seat](images/build-front.jpg)
+*A chair following the pointer: the arrow on the floor points the way who sits there will look.*
+
+A **yellow arrow** on the ground, or on the floor the piece stands on, points out of the front of the piece you are
+about to put down. It turns with the piece (`,` `.` `R`), so you see before the click which way it will face. The front
+is:
+
+- of a seat, the way who sits there looks;
+- of a machine (smelter, oven, kiln, windmill), the side what it makes comes out of;
+- of a chest or a wardrobe, the side it opens on; of a crafting station, the side you stand at;
+- of a stand, a statue or a sign, the side it shows; of a bed, its foot; of a ship or a cart, the way it goes.
+
+There is no arrow for a piece without a front (a round table, a pot, a wall), for one with seats that look several ways
+(the blackwood benches, the bathtub), or when its front is not known, as for many mods' pieces. With a row, each piece
+has its arrow; with more than 40 pieces at once, only the first.
+
+[Place](place.md) shows it too. Turn it off with **View → Front arrow**; the choice is kept for the next time.
 
 ## The building bar
 

@@ -18,7 +18,7 @@ internal sealed partial class DungeonDresser
         Ledges(f);
         if (f.S.Tall)
         {
-            _o.Add("StatueEvil", f.W(0, f.HalfD - 1.1f, f.F + 1 + Lift * 2 + DungeonProps.Foot("StatueEvil")), f.Yaw(180));
+            Face(f, "StatueEvil", f.W(0, f.HalfD - 1.1f, f.F + 1 + Lift * 2 + DungeonProps.Foot("StatueEvil")), 180);
         }
     }
 
@@ -50,7 +50,7 @@ internal sealed partial class DungeonDresser
         Plinth(f, 0, f.HalfD - 3, 8, 4);
         Steps(f, 0, f.HalfD - 6, 180, 4);
         string throne = PickThrone();
-        _o.Add(throne, f.W(0, f.HalfD - 2.2f, f.F + 1 + Lift * 2), f.Yaw(180 + DungeonProps.Turn(throne)));
+        Face(f, throne, f.W(0, f.HalfD - 2.2f, f.F + 1 + Lift * 2), 180);
         _o.Add("skull_pile", f.W(-2.6f, f.HalfD - 2.6f, f.F + 1 + Lift * 2), f.Yaw(R(0, 360)));
         _o.Add("skull_pile", f.W(2.6f, f.HalfD - 2.6f, f.F + 1 + Lift * 2), f.Yaw(R(0, 360)));
         for (float v = -f.HalfD + 3; v <= f.HalfD - 7; v += 4)

@@ -36,6 +36,7 @@ public static partial class GameData
         new("pieces", null, PieceCatalog.Use),
         new("piece-support", null, Editing.Stability.Use),
         new("piece-place", null, Editing.Hammer.Use),
+        new("piece-fronts", null, Editing.PieceFronts.Use),
         new("zdo-keys", (valheim, _) => GameCatalogues.ZdoKeysJson(valheim), ZdoKeys.Use),
         new("piece-cost", null, PieceCost.Use, TrimPieceCost),
         new("vegetation", (_, bundles) => GameCatalogues.VegetationJson(bundles), Regrow.Use, TrimVegetation),

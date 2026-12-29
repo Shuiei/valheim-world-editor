@@ -151,6 +151,8 @@ public sealed partial class MainWindow
         list.Children.Add(UnsavedBox);
         LimitBox.Tip("view.limit");
         list.Children.Add(LimitBox);
+        FrontBox.Tip("view.front");
+        list.Children.Add(FrontBox);
         // The presets cover what is shown: kinds, water and overlays (as they are now: the defaults).
         foreach (var box in _kindBoxes.Values.Append(WaterBox).Concat(_overlayBoxes.Values))
         {
@@ -205,6 +207,7 @@ public sealed partial class MainWindow
         WaterBox.IsCheckedChanged += (_, _) => View.ShowWater = WaterBox.IsChecked == true;
         UnsavedBox.IsCheckedChanged += (_, _) => View.ShowNewMarkers = UnsavedBox.IsChecked == true;
         LimitBox.IsCheckedChanged += (_, _) => View.LimitMarks = LimitBox.IsChecked == true;
+        FrontBox.IsCheckedChanged += (_, _) => View.FrontArrows = FrontBox.IsChecked == true;
         foreach (var (layer, box) in _overlayBoxes)
         {
             box.IsCheckedChanged += (_, _) => View.SetOverlay(layer, box.IsChecked == true);

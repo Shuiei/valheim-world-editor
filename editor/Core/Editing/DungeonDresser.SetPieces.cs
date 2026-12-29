@@ -86,7 +86,7 @@ internal sealed partial class DungeonDresser
         foreach (var sp in f.WallSpots(step, 2.5f))
         {
             var (u, v) = In(sp, 0.25f);
-            _o.Add("piece_walltorch", f.W(u, v, f.Top + 2.1f), f.Yaw(sp.Yaw));
+            Face(f, "piece_walltorch", f.W(u, v, f.Top + 2.1f), sp.Yaw);
         }
     }
 }

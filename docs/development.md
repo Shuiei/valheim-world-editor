@@ -362,6 +362,10 @@ time and after a game update). The kinds:
 - `piece-place`: how the game's hammer places each piece, for the Workshop's Build (and Claude's
   `place_pieces`): its placement flags, snap points and the colliders the build ray meets (mesh
   colliders as their triangles: each mesh read once, its vertices and triangles kept, not its fields).
+- `piece-fronts`: which side of a prefab is its front, in degrees clockwise from its +z: the way a `Chair`'s point
+  faces, or the side a machine's output or a `Sign`'s text is on (`GameCatalogues.FrontScan`). A prefab whose points
+  disagree has none. `PieceFronts` is the one list everything reads: the prefabs looked at by hand, then a mod's
+  `worldeditor.json`, then this.
 - `zdo-keys`: the names of object data keys for the object inspector, from the string literals of
   `assembly_valheim.dll` (the save only keeps their hashes).
 - `piece-cost`: each piece's English name, station and resources, for the blueprint library and the

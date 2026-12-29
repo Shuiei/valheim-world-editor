@@ -1,5 +1,4 @@
 using AssetsTools.NET;
-using AssetsTools.NET.Extra;
 using Dict = TerrainEditor.App.CatalogueJson.Dict;
 
 namespace TerrainEditor.App;
@@ -14,9 +13,6 @@ public static partial class GameCatalogues
         /// </summary>
         private sealed class Dialog
         {
-            /// <summary>Unity's class id of an interface object's place (a Transform with a rectangle).</summary>
-            private const int RectTransformType = (int)AssetClassID.RectTransform;
-
             /// <summary>The sliders, in the dialog's order.</summary>
             private readonly List<AssetTypeValueField> _sliders = [];
             /// <summary>The switches, with the text shown beside each.</summary>

@@ -50,7 +50,7 @@ public sealed partial class GlView
         _markVao = _markVbo = _markProg = 0;
         _markCount = 0;
         _marksDirty = true;
-        _placeVao = _placeVbo = _placeShapeVao = _placeShapeVbo = 0;
+        _placeVao = _placeVbo = _placeShapeVao = _placeShapeVbo = _frontVao = _frontVbo = 0;
         _areaVao = _areaVbo = _resetVao = _resetVbo = 0;
         _measureVao = _measureVbo = _lassoVao = _lassoVbo = _ringVao = _ringVbo = _lineVao = _lineVbo = _screenBoxVao = _screenBoxVbo = 0;
         _outlineFbo = _outlineTex = _outlineProg = _outlineVao = 0;

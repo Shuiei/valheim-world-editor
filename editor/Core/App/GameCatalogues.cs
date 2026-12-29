@@ -13,7 +13,7 @@ public static partial class GameCatalogues
     /// once and given to each kind's reader, in the order of their file names: the order entries come in,
     /// and which one wins when a name is found twice.
     /// </summary>
-    public static readonly string[] AtStart = ["terrain-modifiers", "prefabs", "pieces", "piece-support", "piece-place", "piece-cost", "dungeon-rooms", "wake-draws", "world-options"];
+    public static readonly string[] AtStart = ["terrain-modifiers", "prefabs", "pieces", "piece-support", "piece-place", "piece-fronts", "piece-cost", "dungeon-rooms", "wake-draws", "world-options"];
 
     /// <summary>
     /// The kinds named (of AtStart), as their JSON. Throws ArgumentException for a kind not in <c>AtStart</c>.
@@ -43,6 +43,7 @@ public static partial class GameCatalogues
         "pieces" => new PieceScan { Loose = loose },
         "piece-support" => new SupportScan(),
         "piece-place" => new PlaceScan(),
+        "piece-fronts" => new FrontScan(),
         "piece-cost" => new CostScan(english()),
         "dungeon-rooms" => new DungeonScan(),
         "wake-draws" => new WakeScan(),

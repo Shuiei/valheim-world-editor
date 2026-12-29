@@ -146,6 +146,28 @@ public sealed class ModManifestsTests : ModManifestsTestBase
         Assert.Null(ModManifests.PrefabOf("flag"));
     }
 
+    // The side of a prefab that is its front: whole degrees from 0 to 359, else its entry is left out, with a line in the log.
+    [Theory]
+    [InlineData("0", 0)]
+    [InlineData("270", 270)]
+    [InlineData("359", 359)]
+    [InlineData("360", null)]
+    [InlineData("-90", null)]
+    [InlineData("12.5", null)]
+    [InlineData("\"left\"", null)]
+    public void AManifestTellsAPrefabsFront(string told, int? front)
+    {
+        Manifest("Mod", $$"""{ "version": 1, "prefabs": { "zz_cab": { "group": "G", "front": {{told}} }, "zz_other": { "group": "G" } } }""");
+
+        Assert.Equal(1, ModManifests.Refresh(Settings));
+
+        Assert.Equal(front, ModManifests.PrefabOf("zz_cab")?.Front);
+        Assert.Equal(front, TerrainEditor.Editing.PieceFronts.Of("zz_cab"));
+        Assert.Equal(front == null, ModManifests.PrefabOf("zz_cab") == null);
+        Assert.NotNull(ModManifests.PrefabOf("zz_other"));
+        Assert.Null(ModManifests.PrefabOf("zz_other")!.Front);
+    }
+
     [Fact]
     public void TheNewestFileWinsANameTwoSayAnythingOf()
     {

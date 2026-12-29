@@ -15,9 +15,9 @@ These files hold data read from the game's files, which remains theirs; the MIT 
 cover them:
 
 - In `editor/tests/fixtures/`: `locations.json`, `terrain-modifiers.json`, `prefabs.json`, `pieces.json`,
-  `piece-support.json`, `piece-place.json`, `zdo-keys.json`, `piece-cost.json`,
+  `piece-support.json`, `piece-place.json`, `piece-fronts.json`, `zdo-keys.json`, `piece-cost.json`,
   `vegetation.json`, `dungeon-rooms.json` and `world-options.json`, some of the game's location rules, terrain
-  modifiers, prefabs, build pieces, pieces' support and placement, object data names,
+  modifiers, prefabs, build pieces, pieces' support, placement and fronts, object data names,
   pieces' costs, vegetation rules, dungeons' rooms and world modifiers with their texts, for the tests (the editor reads them from the
   player's game; `editor/Core/WorldGen/` and the app hold none of the game's data).
 

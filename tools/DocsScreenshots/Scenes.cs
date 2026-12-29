@@ -113,6 +113,7 @@ public sealed partial class Scenes
             ("workshop", Workshop),
             // Build (build.md).
             ("build-world", BuildWorld),
+            ("build-front", BuildFront),
             ("workshop-dungeon", WorkshopDungeon),
             ("support-stone-wood", SupportStoneWood),
             // Script (scripting.md).

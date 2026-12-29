@@ -70,6 +70,11 @@ public sealed partial class PrefabNode
     public bool Active { get; set; }
 
     /// <summary>
+    /// Whether its Transform is a RectTransform, as a text's or a picture's is.
+    /// </summary>
+    public bool Rect { get; set; }
+
+    /// <summary>
     /// Its local position.
     /// </summary>
     public (double X, double Y, double Z) Position { get; set; }

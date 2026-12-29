@@ -12,7 +12,7 @@ namespace TerrainEditor.App;
 public static partial class ModScan
 {
     /// <summary>The kinds of GameData the mods' pieces are laid over.</summary>
-    public static readonly IReadOnlyList<string> Kinds = ["prefabs", "pieces", "piece-place", "piece-support", "piece-cost"];
+    public static readonly IReadOnlyList<string> Kinds = ["prefabs", "pieces", "piece-place", "piece-support", "piece-fronts", "piece-cost"];
 
     /// <summary>
     /// What is known of the installed mods' pieces.

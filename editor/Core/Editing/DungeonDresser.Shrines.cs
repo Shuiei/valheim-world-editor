@@ -47,7 +47,7 @@ internal sealed partial class DungeonDresser
                 // A memorial stone on a plinth, snow lanterns before it.
                 Plinth(f, 0, 0.5f, 2, 2);
                 string stone = One("MemorialStone_Medium", "MemorialStone_Large");
-                _o.Add(stone, f.W(0, 0.5f, f.F + 1 + Lift * 2 + DungeonProps.Foot(stone)), f.Yaw(180));
+                Face(f, stone, f.W(0, 0.5f, f.F + 1 + Lift * 2 + DungeonProps.Foot(stone)), 180);
                 Steps(f, 0, -1.5f, 180, 2);
                 Put(f, "piece_snowlantern", -1.6f, -1.6f, 0, 0.3f);
                 Put(f, "piece_snowlantern", 1.6f, -1.6f, 0, 0.3f);
@@ -69,7 +69,7 @@ internal sealed partial class DungeonDresser
                 break;
             default:
                 Plinth(f, 0, f.HalfD - 2, 2, 2);
-                _o.Add(One("StatueThor", "StatueFreya", "StatueEvil"), f.W(0, f.HalfD - 2, f.F + 1 + Lift * 2), f.Yaw(180));
+                Face(f, One("StatueThor", "StatueFreya", "StatueEvil"), f.W(0, f.HalfD - 2, f.F + 1 + Lift * 2), 180);
                 for (int i = 0, times = Count(2 + _s.Loot * 2); i < times; i++)
                 {
                     PutNear(f, "treasure_stack", R(-1.5f, 1.5f), f.HalfD - 4.2f, R(0, 360), 0.3f, 0.8f);
@@ -96,7 +96,7 @@ internal sealed partial class DungeonDresser
         foreach (var s in f.WallSpots(3, 3).OrderBy(_ => _rnd.Next()).Take(n))
         {
             var (u, v) = In(s, 0.06f);
-            _o.Add(One(options), f.W(u, v, f.Top + 2.1f), f.Yaw(s.Yaw));
+            Face(f, One(options), f.W(u, v, f.Top + 2.1f), s.Yaw);
         }
     }
 }

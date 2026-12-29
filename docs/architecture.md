@@ -189,7 +189,7 @@ no data tables. Everything is read at run time from the player's install:
 - `editor/Core/App/GameLook.cs` finds Valheim and keeps the one bundle reader, `editor/Core/App/GameBundles.cs`
   (AssetsTools.NET, with an index cached in `game-index.json`).
 - `editor/Core/App/GameData.cs` lists each kind of data the editor needs (`terrain-modifiers`, `prefabs`,
-  `pieces`, `piece-support`, `piece-place`, `zdo-keys`, `piece-cost`, `vegetation`,
+  `pieces`, `piece-support`, `piece-place`, `piece-fronts`, `zdo-keys`, `piece-cost`, `vegetation`,
   `dungeon-rooms`, `world-options`…): how it is read, who takes it (`TerrainModifiers.Use`, `PrefabCatalog.Use`…) and
   how its test copy is trimmed. Each is cached as `game-<kind>.json` until the game's files change.
   Most are read in one pass over the bundles (`GameCatalogues.ReadAtStart`, the `AtStart` list); the

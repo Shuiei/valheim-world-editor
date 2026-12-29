@@ -112,6 +112,11 @@ public sealed partial class MainWindow
     internal CheckBox LimitBox { get; } = new() { Content = Lang.T("view.label.limit"), IsChecked = true, FontSize = 12 };
 
     /// <summary>
+    /// Show the front of a piece being placed with an arrow on the ground.
+    /// </summary>
+    internal CheckBox FrontBox { get; } = new() { Content = Lang.T("view.label.front"), IsChecked = true, FontSize = 12 };
+
+    /// <summary>
     /// One switch per overlay layer.
     /// </summary>
     private readonly Dictionary<Overlays.Layer, CheckBox> _overlayBoxes = [];

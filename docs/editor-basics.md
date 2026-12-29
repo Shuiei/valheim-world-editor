@@ -261,6 +261,7 @@ be picked or selected, so hiding a kind also keeps it safe from a click.
 | | **Location flattening** | Where locations flatten the ground: a ring for the flat part, a fainter one where it blends in. |
 | | **Unsaved marks** | The green dot over each new object not saved or applied yet. |
 | | **Limit marks** | Red on ground that reached the game's ±8 m limit (in Game look). See [Limit marks](concepts/ground-limits.md#limit-marks). |
+| | **Front arrow** | The yellow arrow at the front of a piece being placed (on at first). See [Which side is the front](build.md#which-side-is-the-front). |
 | | **Defaults** / **All** / **Ground** | The usual switches / everything on / only the ground. They set the objects, the water and the overlays, not the look. |
 | GROUND (game look) | **Slope colours**, **Height lines every** 1 / 2 / 5 / 10 **m** | Ground overlays, see [Measure](measure.md). |
 
