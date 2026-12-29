@@ -81,6 +81,27 @@ public sealed class PieceShapesTests : IDisposable
         Assert.Equal(RailroadsMod.BigAxleAt, shapes[2].Vertices[0]);
     }
 
+    // Railroads 0.6.4 on: the models say where the driving wheels and the bells are.
+    [Fact]
+    public void TheLocomotivesPartsStandWhereItsModelsSay()
+    {
+        var axle = new Vector3(0, 1.5f, -2.5f);
+        Vector3[] bells = [new(-1, 2.7f, -2), new(1, 2.7f, -2)];
+        Vector3[] corners = [new(0, 2, 0), new(0, 2, 1), new(1, 2, 0)];
+        _mod.Put("locomotive", ModelBytes.Write([("wood", corners, [0, 1, 2])], places: [("big_axle", axle)]));
+        _mod.Put("axle_big", ModelBytes.Triangle("stone", Vector3.Zero));
+        _mod.Put(RailroadsMod.BellArms, ModelBytes.Write([("iron", corners, [0, 1, 2])], places: [("bell0", bells[0]), ("bell1", bells[1])]));
+        _mod.Put(RailroadsMod.Bell, ModelBytes.Triangle("iron", Vector3.Zero));
+        var belled = new FakeObject(RailroadsMod.Locomotive);
+        belled.Ints[RailroadsMod.Keys.UpgradeBells] = 1;
+
+        var shapes = Shapes(RailroadsMod.Locomotive, belled);
+
+        Assert.Equal(axle, Assert.Single(shapes, s => s.Color == PieceShapes.Stone).Vertices[0]);
+        Assert.Equal(bells, shapes.Where(s => s.Color == RailroadsMod.BellColour).Select(s => s.Vertices[0]));
+        Assert.Empty(_log);
+    }
+
     [Fact]
     public void TheOldStationHasItsLegsUnlessBuiltWithout()
     {

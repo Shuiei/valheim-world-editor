@@ -11,7 +11,8 @@ namespace Railroads.WorldEditor.Tests;
 /// the locomotive with its name boards (0.2.7), the portal wagon without posts on its open side (0.2.8), the drawbridge
 /// with its leaves, chains and weights, the crossing barrier with its arm and the crossing lights with their lamps (0.4.7);
 /// the buffer stop's track (0.4.15) runs up to its beam; the train workshop (0.5.0) is drawn whole; the cow catcher
-/// (0.5.8) and the string lights and sleigh bells (0.6.0) are where their vehicles are.
+/// (0.5.8) and the string lights and sleigh bells (0.6.0) are where their vehicles are, the bells and the driving wheels
+/// where the models name their places (0.6.4).
 /// </summary>
 public class RealModTests
 {
@@ -151,14 +152,30 @@ public class RealModTests
         Assert.InRange(catcher.Min(v => v.Z), 2.8f, locomotive.Max(v => v.Z));
         Assert.True(catcher.Max(v => v.Z) > locomotive.Max(v => v.Z) && catcher.Min(v => v.Y) > 0.3f);
         // Each bell hangs from an arm: its place is within an arm's reach of the arms' own model.
-        var arms = Model(RailroadsMod.BellArms).Parts.SelectMany(p => p.Positions).ToList();
-        Assert.All(RailroadsMod.BellsAt, at => Assert.True(arms.Min(v => Vector3.Distance(v, at)) < 0.06f, at.ToString()), throwIfEmpty: true);
+        var bells = Model(RailroadsMod.BellArms);
+        var arms = bells.Parts.SelectMany(p => p.Positions).ToList();
+        Assert.Equal(8, bells.Row("bell").Count);
+        Assert.Equal(bells.Row("bell"), RailroadsMod.BellsOn(bells));
+        Assert.All(RailroadsMod.BellsOn(bells), at => Assert.True(arms.Min(v => Vector3.Distance(v, at)) < 0.06f, at.ToString()), throwIfEmpty: true);
         Assert.All(Lit, piece =>
         {
             var body = Model(piece.Model).Parts.SelectMany(p => p.Positions).ToList();
             var lights = Lights(piece.Model).SelectMany(m => Model(m).Parts).SelectMany(p => p.Positions).ToList();
             Assert.All(lights, v => Assert.True(Math.Abs(v.X) < body.Max(b => Math.Abs(b.X)) + 0.15f && Math.Abs(v.Z) < body.Max(b => Math.Abs(b.Z)) + 0.15f, $"{piece.Model}: {v}"), throwIfEmpty: true);
         }, throwIfEmpty: true);
+    }
+
+    [Fact]
+    public void TheLocomotivesDrivingWheelsStandOnTheRailsBehindItsSmallOnes()
+    {
+        var locomotive = Model("locomotive");
+        var at = RailroadsMod.BigAxleOn(locomotive);
+
+        Assert.Equal(locomotive.Places["big_axle"], at);
+        Assert.True(at.Z < locomotive.Axles.Min(a => a.Z), at.ToString());
+        // As low as the small wheels.
+        static float Lowest(string wheels) => Model(wheels).Parts.SelectMany(p => p.Positions).Min(v => v.Y);
+        Assert.Equal(locomotive.Axles[0].Y + Lowest(RailroadsMod.SmallAxle), at.Y + Lowest(RailroadsMod.BigAxle), 2);
     }
 
     [Fact]
