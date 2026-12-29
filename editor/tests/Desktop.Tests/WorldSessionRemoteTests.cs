@@ -1,3 +1,6 @@
+using Avalonia.Headless.XUnit;
+using TerrainEditor.App;
+using TerrainEditor.Editing;
 using TerrainEditor.Save;
 using WorldEditor.Tests;
 using Xunit;
@@ -50,6 +53,59 @@ public sealed class WorldSessionRemoteTests : IDisposable
         Assert.True(o.Done, o.Message);
         Assert.Equal(objects, There);
         Assert.Equal(WorldSave.CommittedSave(world.World.Directory), WorldSave.CommittedSave(_server.World));
+    }
+
+    // Generating is something to save by itself, and starts chunk files the server has none of.
+    [Fact]
+    public void GeneratedZonesAndWorldSettingsGoUpToo()
+    {
+        Fixtures.UseLocations();
+        using var world = Open();
+        int objects = There;
+        var plan = world.PlanZones([(6, 6)]);
+        Assert.Single(plan.Zones);
+        Assert.False(world.Pending.Any);
+
+        var o = world.SaveRemote(() => world.Save(plan), generates: true);
+
+        Assert.True(o.Done, o.Message);
+        Assert.Single(o.Made!.Zones);
+        Assert.Contains("Uploaded to box and checked", o.Message);
+        Assert.Contains(((short)6, (short)6), WorldSave.Load(_server.World).Zones!.Generated);
+        Assert.True(There > objects);
+
+        var edit = SettingsEdit.None.With(new KeyEdit("nomap", "nomap", Setting: true)).With(new KeyEdit("defeated_eikthyr", "defeated_eikthyr", Setting: false));
+        Assert.True(world.ChangeSettings(edit, Said.Raw("both")));
+        o = world.SaveRemote(world.Save);
+        Assert.True(o.Done, o.Message);
+        Assert.False(world.NotUploaded);
+        var saved = WorldSave.Load(_server.World);
+        Assert.Contains("nomap", saved.StartingGlobalKeys);
+        Assert.Contains("defeated_eikthyr", saved.Zones!.GlobalKeys);
+        Assert.Contains(((short)6, (short)6), saved.Zones.Generated);
+    }
+
+    [AvaloniaFact]
+    public void TheWorldSettingsPageUploadsASaveThatWaits()
+    {
+        using var world = Open();
+        var page = new WorldPage(world);
+        Assert.False(page.SaveButton.IsEnabled);
+        Assert.True(world.ChangeSettings(SettingsEdit.None.With(new KeyEdit("nomap", "nomap", Setting: true)), Said.Raw("nomap")));
+        _server.CutAfter = 2;
+        Assert.True(world.SaveRemote(world.Save).Done);
+        Assert.True(world.NotUploaded);
+
+        page.Refresh();
+
+        Assert.Equal("Not uploaded yet", page.Pending.Text);
+        Assert.True(page.SaveButton.IsEnabled);
+        Assert.False(page.DiscardButton.IsEnabled);
+        _server.Heal();
+        Assert.True(world.SaveRemote(world.Save).Done);
+        page.Refresh();
+        Assert.False(page.SaveButton.IsEnabled);
+        Assert.Contains("nomap", WorldSave.Load(_server.World).StartingGlobalKeys);
     }
 
     [Fact]

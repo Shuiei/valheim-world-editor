@@ -25,7 +25,7 @@ public sealed partial class MainWindow
             {
                 Msg(Said.Empty);
             }
-            MapPage?.Show(w);
+            ShowAgain(w);
             return;
         }
         Busy(Lang.T("save.msg.reading"));
@@ -44,7 +44,7 @@ public sealed partial class MainWindow
         {
             Busy(null);
         }
-        MapPage?.Show(w);
+        ShowAgain(w);
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public sealed partial class MainWindow
         {
             Say(failed);
         }
-        MapPage?.Show(w);
+        ShowAgain(w);
     }
 
     /// <summary>

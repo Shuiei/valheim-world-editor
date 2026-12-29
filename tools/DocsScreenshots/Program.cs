@@ -82,7 +82,7 @@ foreach (string name in names)
     // Settings: the worlds in Valheim's folder, and the app run from the stand-in home (the folders it names: "~").
     bool settings = name == "settings";
     // Worlds opened from Valheim's own folder, as a player has them (their folder shown: "~/…").
-    bool linked = start || settings || name == "save-confirm";
+    bool linked = start || settings || name is "save-confirm" or "world-settings";
     // The overview: tall enough for the whole tool rail; a new world: for the whole world under the map's switches.
     using (var e = new Editor(app, height: name switch { "overview" => 1240, "new-world" or "new-world-riverheim" => 1100, _ => 900 }, gameWorld: start ? "Docs" : null, worlds: linked ? [$"{dir}/Docs", $"{dir}/Fjordheim"] : null,
         homestead: homestead, recent: start ? [$"{dir}/Fjordheim", $"{dir}/Docs"] : null,

@@ -30,8 +30,9 @@ public sealed partial class WorldSession
     /// be reached keeps no work from being saved: the copy is written, and the next save uploads it.
     /// </summary>
     /// <param name="save">Writes the changes into the working copy (the world's Save, or the open area's).</param>
+    /// <param name="generates">The save generates zones: something to write, with no change waiting too.</param>
     /// <exception cref="InvalidOperationException">The world is on no server.</exception>
-    public Outcome SaveRemote(Func<Outcome> save)
+    public Outcome SaveRemote(Func<Outcome> save, bool generates = false)
     {
         var remote = Remote ?? throw new InvalidOperationException("This world is on no server reached by its files.");
         Said? notSent = null;
@@ -54,7 +55,7 @@ public sealed partial class WorldSession
             notSent = Reason(ex);
         }
         Outcome? saved = null;
-        if (Pending is not (0, 0, 0, 0))
+        if (generates || Pending.Any)
         {
             saved = save();
             remote.Refresh();

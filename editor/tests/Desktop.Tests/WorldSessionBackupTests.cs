@@ -72,6 +72,42 @@ public sealed class WorldSessionBackupTests : IDisposable
         Assert.Contains("_backup_server-", Assert.Single(Backups.Find(world.World.Directory)).Path);
     }
 
+    // World settings are something to save as well: with nothing else waiting, the world is copied too.
+    [Fact]
+    public void ASaveOfWorldSettingsAloneCopiesTheWorld()
+    {
+        using var world = WorldSession.Open(_run.Dir);
+        Assert.True(world.ChangeSettings(SettingsEdit.None.With(new KeyEdit("nomap", "nomap", Setting: true)), Said.Raw("nomap")));
+
+        var o = world.Save();
+
+        Assert.True(o.Done, o.Message);
+        var copy = Assert.Single(Backups.Find(_run.Dir));
+        Assert.DoesNotContain("nomap", WorldSave.Load(copy.Path).StartingGlobalKeys);
+        Assert.Contains("nomap", WorldSave.Load(_run.Dir).StartingGlobalKeys);
+    }
+
+    // Generating zones writes into the world too: with no change waiting, it is copied first all the same.
+    [Fact]
+    public void GeneratingZonesAloneCopiesTheWorld()
+    {
+        Fixtures.UseLocations();
+        using var world = WorldSession.Open(_run.Dir);
+        int number = world.World.SaveNumber;
+        var plan = world.PlanZones([(6, 6)]);
+        Assert.Single(plan.Zones);
+        Assert.Equal((0, 0, 0, 0), world.Pending);
+
+        var o = world.Save(plan);
+
+        Assert.True(o.Done, o.Message);
+        var copy = Assert.Single(Backups.Find(_run.Dir));
+        Assert.EndsWith(Said.Of("save.backup.made", Path.GetFileName(copy.Path)).English, o.Report.English);
+        Assert.Equal(number, WorldSave.Load(copy.Path).SaveNumber);
+        Assert.DoesNotContain(((short)6, (short)6), WorldSave.Load(copy.Path).Zones!.Generated);
+        Assert.Contains(((short)6, (short)6), WorldSave.Load(_run.Dir).Zones!.Generated);
+    }
+
     [Fact]
     public void TurnedOffNoneIsMade()
     {

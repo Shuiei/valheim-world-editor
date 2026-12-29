@@ -65,7 +65,16 @@ public sealed partial class WorldSave
         using ValheimReader file = new(stream);
         int length = file.ReadInt();
         using ValheimReader pkg = new(new MemoryStream(file.ReadBytes(length)));
-        int version = WorldGenerators.ReadVersion(pkg, out var generator);
+        var (version, meta) = ReadHead(pkg, out var generator);
+        return meta with { StartingGlobalKeys = version >= 32 ? ReadKeys(pkg) : [], Generator = generator };
+    }
+
+    /// <summary>The world file's package up to its keys, without them.</summary>
+    /// <param name="pkg">The package, from its start.</param>
+    /// <param name="generator">The header a world generation mod keeps in it; null for none.</param>
+    internal static (int Version, Metadata Head) ReadHead(ValheimReader pkg, out GeneratorHeader? generator)
+    {
+        int version = WorldGenerators.ReadVersion(pkg, out generator);
         string name = pkg.ReadString();
         string seedName = pkg.ReadString();
         int seed = pkg.ReadInt();
@@ -75,16 +84,20 @@ public sealed partial class WorldSave
         {
             pkg.ReadBool();
         }
+        return (version, new Metadata(name, seedName, seed, worldGenVersion, []));
+    }
+
+    /// <summary>The starting global keys, where the package has them.</summary>
+    /// <param name="pkg">The package, at the keys.</param>
+    internal static List<string> ReadKeys(ValheimReader pkg)
+    {
         List<string> keys = [];
-        if (version >= 32)
+        int count = pkg.ReadCount(1);
+        for (int i = 0; i < count; i++)
         {
-            int count = pkg.ReadCount(1);
-            for (int i = 0; i < count; i++)
-            {
-                keys.Add(pkg.ReadString());
-            }
+            keys.Add(pkg.ReadString());
         }
-        return new Metadata(name, seedName, seed, worldGenVersion, keys, generator);
+        return keys;
     }
 
     /// <summary>Reads the world file's head into this save (<see cref="ReadMetadata(string)"/>).</summary>

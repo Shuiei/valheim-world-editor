@@ -35,7 +35,7 @@ public sealed partial class EditSession
     /// What is waiting to be saved (or applied live), like the web editor's line under the Save button: the open
     /// world's counts when there is one, else the edit store's.
     /// </summary>
-    public (int Zones, int Deleted, int Added, int Resets) Pending => Scene.Owner?.Pending ?? (Edits.ChangedZoneCount, Edits.DeletedCount, Edits.AddedCount, Edits.ResetCount);
+    public PendingChanges Pending => Scene.Owner?.Pending ?? (Edits.ChangedZoneCount, Edits.DeletedCount, Edits.AddedCount, Edits.ResetCount);
 
     /// <summary>
     /// Whether the area belongs to a world followed live in the running game (Apply live rather than Save).

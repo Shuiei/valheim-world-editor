@@ -12,7 +12,7 @@ public sealed partial class WorldSession
         /// </summary>
         public bool Sent(EditSession.Change c) =>
             !(Lifted && Unsent.HasFlag(LiveParts.Objects))
-            && (!Unsent.HasFlag(LiveParts.Objects) || c.Things.Length == 0)
+            && (!Unsent.HasFlag(LiveParts.Objects) || c.Things.Length + c.Hidden.Length == 0)
             && !c.Resets.Any(r => UnsentResets.Contains((r.Reset.X, r.Reset.Z)));
     }
 }

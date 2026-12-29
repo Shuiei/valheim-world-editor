@@ -23,28 +23,60 @@ public static partial class GameCatalogues
         /// </summary>
         public static Dictionary<string, string> English(string bundlesDir)
         {
+            var english = new Dictionary<string, string>();
+            foreach (var row in Tables(bundlesDir).SelectMany(t => t))
+            {
+                if (row.Count > 1 && row[0].Length > 0 && row[1].Length > 0)
+                {
+                    english.TryAdd(Strip(row[0]), Strip(row[1]));
+                }
+            }
+            return english;
+        }
+
+        /// <summary>
+        /// The texts of the localisation tables in some languages, by token: for each its texts in the order of the
+        /// languages (null: the table has none); the first row of a token wins.
+        /// </summary>
+        /// <param name="bundlesDir">The game's bundles folder.</param>
+        /// <param name="languages">The languages, as the tables' first row names them.</param>
+        public static Dictionary<string, string?[]> In(string bundlesDir, IReadOnlyList<string> languages)
+        {
+            var texts = new Dictionary<string, string?[]>();
+            foreach (var table in Tables(bundlesDir))
+            {
+                int[]? columns = null;
+                foreach (var row in table)
+                {
+                    if (columns == null)
+                    {
+                        columns = [.. languages.Select(l => row.FindIndex(c => Strip(c) == l))];
+                    }
+                    else if (row.Count > 1 && row[0].Length > 0)
+                    {
+                        texts.TryAdd(Strip(row[0]), [.. columns.Select(c => c > 0 && c < row.Count && Strip(row[c]) is { Length: > 0 } t ? t : null)]);
+                    }
+                }
+            }
+            return texts;
+        }
+
+        /// <summary>The rows of each localisation table in resources.assets, the first naming its languages.</summary>
+        private static IEnumerable<IEnumerable<List<string>>> Tables(string bundlesDir)
+        {
             string data = Path.GetFullPath(Path.Combine(bundlesDir, "..", "..", ".."));
             var am = new AssetsManager();
             try
             {
                 var a = ResourcesAssets(am, data);
-                var english = new Dictionary<string, string>();
                 foreach (var info in a.file.AssetInfos.Where(i => i.TypeId == TextAssetType))
                 {
                     var (name, script) = TextAsset(am, a, info);
-                    if (!name.StartsWith("localization", StringComparison.Ordinal))
+                    if (name.StartsWith("localization", StringComparison.Ordinal))
                     {
-                        continue;
-                    }
-                    foreach (var row in Csv(script.TrimStart('﻿')))
-                    {
-                        if (row.Count > 1 && row[0].Length > 0 && row[1].Length > 0)
-                        {
-                            english.TryAdd(Strip(row[0]), Strip(row[1]));
-                        }
+                        yield return Csv(script.TrimStart('\ufeff'));
                     }
                 }
-                return english;
             }
             finally
             {

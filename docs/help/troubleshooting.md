@@ -10,6 +10,8 @@ Find what you see in the table, then follow its section: each says why it happen
 | A world card is greyed out, or a world will not open | [A world will not open or is greyed out](#a-world-will-not-open-or-is-greyed-out) |
 | Saving ends with "Nothing changed" or "Not saved" | [Saving says nothing changed](#saving-says-nothing-changed) |
 | "The game saved this world" when you save | [The game saved while you were editing](#the-game-saved-while-you-were-editing) |
+| Bosses, world modifiers or the day are back as they were in game | [World settings go back in game](#world-settings-go-back-in-game) |
+| The **World settings** page is greyed out | [World settings cannot be changed](#world-settings-cannot-be-changed) |
 | "Nothing was saved: the world's folder could not be copied first" | [Saving says nothing changed](#saving-says-nothing-changed) |
 | The editor closed before you saved | [After a crash](../concepts/saving-and-history.md#after-a-crash) |
 | Live: players do not see a change, or the editor does not see theirs | [A live change does not show](#a-live-change-does-not-show) |
@@ -146,7 +148,7 @@ The editor checks every save by reading it back: if anything is wrong, it remove
 | "Valheim saved this world (save #…) after the editor read it" | See [The game saved while you were editing](#the-game-saved-while-you-were-editing). |
 | "Saving failed (…). Nothing changed." / "The saved world did not read back correctly (…). Nothing changed." | Check the reason in brackets (a full disk, a folder you cannot write). Close Valheim if it uses the world, then save again. |
 | "This world uses save format …; the editor saves only formats … to …." | A newer format: update the editor. An older one: load and save the world in an up-to-date Valheim, then open it again. |
-| "Not saved: … zone …: not generated yet (…; visit it in game first)" | No player has been there, so the world has no data to change. Walk there in game, then edit again. |
+| "Not saved: … zone …: not generated yet (…; generate it on the map, or visit it in game first)" | No player has been there, so the world has no data to change. Save again and answer **Generate** when asked, or [generate the zones](../map.md#generate-zones) on the map. A zone left to the game (a dungeon, a village) must be visited in game. |
 | "Not saved: … the world has no terrain object to copy yet (edit the ground once in game first)" | Dig or level the ground once anywhere in game, save the game, then save again. |
 | "Nothing was saved: the world's folder could not be copied first. …" | The backup made before your first save failed, for the reason that follows. Free some room (it takes twice the world's size), or choose **Save without a backup**. Settings, **World backups** turns it off for good. |
 | "Nothing could be saved." | Everything was in the "Not saved" list above. |
@@ -173,6 +175,27 @@ how many).
 
 To avoid it, close the game before you save, or edit live. More in
 [Saving a world](../concepts/saving-and-history.md#saving-a-world).
+
+## World settings go back in game
+
+You saved a change on the [World settings](../world-settings.md) page, and the game shows the old value:
+
+- **The game or server was running when you saved.** It wrote its own settings over yours. Close it, open the world in
+  the editor again, make the change again and save, then start the game.
+- **Only the world modifiers go back, on a dedicated server.** Its start command sets them each time it starts: take
+  `-preset`, `-modifier`, `-resetmodifiers` and `-setkey` out of it, or change them there.
+- **Raids still follow the old bosses.** With **Player based raids** on, raids follow what each player's character
+  remembers, which the editor does not change.
+
+## World settings cannot be changed
+
+The orange line at the top of the page says why:
+
+| Message | What to do |
+|---|---|
+| "This is a running game: …" | Live, the page only shows the settings. Close the game or stop the server, then open the saved world. |
+| "The world's .db2 file could not be read, …" | The save is damaged or not complete. Load the world in game and save it, or open one of its [backups](../concepts/saving-and-history.md#backups). |
+| "The editor could not read the list of world settings in your Valheim …" | Check **Valheim game folder** in **Settings**. If it is right, [report it with the log](#the-log-and-bug-reports). |
 
 ## A live change does not show
 

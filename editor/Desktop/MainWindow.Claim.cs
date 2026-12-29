@@ -29,7 +29,7 @@ public sealed partial class MainWindow
             if (ObjectData.Bytes(world, s.Edits, t.Id) is { } bytes && Builders.Claimed(bytes, TerrainEditor.Save.WorldSave.Builder) is { } z)
             {
                 remove.Add(i);
-                adds.Add((new NewObject(0, z.Prefab, z.Position, z.Rotation, 0, null, false, z.Serialize()), true));
+                adds.Add((BulkEdits.Changed(s.Edits, s.Scene.Owner?.InGame, t.Id, z), true));
             }
         }
         if (adds.Count == 0)
@@ -44,17 +44,17 @@ public sealed partial class MainWindow
     }
 
     /// <summary>
-    /// The inspector on the one selected object (the View panel makes room for it).
+    /// The inspector on the selected objects, one or several (the View panel makes room for it).
     /// </summary>
     internal void Inspect()
     {
         View.SelectTool.Commit();
-        if (View.Selected.Count == 1 && Session?.Scene.Things[View.Selected.First()].Runestone == true)
+        if (View.Selected.Count > 0 && Session is { } s && View.Selected.All(i => s.Scene.Things[i].Runestone))
         {
             Msg("select.msg.runestoneData");
             return;
         }
-        if (View.Selected.Count == 1 && Inspector.Open(View.Selected.First()))
+        if (View.Selected.Count == 1 ? Inspector.Open(View.Selected.First()) : Inspector.OpenMany(View.Selected))
         {
             // In the right-hand panels' place, History and Help as much as View (the choice stays, for when it closes).
             ShowRight(Inspector.Card);

@@ -14,6 +14,10 @@ public sealed partial class MapPage
     /// </summary>
     internal TextBlock Meta { get; } = new() { FontSize = 12, Foreground = Ui.Muted, TextWrapping = TextWrapping.Wrap };
     /// <summary>
+    /// Opens the World page.
+    /// </summary>
+    internal Button SettingsButton { get; } = new Button { Content = Icons.With("settings", Lang.T("map.label.worldSettings"), 14), FontSize = 12, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left }.Tip("map.worldSettings");
+    /// <summary>
     /// What is waiting to be saved or applied.
     /// </summary>
     internal TextBlock Pending { get; } = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap };

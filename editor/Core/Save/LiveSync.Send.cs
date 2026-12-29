@@ -1,4 +1,3 @@
-using TerrainEditor.App;
 
 namespace TerrainEditor.Save;
 
@@ -8,8 +7,8 @@ public sealed partial class LiveSync
     /// Sends a call and records what the game did. A call with an id left without an answer is kept, to be sent again
     /// first next time; one the plugin answered with an error was not done, and is planned again.
     /// </summary>
-    /// <returns>A one-line summary for the user, in both languages.</returns>
-    private async Task<Said> Send(WorldSave world, LiveBridge live, Call call)
+    /// <returns>What the game did.</returns>
+    private async Task<Tally> Send(WorldSave world, LiveBridge live, Call call)
     {
         string reply;
         try

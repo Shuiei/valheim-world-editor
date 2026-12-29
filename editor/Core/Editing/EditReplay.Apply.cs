@@ -150,6 +150,7 @@ public sealed partial class EditReplay
         {
             edits.SetEvent(e, true);
         }
+        edits.Settings = _settings;
         return new Replayed(edits.ChangedZoneCount, edits.DeletedCount, edits.AddedCount, edits.ResetCount, dropped, gameGround, _unread.Count);
     }
 }

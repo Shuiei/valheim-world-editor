@@ -4,7 +4,7 @@ Every key and mouse action of the editor, grouped by what you are doing. The **?
 shows the main ones while you work.
 
 The keys work in the 3D editor only: not while you type in a box, and not on the start page or the world map
-(`F1` excepted: it works everywhere). On a
+(`F1` excepted: it works everywhere; the [World settings](../world-settings.md) page has its own undo, redo and save). On a
 Mac, press `Cmd` wherever this page says `Ctrl` (`Cmd+Z` undoes, `Cmd`+click adds to a selection) and `Option` for
 `Alt`.
 
@@ -183,7 +183,7 @@ always makes the step finer.
 | `R` | Turn the selection a quarter turn. |
 | `End` | Drop it onto the ground. |
 | `Del` | Delete the selected objects. |
-| `I` | Open the Inspector of the selected object (one object selected). |
+| `I` | Open the Inspector on the selected objects, one or several. |
 | `Esc` | Cancel a move under way, or a box or outline being drawn. |
 
 ### Other tools

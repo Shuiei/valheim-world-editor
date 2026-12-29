@@ -123,7 +123,9 @@ public static partial class HistoryFile
 
     /// <summary>
     /// The steps' objects found and their data read, from what was taken (<see cref="Sources"/>), then the world let
-    /// go: each object once, what it is, where and its data, and its place among them by id.
+    /// go: each object once, what it is, where and its data, and its place among them by id. The objects the world has
+    /// come before the gone ones: an object changed in place leaves a gone one of the same kind at the same place, and
+    /// reading the file back gives the world's object to the first of them (<see cref="ObjectPlaces.Take"/>).
     /// </summary>
     private static (List<KeptThing> Things, Dictionary<int, int> Index) Find(Sources o)
     {
@@ -132,12 +134,9 @@ public static partial class HistoryFile
             var found = WorldScene.FindThings(o.World, o.Deleted, o.Added, o.AddedById.GetValueOrDefault, o.Ids);
             var index = new Dictionary<int, int>();
             var things = new List<KeptThing>();
-            foreach (int id in o.Ids)
+            foreach (int id in o.Ids.Where(found.ContainsKey).OrderBy(id => found[id].Gone))
             {
-                if (!found.TryGetValue(id, out var t))
-                {
-                    continue;
-                }
+                var t = found[id];
                 byte[]? bytes = null;
                 try
                 {

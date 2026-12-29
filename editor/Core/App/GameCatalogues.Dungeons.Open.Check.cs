@@ -22,7 +22,7 @@ public static partial class GameCatalogues
                 {
                     var rot = Quat.Of(t["m_LocalRotation"]);
                     same &= t["m_GameObject.m_PathID"].AsLong == rt.Go && t["m_Children.Array"].Children.Select(c => c["m_PathID"].AsLong).SequenceEqual(rt.Children)
-                        && Vec(t["m_LocalPosition"]) == rt.Pos && rot == rt.Rot;
+                        && Vec(t["m_LocalPosition"]) == rt.Pos && rot == rt.Rot && Vec(t["m_LocalScale"]) == rt.Scale;
                 }
                 if (!same)
                 {

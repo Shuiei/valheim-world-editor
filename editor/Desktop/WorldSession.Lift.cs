@@ -64,12 +64,13 @@ public sealed partial class WorldSession
     /// No limit ground waiting (lifts): turned into ground discs and ordinary edits (Uplift), the ground
     /// worked out again with them. Null when there was none.
     /// </summary>
-    private Lifting? LiftToDiscs()
+    /// <param name="everywhere">Whether the save has room for zones not generated yet: it generates zones.</param>
+    private Lifting? LiftToDiscs(bool everywhere = false)
     {
         // Live, the world's objects stand on the ground as last sent to the game (the world is not read again after it).
         // No limit ground the world holds as discs already (applied live, or in the save it was read from) is not worked
         // out again.
-        var plan = Uplift.Make(World, Terrain, Edits, NextId, IsLive ? Edits.BaselineOf : null, Edits.AsPlanned);
+        var plan = Uplift.Make(World, Terrain, Edits, NextId, IsLive ? Edits.BaselineOf : null, Edits.AsPlanned, everywhere);
         if (plan == null)
         {
             return null;

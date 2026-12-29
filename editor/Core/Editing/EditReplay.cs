@@ -17,8 +17,9 @@ public enum ReplayClash
 /// <summary>
 /// The pending edits of an open world brought onto a newer save of it, one the game made after the editor read the
 /// world (Valheim played between two saves). Every pending change is made again on that save: the changed zones'
-/// ground (heights, paint, smoothing, No limit ground), deleted objects, added and moved objects with their data, and
-/// zone resets. Ids change at every save, so objects are found again by kind and place (<see cref="ObjectPlaces"/>).
+/// ground (heights, paint, smoothing, No limit ground), deleted objects, added and moved objects with their data, zone
+/// resets, and the world's settings (what the game changed of the others stays, and so does its time when it is past the
+/// one asked for). Ids change at every save, so objects are found again by kind and place (<see cref="ObjectPlaces"/>).
 /// What the game changed too is listed (<see cref="Clashes"/>), and <see cref="Apply"/> is told, per kind, whose
 /// version stays. Nothing is written to disk: the edits wait in the store, to be saved as usual.
 /// </summary>
@@ -37,6 +38,15 @@ public sealed partial class EditReplay
     {
         /// <summary>No save made in the session.</summary>
         public static Saved None { get; } = new(new HashSet<(int X, int Z)>(), new HashSet<int>(), new HashSet<NewObject>());
+
+        /// <summary>The world's settings changed as of its last save.</summary>
+        public SettingsEdit Settings { get; init; } = SettingsEdit.None;
+
+        /// <summary>
+        /// The settings of the save read, when the world given for it holds a part of it only (work recovered after a
+        /// crash); null: that world's.
+        /// </summary>
+        public WorldSettings? SettingsRead { get; init; }
 
         /// <summary>
         /// Zones known to have the ground the editor left there, whatever their data looks like (No limit ground is in
@@ -151,6 +161,9 @@ public sealed partial class EditReplay
 
     /// <summary>The persistent events to start and to stop, as they were asked for.</summary>
     private readonly List<EventEdit> _events = [];
+
+    /// <summary>The world's settings still to be saved, against the game's save.</summary>
+    private SettingsEdit _settings = SettingsEdit.None;
 
     /// <summary>Every clash: the zones', then the objects'.</summary>
     private readonly List<Clash> _clashes = [];

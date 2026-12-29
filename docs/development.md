@@ -86,7 +86,8 @@ lowest point to its highest). `--flat` takes the most even zone of dry Meadows t
 ([the game's files](#the-games-files)). `create` ends by naming the zone it left bare. When a later Valheim changes
 the layout and it names another, the scenes open a wooded zone with a location on it and their pictures are wrong:
 take them on a Docs world made before (the scenes never save it, so one made once stays good), or move `ZoneX` and
-`ZoneZ` to the zone named and check every scene's framing again.
+`ZoneZ` to the zone named and check every scene's framing again. The `generate` scene needs a Docs world made with this
+version's `create` or a later one, which writes the whole layout of the world's places; it saves a copy, not that world.
 
 Run it on a display of its own, never your desktop: `Xvfb :91 -screen 0 1920x1080x24 &`, then
 `DISPLAY=:91 VGL_EGLLIB=/usr/lib64/libEGL.so.1 VGL_GLLIB=/usr/lib64/libGL.so.1 vglrun -d egl dotnet run --project
@@ -386,6 +387,12 @@ time and after a game update). The kinds:
   drawing script (told by its class) up to its prefab, the tree read raw a level at a time (about 2 s);
   locations, rooms and dungeons are left out (their objects are listed alone). Its test copy keeps the prefabs
   it has.
+- `world-options`: what the World page offers: the world modifiers, switches and presets of the game's own
+  dialog (`ServerOptionsGUI`) with the global keys each stands for, the bosses and creatures whose defeat sets a
+  key, the length of a day, which keys are a world's settings and which its progress (the `GlobalKeys` enum), and
+  the game's names and texts for them in the languages the editor speaks (about 5 s, with the other kinds). A part
+  that can't be read is left out and said in the log; without the list of settings the page only shows the world's
+  keys. Its test copy is the whole of it.
 
 The tests use trimmed copies, `editor/tests/fixtures/<kind>.json` (what they meet; the driver's
 `gamedata <folder>` gives them to the smoke tests). After a game update, make them again with
@@ -413,6 +420,7 @@ after an update.
 | `selftest-save <world copy>` | Edits, saves and reads back a copy of a world (only under `/tmp`). |
 | `inspect <world>` / `summary <world>` | The chunk mapping and terrain objects / the overview map and the most edited zones. |
 | `create <folder> <name> <seed> [radius] [--flat]` | A new world from a seed, in the game's save format; its middle (`radius` zones around spawn) generated with the game's vegetation rules and its locations, as the New world page makes it. With `--flat` (a radius of 2 or more), the most even zone of dry Meadows without a location is left bare, and named. It refuses a folder that already holds a world. With `--drawn <master map.png>`, a world drawn on that map (Draw a world's, for the WorldEditorDrawnWorlds mod). |
+| `generate <world copy> <radius> [<zone x> <zone z>]` | The zones within `radius` of a zone (0, 0 when left out) of a copy of a world (only under `/tmp`) generated and saved as the map's Generate does (`ZoneMaker`), with what was left to the game and why. Then load the copy in a dedicated server: it must keep every object, and make none of those zones again. |
 | `look <seed> [metres]` | The biomes and water around a seed's spawn, to choose one. |
 | `objects <world> [prefab]` | The most common kinds of saved objects; with a prefab (name or hash), each of its objects and its saved bytes in hex, to check them byte by byte. |
 | `altbiomes <dump> <seed> [valheim folder]` | The biome areas and the alt biomes the editor lays out for a seed, line by line against those the game made (the AltDump plugin's `AltDump.txt`). |

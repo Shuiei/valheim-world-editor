@@ -41,6 +41,11 @@ public static class ChunkMath
         return (ushort)(ix / 8 + ((iz / 8) << 8));
     }
 
+    /// <summary>The first sector (lowest x and z) of a base chunk: <see cref="BaseChunk"/> the other way.</summary>
+    /// <param name="chunk">The base chunk's id.</param>
+    /// <param name="width">The grid's sectors a side (the game's 512).</param>
+    public static (int X, int Z) FirstSector(ushort chunk, int width = VanillaWidth) => ((chunk & 0xFF) * 8 - width / 2, (chunk >> 8) * 8 - width / 2);
+
     /// <summary>A sector inside the world's chunk grid (±width/2 zones: ±256 zones, about ±16 km, in the game).</summary>
     /// <param name="sectorX">The sector's x.</param>
     /// <param name="sectorZ">The sector's z.</param>

@@ -43,7 +43,7 @@ public partial class MainWindow
             Take([Key.S], KeyMods.Ctrl, null, p => _ = Save()),
             Take([Key.OemOpenBrackets, Key.OemCloseBrackets], KeyMods.NoCtrl, null, p => Tools.ResizeBrush(p.Key == Key.OemOpenBrackets ? -1 : 1)),
             Take([Key.Escape], KeyMods.NoCtrl, _ => Inspector.IsOpen, _ => Inspector.Close()),
-            Take([Key.I], KeyMods.NoCtrl, _ => Tools.SelectMode && View.Selected.Count == 1, _ => Inspect()),
+            Take([Key.I], KeyMods.NoCtrl, _ => Tools.SelectMode && View.Selected.Count > 0, _ => Inspect()),
             .. SelectKeyRules(),
             // A mod's own tool's keys (any modifiers): what it turns down goes on.
             Offer(null, KeyMods.Any, _ => InMode(ToolMode.Mod), p => ModToolKey(p.Key, p.Mods)),

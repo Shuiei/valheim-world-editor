@@ -62,7 +62,7 @@ public static partial class WorldCreator
         var waker = new Waker(at.Damage, terrain);
         foreach (var m in made)
         {
-            Add(objects, contents, waker, new(m.Prefab, OnGround(m, contents, ground), m.Rotation, Vector3.One), null);
+            Add(objects, contents, waker, new(m.Prefab, OnGround(m, contents, ground), m.Rotation, contents.Swaps.ContainsKey(m.Prefab) ? Vector3.One : m.Scale ?? Vector3.One, Own: true), null);
         }
     }
 
@@ -147,7 +147,8 @@ public static partial class WorldCreator
     /// <param name="At">Where it stands.</param>
     /// <param name="Rotation">Its turn.</param>
     /// <param name="Scale">Its scale on each axis.</param>
-    private readonly record struct Made(string Prefab, Vector3 At, Quaternion Rotation, Vector3 Scale);
+    /// <param name="Own">Whether the game itself spawns it with the location (it then knows a building piece by it).</param>
+    private readonly record struct Made(string Prefab, Vector3 At, Quaternion Rotation, Vector3 Scale, bool Own = false);
 
     /// <summary>
     /// One object as the mod makes it (Create.SharedBPO): its prefab swapped (one draw when there are several choices;
@@ -157,7 +158,7 @@ public static partial class WorldCreator
     /// </summary>
     private static void Add(List<(Vector3 At, byte[] Zdo)> objects, LocationContents contents, Waker waker, Made made, IReadOnlyList<ContentField>? own)
     {
-        var (prefab, at, rotation, scale) = made;
+        var (prefab, at, rotation, scale, atSpawn) = made;
         string name = ModObjects.Swapped(prefab, contents.Swaps);
         int hash = StableHash.Of(name);
         if (name == "" || Terrain.PrefabCatalog.Get(hash) is not { } info)
@@ -178,9 +179,16 @@ public static partial class WorldCreator
         }
         Terrain.WakeDraws.Wake(name, new(() => Wake(info.WearHealth, fields, waker.Damage), waker.Terrain.BiomeAt(at.X, at.Z) == Heightmap.Biome.DeepNorth, Terrain.WakeDraws.Looted(fields)));
         // The mod writes the scale only for an object whose network view keeps it (DataHelper.Init).
-        byte[] zdo = ZdoBuilder.Blank(hash, info.Flags, at, BlueprintFormats.ToEuler(rotation), info.SyncScale ? scale : Vector3.One);
+        List<(int Key, int Value)>? ints = atSpawn && info.WearHealth > 0f ? [(PreSnowKey, 1)] : null;
+        byte[] zdo = ZdoBuilder.Blank(hash, info.Flags, at, BlueprintFormats.ToEuler(rotation), info.SyncScale ? scale : Vector3.One, ints);
         objects.Add((at, WithFields(zdo, fields)));
     }
+
+    /// <summary>
+    /// The data key by which the game knows a building piece it spawned with a location (ZoneSystem.SpawnLocation): one
+    /// that starts under the snow in the Deep North.
+    /// </summary>
+    private static readonly int PreSnowKey = StableHash.Of("preSnow");
 
     /// <summary>The data key of an object's health.</summary>
     private static readonly int HealthKey = StableHash.Of("health");

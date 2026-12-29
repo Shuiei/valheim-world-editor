@@ -1,7 +1,7 @@
 # World map
 
-See the whole world, pick the place to edit in 3D, search every object, chest and sign, reset zones anywhere at once,
-and save what is waiting.
+See the whole world, pick the place to edit in 3D, search every object, chest and sign, change what the search found,
+generate zones nobody has visited, reset zones anywhere at once, and save what is waiting.
 
 **Where:** opens with every world; **Map** in the editor's top bar goes back to it · **Key:** none (`F1` opens this
 page) · **Works in:**
@@ -38,9 +38,11 @@ page: with changes pending it asks first, and **Leave anyway** loses them.
 
 | Setting | What it does |
 |---|---|
+| **World settings** | Opens the [World settings](world-settings.md) page: bosses defeated, world modifiers, global keys and the day. |
 | **Reload from the game** | Live only: reads the whole world again from the running game. The line above lists the players online ("Live world · 2 player(s) online: Ragnar, Freya"). |
 | **Save to world…** / **Apply live** | Writes every pending change into the world files (live: sends it to the running game). The line above says what is waiting, for example "Not saved yet: 3 zones of ground, 12 deleted, 40 added, 25 zone reset(s)." |
 | **Discard** | Throws away every change not saved or applied yet, after asking. |
+| **Undo: …** / **Redo: …** | Shown when there is a change to take back, or to do again, without opening an area: see [Undo it from the map](#undo-it-from-the-map). |
 | **Show buildings (N player-built pieces)** | Draws every player-built piece: footprints close up, dots further out, nothing zoomed far out. Ruins players built onto are drawn with the building. On at first. |
 | **Show ruins (spoilers)** | Also draws the world's ruins (stone towers, ruined houses, Mistlands and Ashlands ruins), fainter. Off at first, because it shows where they are. |
 | **Show portals and their links (N: P linked pairs, A alone)** | Draws every portal as a violet dot, with a line between the two that share a tag (the pair the game joins); a portal with no partner is hollow. Zoomed in (8 m a pixel or closer) each tag is written beside its portal ("no tag" for an empty one). N counts the portals, P the linked pairs, A the portals with no partner. Portals added or deleted in the editor count once the map is shown again. Off at first, because it shows where every portal is. |
@@ -82,6 +84,91 @@ The search reads the world as it is in the editor: objects you placed but did no
 but did not save are not. The game's own bookkeeping objects (names starting with `_`, such as `_ZoneCtrl`) are found
 only when your text starts with `_` too.
 
+### Change many results at once
+
+Tick results and change them all in one step, wherever they are in the world. Step by step:
+[Change many objects at once](guides/change-many-objects.md).
+
+![The question before 1,068 birches in 343 zones are replaced with oaks, over the map with every birch pinned](images/map-bulk-summary.jpg)
+*Every birch of the world is ticked. Before anything changes, the question says how many objects, of which kinds, in
+how many zones.*
+
+Nothing is ticked at first. Tick results in the list, or the box under it, **All N results**: it takes every match, those
+past the 300 listed and the 2,000 pinned too. Untick some in the list to leave them out.
+
+| Button | Shown for | What it does |
+|---|---|---|
+| **Delete…** | Objects, texts | Deletes the ticked objects. A part of a mod's ship or train takes the whole of it along. |
+| **Replace with…** | Objects, texts | Puts another kind in the place of each, facing the same way. What the old ones held does not come along; a piece keeps its builder. |
+| **Change a value…** | Objects, texts | Changes one of the values the objects hold (health, fuel, builder…). The list says what each is now and how many objects have it. **Remove this value instead** takes it away; **Also give it to the objects that do not have it** adds it to the rest. |
+| **Take out…** | Items | Takes the ticked items out of their containers. The other items stay. |
+| **Change how many…** | Items | Sets how many each stack of the ticked items holds, up to the largest stack the game allows. |
+| **Find and replace…** | Texts | Replaces a text in the ticked signs and portal tags. A portal links to the one with the same tag, so change both together. |
+
+Some objects are always left as they are, and the question counts them by reason:
+
+- Graves of dead players, unless graves are all you ticked.
+- What the game or a mod keeps for itself: runestones, a mod's data, anything outside the map.
+- With **Replace with…**, the parts of a mod's ship or train: delete them whole instead.
+- Objects that are already as you ask, or do not have what is to change.
+
+When the world has changed since the search, nothing is changed: the results are brought up to date, for you to look at
+and tick again.
+
+### Undo it from the map
+
+A change to the ticked results is one step. The button **Undo: …** at the top of the side panel names it and takes it
+back; **Redo: …** does it again. `Ctrl+Z` in any area does the same, and so does [History](editor-basics.md#history).
+
+![The oaks found after the change, and the Undo button that names it at the top of the side panel](images/map-bulk-done.jpg)
+*The birches are oaks now, not saved yet: **Undo: Replaced 1,068 object(s) with Oak1 across the world** takes it back.*
+
+The map takes back only changes made across the world. A later change in an area to the same objects comes first: open
+that area and undo it there.
+
+## Generate zones
+
+Make zones the game has not made yet, with their trees, rocks, ore, ruins and creature spawns, so that you can edit
+places nobody has visited. Saved worlds only: a running game makes its own zones as players move.
+
+![A spot picked beside the generated land, Generate round it… set to 4 zones, and the zones it takes in shaded green on the map](images/map-generate.jpg)
+*The number next to **Generate round it…** is the radius in zones. The zones it takes in turn green; those generated
+already are left out.*
+
+1. Close the game (or stop the server), and [back up the world](guides/back-up-a-world.md).
+2. Click a spot on the map.
+3. Next to **Generate round it…**, set how many zones round it (0 for that zone alone).
+4. Press **Generate round it…**. A question says how many zones will be made, about how many objects and megabytes they
+   add, and which zones are left to the game.
+5. Press **Generate**. The zones are written into the world at once, by a save, together with the changes that were
+   waiting.
+
+![The question before generating: the number of zones, about how many objects and megabytes, the world's folder, and the zones left to the game with why](images/map-generate-ask.jpg)
+*Nothing is written before you press **Generate**. Zones with a dungeon are left to the game, which makes them when a
+player comes near.*
+
+To generate a whole ring or biome instead, open **Reset zones across the world**, choose biomes and **From the centre …
+to … m**, and press **Generate…** there. Only those two choices count, as the others are about what stands in a zone.
+
+![The same spot in 3D before and after: bare ground on the left, forest and rocks on the right](images/generate-before-after.jpg)
+*The same spot before and after **Generate**.*
+
+**What is generated** is what the game would make from the seed: the same places, and nearly all the same trees and
+rocks at the same spots. Zones generated already are never touched. The world stays a normal one: the game, servers and
+players need no mod for it.
+
+**What is left to the game**, and listed with the reason:
+
+- zones with a dungeon entrance or a cave: the game lays the rooms out itself;
+- camps and villages the game lays out itself (Fuling villages, Meadows farms and the like);
+- places the world keeps only one of, such as a trader with several possible spots: the first spot players reach gets it;
+- places the editor does not know, for example a mod's.
+
+The game makes these zones as usual when a player comes near.
+
+**To take generated zones back**, [reset them](#reset-zones-across-the-world): they are then not generated, as before.
+**Discard** and undo do not take them back, as they are saved already.
+
 ## Reset zones across the world
 
 ![Reset zones across the world: Meadows zones marked for reset in red, Black Forest zones matching in blue, the count line under the buttons](images/map-reset.jpg)
@@ -120,6 +207,7 @@ dungeons, for example after a Valheim update, in places nobody built. To reset t
 | **Mark for reset…** | Marks every matching zone for reset (red), after asking. |
 | **Unmark matching** | Cancels the reset of the matching zones that are marked; the other marks stay. |
 | **Unmark all** | Cancels every zone reset that is marked, also those marked with the Region tool. |
+| **Generate…** | Generates the zones not made yet in the chosen biomes and distances (saved worlds only). See [Generate zones](#generate-zones). |
 
 The next time a player comes near a reset zone, the game generates it again from the seed, its location (ruin,
 dungeon, altar) included. Live, that happens at once where players are; after a live reset the editor reads the world
@@ -152,9 +240,14 @@ it, ready for **Edit in 3D**.
   changes in it.
 - **Only zones inside the world** are listed for reset. A dedicated server with nobody online also generates zones far
   outside the world: those are left out.
-- **To take a change back**, **Unmark all** cancels marked resets, and **Discard** drops everything pending. To undo
-  one change, open its area in 3D and press `Ctrl+Z` or use History: see
+- **To take a change back**, **Undo** takes back a change to many results, **Unmark all** cancels marked resets, and
+  **Discard** drops everything pending. To undo a change made in an area, open the area in 3D and press `Ctrl+Z` or use
+  History: see
   [Undo a step, take back one change, or discard everything](guides/undo-changes.md).
+- **Generating is limited to 2,500 zones at once** (about 28 zones round a spot). Choose a smaller part, and repeat.
+- **"The current game has not laid out this world's places"**: the world was last played in an older Valheim, or made
+  by an older editor. Load it once in the game, leave, and open it again. Worlds of a world generation mod need the
+  same, so that their places are the mod's own.
 - **Search finds nothing?** Check the spelling and the **Look for** choice; bookkeeping objects need a leading `_`.
 - **Worlds made with Expand World**: with its add-on installed and on, a wider world shows whole, the location icons
   come from its data, and the readout adds the territory and the status effects a player gets there ("territory
@@ -164,7 +257,9 @@ it, ready for **Edit in 3D**.
 ## Related
 
 - [Find an object, a chest's item or a sign](guides/find-things.md)
+- [Change many objects at once](guides/change-many-objects.md)
 - [Generate zones again](guides/reset-zones.md)
+- [World settings](world-settings.md)
 - [Back up a world before editing](guides/back-up-a-world.md)
 - [Areas and zones](concepts/areas-and-zones.md)
 - [Editor basics](editor-basics.md), [Live mode](live-mode.md)

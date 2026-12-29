@@ -26,8 +26,7 @@ public sealed partial class ClaudeTools
             if (!_w.InWorkshop && s.Scene.World is { } world && ObjectData.Bytes(world, s.Edits, t.Id) is { } bytes)
             {
                 // A world's object: its own data, changed (as the inspector does).
-                var z = ObjectData.Edited(bytes, set, inv, notes);
-                replacement = new(0, z.Prefab, z.Position, z.Rotation, 0, null, false, z.Serialize());
+                replacement = BulkEdits.Changed(s.Edits, s.Scene.Owner?.InGame, t.Id, ObjectData.Edited(bytes, set, inv, notes));
             }
             else
             {

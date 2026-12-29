@@ -17,6 +17,10 @@ public sealed partial class InspectorPanel
     private TextBox ValueBox(Field f, bool isItems, bool ro, bool manifestReadOnly, string? help)
     {
         var box = new TextBox { Text = isItems ? Lang.T("inspect.seeContents") : ro ? f.Note : f.Now, IsReadOnly = ro || manifestReadOnly, FontSize = 11, Opacity = f.Removed ? 0.5 : 1 }.Tip("inspect.value");
+        if (f.Mixed)
+        {
+            box.PlaceholderText = Lang.T("inspect.hint.mixed");
+        }
         if (help != null)
         {
             ToolTip.SetTip(box, help);

@@ -22,8 +22,7 @@ public sealed partial class MainWindow
             return;
         }
         View.SelectTool.Commit();
-        var (z, d, a, r) = s.Pending;
-        if (z + d + a + r == 0 && s.Scene.Owner?.NotUploaded != true)
+        if (!s.Pending.Any && s.Scene.Owner?.NotUploaded != true)
         {
             await Tell(Lang.T("save.msg.noChanges"));
             return;
@@ -37,6 +36,12 @@ public sealed partial class MainWindow
         {
             return;
         }
+        var generate = s.Scene.Owner is { } world ? await OfferToGenerate(world) : null;
+        // The window closed, or the area left, while that was worked out and asked.
+        if (HasQuit || Session != s)
+        {
+            return;
+        }
         SaveButton.IsEnabled = false;
         Msg("save.msg.saving");
         // The veil keeps the keys (Ctrl+S, Ctrl+Z), the mouse and Follow off the area while it is written.
@@ -44,13 +49,14 @@ public sealed partial class MainWindow
         int? newer = null;
         try
         {
-            var o = await SaveAsking(s.Scene.Owner, s.SaveOutcome);
+            var o = await SaveAsking(s.Scene.Owner, () => s.SaveOutcome(generate), generate != null);
             var res = o.Saved!;
             string msg = o.Message;
             if (res.Skipped.Count > 0)
             {
                 msg = Lang.T("save.msg.skipped", msg, string.Join("\n• ", res.Skipped));
             }
+            msg += LeftText(o.Made?.LeftToGame ?? []);
             Msg(o.Report);
             // Behind the message already: a server's world is uploaded, or waits for the next save.
             UpdateSaveBar();
@@ -89,11 +95,13 @@ public sealed partial class MainWindow
     /// </summary>
     /// <param name="w">The world.</param>
     /// <param name="save">Saves it.</param>
+    /// <param name="generates">The save generates zones: something to write, with no change waiting too.</param>
     /// <returns>What was done; <see cref="WorldSession.Outcome.NoBackup"/>: nothing, and the user was told.</returns>
-    private async Task<WorldSession.Outcome> SaveAsking(WorldSession? w, Func<WorldSession.Outcome> save)
+    private async Task<WorldSession.Outcome> SaveAsking(WorldSession? w, Func<WorldSession.Outcome> save, bool generates)
     {
-        var o = await SaveFiles(w, save);
-        if (!o.NoBackup || w == null)
+        var o = await SaveFiles(w, save, generates);
+        // Quit meanwhile: nothing is asked over a closed window.
+        if (!o.NoBackup || w == null || HasQuit)
         {
             return o;
         }
@@ -104,6 +112,6 @@ public sealed partial class MainWindow
         }
         w.WithoutBackup = true;
         Busy(Lang.T("save.msg.saving"));
-        return await SaveFiles(w, save);
+        return await SaveFiles(w, save, generates);
     }
 }

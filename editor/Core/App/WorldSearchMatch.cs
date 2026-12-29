@@ -30,7 +30,7 @@ internal static class WorldSearchMatch
         foreach (var g in inv.Items.GroupBy(i => PrefabCatalog.NameOf(i.Prefab) ?? "?").Where(g => tally.Matches(g.Key)))
         {
             int stack = g.Sum(i => i.Stack);
-            tally.Found(id, name, z.Position, $"{g.Key} ×{stack}", g.Key, stack);
+            tally.Found(id, name, z.Position, $"{g.Key} ×{stack}", g.Key, stack, g.Key == "?" ? null : g.Key);
         }
     }
 

@@ -1,16 +1,15 @@
 using System.Globalization;
 using System.Text.Json;
-using TerrainEditor.App;
 
 namespace TerrainEditor.Save;
 
 public sealed partial class LiveSync
 {
-    /// <summary>What the game did with a call, from its answer: recorded, and told in one line for the user.</summary>
+    /// <summary>What the game did with a call, from its answer: recorded, and counted (<see cref="Told"/>).</summary>
     /// <param name="world">The world the ids are of.</param>
     /// <param name="call">The call answered.</param>
     /// <param name="reply">The plugin's JSON answer.</param>
-    private Said Record(WorldSave world, Call call, string reply)
+    private Tally Record(WorldSave world, Call call, string reply)
     {
         using var doc = JsonDocument.Parse(reply);
         var ids = doc.RootElement.GetProperty("created").EnumerateArray().Select(e => e.GetString()!.Split(':')).ToList();
@@ -66,18 +65,10 @@ public sealed partial class LiveSync
                 world.SetLiveId(id, zdo);
             }
         }
-        int destroyed = doc.RootElement.GetProperty("destroyed").GetInt32(), missing = doc.RootElement.GetProperty("missing").GetInt32();
-        var msg = Said.Join(", ", [Said.Of("live.removed", destroyed), Said.Of("live.created", ids.Count), .. MovesSaid(call, [.. moveReplies.Select(m => m.InPlace)])]);
-        if (doc.RootElement.TryGetProperty("refound", out var rf) && rf.GetInt32() is > 0 and int refound)
-        {
-            msg += Said.Of("live.refound", refound);
-        }
-        return Said.Join(", ",
-        [
-            msg,
-            missing > 0 ? Said.Of("live.gone", missing) : Said.Empty,
-            call.Skipped.Count > 0 ? Said.Of("live.skipped", call.Skipped.Count, call.Skipped[0]) : Said.Empty,
-        ]);
+        var plain = moveReplies.Where((_, i) => i >= call.Moves.Count || !call.Moves[i].Data).ToList();
+        int kept = plain.Count(m => m.InPlace);
+        return new Tally(1, doc.RootElement.GetProperty("destroyed").GetInt32(), ids.Count, kept, plain.Count - kept, moveReplies.Count - plain.Count,
+            doc.RootElement.TryGetProperty("refound", out var rf) ? rf.GetInt32() : 0, doc.RootElement.GetProperty("missing").GetInt32(), call.Skipped);
     }
 
     /// <summary>
@@ -117,24 +108,5 @@ public sealed partial class LiveSync
         }
         SetLive(to, target);
         return false;
-    }
-
-    /// <summary>The moves of a call as the user is told them: those that change data as changes, the others as moves.</summary>
-    /// <param name="call">The call.</param>
-    /// <param name="inPlace">Whether each move was done in place, as the game answered.</param>
-    private static List<Said> MovesSaid(Call call, List<bool> inPlace)
-    {
-        var plain = inPlace.Where((_, i) => i >= call.Moves.Count || !call.Moves[i].Data).ToList();
-        int changed = inPlace.Count - plain.Count, kept = plain.Count(p => p);
-        List<Said> said = [];
-        if (plain.Count > 0)
-        {
-            said.Add(kept < plain.Count ? Said.Of("live.movedRemade", kept, plain.Count - kept) : Said.Of("live.moved", kept));
-        }
-        if (changed > 0)
-        {
-            said.Add(Said.Of("live.changed", changed));
-        }
-        return said;
     }
 }

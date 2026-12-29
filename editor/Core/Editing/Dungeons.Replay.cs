@@ -44,7 +44,7 @@ public static partial class Dungeons
         {
             if (IsShown(c.Node, nodes, off))
             {
-                made.Add(new Made(c.Prefab, position + Vector3.Transform(c.Position, rotation), Quaternion.Normalize(rotation * c.Rotation), c.Snap));
+                made.Add(new Made(c.Prefab, position + Vector3.Transform(c.Position, rotation), Quaternion.Normalize(rotation * c.Rotation), c.Snap, Scale: c.Scale));
             }
         }
         return made;

@@ -17,7 +17,21 @@ Yes. The history is kept with the world after each save or apply, even after you
 keep it too; what a reset made again is past its reach (see
 [What a step cannot take back](../concepts/saving-and-history.md#what-a-step-cannot-take-back)).
 
+Changes made on the [World settings](../world-settings.md) page have their own undo there, which works after a save
+too, until you leave the world.
+
 For damage found later, [Restore one area from a backup](../guides/restore-from-backup.md).
+
+## Can I change the world modifiers, or mark a boss as defeated or not?
+
+Yes, in a saved world, without a mod: on the world map, press **World settings**. The page also adds and removes other
+global keys, and moves the world's day on. The day never goes back, and each player's character keeps its own memory of
+the bosses. See [World settings](../world-settings.md).
+
+## Can I delete or change all objects of one kind?
+
+Yes: search for the kind on the map, tick **All N results**, then delete, replace or change them in one step. See
+[Change many objects at once](../guides/change-many-objects.md).
 
 ## Is my work lost if the editor crashes?
 
@@ -35,6 +49,12 @@ who join need nothing, and that includes ground raised past the game's 8 m limit
 Yes: an edited world is still a normal Valheim world, and the editor's ground past 8 m needs no mod. The exceptions
 are worlds that need a mod themselves: one made with Riverheim, or a server running Homestead, turns away players
 without the mod, and console players cannot install mods. See [A new world](../new-world.md#tips-and-limits).
+
+## Can I edit places nobody has visited yet?
+
+Yes, in a saved world: [generate the zones](../map.md#generate-zones) from the map first, or answer **Generate** when a
+save offers it. Trees, rocks, ruins and creature spawns are made as the game would, and nobody needs a mod. Zones with a
+dungeon or a village are left to the game, so visit those in game before you edit them.
 
 ## Can I edit while the game is running?
 

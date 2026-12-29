@@ -1,4 +1,5 @@
 using TerrainEditor.App;
+using TerrainEditor.Save;
 
 namespace TerrainEditor.Desktop;
 
@@ -32,7 +33,7 @@ public sealed partial class MainWindow
             {
                 Busy(null);
             }
-            MapPage?.Show(w);
+            ShowAgain(w);
             await Tell(message);
             return;
         }
@@ -40,13 +41,28 @@ public sealed partial class MainWindow
         {
             return;
         }
+        var generate = await OfferToGenerate(w);
+        if (!HasQuit && World == w)
+        {
+            await WriteWorld(w, generate);
+        }
+    }
+
+    /// <summary>
+    /// Writes the world's changes into its files and says what was done, or why nothing was: when the game saved the
+    /// world meanwhile, offers to bring the changes onto its save.
+    /// </summary>
+    /// <param name="w">The world.</param>
+    /// <param name="generate">Zones to generate with the save; null for none.</param>
+    private async Task WriteWorld(WorldSession w, ZoneMaker.Plan? generate)
+    {
         Busy(Lang.T("save.msg.saving"));
         string msg;
         int? newer = null;
         bool told = false;
         try
         {
-            var o = await SaveAsking(w, w.Save);
+            var o = await SaveAsking(w, () => w.Save(generate), generate != null);
             told = o.NoBackup;
             msg = o.Message;
             if (o.Saved is { } r)
@@ -56,6 +72,7 @@ public sealed partial class MainWindow
                     msg = Lang.T("save.msg.skipped", msg, string.Join("\n• ", r.Skipped));
                 }
             }
+            msg += LeftText(o.Made?.LeftToGame ?? []);
             newer = NewerSave(w, o.Done);
         }
         catch (Exception ex)
@@ -67,11 +84,15 @@ public sealed partial class MainWindow
         {
             Busy(null);
         }
+        if (_closed)
+        {
+            return;
+        }
         if (newer is int game)
         {
             await OfferReplay(w, game, null);
         }
-        MapPage?.Show(w);
+        ShowAgain(w);
         if (newer == null && !told)
         {
             await Tell(msg);

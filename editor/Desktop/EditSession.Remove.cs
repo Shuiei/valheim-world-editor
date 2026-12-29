@@ -21,6 +21,7 @@ public sealed partial class EditSession
             return Said.Of("history.msg.cannotRemove");
         }
         Change removal;
+        List<int> also;
         lock (_lock)
         {
             if (_stroke != null)
@@ -32,7 +33,9 @@ public sealed partial class EditSession
             {
                 return Said.Of("history.msg.notInHistory");
             }
-            if (c.Things.Any(t => t.Before && !t.After && Scene.Things[t.Index].Gone && TakenLater(c, t.Index)))
+            var taken = TakenAfter(c);
+            if (c.Things.Any(t => t.Before && !t.After && Scene.Things[t.Index].Gone && taken.Contains(Scene.Things[t.Index].Id))
+                || c.Hidden.Any(t => t.Before && !t.After && Edits.IsGone(t.Id) && taken.Contains(t.Id)))
             {
                 return Said.Of("history.msg.takenLater");
             }
@@ -50,15 +53,15 @@ public sealed partial class EditSession
             }
             Send(c.Zones);
             SetGone(things.Select(t => (t.Index, t.Before)));
-            SetHiddenGone(hidden.Select(t => (t.Id, t.Before)));
+            also = SetHiddenGone(hidden.Select(t => (t.Id, t.Before)));
             SetResets(resets, after: true);
             SetEvents(events, after: true);
             c.Removed = true;
         }
         AddChange(removal);
-        if (removal.Things.Length > 0)
+        if (removal.Things.Length + also.Count > 0)
         {
-            Notify(removal.Things.Select(t => t.Index));
+            Notify(removal.Things.Select(t => t.Index).Concat(also));
         }
         Edited();
         return Said.Of("history.msg.removed", c.Label);

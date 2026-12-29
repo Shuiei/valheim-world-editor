@@ -16,7 +16,11 @@ internal static partial class RecoveryFile
     /// <param name="Edits">The objects (by their ids in <paramref name="World"/>), resets and events asked for.</param>
     /// <param name="History">The history, its steps on the generated ground as it is now.</param>
     /// <param name="Plot">What the Workshop knew of its building; null for a world.</param>
-    internal sealed record Contents(Header Header, WorldSave World, IReadOnlySet<int> Unread, List<KeptZone> Zones, Asked Edits, EditSession.Kept History, Plot? Plot);
+    internal sealed record Contents(Header Header, WorldSave World, IReadOnlySet<int> Unread, List<KeptZone> Zones, Asked Edits, EditSession.Kept History, Plot? Plot)
+    {
+        /// <summary>The world's settings changed; null: none were.</summary>
+        public KeptSettings? Settings { get; init; }
+    }
 
     /// <summary>Reads a whole file.</summary>
     /// <param name="from">The file, at its start; left open.</param>
@@ -26,7 +30,7 @@ internal static partial class RecoveryFile
     {
         using var gz = new GZipStream(from, CompressionMode.Decompress, leaveOpen: true);
         using var i = new BinaryReader(gz, Encoding.UTF8);
-        var header = ReadHeader(i);
+        var header = ReadHeader(i, out int version);
         var (world, own, unread) = ReadObjects(i);
         List<NewObject> Own() => [.. ReadPlaces(i, own.Count).Select(p => own[p])];
         List<NewObject> added = Own(), gone = Own(), savedAdded = Own();
@@ -36,11 +40,12 @@ internal static partial class RecoveryFile
         List<EventEdit> events = ReadEvents(i), savedEvents = ReadEvents(i);
         var history = ReadSteps(i, [.. Enumerable.Range(0, world.ObjectRefs.Count), .. own.Select(n => n.Id)], fit);
         var plot = ReadPlot(i);
+        var settings = version >= 2 ? ReadSettings(i) : null;
         if (i.ReadInt32() != End)
         {
             throw new InvalidDataException("the recovery file does not end as it should");
         }
-        return new Contents(header, world, unread, zones, new Asked(deleted, added, gone, savedDeleted, savedAdded, resets, events, savedEvents), history, plot);
+        return new Contents(header, world, unread, zones, new Asked(deleted, added, gone, savedDeleted, savedAdded, resets, events, savedEvents), history, plot) { Settings = settings };
     }
 
     private static void WriteZones(BinaryWriter o, List<KeptZone> zones)

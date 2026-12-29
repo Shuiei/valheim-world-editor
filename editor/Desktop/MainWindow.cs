@@ -253,6 +253,6 @@ public sealed partial class MainWindow : Window
     /// <summary>
     /// What is waiting to be saved, as a list for people ("3 zone(s) of ground, 2 deleted").
     /// </summary>
-    private static string Describe((int Zones, int Deleted, int Added, int Resets) p) =>
-        PendingList(p.Zones > 0 ? Lang.T("save.count.zones", p.Zones) : "", p.Deleted, p.Added, p.Resets);
+    private static string Describe(PendingChanges p) =>
+        PendingList(p.Zones > 0 ? Lang.T("save.count.zones", p.Zones) : "", p.Deleted, p.Added, p.Resets, p.Settings);
 }

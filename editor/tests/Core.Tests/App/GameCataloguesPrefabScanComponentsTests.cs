@@ -84,4 +84,29 @@ public class GameCataloguesPrefabScanComponentsTests
         Assert.Equal(3L, (long)nest["max"]!);
         Assert.Equal("[\"Neck\"]", nest["sa"]!.ToJsonString());
     }
+
+    // How much fuel what burns some holds; none for a fire that burns for ever, an oven that needs none, or a kiln.
+    [Fact]
+    public void WhatBurnsFuelTellsTheMostItHolds()
+    {
+        using var game = new TestGame();
+        var b = game.Bundle("fires");
+        void Burner(string name, string script, Fields values, params UnityField[] fields) => b.Prefab(name, r =>
+        {
+            r.Mono("ZNetView", new Fields { ["m_persistent"] = true });
+            r.Mono(script, values, fields: fields);
+        });
+        Burner("Torch", "Fireplace", new Fields { ["m_maxFuel"] = 6.0, ["m_infiniteFuel"] = false }, Of("float", "m_maxFuel"), Of("bool", "m_infiniteFuel", align: true));
+        Burner("Brazier", "Fireplace", new Fields { ["m_maxFuel"] = 6.0, ["m_infiniteFuel"] = true }, Of("float", "m_maxFuel"), Of("bool", "m_infiniteFuel", align: true));
+        Burner("Smelter", "Smelter", new Fields { ["m_maxFuel"] = 20 }, Of("int", "m_maxFuel"));
+        Burner("Kiln", "Smelter", new Fields { ["m_maxFuel"] = 0 }, Of("int", "m_maxFuel"));
+        Burner("Oven", "CookingStation", new Fields { ["m_useFuel"] = true, ["m_maxFuel"] = 10 }, Of("bool", "m_useFuel", align: true), Of("int", "m_maxFuel"));
+        Burner("Rack", "CookingStation", new Fields { ["m_useFuel"] = false, ["m_maxFuel"] = 10 }, Of("bool", "m_useFuel", align: true), Of("int", "m_maxFuel"));
+        game.Save();
+
+        var prefabs = JsonNode.Parse(GameCatalogues.ReadAtStart(game.Bundles(), ["prefabs"])["prefabs"])!.AsObject();
+
+        Assert.Equal((6.0, 20.0, 10.0), ((double)prefabs["Torch"]!["fuel"]!, (double)prefabs["Smelter"]!["fuel"]!, (double)prefabs["Oven"]!["fuel"]!));
+        Assert.All(["Brazier", "Kiln", "Rack"], name => Assert.Null(prefabs[name]!["fuel"]), throwIfEmpty: true);
+    }
 }

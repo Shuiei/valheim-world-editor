@@ -45,7 +45,8 @@ public static partial class Dungeons
     /// <param name="Snap">
     /// The height above the ground its SnapToGround puts it at as its location spawns; null for an object without one.
     /// </param>
-    public sealed record Content(string Prefab, Vector3 Position, Quaternion Rotation, int Node, float? Snap = null);
+    /// <param name="Scale">Its own scale, on each axis; null for 1.</param>
+    public sealed record Content(string Prefab, Vector3 Position, Quaternion Rotation, int Node, float? Snap = null, Vector3? Scale = null);
 
     /// <summary>
     /// RandomSpawn: the node is there with this chance (%) when the dungeon has the theme (0: any) and it

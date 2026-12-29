@@ -42,8 +42,14 @@ public static partial class WorldWriter
         public Dictionary<ChunkFile, (uint Version, int Count)> Updated { get; } = [];
         /// <summary>The save number written.</summary>
         public int NewNumber { get; set; }
+        /// <summary>The chunk files the save starts, for generated zones no file covers yet.</summary>
+        public List<ChunkFile> Fresh { get; } = [];
+        /// <summary>The zones generated with the save; null for none.</summary>
+        public ZoneMaker.Made? Made { get; set; }
         /// <summary>How many persistent events the save stopped and started.</summary>
         public int EventsChanged { get; set; }
+        /// <summary>How many of the world's settings the save changes, as the World page counts them.</summary>
+        public int SettingsChanged { get; set; }
     }
 
     /// <summary>Works out which objects the save takes out: the deleted ones, then those cleared by zone resets.</summary>

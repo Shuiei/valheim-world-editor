@@ -30,8 +30,7 @@ public sealed partial class MainWindow
             return;
         }
         PendingText.Text = s.PendingText;
-        var (z, d, a, r) = s.Pending;
-        bool dirty = z + d + a + r > 0;
+        bool dirty = s.Pending.Any;
         // A server's world saved here but not there: Save uploads it.
         bool waiting = !dirty && s.Scene.Owner?.NotUploaded == true;
         if (waiting)

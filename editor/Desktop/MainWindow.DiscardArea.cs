@@ -17,7 +17,7 @@ public sealed partial class MainWindow
             return;
         }
         View.SelectTool.Commit();
-        if (s.Pending is (0, 0, 0, 0))
+        if (!s.Pending.Any)
         {
             Msg("top.msg.nothingToDiscard");
             return;
@@ -32,7 +32,7 @@ public sealed partial class MainWindow
         s.UndoUnapplied();
         UpdateSaveBar();
         History.Refresh();
-        if (s.Pending is (0, 0, 0, 0))
+        if (!s.Pending.Any)
         {
             Msg("top.msg.discarded");
             return;
@@ -81,7 +81,7 @@ public sealed partial class MainWindow
         {
             return;
         }
-        if (s.Pending is not (0, 0, 0, 0) && !await Ask(Lang.T("top.label.reload"), Lang.T("top.ask.reload.text"), Lang.T("top.label.reload"), Lang.T("common.keepThem")))
+        if (s.Pending.Any && !await Ask(Lang.T("top.label.reload"), Lang.T("top.ask.reload.text"), Lang.T("top.label.reload"), Lang.T("common.keepThem")))
         {
             return;
         }

@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using TerrainEditor.App;
 
 namespace TerrainEditor.Desktop;
@@ -17,24 +18,37 @@ public sealed partial class MapPage
         {
             return;
         }
-        var pending = _session.Pending;
-        // A server's world saved here but not there: Save uploads it.
-        bool waiting = pending == default && _session.NotUploaded;
-        Pending.Text = waiting ? Lang.T("remote.pending") : PendingText(pending, _session.IsLive);
-        DiscardButton.IsEnabled = pending != default;
-        SaveButton.IsEnabled = waiting || pending != default;
+        ShowPending(_session, Pending, SaveButton, DiscardButton);
+        ShowSteps();
         Map.RequestNextFrameRendering();
+    }
+
+    /// <summary>
+    /// What is waiting in a world, on the map's and the World page's line, with their Save and Discard on when there is
+    /// something for them.
+    /// </summary>
+    /// <param name="s">The world.</param>
+    /// <param name="line">The line.</param>
+    /// <param name="save">Save: also for a server's world saved here but not there, which it uploads.</param>
+    /// <param name="discard">Discard.</param>
+    internal static void ShowPending(WorldSession s, TextBlock line, Button save, Button discard)
+    {
+        var pending = s.Pending;
+        bool waiting = !pending.Any && s.NotUploaded;
+        line.Text = waiting ? Lang.T("remote.pending") : PendingText(pending, s.IsLive);
+        discard.IsEnabled = pending.Any;
+        save.IsEnabled = waiting || pending.Any;
     }
 
     /// <summary>
     /// The pending line: everything saved (or applied, live), or what is not yet.
     /// </summary>
-    /// <param name="p">What is waiting: zones of ground, objects deleted and added, zones marked for reset.</param>
+    /// <param name="p">What is waiting: zones of ground, objects deleted and added, zones marked for reset, world settings.</param>
     /// <param name="live">A live world (applied rather than saved).</param>
-    internal static string PendingText((int Zones, int Deleted, int Added, int Resets) p, bool live)
+    internal static string PendingText(PendingChanges p, bool live)
     {
         string zones = p.Zones > 1 ? Lang.T("map.pending.zones.many", p.Zones) : p.Zones == 1 ? Lang.T("map.pending.zones.one") : "";
-        string list = MainWindow.PendingList(zones, p.Deleted, p.Added, p.Resets);
+        string list = MainWindow.PendingList(zones, p.Deleted, p.Added, p.Resets, p.Settings);
         if (list.Length == 0)
         {
             return live ? Lang.T("map.pending.allApplied") : Lang.T("map.pending.allSaved");

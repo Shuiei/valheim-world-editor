@@ -17,6 +17,66 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   backup, listed in **Back to a backup**. The server must be stopped while you edit; nothing to install on it, in the
   game or for the players. (#772)
 
+## v1.142.0 — unreleased
+
+### Added
+- **World settings.** A page opened from the world map: mark each boss as defeated or not, choose the game's own
+  presets, world modifiers and switches, add and remove other global keys, and move the world's day and hour on. The
+  page opens on what the world is set to now, and **Reset** puts the modifiers back to normal. The names are the
+  game's, in your language. The changes wait with the others, can be undone (after a save too), and need no mod in the
+  game or on the server. A mod's keys are kept as they are. In a running game the page only shows the settings.
+
+### Changed
+- What is waiting to be saved now counts world settings too.
+- World settings not saved yet are brought back after a crash too, and a save of them alone makes the world's backup first.
+
+## v1.141.0 — unreleased
+
+### Added
+- **Change many objects at once, anywhere in the world.** Tick the map's search results, or take every match, those past
+  the 300 listed too, then delete them, replace them with another kind or change a value. Items are taken out of every
+  container found, or their stacks set to a number; a text is found and replaced in signs and portal tags. A question says
+  first how many objects, of which kinds, in how many zones, and what is left as it is. Works on saved worlds and live,
+  with the plugin as it is.
+- **Undo and Redo on the map.** A change across the world is one step, taken back from the map or in any area, also after
+  the world is saved and opened again.
+- **The Inspector on several objects.** Select several and press I: it shows the values they share and marks the others
+  "mixed"; a change goes to all of them as one step. **Repair** gives pieces their full health, **Fill fuel** fills
+  fires, torches, smelters and ovens, **Change builder** makes pieces another player's. What the game's files give no
+  maximum for is left as it is, and counted.
+
+### Fixed
+- **An apply that fails part way remembers what the game already did.** A request answered on the second try was not counted
+  when the next one failed. Changes of thousands of objects now go in parts, and applying again sends only the rest.
+- **An object changed live by the Inspector, Make player built or Claude keeps its identity when changed again.** It could be
+  made anew under another id, which mods that track objects lose sight of.
+- **Undoing an object's changed data after the world is opened again brings back the object as it was,** not the changed one
+  a second time.
+- **The map keeps showing a building whose data was changed,** instead of leaving it out until the world is saved.
+- **Steps on mods' data holders are kept right** when a step is removed from the history and when the world is read again
+  after a zone reset or a live apply.
+
+## v1.140.0 — unreleased
+
+### Added
+- **Generate zones without visiting them in game.** On a saved world's map, pick a spot and a radius, or biomes and a
+  distance from the centre, and press Generate: the editor makes the zones the game has not made yet, with their
+  places, trees, rocks, ore and creature spawns, as the game would from the seed. It first says how many zones, about
+  how many objects and megabytes, and writes them with a save, read back and checked like any other. Zones generated
+  already are never touched. Zones with a dungeon, a village the game lays out itself or a trader's possible spot are
+  left to the game, and listed. No mod is needed in the game, on the server or for the players. Not in live mode: the
+  running game makes its own zones.
+- **A save offers to generate the zones it could not write into.** Changes in zones nobody has visited were left out of
+  the save; now the editor offers to generate those zones and saves the changes with them.
+- **A new world can come with the zones round its start**, so that you can edit there at once: Generate the zones round
+  the start, on A new world.
+
+### Changed
+- **Regrow nature follows the game more closely where things stand close together.** What already grew in a zone keeps
+  off what comes after it by its real shape, as in the game.
+- **Places built along a slope face down it, as in the game**, in the worlds the editor makes: ruined towers and the like
+  were turned across it.
+
 ## v1.139.0 — unreleased
 
 ### Added

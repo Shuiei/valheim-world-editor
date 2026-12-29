@@ -139,6 +139,7 @@ public sealed partial class WorldSession
         PruneSaves();
         World = saved;
         Edits.ResetFrom(World);
+        ForgetSettings();
         UseModifiers(new TerrainModifiers(World));
         LiveSync.Reset();
         _digests.Clear();

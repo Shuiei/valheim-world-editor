@@ -64,7 +64,7 @@ public sealed partial class MainWindow
             return;
         }
         var keeper = new RecoveryKeeper(new RecoveryKeeper.Source(HistoryFile.KeyOf(w), () => w.Writing || w.Area?.Stroking == true,
-            () => w.Pending is not (0, 0, 0, 0), () => w.Edits.Version, w.TakeRecovery), Say);
+            () => w.Pending.Any, () => w.Edits.Version, w.TakeRecovery), Say);
         w.Settled += keeper.Forget;
         Recovery = keeper;
     }

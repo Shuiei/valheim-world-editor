@@ -18,6 +18,10 @@ public partial class MainWindow
         {
             return HelpTopics.Map;
         }
+        if (WorldPageShown)
+        {
+            return HelpTopics.WorldSettings;
+        }
         if (NewWorld != null && page == NewWorld.View)
         {
             return HelpTopics.NewWorld;
@@ -28,7 +32,7 @@ public partial class MainWindow
         }
         if (Inspector.Card.IsVisible)
         {
-            return HelpTopics.Inspector;
+            return Inspector.Topic;
         }
         return Tools.Mode switch
         {

@@ -15,6 +15,15 @@ public static class HelpTopics
     /// <summary>The world map.</summary>
     public static HelpTarget Map { get; } = new("map.md");
 
+    /// <summary>The World page: the world's bosses, modifiers and day.</summary>
+    public static HelpTarget WorldSettings { get; } = new("world-settings.md");
+
+    /// <summary>The map's changes to every search result ticked.</summary>
+    public static HelpTarget BulkEdits { get; } = new("map.md", "change-many-results-at-once");
+
+    /// <summary>The world map's Generate: zones the game has not made yet.</summary>
+    public static HelpTarget Generate { get; } = new("map.md", "generate-zones");
+
     /// <summary>A new world: a seed's world before it exists.</summary>
     public static HelpTarget NewWorld { get; } = new("new-world.md");
 
@@ -35,6 +44,9 @@ public static class HelpTopics
 
     /// <summary>The Inspector: an object's data.</summary>
     public static HelpTarget Inspector { get; } = new("select.md", "inspector");
+
+    /// <summary>The Inspector on several objects.</summary>
+    public static HelpTarget InspectorMany { get; } = new("select.md", "several-objects-at-once");
 
     /// <summary>The Mask card.</summary>
     public static HelpTarget Mask { get; } = new("masks.md");
@@ -89,6 +101,6 @@ public static class HelpTopics
 
     /// <summary>Every place above, each tool's included (HelpTopicsTests).</summary>
     public static IEnumerable<HelpTarget> All =>
-        [StartPage, RentedServer, Map, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings, Recovery, Backups,
+        [StartPage, RentedServer, Map, BulkEdits, Generate, WorldSettings, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, InspectorMany, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings, Recovery, Backups,
             .. Enum.GetValues<ToolMode>().Select(m => Tool(m)), .. Enum.GetValues<BrushTool>().Select(b => Tool(ToolMode.Brush, b))];
 }

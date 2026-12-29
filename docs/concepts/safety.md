@@ -36,8 +36,9 @@ save a blueprint. **Delete** removes both, after asking.
 | The log | `ValheimWorldEditor.log`, a new one each run; `perf-native.log` only while **Record frame rates** is on |
 
 **What it never changes.** The editor reads your Valheim game folder, your BepInEx folders and your mods' files (models,
-textures, the game's rules, the plugin's settings) and writes nothing there. It reads mods' code to learn the names
-of their values, and never runs it.
+textures, the game's rules, the plugin's settings) and writes nothing there. It reads your characters' files for their
+names, and never changes them: what a character remembers, bosses included, stays as it is. It reads mods' code to learn
+the names of their values, and never runs it.
 
 **Passwords.** A saved password is kept as plain text in `servers.cfg`. On Linux the file can be read only by you;
 still, prefer an SSH key where you can. A key's passphrase is never saved. **forget** next to a saved server removes

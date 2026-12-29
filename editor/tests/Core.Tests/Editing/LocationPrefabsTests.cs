@@ -167,4 +167,13 @@ public class LocationPrefabsTests
         Assert.Empty(bare.Doors);
         Assert.Null(bare.Exit);
     }
+
+    // An object of its own scale carries it after its height above the ground, null when it has none.
+    [Fact]
+    public void AnObjectsScaleIsReadAfterItsSnap()
+    {
+        using var doc = System.Text.Json.JsonDocument.Parse("""{"contents":[["A",0,0,0,0,0,0,1,-1],["B",0,0,0,0,0,0,1,-1,0.5],["C",0,0,0,0,0,0,1,-1,null,2,3,4],["D",0,0,0,0,0,0,1,-1,0.5,2,2,2]],"spawns":[],"picks":[],"nodes":[]}""");
+        var (contents, _, _, _) = Dungeons.Parts(doc.RootElement);
+        Assert.Equal([(null, null), (0.5f, null), (null, new Vector3(2, 3, 4)), (0.5f, new Vector3(2, 2, 2))], contents.Select(c => (c.Snap, c.Scale)));
+    }
 }

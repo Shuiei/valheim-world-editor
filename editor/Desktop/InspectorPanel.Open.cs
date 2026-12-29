@@ -31,6 +31,7 @@ public sealed partial class InspectorPanel
             return false;
         }
         Index = index;
+        Many = null;
         _bytes = bytes;
         _z = ZdoData.Parse(bytes);
         Reset();

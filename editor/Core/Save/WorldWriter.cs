@@ -82,7 +82,8 @@ public static partial class WorldWriter
     /// <param name="Taken">
     /// File names the save must not use though the folder has them not: those of the server's folder it is uploaded to.
     /// </param>
-    public sealed record Options(bool KeepBase = false, IReadOnlyCollection<string>? Drop = null, int? Latest = null, bool Rewrite = false, IReadOnlySet<string>? Taken = null);
+    /// <param name="Made">Zones the editor generated (ZoneMaker), written with the save; null for none.</param>
+    public sealed record Options(bool KeepBase = false, IReadOnlyCollection<string>? Drop = null, int? Latest = null, bool Rewrite = false, IReadOnlySet<string>? Taken = null, ZoneMaker.Made? Made = null);
 
     /// <summary>Writes a new save of the world with these changes, or nothing at all (see the type's steps).</summary>
     /// <param name="world">The world as loaded; its save is the base of the new one.</param>
@@ -97,7 +98,8 @@ public static partial class WorldWriter
     /// </param>
     /// <param name="options">File handling; null for the defaults.</param>
     /// <param name="events">Persistent events started and stopped (the world's .db2 file holds the active ones).</param>
-    public static Result Save(WorldSave world, IReadOnlyList<ZoneEdit> changed, IReadOnlyCollection<int>? deleted = null, IReadOnlyList<NewObject>? added = null, IReadOnlyList<ZoneReset>? resets = null, Options? options = null, IReadOnlyList<EventEdit>? events = null)
+    /// <param name="settings">The world's global keys and time changed (its .fwl2 and .db2 files hold them).</param>
+    public static Result Save(WorldSave world, IReadOnlyList<ZoneEdit> changed, IReadOnlyCollection<int>? deleted = null, IReadOnlyList<NewObject>? added = null, IReadOnlyList<ZoneReset>? resets = null, Options? options = null, IReadOnlyList<EventEdit>? events = null, SettingsEdit? settings = null)
     {
         options ??= new Options();
         events ??= [];
@@ -112,8 +114,13 @@ public static partial class WorldWriter
         {
             return Refused(Said.Of("save.writer.noEvents"), skipped);
         }
-        // With events alone the save is written as one that takes an earlier one's place is: nothing else differs.
-        if (events.Count > 0)
+        settings ??= SettingsEdit.None;
+        if (!settings.IsEmpty && world.Zones == null)
+        {
+            return Refused(Said.Of("save.writer.noSettings"), skipped);
+        }
+        // With events or settings alone the save is written as one that takes an earlier one's place is: nothing else differs.
+        if (events.Count > 0 || !settings.IsEmpty)
         {
             options = options with { Rewrite = true };
         }
@@ -132,6 +139,10 @@ public static partial class WorldWriter
         Func<int, int, ChunkFile?> findChunk = ChunkMath.Finder(world.Chunks, world.GridWidth);
         try
         {
+            if (options.Made is { } made)
+            {
+                findChunk = PlanMade(world, plan, made, findChunk);
+            }
             PlanTerrainEdits(world, plan, existing, findChunk);
             PlanNewObjects(world, plan, added, findChunk);
         }
@@ -140,19 +151,23 @@ public static partial class WorldWriter
             Log.Caught(ex, "making the save's changes (nothing saved)");
             return Refused(Said.Of("save.writer.failed", ex.Message), skipped);
         }
-        if (plan.Written + plan.Created + plan.Removed + plan.AddedCount + resets.Count == 0 && !options.Rewrite)
+        if (plan.Written + plan.Created + plan.Removed + plan.AddedCount + resets.Count + (plan.Made?.Zones.Count ?? 0) == 0 && !options.Rewrite)
         {
             return Refused(Said.Of("save.writer.nothingSaved"), skipped);
         }
-        if (Commit(world, plan, resets, events, options.Taken) is Result failed)
+        if (Commit(world, plan, resets, events, settings, options.Taken) is Result failed)
         {
             return failed;
         }
         RemoveOld(world, plan, options);
-        var summary = Summary(plan, resets);
+        var summary = Said.Join(", ", [Summary(plan, resets), MadeSaid(plan)]);
         if (plan.EventsChanged > 0)
         {
             summary = Said.Join(", ", [summary, Said.Of("save.writer.events", plan.EventsChanged)]);
+        }
+        if (plan.SettingsChanged > 0)
+        {
+            summary = Said.Join(", ", [summary, Said.Of("save.writer.settings", plan.SettingsChanged)]);
         }
         var saved = summary.Shown.Length > 0 ? Said.Of("save.writer.saved", summary, plan.NewNumber) : Said.Of("save.writer.savedAsOpened", plan.NewNumber);
         return new Result(true, saved.Shown, null, plan.Written, plan.Created, skipped, plan.Removed, plan.AddedCount, resets.Count) { Files = plan.NewFiles, Number = plan.NewNumber, Read = plan.Read, Report = saved };
@@ -161,11 +176,11 @@ public static partial class WorldWriter
     /// <summary>The reason a save is refused before anything is planned, or null when it may go on.</summary>
     internal static Result? Refusal(WorldSave world, IReadOnlyList<ZoneEdit> changed, IReadOnlyCollection<int> deleted, IReadOnlyList<NewObject> added, IReadOnlyList<ZoneReset> resets, Options options, List<string> skipped)
     {
-        if (resets.Count > 0 && world.Zones == null)
+        if ((resets.Count > 0 || options.Made != null) && world.Zones == null)
         {
-            return Refused(Said.Of("save.writer.noDb"), skipped);
+            return Refused(resets.Count > 0 ? Said.Of("save.writer.noDb") : Said.Of("generate.no.db"), skipped);
         }
-        if (changed.Count == 0 && deleted.Count == 0 && added.Count == 0 && resets.Count == 0 && !options.Rewrite)
+        if (changed.Count == 0 && deleted.Count == 0 && added.Count == 0 && resets.Count == 0 && options.Made is not { Zones.Count: > 0 } && !options.Rewrite)
         {
             return Refused(Said.Of("save.writer.nothing"), skipped);
         }

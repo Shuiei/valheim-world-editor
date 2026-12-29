@@ -43,7 +43,8 @@ world, and uploads it when you save:
 
 4. Make your changes and press **Save to world**. The question names the server the save goes to. The editor writes and
    checks the save on your computer, looks at the server's world again, uploads what changed, reads it back, and only
-   then makes it the server's save.
+   then makes it the server's save. [World settings](../world-settings.md) and
+   [zones you generate](../map.md#generate-zones) go up the same way.
 
    ![The question before a save to a rented server: what will be saved, the server's name, the world's folder there, a reminder to stop the server](../images/rented-server-save.jpg)
    *The question names the server and the folder the save goes to. Nothing is saved or uploaded until you click **Save**.*

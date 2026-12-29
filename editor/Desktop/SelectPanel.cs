@@ -187,8 +187,7 @@ public sealed partial class SelectPanel
     {
         var w = _tool.Where();
         _exact.IsVisible = w != null;
-        DeleteButton.IsEnabled = SameButton.IsEnabled = w != null;
-        InspectButton.IsEnabled = w is { Count: 1 };
+        DeleteButton.IsEnabled = SameButton.IsEnabled = InspectButton.IsEnabled = w != null;
         ClaimButton.IsEnabled = w != null;
         if (w is not { } at)
         {

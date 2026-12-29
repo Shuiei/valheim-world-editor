@@ -24,8 +24,10 @@ public sealed partial class EditSession
         /// </summary>
         public (int Index, bool Before, bool After)[] Things { get; init; } = [];
         /// <summary>
-        /// The objects it took away or brought that the scene does not hold as things (mods' data holders,
-        /// ModManifests.IsData): by object id, gone before and after.
+        /// The objects it took away or brought by their id, gone before and after: those the scene does not hold as
+        /// things (mods' data holders, ModManifests.IsData), and every object of a change made across the whole world
+        /// from the map (<see cref="WorldSession.CommitWorld"/>). They hold in any area: a step with these alone can be
+        /// undone everywhere.
         /// </summary>
         public (int Id, bool Before, bool After)[] Hidden { get; init; } = [];
         /// <summary>
@@ -56,6 +58,17 @@ public sealed partial class EditSession
         /// From an earlier session of the editor (HistoryFile): the world may have changed since.
         /// </summary>
         public bool Earlier { get; init; }
+
+        /// <summary>
+        /// Whether it changed objects alone: no ground, zones, resets or persistent events.
+        /// </summary>
+        public bool OnlyObjects => Points.Length == 0 && Zones.Count == 0 && Resets.Length == 0 && Events.Length == 0;
+
+        /// <summary>
+        /// Whether it can be undone and redone wherever the player is, the map included: it changed objects alone, all
+        /// by their id (<see cref="Hidden"/>).
+        /// </summary>
+        public bool Anywhere => OnlyObjects && Things.Length == 0 && Hidden.Length > 0;
 
         /// <summary>
         /// About how much memory it holds: 64 bytes a ground point (its index, and six values before and after), a

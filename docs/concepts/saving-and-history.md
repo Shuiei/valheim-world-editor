@@ -21,6 +21,7 @@ reads "All saved" or "All applied" in grey when nothing waits:
 | **zones** | Zones whose ground (height or paint) really differs from the save. Raising then lowering back to the same height counts nothing. |
 | **deleted** | Objects of the world that will be removed. |
 | **added** | New objects: placed, pasted, copied or made by a tool. |
+| **world setting(s)** | Bosses, world modifiers, global keys and the time changed on the [World settings](../world-settings.md) page. A modifier counts as one, however many keys the game keeps for it. |
 | **reset** | Zones marked to be made again by the game (see [Resetting zones](areas-and-zones.md#resetting-zones)). |
 
 Once you have saved, the counts are what differs from that save, so undoing a saved step makes it pending again. In
@@ -35,9 +36,10 @@ them: see [After a crash](#after-a-crash).
 first, redoes saved or applied steps you undid since, and drops the rest of the redo list. Saved and applied steps
 stay.
 
-Some pending changes have no step in the open area's history (made in another area, or before the world was read
-again). Those can only go by reading the whole world again from its files or from the game, which drops every pending
-change, so Discard asks a second time before it does that.
+Some pending changes have no step in the open area's history (made in another area, on the
+[World settings](../world-settings.md) page, or before the world was read again). Those can only go by reading the
+whole world again from its files or from the game, which drops every pending change, so Discard asks a second time
+before it does that.
 
 Read again, the history stays as the world has it: from the files, the history kept at the last save; live (**Discard**
 or **Reload**), every step the game has, applied and still undoable, while the steps not applied go with their changes.
@@ -53,18 +55,23 @@ the game does, so a world it saved opens in the game like any other:
    a save cut short is never taken for a good one. Each file keeps the save format it was read in, so worlds from
    Valheim 1.0.20 and later and from older versions both save, and open in the game that made them.
 2. **It reads the new save back** and compares it with what it meant to write: the ground of the changed zones, the
-   ground of every other zone, the number of objects, the reset zones. If anything differs or fails, the new files are
-   removed and the message ends with "Nothing changed". The old save has not been touched at that point.
+   ground of every other zone, the number of objects, the reset zones, the world settings. If anything differs or fails,
+   the new files are removed and the message ends with "Nothing changed". The old save has not been touched at that
+   point.
 3. **It tidies up.** The save you opened the world from is kept while the world is open, because each save is made
    from it. A save you made earlier in the same session is removed when you save again. When you leave the world,
    only the newest save stays.
 4. **It writes the history** with the world (see [History](#history)).
 
+**Generated zones** (see [Generate zones](../map.md#generate-zones)) are written by the same steps. The save read back must
+hold exactly the zones and objects that were to be made, with every earlier object as it was. Generating is not a step of
+the history: to take the zones back, reset them.
+
 **Close the game first.** A running game or server keeps the world in memory and writes over your save the next time
 it saves. To change a world while it runs, use [live mode](live-editing.md).
 
 **What cannot be saved** is listed with the reason: edits in a zone no player has been near (the world has no data
-there yet: see [Zones](areas-and-zones.md#zones)), and new ground in a world where nobody ever dug or levelled in game
+there yet: see [Zones](areas-and-zones.md#zones)) and that you chose not to generate, and new ground in a world where nobody ever dug or levelled in game
 (the editor makes ground edits by copying one the game made, so dig once anywhere in game first).
 
 ### The game saved since you opened it
@@ -82,9 +89,12 @@ Where the game changed the same thing, it asks once per kind, **Keep mine** or *
 | Objects the game changed (a chest used, a sign, a plant growing) that you deleted, moved or edited | They are deleted, moved or edited as you did. |
 | Objects the game removed (taken, destroyed, or a creature or ship that moved away) that you moved or edited | They come back where you put them. One that had only moved is then there twice. |
 
+[World settings](../world-settings.md) you changed go over the game's without a question; the others stay as the game
+has them. The clock keeps the later of the two times.
+
 Nothing is written yet: the world is now the game's save with your changes pending on it. Look them over, then save.
 History steps that touched something you gave to the game's version can no longer be undone, nor can the steps
-before them; the message says how many were dropped.
+before them; the message says how many were dropped. The World settings page starts with an empty undo list.
 
 ## Applying live
 
@@ -128,6 +138,13 @@ The history comes along when you move or resize the area, when Follow grows it, 
 wholly in another area is kept aside while this one is open ("N step(s) made in other areas are kept"); it comes
 back, ready to undo, when you open an area that holds it. A step only partly in the open area cannot be undone from
 here, nor can the steps before it. Saving or applying from any area marks the steps of every area as saved.
+
+A change made across the world from the map ([Change many results at once](../map.md#change-many-results-at-once)) can
+be undone from any area, and from the map itself. Only a later step that touched the same objects must go first: while
+that step is kept aside for its area, the change across the world waits with it.
+
+Changes made on the [World settings](../world-settings.md) page belong to no area, so they are not in this list: that
+page has its own undo and redo, which work after a save too, until you leave the world.
 
 ### Kept after the editor closes
 
@@ -175,6 +192,8 @@ steps it kept and when the last one was made:
   same thing, it asks whose version stays, as **Bring my changes over** does, and it asks once before undoing those
   steps.
 - **A live world.** The game went on without you, so it works the same way. Check what is back, then **Apply live**.
+- **World settings** changed on [their page](../world-settings.md) come back too, without that page's own undo steps:
+  **Discard** drops them, with every other change not saved.
 - **The Workshop.** A building you had not saved as a blueprint is offered the next time you open the Workshop.
 - Saving, **Discard** and **Leave anyway** remove what was kept: after those there is nothing to bring back.
 - Of a very long history the newest steps are kept (about 256 MB of them). The changes themselves are always whole.

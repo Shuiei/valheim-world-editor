@@ -6,7 +6,7 @@ namespace TerrainEditor.Desktop;
 
 public sealed partial class WorldSession
 {
-    /// <summary>How many saves are under way (<see cref="Save"/>).</summary>
+    /// <summary>How many saves are under way (<see cref="Save()"/>).</summary>
     private int _saving;
 
     /// <summary>A save or an Apply live is under way: what is pending is being written, and changes under it.</summary>
@@ -55,7 +55,11 @@ public sealed partial class WorldSession
         var waiting = undo.Where(c => !c.Applied).Concat(redo.Where(c => c.Applied)).ToList();
         var now = DateTime.Now;
         var header = new RecoveryFile.Header(HistoryFile.KeyOf(this), World.Name, SaveStamp, now, waiting.Count > 0 ? waiting.Max(c => c.Time) : now, waiting.Count, Pending, EarlierMayDiffer);
-        return new RecoveryFile.Snapshot(header, World, [.. Edits.ChangedShared().Select(z => KeptZone(z.Mine, z.Last))], asked, steps, undo.Count, null, cache);
+        return new RecoveryFile.Snapshot(header, World, [.. Edits.ChangedShared().Select(z => KeptZone(z.Mine, z.Last))], asked, steps, undo.Count, null, cache)
+        {
+            // A running game's cannot be changed (SettingsFixed).
+            Settings = !IsLive && SettingsRead is { } read && !(Edits.Settings.IsEmpty && _savedSettings.IsEmpty) ? new RecoveryFile.KeptSettings(read, Edits.Settings, _savedSettings) : null,
+        };
     }
 
     /// <summary>
@@ -103,6 +107,7 @@ public sealed partial class WorldSession
         {
             ghost.SetReset(r, true);
         }
+        ghost.Settings = kept.Settings?.Mine ?? SettingsEdit.None;
         var events = new RecoveredEvents(World.Zones?.Events ?? [], kept);
         foreach (var e in events.Pending())
         {
@@ -115,7 +120,7 @@ public sealed partial class WorldSession
         {
             added.UnionWith(asked.Added);
         }
-        var saved = new EditReplay.Saved(kept.Zones.Select(z => (z.Mine.ZoneX, z.Mine.ZoneZ)).ToHashSet(), asked.SavedDeleted, added) { AsLeft = asLeft, Unread = kept.Unread };
+        var saved = new EditReplay.Saved(kept.Zones.Select(z => (z.Mine.ZoneX, z.Mine.ZoneZ)).ToHashSet(), asked.SavedDeleted, added) { AsLeft = asLeft, Unread = kept.Unread, Settings = kept.Settings?.Saved ?? SettingsEdit.None, SettingsRead = kept.Settings?.Read };
         var plan = EditReplay.Prepare(kept.World, ghost, saved, World);
         return new Recovery(kept with { History = events.In(kept.History) }, plan, ghost, same);
     }
@@ -158,7 +163,7 @@ public sealed partial class WorldSession
     /// <param name="keepMine">Per kind of clash: true keeps the editor's change, false the world's version.</param>
     internal Outcome Recover(Recovery work, Func<ReplayClash, bool> keepMine)
     {
-        if (Area != null || Pending is not (0, 0, 0, 0) || work.Plan.Newer != World)
+        if (Area != null || Pending.Any || work.Plan.Newer != World)
         {
             return new Outcome(false, Said.Of("recovery.busy"), false);
         }
@@ -177,10 +182,10 @@ public sealed partial class WorldSession
         Restored = history == null ? null : new HistoryFile.Restored(history, steps, !work.Same || work.Kept.Header.MayDiffer, work.Kept.Header.KeptAt) { Replayed = !work.Same && !IsLive };
         EarlierAllowed = false;
         RestoredSaid = true;
-        var (zones, deleted, added, resets) = Pending;
+        var (zones, deleted, added, resets, settings) = Pending;
         // Nothing waits when the crash came just after a save, before what was kept went.
-        var text = Pending is (0, 0, 0, 0) && r.GameGround.Count + r.Dropped.Count == 0 ? Said.Of("recovery.already")
-            : Said.Of("recovery.done", zones, deleted, added, resets) + Said.Of(IsLive ? "recovery.toApply" : "recovery.toSave");
+        var text = !Pending.Any && r.GameGround.Count + r.Dropped.Count == 0 ? Said.Of("recovery.already")
+            : Said.Of("recovery.done", zones, deleted, added, resets) + (settings > 0 ? Said.Of("recovery.settings", settings) : Said.Empty) + Said.Of(IsLive ? "recovery.toApply" : "recovery.toSave");
         if (r.GameGround.Count > 0 || r.Dropped.Count > 0)
         {
             text += Said.Of("replay.gameKept", r.GameGround.Count, work.Plan.Clashes.Count(c => c.Kind != ReplayClash.Ground && !keepMine(c.Kind)));

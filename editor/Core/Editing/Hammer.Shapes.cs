@@ -41,24 +41,35 @@ public static partial class Hammer
     }
 
     /// <summary>
-    /// A ray against a capsule, marched up to 64 steps or 1000 m; null when it misses, starts inside (as for a sphere
-    /// or a box) or reaches a capsule of no width on its axis (no normal there).
+    /// A ray (its direction of length 1) against a capsule: its side, a cylinder between the two ends, else the ball at
+    /// the end it passes; null when it misses, starts inside (as for a sphere or a box) or the capsule has no width.
     /// </summary>
     private static (float, Vector3)? RayCapsule(Vector3 o, Vector3 d, Capsule c)
     {
-        // Marched: close enough for a cursor, and capsules are rare among pieces.
-        float t = 0;
-        for (int i = 0; i < 64 && t < 1000; i++)
+        if (c.R <= 0f || Vector3.Distance(ClosestCapsule(c with { R = 0 }, o), o) < c.R)
         {
-            var p = o + d * t;
-            var q = ClosestCapsule(c with { R = 0 }, p);
-            float dist = Vector3.Distance(p, q) - c.R;
-            if (dist < 1e-3f)
-            {
-                return i == 0 && dist < 0 || (p - q).LengthSquared() < 1e-12f ? null : (t, Vector3.Normalize(p - q));
-            }
-            t += dist;
+            return null;
         }
-        return null;
+        var axis = c.B - c.A;
+        var from = o - c.A;
+        // How far along the axis (0 at A, `long2` at B) the ray starts and goes, and the cylinder's quadratic.
+        float long2 = axis.LengthSquared(), along = Vector3.Dot(axis, d), start = Vector3.Dot(axis, from);
+        float qa = long2 - along * along, qb = long2 * Vector3.Dot(from, d) - start * along, qc = long2 * (from.LengthSquared() - c.R * c.R) - start * start;
+        // A ray along the axis meets an end only.
+        if (qa > 1e-6f * long2)
+        {
+            float h = qb * qb - qa * qc;
+            if (h < 0)
+            {
+                return null;
+            }
+            float t = (-qb - MathF.Sqrt(h)) / qa, y = start + t * along;
+            if (y > 0 && y < long2)
+            {
+                return t < 0 ? null : (t, Vector3.Normalize(from + d * t - axis * (y / long2)));
+            }
+        }
+        var ends = new[] { RaySphere(o, d, c.A, c.R), RaySphere(o, d, c.B, c.R) };
+        return ends.Where(e => e != null).MinBy(e => e!.Value.Item1);
     }
 }

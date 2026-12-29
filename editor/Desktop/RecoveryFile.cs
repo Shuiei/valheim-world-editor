@@ -21,7 +21,7 @@ internal static partial class RecoveryFile
     private const int Magic = 0x52455756;
 
     /// <summary>The layout's version; a file of a newer one is left as it is.</summary>
-    internal const int Version = 1;
+    internal const int Version = 2;
 
     /// <summary>The last four bytes of the contents: a file cut short does not have them.</summary>
     private const int End = 0x444E4556;
@@ -48,7 +48,7 @@ internal static partial class RecoveryFile
     /// <param name="Pending">What was waiting, as <see cref="WorldSession.Pending"/> counts it.</param>
     /// <param name="MayDiffer">The history has steps from before the world changed, asked about before they are undone.</param>
     internal sealed record Header(string Key, string Name, string? Stamp, DateTime KeptAt, DateTime LastChange, int Steps,
-        (int Zones, int Deleted, int Added, int Resets) Pending, bool MayDiffer);
+        PendingChanges Pending, bool MayDiffer);
 
     /// <summary>A changed zone.</summary>
     /// <param name="Mine">Its ground as edited.</param>
@@ -82,6 +82,7 @@ internal static partial class RecoveryFile
         WriteRequests(o, s);
         WriteSteps(o, s, objects.Index);
         WritePlot(o, s.Plot);
+        WriteSettings(o, s.Settings);
         o.Write(End);
     }
 
@@ -102,6 +103,7 @@ internal static partial class RecoveryFile
         o.Write(h.Pending.Deleted);
         o.Write(h.Pending.Added);
         o.Write(h.Pending.Resets);
+        o.Write(h.Pending.Settings);
         o.Write(h.MayDiffer);
     }
 
@@ -113,16 +115,19 @@ internal static partial class RecoveryFile
     {
         using var gz = new GZipStream(from, CompressionMode.Decompress, leaveOpen: true);
         using var i = new BinaryReader(gz, Encoding.UTF8);
-        return ReadHeader(i);
+        return ReadHeader(i, out _);
     }
 
-    private static Header ReadHeader(BinaryReader i)
+    /// <summary>What a file says of itself.</summary>
+    /// <param name="i">The file's contents, at their start.</param>
+    /// <param name="version">Its layout's version: before 2 it has no world settings.</param>
+    private static Header ReadHeader(BinaryReader i, out int version)
     {
         if (i.ReadInt32() != Magic)
         {
             throw new InvalidDataException("not a recovery file");
         }
-        int version = i.ReadInt32();
+        version = i.ReadInt32();
         if (version > Version)
         {
             throw new NewerException(version);
@@ -132,7 +137,7 @@ internal static partial class RecoveryFile
             throw new InvalidDataException($"a recovery file of version {version}");
         }
         return new Header(i.ReadCheckedString(), i.ReadCheckedString(), ReadText(i), ReadTime(i), ReadTime(i), i.ReadInt32(),
-            (i.ReadInt32(), i.ReadInt32(), i.ReadInt32(), i.ReadInt32()), i.ReadBoolean());
+            new PendingChanges(i.ReadInt32(), i.ReadInt32(), i.ReadInt32(), i.ReadInt32(), version >= 2 ? i.ReadInt32() : 0), i.ReadBoolean());
     }
 
     /// <summary>Writes a text that may be missing.</summary>

@@ -57,6 +57,7 @@ public sealed partial class NewWorldPage : IDisposable
         WorldKind.Text = KindText(Rules);
         Generation.Text = GenerationText(Rules);
         Generation.IsVisible = !Rules.IsVanilla;
+        _zonesRow?.IsVisible = Rules.IsVanilla;
     }
 
     /// <summary>What worlds made with these rules follow, for the page; empty for the game's own.</summary>

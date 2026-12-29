@@ -44,6 +44,10 @@ public sealed partial class MapPage : IDisposable
     /// </summary>
     public event Action? SaveRequested, DiscardRequested, ReloadRequested;
     /// <summary>
+    /// World settings: the World page (bosses, modifiers, the day).
+    /// </summary>
+    public event Action? SettingsRequested;
+    /// <summary>
     /// Asks the user a yes/no question; the window sets it (tests answer yes).
     /// </summary>
     internal Func<string, Task<bool>> Confirm { get; set; } = _ => Task.FromResult(true);
@@ -102,11 +106,12 @@ public sealed partial class MapPage : IDisposable
         WireButtons(worlds);
         WireMap();
         _liveBox = new StackPanel { Spacing = 6, IsVisible = false, Children = { LiveText, ReloadButton } };
-        _changesBox = new StackPanel { Spacing = 6, Children = { Pending, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { SaveButton, DiscardButton } } } };
+        _changesBox = new StackPanel { Spacing = 6, Children = { Pending, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { SaveButton, DiscardButton } }, UndoButton, RedoButton } };
+        WireSteps();
         var search = BuildSearch();
         var zones = BuildZones();
         // The spot picked, and its edits up close.
-        _pickBox = new StackPanel { Spacing = 6, IsVisible = false, Children = { PickTitle, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { EditButton, SizeBox } } } };
+        _pickBox = new StackPanel { Spacing = 6, IsVisible = false, Children = { PickTitle, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { EditButton, SizeBox } }, BuildGenerateSpot() } };
         _editedSection = BuildEdited();
         var side = BuildSide(worlds, search, zones);
         var surface = new Border { Background = Brushes.Transparent };

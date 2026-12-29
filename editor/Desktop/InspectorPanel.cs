@@ -123,6 +123,10 @@ public sealed partial class InspectorPanel
         public string? Note;
         /// <summary>Taken out on Apply.</summary>
         public bool Removed;
+        /// <summary>With several objects shown: they have different values, so none shows and an empty box changes nothing.</summary>
+        public bool Mixed;
+        /// <summary>Whether another value was typed.</summary>
+        public bool Edited => Now != Value;
     }
     /// <summary>The most items a stack may hold, as the save keeps them (the details row and the picked slot alike).</summary>
     internal const int MaxStack = 65535;

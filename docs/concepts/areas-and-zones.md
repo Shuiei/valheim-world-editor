@@ -16,10 +16,11 @@ The game makes a zone the first time a player comes near it: its trees, rocks an
 village, a dungeon entrance). This is called **generating** the zone. Until then the world's files hold nothing
 there, not even the ground. For you this means:
 
-- **Edits in a zone nobody has visited cannot be saved.** The save message lists them. Walk past the place in game
-  first, then edit it.
-- **A new world is empty.** The editor can show a seed's land before anyone plays it, but there is nothing to edit
-  until the game has made the zones (see [A new world](../new-world.md)).
+- **Edits in a zone nobody has visited cannot be saved as they are.** The save offers to generate those zones, as the
+  game would. You can also [generate them on the map](../map.md#generate-zones) first, or walk past the place in game.
+- **A new world is empty**, unless it was made with the zones round its start (see [A new world](../new-world.md)).
+- **A generated zone is made once.** The game keeps a list of the zones that are made and never makes one again. The
+  editor writes the zones it generates into that list, so the game takes them as its own.
 - **The game decides by zone.** It lays out one dungeon per zone, resets whole zones (below), and the pending line
   counts the zones whose ground you changed.
 
