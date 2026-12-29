@@ -116,7 +116,8 @@ internal readonly record struct DayLight(Vector3 SunDir, Vector3 SunColor, Vecto
         {
             return Mix(Day, Dungeon, light.Lamps);
         }
-        if (hour == NoonHour)
+        // Noon, give or take less than a second: the day's own direction, not worked out again.
+        if (MathF.Abs(hour - NoonHour) < 1e-4f)
         {
             return Day;
         }

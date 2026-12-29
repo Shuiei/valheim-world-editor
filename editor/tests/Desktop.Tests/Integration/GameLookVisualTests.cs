@@ -198,12 +198,13 @@ public sealed class GameLookVisualTests(GameLookEditorProcess editor) : VisualPi
         editor.Send("camera -11.5 -23.5 0 60 14");
         PictureLook day = Look("hour-day");
         editor.Send("look hour 0");
-        PictureLook lit = Look("hour-night");
-        Assert.True(lit.Mean < day.Mean - 10, $"night {lit}, day {day}");
-        // The chest's kind hidden (a building or furniture): the same ground without the lamp.
+        PictureLook night = Look("hour-night");
+        Assert.True(night.Mean < day.Mean - 10, $"night {night}, day {day}");
+        // The chest's kind is off at first: every kind on, its lamp lights the ground; the ground alone, no lamp again.
         editor.Send("panel view");
-        editor.Send("check Your buildings|off");
-        editor.Send("check Furniture & props|off");
+        editor.Send("click All");
+        PictureLook lit = Look("hour-lit");
+        editor.Send("click Ground");
         PictureLook unlit = Look("hour-unlit");
         Assert.True(lit.Red > unlit.Red + 2, $"lit {lit}, unlit {unlit}");
         editor.Send("click Defaults");
