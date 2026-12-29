@@ -44,6 +44,10 @@ public class RealModTests
 
         Assert.All(model.Parts, p => Assert.Contains(p.Slot, (string[])["wood", "stone", "iron"]), throwIfEmpty: true);
         Assert.All(model.Parts, p => Assert.True(p.Triangles.Length > 0 && p.Triangles.Length % 3 == 0), throwIfEmpty: true);
+        // Every corner has a place on its texture and faces some way, one metre long, but for a few of the bell's.
+        Assert.All(model.Parts, p => Assert.All(p.Uvs, uv => Assert.True(float.IsFinite(uv.X) && float.IsFinite(uv.Y)), throwIfEmpty: true), throwIfEmpty: true);
+        Assert.All(model.Parts, p => Assert.All(p.Normals, n =>
+            Assert.True(Math.Abs(n.Length() - 1) < 1e-3f || (name == RailroadsMod.Bell && n == Vector3.Zero), n.ToString()), throwIfEmpty: true), throwIfEmpty: true);
     }
 
     [Fact]
@@ -236,9 +240,20 @@ public class RealModTests
         var models = new ModelLibrary(host, Assert.Fail);
         foreach (var piece in RailroadsMod.Pieces)
         {
-            var shapes = new PieceShapes(piece, models).ShapesOf(new FakeObject(piece.Prefab), new NoWorld()).ToList();
+            var shapes = new PieceShapes(piece, models, materials: true).ShapesOf(new FakeObject(piece.Prefab), new NoWorld()).ToList();
             Assert.Equal(Model(piece.Model).Parts.Count + Wheels(piece) + Extra(piece), shapes.Count);
         }
+    }
+
+    // What the workshop covers a vehicle with iron in (Railroads 0.5.7) is a picture beside the models.
+    [Fact]
+    public void TheModHasItsPictureOfIronPlates()
+    {
+        var models = new ModelLibrary(new FakeHost { Plugin = Path.Combine(Folder, RailroadsMod.DllName) }, Assert.Fail);
+
+        byte[] plates = models.Plates()!;
+
+        Assert.Equal([0x89, (byte)'P', (byte)'N', (byte)'G'], plates[..4]);
     }
 
     /// <summary>The parts of a piece's wheels: each axle's wheel set, the locomotive's driving wheels too.</summary>

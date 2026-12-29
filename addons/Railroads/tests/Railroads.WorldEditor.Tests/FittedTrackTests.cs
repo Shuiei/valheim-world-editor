@@ -116,25 +116,29 @@ public sealed class FittedTrackTests : IDisposable
 
         var flat = FittedTrack.Rails(line, rail, Quaternion.Identity).ToList();
 
-        Assert.Equal([PieceShapes.Wood, PieceShapes.Stone], flat.Select(s => s.Color));
-        Assert.Equal(3 * pieces, flat[0].Vertices.Length);
+        Assert.Equal([Finish.Wood, Finish.Stone], flat.Select(s => s.Finish));
+        Assert.Equal(3 * pieces, flat[0].Corners.Length);
         Assert.Equal(3 * pieces, flat[0].Triangles.Length);
         Assert.Equal(3 * (pieces - 1), flat[0].Triangles[^3]);
         // The first sleeper about half a metre in, across the line's first way (north): from x -1 to 1, the curve only
         // beginning to bend there.
-        Assert.Equal(-1, flat[0].Vertices[0].X, 1);
-        Assert.Equal(1, flat[0].Vertices[1].X, 1);
+        Assert.Equal(-1, flat[0].Corners[0].X, 1);
+        Assert.Equal(1, flat[0].Corners[1].X, 1);
         // The last rail corner by the far end, the rail 0.7 m to its right: the line arrives eastwards, so south of it
         // (the last quarter metre still bends a few degrees: a few centimetres off).
-        var lastRail = flat[1].Vertices[^2];
+        var lastRail = flat[1].Corners[^2];
         Assert.True(Math.Abs(lastRail.X - 3) < 0.1f, $"x {lastRail.X}");
         Assert.True(Math.Abs(lastRail.Z - (5 - 0.7f)) < 0.1f, $"z {lastRail.Z}");
         // A turned piece: the same rails in the world, so in its own frame turned back.
         var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, 1.1f);
         var turned = FittedTrack.Rails(line, rail, turn).ToList();
-        for (int i = 0; i < flat[1].Vertices.Length; i++)
+        for (int i = 0; i < flat[1].Corners.Length; i++)
         {
-            Assert.True(Vector3.Distance(flat[1].Vertices[i], Vector3.Transform(turned[1].Vertices[i], turn)) < 1e-4f);
+            Assert.True(Vector3.Distance(flat[1].Corners[i], Vector3.Transform(turned[1].Corners[i], turn)) < 1e-4f);
+            Assert.True(Vector3.Distance(flat[1].Normals[i], Vector3.Transform(turned[1].Normals[i], turn)) < 1e-4f);
         }
+        // Level track faces up all along, and its texture is the straight's again every metre.
+        Assert.All(flat[0].Normals, n => Assert.True(Vector3.Distance(Vector3.UnitY, n) < 1e-4f, n.ToString()), throwIfEmpty: true);
+        Assert.Equal(Enumerable.Repeat(rail.Parts[0].Uvs, pieces).SelectMany(uvs => uvs), flat[0].Uvs);
     }
 }

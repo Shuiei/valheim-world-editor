@@ -4,7 +4,7 @@ using Xunit;
 namespace Railroads.WorldEditor.Tests;
 
 /// <summary>
-/// The mod's model files read: each part's slot, corners and triangles, the boxes' centres and sizes, the track's lines
+/// The mod's model files read: each part's slot, corners (with their normals and texture places) and triangles, the boxes' centres and sizes, the track's lines
 /// and the axles, the rest read past; anything else (another version, a file ending early or running on, a triangle naming a corner its part lacks)
 /// refused with why.
 /// </summary>
@@ -26,6 +26,8 @@ public class ModelFileTests
         Assert.Equal(Square, model.Parts[0].Positions);
         Assert.Equal([0, 1, 2, 0, 2, 3], model.Parts[0].Triangles);
         Assert.Equal([0, 1, 2], model.Parts[1].Triangles);
+        Assert.Equal(Enumerable.Repeat(ModelBytes.Normal, 4), model.Parts[0].Normals);
+        Assert.Equal(Enumerable.Repeat(ModelBytes.Uv, 4), model.Parts[0].Uvs);
         Assert.Equal(new Vector3(0, 0, 8), Assert.Single(model.Lines)[2]);
         Assert.Equal([new Vector3(0, 0.4f, -1), new Vector3(0, 0.4f, 1)], model.Axles);
     }

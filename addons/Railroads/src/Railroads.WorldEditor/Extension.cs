@@ -11,9 +11,11 @@ public sealed class Extension : IWorldEditorExtension
     public void Register(IExtensionRegistry registry)
     {
         var models = new ModelLibrary(registry.Host, registry.Log);
+        bool known = Version.TryParse(registry.EditorVersion, out var editor);
+        bool materials = known && editor >= RailMesh.FirstWithMaterials;
         foreach (var piece in RailroadsMod.Pieces)
         {
-            registry.AddShapes(new PieceShapes(piece, models), piece.Prefab);
+            registry.AddShapes(new PieceShapes(piece, models, materials), piece.Prefab);
         }
         var lines = new TrackLines();
         foreach (string key in new[] { RailroadsMod.Keys.Line, RailroadsMod.Keys.Trail, RailroadsMod.Keys.Lead, RailroadsMod.Keys.Route, RailroadsMod.Keys.After })
@@ -28,7 +30,7 @@ public sealed class Extension : IWorldEditorExtension
         registry.AddDecoder(RailroadsMod.Keys.Legs, new TripLegs());
         registry.AddCopyRewriter(new PastedCopies(), PastedCopies.Keys);
         // Editors before 1.119.0 cannot turn a copy back (ICopy.SetTurn).
-        bool canTurn = Version.TryParse(registry.EditorVersion, out var editor) && editor >= new Version(1, 119, 0);
+        bool canTurn = known && editor >= new Version(1, 119, 0);
         registry.AddPlacer(new RailPlacer(models, canTurn), RailPlacer.Prefabs);
         registry.Log($"ready (editor {registry.EditorVersion}, API {registry.ApiVersion})");
     }

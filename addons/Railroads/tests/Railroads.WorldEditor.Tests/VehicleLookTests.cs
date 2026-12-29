@@ -9,13 +9,16 @@ namespace Railroads.WorldEditor.Tests;
 /// </summary>
 public class VehicleLookTests
 {
-    private static Vector4 Look(int wood = 0, int paint = 0, int mixed = 0)
+    /// <summary>The mod's picture of iron plates.</summary>
+    private static readonly byte[] Plates = [1];
+
+    private static Finish Look(int wood = 0, int paint = 0, int mixed = 0, byte[]? plates = null)
     {
         var vehicle = new FakeObject("bf_wagon");
         vehicle.Ints[RailroadsMod.Keys.WoodLook] = wood;
         vehicle.Ints[RailroadsMod.Keys.Paint] = paint;
         vehicle.Ints[RailroadsMod.Keys.MixedPaint] = mixed;
-        return VehicleLook.WoodOf(vehicle);
+        return VehicleLook.WoodOf(vehicle, () => plates);
     }
 
     /// <summary>A mixed colour as the mod packs it.</summary>
@@ -24,21 +27,31 @@ public class VehicleLookTests
     [Fact]
     public void AVehicleIsPlainWoodUntilItIsMadeOtherwise()
     {
-        Assert.Equal(PieceShapes.Wood, VehicleLook.WoodOf(new FakeObject("bf_wagon")));
-        Assert.Equal(PieceShapes.Wood, Look());
-        Assert.Equal(VehicleLook.DarkWood, Look(wood: 1));
-        Assert.Equal(VehicleLook.IronPlates, Look(wood: 2));
+        Assert.Equal(Finish.Wood, VehicleLook.WoodOf(new FakeObject("bf_wagon"), () => throw new InvalidOperationException("no plates on wood")));
+        Assert.Equal(Finish.Wood, Look());
+        // Dark wood keeps the wood's grain, darker.
+        Assert.Equal(Finish.Wood with { Tint = VehicleLook.DarkTint, Plain = VehicleLook.DarkWood }, Look(wood: 1));
+        Assert.Equal(new Finish(Finish.Wood.Material, VehicleLook.PlatesTint, VehicleLook.IronPlates, Plates), Look(wood: 2, plates: Plates));
+        // A copy of the mod without its picture: the game's own iron.
+        Assert.Equal(Finish.Iron with { Plain = VehicleLook.IronPlates }, Look(wood: 2));
     }
 
     [Fact]
-    public void EachPaintIsAColourOfItsOwn()
+    public void EachPaintTintsTheWood()
     {
         var looks = Enumerable.Range(0, 7).Select(p => Look(paint: p)).ToList();
 
-        Assert.Equal(7, looks.Distinct().Count());
-        Assert.All(looks, c => Assert.Equal(1, c.W), throwIfEmpty: true);
-        // Red: the red kept, the green and blue taken down.
-        Assert.True(looks[1].X > looks[1].Y && looks[1].X > looks[1].Z);
+        Assert.Equal(7, looks.Select(l => l.Tint).Distinct().Count());
+        Assert.Equal(7, looks.Select(l => l.Plain).Distinct().Count());
+        Assert.All(looks, l => Assert.Equal((Finish.Wood.Material, 1f, 1f), (l.Material, l.Tint.W, l.Plain.W)), throwIfEmpty: true);
+        // Red: the red kept, the green and blue taken down. White: brighter than the bare wood.
+        Assert.True(looks[1].Tint.X > looks[1].Tint.Y && looks[1].Tint.X > looks[1].Tint.Z);
+        Assert.True(looks[6].Tint.X > 1 && looks[6].Plain.X <= 1);
+        // Over what the workshop covered the wood with: both.
+        var red = looks[1].Tint;
+        Assert.Equal(VehicleLook.DarkTint * red, Look(wood: 1, paint: 1).Tint);
+        Assert.Equal(VehicleLook.PlatesTint * red, Look(wood: 2, paint: 1, plates: Plates).Tint);
+        Assert.Equal(red, Look(wood: 2, paint: 1).Tint);
     }
 
     [Theory]
@@ -61,7 +74,7 @@ public class VehicleLookTests
         int blue = Pack(240, 100, 100);
 
         Assert.Equal(Look(mixed: blue), Look(paint: 1, mixed: blue));
-        Assert.True(Look(mixed: blue).Z > Look(mixed: blue).X);
+        Assert.True(Look(mixed: blue).Tint.Z > 1 && Look(mixed: blue).Tint.X == 0);
         Assert.Equal(VehicleLook.Mixed(VehicleLook.MostMixed), VehicleLook.Mixed(int.MaxValue));
         Assert.Equal(VehicleLook.MostMixed, Pack(359, 100, 100));
     }

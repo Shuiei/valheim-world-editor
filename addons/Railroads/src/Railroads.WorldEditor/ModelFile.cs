@@ -41,10 +41,13 @@ public static class ModelFile
             {
                 string slot = Name(reader, "slot name's bytes");
                 var positions = new Vector3[Count(reader, "corners")];
+                var normals = new Vector3[positions.Length];
+                var uvs = new Vector2[positions.Length];
                 for (int i = 0; i < positions.Length; i++)
                 {
                     positions[i] = Vector(reader);
-                    Bytes(reader, 5 * sizeof(float));
+                    normals[i] = Vector(reader);
+                    uvs[i] = new Vector2(reader.ReadSingle(), reader.ReadSingle());
                 }
                 int[] triangles = new int[Count(reader, "indices")];
                 if (triangles.Length % 3 != 0)
@@ -59,7 +62,7 @@ public static class ModelFile
                         throw new InvalidDataException($"part {slot} names corner {triangles[i]} of {positions.Length}");
                     }
                 }
-                parts.Add(new RailModel.Part(slot, positions, triangles));
+                parts.Add(new RailModel.Part(slot, positions, normals, uvs, triangles));
             }
             var boxes = new RailModel.Box[Count(reader, "boxes")];
             for (int i = 0; i < boxes.Length; i++)
@@ -162,8 +165,10 @@ public sealed record RailModel(IReadOnlyList<RailModel.Part> Parts, IReadOnlyLis
     /// <summary>One part: what it is made of, its corners and its triangles (Unity's winding).</summary>
     /// <param name="Slot">The material it is drawn with: wood, stone or iron.</param>
     /// <param name="Positions">Its corners' positions.</param>
+    /// <param name="Normals">The way its surface faces at each corner (a few of the mod's have no length: they face no way).</param>
+    /// <param name="Uvs">Each corner's place on its material's texture.</param>
     /// <param name="Triangles">Three indices into <paramref name="Positions"/> per triangle.</param>
-    public sealed record Part(string Slot, Vector3[] Positions, int[] Triangles);
+    public sealed record Part(string Slot, Vector3[] Positions, Vector3[] Normals, Vector2[] Uvs, int[] Triangles);
 
     /// <summary>One box the mod collides with, in the piece's frame.</summary>
     /// <param name="Center">Its centre.</param>

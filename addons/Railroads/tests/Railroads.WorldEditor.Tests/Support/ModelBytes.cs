@@ -6,6 +6,12 @@ namespace Railroads.WorldEditor.Tests;
 /// <summary>Model files made for a test, in the mod's form (ModelFile), and a stand-in for the mod's folder holding them.</summary>
 internal static class ModelBytes
 {
+    /// <summary>The way every corner faces.</summary>
+    public static readonly Vector3 Normal = Vector3.UnitY;
+
+    /// <summary>Every corner's place on its texture.</summary>
+    public static readonly Vector2 Uv = new(0.25f, 0.75f);
+
     /// <summary>
     /// A model file of parts (each its slot, corners and triangles), lines and axles; boxes given (standing straight) and
     /// more of no use, and snap points, given in number only; with places given, the form of Railroads 0.6.4 on, those
@@ -25,8 +31,7 @@ internal static class ModelBytes
             w.Write(corners.Length);
             foreach (var c in corners)
             {
-                // Position, then a normal and a texture place the add-on reads past.
-                foreach (float f in new[] { c.X, c.Y, c.Z, 0f, 1f, 0f, 0.25f, 0.75f })
+                foreach (float f in new[] { c.X, c.Y, c.Z, Normal.X, Normal.Y, Normal.Z, Uv.X, Uv.Y })
                 {
                     w.Write(f);
                 }
@@ -129,6 +134,16 @@ internal sealed class ModFolder : IDisposable
 
     /// <summary>Puts a model file in its folder.</summary>
     public void Put(string model, byte[] bytes) => File.WriteAllBytes(Path.Combine(Meshes, model + ".bfm"), bytes);
+
+    /// <summary>The picture of iron plates, in the folder beside its models.</summary>
+    public string Plates => Path.Combine(Path.GetDirectoryName(Meshes)!, RailroadsMod.TextureFolder, RailroadsMod.PlatesPicture);
+
+    /// <summary>Puts the picture of iron plates in its folder.</summary>
+    public void PutPlates(byte[] bytes)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Plates)!);
+        File.WriteAllBytes(Plates, bytes);
+    }
 
     public void Dispose()
     {
