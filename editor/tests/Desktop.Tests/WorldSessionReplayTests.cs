@@ -75,4 +75,23 @@ public sealed class WorldSessionReplayTests
         Assert.Null(world.History);
         Assert.Equal((1, 0, 0, 0), world.Pending);
     }
+
+    // An object the scene does not show (a mod's data holder) taken away: its step names it by the id it has in the
+    // game's save, so undoing it brings that very object back and no other.
+    [Fact]
+    public void AStepWithAHiddenObjectNamesItAsTheGamesSaveDoes()
+    {
+        using var w = new TempWorld();
+        using var world = WorldSession.Open(w.Dir);
+        var near = world.World.Objects.Where(o => MathF.Abs(o.Position.X) < 200 && MathF.Abs(o.Position.Z) < 200).ToList();
+        var (hidden, other) = (near[^1], near[0]);
+        Zone(world).CommitObjects("Data", [], [], [hidden.Id], []);
+        Assert.True(WorldWriter.Save(WorldSave.Load(w.Dir), [], [other.Id], options: new WorldWriter.Options(KeepBase: true)).Saved);
+
+        Assert.True(world.Replay(world.PrepareReplay()!, _ => true).Done);
+
+        int id = Assert.Single(Assert.Single(world.History!.Undo).Hidden).Id;
+        Assert.Equal((hidden.Prefab, hidden.Position), (world.World.ObjectRefs[id].Prefab, world.World.ObjectRefs[id].Position));
+        Assert.Equal(id, Assert.Single(world.Edits.Deleted));
+    }
 }

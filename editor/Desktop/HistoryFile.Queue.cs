@@ -99,12 +99,7 @@ public static partial class HistoryFile
         var holdAt = holds ?? HoldHeights(w);
         foreach (var c in all)
         {
-            int[] cids = k.Ids[c];
-            (int, bool, bool)[] things = [.. cids.Select((id, n) => (id, c.Things[n].Before, c.Things[n].After))];
-            var f = k.FrameOf(c);
-            steps.Add(new KeptStep(c.Label, c.Time.Ticks, c.Removed, c.Applied, c.Earlier, c.RevertOf != null && order.TryGetValue(c.RevertOf, out int r) ? r : -1,
-                f, c.Points, [.. c.Points.Select(p => baseAt(p % f.W + f.Ox, p / f.W + f.Oz))],
-                [.. c.Points.Select(p => holdAt(p % f.W + f.Ox, p / f.W + f.Oz))], c.Before, c.After, [.. c.Zones], things, c.Resets, c.Hidden));
+            steps.Add(TakeStep(k, c, c.RevertOf != null && order.TryGetValue(c.RevertOf, out int r) ? r : -1, baseAt, holdAt));
         }
         string? stamp = Stamp(w);
         long savedAt = DateTime.UtcNow.Ticks;

@@ -19,6 +19,10 @@ public partial class MainWindow
     private void ResetWorkshop()
     {
         LeaveBuilding();
+        if (InWorkshop)
+        {
+            LeaveRecovery();
+        }
         InWorkshop = false;
         ToolTip.SetTip(SubtitleText, null);
         MapButton.Content = Icons.With("back", Lang.T("top.label.map"));
@@ -81,6 +85,7 @@ public partial class MainWindow
         _workshopFile = Path.Combine(Blueprints.Status.Folder, Homestead.FileName(details.Name));
         BuildPanel.RenderLibrary();
         _workshopSaved = s.Edits.Version;
+        Recovery?.Forget();
         TitleText.Text = Lang.T("workshop.title", details.Name);
         UpdateSaveBar();
     }

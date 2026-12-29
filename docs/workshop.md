@@ -322,7 +322,8 @@ All the editor's keys are in [Shortcuts](help/shortcuts.md).
 ## Tips and limits
 
 - **Recover:** `Ctrl+Z` works on the plot. A saved blueprint stays in the library: **Open** brings it
-  back.
+  back. After a crash, the building you had not saved is offered when you open the Workshop again (see
+  [After a crash](concepts/saving-and-history.md#after-a-crash)).
 - A tab shows at most 300 pieces: search to find the others.
 - **What comes back.** Pasted from the editor, a blueprint's objects hold what they held (chest contents, signs, the
   boss). Built in game with Homestead, it is only the pieces: chests are empty and no creatures come.

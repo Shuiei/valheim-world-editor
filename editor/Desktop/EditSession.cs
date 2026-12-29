@@ -202,6 +202,9 @@ public sealed partial class EditSession
     /// </summary>
     private int _nextId = -1;
 
+    /// <summary>Objects brought into the plot with their ids: none given from here on is one of theirs.</summary>
+    internal void KeepIds(IEnumerable<NewObject> objects) => _nextId = objects.Select(o => o.Id - 1).Append(_nextId).Min();
+
     /// <summary>
     /// A session over an open area, its ground and the edit store its edits go to.
     /// </summary>

@@ -251,6 +251,8 @@ public sealed partial class WorldSession : IDisposable
 
         /// <summary>No limit ground was turned into ground discs: the ground under the area changed.</summary>
         public bool Lifted { get; init; }
+        /// <summary>Not saved: the copy of the world made before its first save failed (the user may save without one).</summary>
+        public bool NoBackup { get; init; }
         /// <summary>Live: not applied, the answer to "apply over the game's changes?" was no.</summary>
         public bool Declined { get; init; }
         /// <summary>

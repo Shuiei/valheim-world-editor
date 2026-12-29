@@ -63,6 +63,12 @@ public static class HelpTopics
     /// <summary>Settings.</summary>
     public static HelpTarget Settings { get; } = new("editor-basics.md", "settings");
 
+    /// <summary>Work kept against a crash, offered when its world is opened again.</summary>
+    public static HelpTarget Recovery { get; } = new("concepts/saving-and-history.md", "after-a-crash");
+
+    /// <summary>The copies made before a world's first save (Settings, World backups).</summary>
+    public static HelpTarget Backups { get; } = new("concepts/saving-and-history.md", "backups");
+
     /// <summary>A tool's page (a brush's part of the sculpt and paint page).</summary>
     /// <param name="mode">The tool.</param>
     /// <param name="brush">The brush, for <c>ToolMode.Brush</c>.</param>
@@ -86,6 +92,6 @@ public static class HelpTopics
 
     /// <summary>Every place above, each tool's included (HelpTopicsTests).</summary>
     public static IEnumerable<HelpTarget> All =>
-        [StartPage, Map, BulkEdits, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, InspectorMany, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings,
+        [StartPage, Map, BulkEdits, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, InspectorMany, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings, Recovery, Backups,
             .. Enum.GetValues<ToolMode>().Select(m => Tool(m)), .. Enum.GetValues<BrushTool>().Select(b => Tool(ToolMode.Brush, b))];
 }

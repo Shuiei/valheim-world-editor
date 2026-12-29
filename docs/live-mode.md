@@ -117,6 +117,9 @@ Applied changes can still be undone: undo (or **Remove** in History), then **App
 Steps from an earlier session are marked so in History. Players may have changed the world since, so you are
 asked once before undoing or redoing them.
 
+After a crash of the editor, the changes you had not applied yet are offered when you open the live world again: see
+[After a crash](concepts/saving-and-history.md#after-a-crash).
+
 ## Modded games
 
 Mods make most of their objects while the game runs, so the editor learns them from the game when a live world

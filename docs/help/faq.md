@@ -24,6 +24,11 @@ For damage found later, [Restore one area from a backup](../guides/restore-from-
 Yes: search for the kind on the map, tick **All N results**, then delete, replace or change them in one step. See
 [Change many objects at once](../guides/change-many-objects.md).
 
+## Is my work lost if the editor crashes?
+
+No. Open the world (or the Workshop) again and choose **Bring it back**: at most the last few seconds are missing. See
+[After a crash](../concepts/saving-and-history.md#after-a-crash).
+
 ## Do the players on my server need anything?
 
 No. Only the game or server that hosts the world needs BepInEx and the plugin, and only for live editing. Players

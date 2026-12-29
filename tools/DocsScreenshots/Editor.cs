@@ -25,7 +25,10 @@ public sealed partial class Editor : IDisposable
     private readonly FakeGame? _game;
 
     /// <summary>The driven app.</summary>
-    private readonly Process _p;
+    private Process _p;
+
+    /// <summary>Starts the app as this editor was asked for.</summary>
+    private readonly Func<Process> _start;
 
     /// <summary>The stand-in home's data folder (its settings, log and game data).</summary>
     private readonly string _data;
@@ -116,14 +119,31 @@ public sealed partial class Editor : IDisposable
             Directory.CreateDirectory(plugins);
             File.Copy(RiverheimDll(from), Path.Combine(plugins, "Riverheim.dll"), overwrite: true);
         }
-        _p = StartApp(appInHome || riverheim != null ? AppInHome(app, riverheim?.AddOn) : app, width, height, extra, data);
+        string? run = appInHome || riverheim != null ? AppInHome(app, riverheim?.AddOn) : app;
+        _start = () => StartApp(run, width, height, extra, data);
+        _p = StartDriven();
+    }
+
+    /// <summary>Starts the app and waits until it takes commands.</summary>
+    /// <returns>The started process.</returns>
+    private Process StartDriven()
+    {
+        var p = _start();
         // Its error output is read and dropped (unread, a full pipe would block it).
-        _p.ErrorDataReceived += (_, _) => { };
-        _p.BeginErrorReadLine();
-        if (Answer() != "@@ ready")
-        {
-            throw new InvalidOperationException("the editor did not start");
-        }
+        p.ErrorDataReceived += (_, _) => { };
+        p.BeginErrorReadLine();
+        return Answer(p) == "@@ ready" ? p : throw new InvalidOperationException("the editor did not start");
+    }
+
+    /// <summary>
+    /// Kills the app as a crash does, and starts it again in the same stand-in home: what it kept there is still there.
+    /// </summary>
+    public void Crash()
+    {
+        _p.Kill();
+        _p.WaitForExit();
+        _p.Dispose();
+        _p = StartDriven();
     }
 
     /// <summary>
