@@ -9,7 +9,7 @@ namespace TerrainEditor.Desktop;
 public sealed partial class GlView
 {
     /// <summary>
-    /// A press on the surface: records where it went down, then the first of the eyedropper, the slide and the tool
+    /// A press on the surface: records where it went down, then the first of the eyedropper, the axis, the slide and the tool
     /// takes it. Nothing takes it: the view wakes and the press ends.
     /// </summary>
     /// <param name="surface">The surface the press is on.</param>
@@ -25,7 +25,7 @@ public sealed partial class GlView
         _pointer = _heldAt = p.Position;
         _surfaceSize = surface.Bounds.Size;
         e.Pointer.Capture(surface);
-        if (PressEyedropper(p.Position))
+        if (PressEyedropper(p.Position) || PressAxis(p.Position, e.KeyModifiers))
         {
             return;
         }

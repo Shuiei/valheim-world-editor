@@ -83,7 +83,7 @@ public sealed partial class PlaceInput
         }
         s.Added.Clear();
         s.Added.AddRange(PlaceTool.Row(s.Stamp[0], now.Position));
-        Shown = [.. s.Added];
+        Shown = [.. s.Added, .. MirrorsOf(s.Added).Placed];
         _view.LassoChanged();
     }
 }
