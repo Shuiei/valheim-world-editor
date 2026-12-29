@@ -11,7 +11,7 @@
 #   addon-tests         every add-on loaded by the editor, each add-on's own tests, and the add-ons' zips
 #   windows-tests       Core.Tests on Windows: main, and the pull requests whose branch has "windows" in its name
 #   tests               the one check main's ruleset requires: every job above passed or was skipped
-#   test-results        the tests' results (JUnit), passed or failed, sent to Codecov's Test Analytics
+#   test-results        main only: the tests' results (JUnit), passed or failed, sent to Codecov's Test Analytics
 #   packages, windows-smoke   main only: the release packages build, hold what they should, and start and draw the
 #                       test world on Linux and on Windows
 #   coverage            main only, once both test jobs passed: every runner's coverage merged into one report, sent
@@ -260,15 +260,11 @@ jobs:
             echo "A test job failed or was cancelled."; exit 1
           fi
 
-  # Every test's result (each runner's JUnit file, passed or failed) sent to Codecov's Test Analytics: times, failures
-  # and flaky tests, on main and pull requests (the coverage is main's only, in its own job). Not one of the checks
-  # `tests` needs, so Codecov being down holds no merge. Left out where the token is not given: Dependabot's pull
-  # requests and those from forks. Windows' run of Core.Tests is left out too: the same tests, twice.
+  # On main only, as the coverage: every test's result (each runner's JUnit file, passed or failed) sent to Codecov's
+  # Test Analytics: times, failures and flaky tests. Windows' run of Core.Tests is left out: the same tests, twice.
   test-results:
     needs: [setup, core-tests, app-tests, addon-tests]
-    if: >-
-      !cancelled() && needs.setup.outputs.tests == 'true' && github.actor != 'dependabot[bot]' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.setup.outputs.tests == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
