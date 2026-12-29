@@ -67,6 +67,17 @@ public class ClaudeToolsRefusalsTests
         var map = await r.T.AreaMap();
         Assert.True(map.IsError);
         Assert.Equal("No area is open.", Assert.IsType<TextContentBlock>(Assert.Single(map.Content)).Text);
+        // With one, each answers of it.
+        await r.OpenArea();
+        Assert.Equal("Nothing to undo.", await r.T.Undo());
+        Assert.Equal("Nothing to redo.", await r.T.Redo());
+        Assert.Equal("[]", await r.T.ListDungeons());
+        Assert.Equal("No dungeon with id 0 in the area (list_dungeons).", await r.T.RemoveDungeonRoom(0, 0));
+        Assert.True(J(await r.T.DescribeArea()).TryGetProperty("ground", out _));
+        Assert.Contains("wood_floor", await r.T.BuildFloor(0, 0, 4, 4));
+        // Its map, with its objects drawn and without.
+        async Task<byte[]> Picture(bool objects) => (await r.T.AreaMap(objects: objects)).Content.OfType<ImageContentBlock>().Single().Data.ToArray();
+        Assert.NotEqual(await Picture(true), await Picture(false));
     }
 
     [AvaloniaFact]
