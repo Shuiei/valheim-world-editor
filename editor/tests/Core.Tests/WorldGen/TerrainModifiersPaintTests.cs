@@ -71,4 +71,18 @@ public class TerrainModifiersPaintTests
 
         Assert.Throws<InvalidDataException>(() => TerrainModifiers.PaintCleared(0, 0, new float[N * N], mask, m));
     }
+
+    [Theory]
+    [InlineData(TerrainModifiers.Paint.Cultivate, 0f, 1f, 0f)]
+    [InlineData(TerrainModifiers.Paint.Paved, 0f, 0f, 1f)]
+    [InlineData(TerrainModifiers.Paint.Reset, 0f, 0f, 0f)]
+    [InlineData(TerrainModifiers.Paint.DeepSnow, 1f, 1f, 1f)]
+    public void APaintSetsItsChannelsAndKeepsTheVegetation(TerrainModifiers.Paint paint, float r, float g, float b)
+    {
+        float[] mask = [.. Enumerable.Repeat(0.5f, N * N * 4)];
+
+        TerrainModifiers.PaintCleared(0, 0, new float[N * N], mask, TerrainModifierSupport.Make(Vector3.Zero, paintCleared: true, paintRadius: 1, paint: paint));
+
+        Assert.Equal([r, g, b, 0.5f], mask[Centre..(Centre + 4)]);
+    }
 }

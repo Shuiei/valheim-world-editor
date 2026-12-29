@@ -211,4 +211,17 @@ public class ObjectLinksTests
         Assert.Contains(Root, LinkIndex.Of(world, [root, part], []).Ids);
         Assert.Null(LinkIndex.Of(world, [root, part], []).Pose(part));
     }
+
+    [Fact]
+    public void ValuesSetOverALinkKeepItsIdAndItsTurnAsAQuaternion()
+    {
+        var yaw = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2);
+        var start = new ObjectLink(ExampleMod.Rule, 12, [0, Root], Vector3.Zero, null, yaw);
+
+        var moved = ObjectLinks.With(start, [new ObjectField("vec3", StableHash.Of(ExampleMod.OffsetKey), "4 5 6")])!;
+
+        Assert.Equal((12, Root, new Vector3(4, 5, 6)), (moved.Id, moved.Holder, moved.Offset));
+        Assert.Null(moved.Euler);
+        Assert.Equal(yaw, moved.Quat);
+    }
 }

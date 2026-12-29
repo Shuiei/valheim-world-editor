@@ -56,4 +56,18 @@ public class SettingsDiscoveryTests : AppSettingsTestBase
         Assert.True(bepInEx);
         Assert.Contains(bridges, b => b.Port == 5191 && b.Token == "tok");
     }
+
+    [Fact]
+    public void AWorldWhoseWorldFileCannotBeReadIsStillListed()
+    {
+        using var w = new TempWorld();
+        File.WriteAllBytes(Path.Combine(w.Dir, "_main.2.fwl2"), [1, 0]);
+        using var log = Log.Listen();
+
+        var world = Assert.Single(Worlds.Find(new AppSettings { WorldFolders = { w.Dir } }), x => x.Path == w.Dir);
+
+        // What made it is not known; opening it says what is wrong.
+        Assert.Equal((true, null, null), (world.Usable, world.MadeBy, world.Generator));
+        Assert.Contains(log.Lines, l => l.Contains("reading a world file's head", StringComparison.Ordinal));
+    }
 }

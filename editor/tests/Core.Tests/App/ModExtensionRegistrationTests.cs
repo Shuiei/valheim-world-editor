@@ -91,4 +91,33 @@ public sealed class ModExtensionRegistrationTests : IDisposable
         Assert.Contains(StableHash.Of("Chest"), ModExtensions.RewrittenKeys);
         Assert.DoesNotContain(StableHash.Of("Table"), ModExtensions.RewrittenKeys);
     }
+
+    /// <summary>An extension registering two cutters for one prefab.</summary>
+    private sealed class CuttingTwice : IWorldEditorExtension
+    {
+        /// <summary>Registers the cutters.</summary>
+        public void Register(IExtensionRegistry registry)
+        {
+            registry.AddGroundCuts(new Triangle(1), "Pit");
+            registry.AddGroundCuts(new Triangle(2), "Pit");
+        }
+    }
+
+    /// <summary>A ground cutter that cuts a triangle of this size.</summary>
+    private sealed class Triangle(float size) : IGroundCutter
+    {
+        /// <summary>Gives the triangle.</summary>
+        public IEnumerable<GroundCut> CutsOf(IObjectView obj, IWorldView world) => [new GroundCut([new(0, 0), new(0, size), new(size, 0)])];
+    }
+
+    /// <summary>Two cutters of one prefab both cut the ground, in the order they were registered.</summary>
+    [Fact]
+    public void EveryCutterOfAPrefabCutsTheGround()
+    {
+        ModExtensions.UseForTests(("Cutting", new CuttingTwice()));
+
+        var cuts = ModExtensions.CutsOf(StableHash.Of("Pit"), new ObjectView("Pit", default, default, new ZdoData()), ModExtensions.NoWorld);
+
+        Assert.Equal([1f, 2f], cuts.Select(c => c.Outline[1].Y));
+    }
 }

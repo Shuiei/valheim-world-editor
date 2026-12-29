@@ -72,4 +72,27 @@ public sealed class ModExtensionsScenesTests : IDisposable
         Assert.False(ModExtensions.AnyScenes);
         Assert.Empty(ModExtensions.ScenesOf(FlatArea));
     }
+
+    [Fact]
+    public void MeshesThatLackAPartOrPointOutsideTheirCornersAreLeftOut()
+    {
+        var good = Triangle();
+        var (corners, normals) = (good.Positions, good.Normals);
+        Vector2[] uvs = [Vector2.Zero, Vector2.UnitX, Vector2.UnitY];
+        var layer = new SceneLayer();
+        layer.Meshes.Add(null!);
+        layer.Meshes.Add(new SceneMesh(null!, normals, [0, 1, 2]));
+        layer.Meshes.Add(new SceneMesh(corners, null!, [0, 1, 2]));
+        layer.Meshes.Add(new SceneMesh(corners, normals, null!));
+        layer.Meshes.Add(new SceneMesh(corners, normals, [0, 1]));
+        layer.Meshes.Add(new SceneMesh(corners, normals, [0, 1, -1]));
+        layer.Meshes.Add(new SceneMesh(corners, normals, [0, 1, 3]));
+        layer.Meshes.Add(new SceneMesh(corners, normals, [0, 1, 2]) { MaskUvs = [new(float.NaN, 0), .. uvs[1..]] });
+        layer.Meshes.Add(new SceneMesh(corners, normals, [0, 1, 2]) { MaskUvs = [new(0, float.NaN), .. uvs[1..]] });
+        var masked = new SceneMesh(corners, normals, [0, 1, 2]) { Mask = new MaskTexture(2, 1, [1, 2]), MaskUvs = uvs };
+        layer.Meshes.Add(masked);
+        ModExtensions.UseForTests(("Mod", new Scenes(_ => layer)));
+
+        Assert.Same(masked, Assert.Single(Assert.Single(ModExtensions.ScenesOf(FlatArea)).Meshes));
+    }
 }

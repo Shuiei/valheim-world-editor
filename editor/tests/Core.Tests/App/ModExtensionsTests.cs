@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Reflection.Emit;
 using TerrainEditor.App;
 using ValheimWorldEditor.Sdk;
 using Xunit;
@@ -240,5 +242,44 @@ public sealed class ModExtensionsTests : IDisposable
         ModExtensions.LiveConnected(new FakeLive());
         ModExtensions.LiveDisconnected();
         Assert.Equal(["connected ExampleVehicles", "disconnected"], w.Told);
+    }
+
+    /// <summary>A DLL marked as an extension with this entry, asking for this version of the SDK (null: the editor's).</summary>
+    private static void WriteMarked(string dll, Type entry, int? apiVersion)
+    {
+        var mark = typeof(WorldEditorExtensionAttribute);
+        var asm = new PersistedAssemblyBuilder(new AssemblyName(Path.GetFileNameWithoutExtension(dll)), typeof(object).Assembly);
+        asm.DefineDynamicModule("Main");
+        PropertyInfo[] set = apiVersion == null ? [] : [mark.GetProperty(nameof(WorldEditorExtensionAttribute.ApiVersion))!];
+        asm.SetCustomAttribute(new CustomAttributeBuilder(mark.GetConstructor([typeof(Type)])!, [entry], set, apiVersion is { } v ? [v] : []));
+        asm.Save(dll);
+    }
+
+    [Fact]
+    public void AnExtensionForANewerEditorOrWithoutAnEntryDoesNotRunAndSaysWhy()
+    {
+        WriteMarked(Mod("Newer", "Newer.dll", null), typeof(string), SdkInfo.ApiVersion + 1);
+        WriteMarked(Mod("NoEntry", "NoEntry.dll", null), typeof(string), null);
+        Refresh();
+        foreach (var x in ModExtensions.Offered)
+        {
+            ModExtensions.Allow(Settings, x, true);
+        }
+
+        Assert.Equal(0, Refresh());
+
+        Assert.Equal($"it needs a newer editor (API {SdkInfo.ApiVersion + 1}; this one has {SdkInfo.ApiVersion})", ModExtensions.Offered.Single(x => x.Mod == "Newer").Error);
+        Assert.Equal("its entry System.String is not an IWorldEditorExtension", ModExtensions.Offered.Single(x => x.Mod == "NoEntry").Error);
+    }
+
+    [Fact]
+    public void AnEmptyDllIsOffAndSaysItCannotBeRead()
+    {
+        File.WriteAllBytes(Mod("Empty", "Empty.dll", null), []);
+
+        Assert.Equal(0, Refresh());
+
+        var x = Assert.Single(ModExtensions.Offered);
+        Assert.Equal((ModExtensions.Status.Off, "the file cannot be read"), (x.State, x.Error));
     }
 }

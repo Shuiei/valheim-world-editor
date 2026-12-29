@@ -24,4 +24,19 @@ public sealed class EditorHostTests : AppSettingsTestBase
         settings.BepInExFolders.Clear();
         Assert.DoesNotContain(host.BepInExFolders, f => f.Path == bep);
     }
+
+    [Fact]
+    public void APluginIsFoundInAFolderOfTheSettingsAndASettingNotReadIsNone()
+    {
+        string bep = Path.Combine(Data, "profile", "BepInEx"), mod = Path.Combine(bep, "plugins", "Someone-SomeMod");
+        Directory.CreateDirectory(mod);
+        File.WriteAllText(Path.Combine(mod, "SomeMod.dll"), "");
+        var host = new EditorHost(() => new AppSettings { BepInExFolders = { bep } });
+
+        var found = host.FindPlugin("SomeMod.dll");
+        Assert.Equal((Path.Combine(mod, "SomeMod.dll"), bep), (found?.Dll, found?.BepInExFolder));
+        Assert.Null(host.FindPlugin("NoSuchMod_xyz.dll"));
+        Assert.Null(host.Setting("no-such-file.cfg", "Section", "Key"));
+        Assert.Same(ModComponents.View, host.Game);
+    }
 }

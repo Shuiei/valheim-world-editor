@@ -44,4 +44,17 @@ public class CopyViewTests
         Assert.False(c.Holds(StableHash.Of("q")));
         Assert.Equal("Cart", c.Prefab);
     }
+
+    [Fact]
+    public void ValuesNotThereOrDamagedAreNone()
+    {
+        var c = new CopyView("Cart", Vector3.Zero, Vector3.Zero, [new("bytes", StableHash.Of("bad"), "not base64!")]);
+
+        Assert.False(c.TryGetVector3("none", out var v));
+        Assert.Equal(Vector3.Zero, v);
+        Assert.False(c.TryGetBytes("none", out byte[] none));
+        Assert.Empty(none);
+        Assert.False(c.TryGetBytes("bad", out byte[] bad));
+        Assert.Empty(bad);
+    }
 }

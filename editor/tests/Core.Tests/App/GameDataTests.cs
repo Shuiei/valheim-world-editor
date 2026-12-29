@@ -163,4 +163,30 @@ public sealed class GameDataTests : IDisposable
         File.WriteAllText(file, "zdo-keys " + stamp + "\n" + GameHome.Copy("zdo-keys"));
         Assert.True(GameData.Ensure(bundles));
     }
+
+    [Fact]
+    public void TheModsPiecesAreReadOnlyOnceTheGamesDataIsInUse()
+    {
+        var (valheim, bundles) = _sandbox.Game("Valheim", code: false);
+        GameHome.Caches(valheim, bundles);
+        bool places = LocalGame.SearchDefaultPlaces;
+        LocalGame.SearchDefaultPlaces = false;
+        try
+        {
+            // The tests' copies are no game's: nothing is read, nothing kept.
+            Assert.Equal(0, GameData.ScanMods(new AppSettings()));
+            Assert.False(File.Exists(ModScan.FilePath));
+            GameData.Forget();
+            Assert.Equal(0, GameData.ScanMods(new AppSettings()));
+            Assert.False(File.Exists(ModScan.FilePath));
+            // A game's: the mods are looked for, and what they have (none here) is kept.
+            Assert.True(GameData.Ensure(bundles));
+            Assert.Equal(0, GameData.ScanMods(new AppSettings()));
+            Assert.True(File.Exists(ModScan.FilePath));
+        }
+        finally
+        {
+            LocalGame.SearchDefaultPlaces = places;
+        }
+    }
 }

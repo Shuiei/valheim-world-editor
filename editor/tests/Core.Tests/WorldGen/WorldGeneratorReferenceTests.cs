@@ -109,4 +109,22 @@ public class WorldGeneratorReferenceTests
             File.Delete(bad);
         }
     }
+
+    // A line with every value its kind needs, one of them no number: counted as unreadable, the lines after it compared.
+    [Fact]
+    public void ALineWhoseValueIsNoNumberIsReportedAndTheRestCompared()
+    {
+        string bad = Path.Combine(Path.GetTempPath(), "vwe-ref-" + Guid.NewGuid().ToString("N")[..8] + ".txt");
+        try
+        {
+            File.WriteAllLines(bad, ["P zzzzzzzz 00000000 00000000", File.ReadLines(Reference).First(l => l.StartsWith("P ", StringComparison.Ordinal))]);
+            var r = DumpVerifier.Run(bad, "5DCcdIcuYJ");
+            Assert.Equal((1, 1, 0), (r.Unreadable, r.PerlinOk, r.PerlinWrong));
+            Assert.StartsWith("Line 1 not read (", Assert.Single(r.Errors));
+        }
+        finally
+        {
+            File.Delete(bad);
+        }
+    }
 }

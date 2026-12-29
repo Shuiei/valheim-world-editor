@@ -124,4 +124,42 @@ public class LiveSyncPartsTests
 
         Assert.False(plan.Current(t.World, t.Edits));
     }
+
+    [Fact]
+    public async Task ObjectsMovedInTwoZonesGoInTwoParts()
+    {
+        using var t = new LiveSyncRig();
+        t.Bridge.Features.Add("update");
+        t.Sync.PartSize = 1;
+        t.MoveTree(-1, new Vector3(4, 0, 2));
+        var (id, prefab, position, rotation, _) = t.World.Objects.First(o => TerrainEditor.Terrain.PrefabCatalog.Get(o.Prefab) != null && !t.World.Links.ContainsKey(o.Id)
+            && ChunkMath.SectorOf(o.Position.X, o.Position.Z) != ChunkMath.SectorOf(t.Tree.Position.X, t.Tree.Position.Z));
+        t.Edits.SetDeleted([id], true);
+        t.Edits.AddObjects([new NewObject(-2, prefab, position + new Vector3(3, 0, 1), rotation, 0f, id, Fresh: false)]);
+
+        await t.Apply();
+
+        Assert.Equal([(0, 0), (0, 0)], t.Bridge.ObjectCalls);
+        Assert.Equal(2, t.Bridge.Moves.Count);
+        Assert.Equal((0, 0), t.Sync.Pending(t.Edits));
+    }
+
+    [Fact]
+    public async Task ADeletionUndoneAndAnAdditionUndoneGoInPartsToo()
+    {
+        using var t = new LiveSyncRig();
+        t.Sync.PartSize = 1;
+        int[] trees = AddTrees(t, 2);
+        t.Edits.SetDeleted([t.Tree.Id], true);
+        Assert.Equal("1 object(s) removed, 2 created", (await t.Apply()).Shown);
+        t.Bridge.ObjectCalls.Clear();
+
+        t.Edits.SetDeleted([t.Tree.Id], false);
+        t.Edits.SetDeleted([trees[0]], true);
+        Assert.Equal("1 object(s) removed, 1 created", (await t.Apply()).Shown);
+
+        Assert.Equal((1, 1), (t.Bridge.ObjectCalls.Sum(c => c.Destroy), t.Bridge.ObjectCalls.Sum(c => c.Create)));
+        Assert.Equal((false, true), (t.Sync.IsLive(trees[0]), t.Sync.IsLive(trees[1])));
+        Assert.Equal((0, 0), t.Sync.Pending(t.Edits));
+    }
 }

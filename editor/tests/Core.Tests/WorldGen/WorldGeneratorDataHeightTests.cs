@@ -88,4 +88,41 @@ public class WorldGeneratorDataHeightTests
         plain.GetBiomeHeight(Heightmap.Biome.AshLands, 100f, -9000f, out var own);
         Assert.Equal(own, mask);
     }
+
+    [Fact]
+    public void TheMistlandsOnOtherGroundKeepTheirOwnMask()
+    {
+        var mist = new BiomeInfo { Value = Heightmap.Biome.Mistlands, Id = "Mistlands", Terrain = Heightmap.Biome.Meadows, Nature = Heightmap.Biome.Meadows };
+        var g = WithBiomes(new BiomeInfo { Value = Custom, Id = "Other", Terrain = Custom, Nature = Custom }, mist);
+        var plain = Generator();
+        foreach (var (x, z) in GeneratorPoints.Rings(500, 4000, 700, 8))
+        {
+            float h = g.GetBiomeHeight(Heightmap.Biome.Mistlands, x, z, out var mask);
+            Assert.Equal(plain.GetBiomeHeight(Heightmap.Biome.Meadows, x, z, out _), h, 3);
+            plain.GetBiomeHeight(Heightmap.Biome.Mistlands, x, z, out var own);
+            Assert.Equal(own, mask);
+        }
+    }
+
+    [Fact]
+    public void ABiomeTheFileDoesNotHaveIsFlatAtTheWaterLevel()
+    {
+        var g = WithBiomes(new BiomeInfo { Value = Custom, Id = "Other", Terrain = Custom, Nature = Custom });
+        Assert.Equal(0f, g.GetBiomeHeight((Heightmap.Biome)0x800, 100f, 100f, out _), 3);
+    }
+
+    [Fact]
+    public void ATerritorysColourCoversTheGroundInIt()
+    {
+        var red = new BiomeRule { Territory = "red", MaxDistance = 500f, WiggleDistanceWidth = 0f };
+        var meadows = new BiomeRule { Biome = Heightmap.Biome.Meadows, SeedBiome = Heightmap.Biome.Meadows };
+        var colour = new Rgba(1f, 0f, 0f, 1f);
+        var g = Generator(new WorldRules { DataInstalled = true, World = [red, meadows], Territories = [new Territory { Name = "red", TerrainColor = colour }] });
+
+        g.GetBiomeHeight(Heightmap.Biome.Meadows, 100f, 100f, out var inside);
+        g.GetBiomeHeight(Heightmap.Biome.Meadows, 2000f, 0f, out var outside);
+
+        Assert.Equal(colour.ToColor(), inside);
+        Assert.NotEqual(colour.ToColor(), outside);
+    }
 }

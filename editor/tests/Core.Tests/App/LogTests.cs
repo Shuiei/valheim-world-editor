@@ -205,4 +205,13 @@ public sealed class LogTests
         /// <inheritdoc/>
         public override void Write(string? value) => throw new IOException("gone");
     }
+
+    // An error without a message: its type alone, and its stack is not said twice.
+    [Fact]
+    public void AnErrorWithoutAMessageIsSaidByItsType()
+    {
+        using var log = Log.Listen();
+        Log.Caught(new InvalidOperationException(""), "testing");
+        Assert.EndsWith("while testing: System.InvalidOperationException: ", Assert.Single(log.Lines).TrimEnd('\r', '\n'));
+    }
 }

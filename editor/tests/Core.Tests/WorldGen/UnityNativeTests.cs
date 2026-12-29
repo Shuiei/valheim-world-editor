@@ -35,4 +35,16 @@ public class UnityNativeTests
         var b = new Rnd.RandomState { S0 = w[0], S1 = w[1], S2 = w[2], S3 = w[3] };
         EqualityAsserts.Differ(a, b);
     }
+
+    [Fact]
+    public void TheOperatorsCompareTheFourWords()
+    {
+        var a = new Rnd.RandomState { S0 = 1, S1 = 2, S2 = 3, S3 = 4 };
+        var same = new Rnd.RandomState { S0 = 1, S1 = 2, S2 = 3, S3 = 4 };
+        var other = same with { S3 = 5 };
+        Assert.True(a == same);
+        Assert.False(a == other);
+        Assert.True(a != other);
+        Assert.False(a != same);
+    }
 }
