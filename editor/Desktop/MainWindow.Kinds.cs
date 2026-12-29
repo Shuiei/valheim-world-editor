@@ -73,12 +73,28 @@ public sealed partial class MainWindow
         return true;
     }
 
+    /// <summary>Whether the symmetry's axis follows the pointer: the turning keys and Esc are its, not the tool's.</summary>
+    private bool AxisFollows => View.UsesSymmetry && View.Symmetry.Placing;
+
+    /// <summary>
+    /// The symmetry's axis turned: by the building bar's step, or 1° with Shift; , counter-clockwise and . clockwise, like
+    /// the piece.
+    /// </summary>
+    /// <returns>Always true: the key is taken.</returns>
+    private bool TurnAxis(Avalonia.Input.Key key, bool shift)
+    {
+        float step = BuildingBar.TurnBy(shift);
+        View.Symmetry.Turn(key == Avalonia.Input.Key.OemComma ? -step : step);
+        return true;
+    }
+
     /// <summary>
     /// Alt + wheel: the tool that turns things turns them, as its , and . keys do; otherwise (false) it zooms.
     /// </summary>
     /// <returns>Whether a tool took it.</returns>
     internal bool AltWheel(Avalonia.Input.Key key, bool shift) => Tools.Mode switch
     {
+        _ when AxisFollows => TurnAxis(key, shift),
         ToolMode.Paste => TurnPaste(key, shift),
         ToolMode.Place => PlaceInput.Key(key, shift, false),
         _ when Tools.SelectMode => View.SelectTool.Key(key, shift),

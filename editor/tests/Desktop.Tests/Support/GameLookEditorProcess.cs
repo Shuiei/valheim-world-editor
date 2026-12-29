@@ -65,8 +65,8 @@ public class GameLookEditorProcess : EditorProcess
 
     /// <summary>
     /// A made-up terrain fragment program shaped as Unity writes one for OpenGL (Unity's names: the zone corners' ocean
-    /// depths, the paint mask read at vs_TEXCOORD0), with a small body of its own: what GameShader adapts and the view
-    /// links with its own main.
+    /// depths, the paint mask read at vs_TEXCOORD0, the ambient light in unity_SHA* and written as Unity does), with a
+    /// small body of its own: what GameShader adapts and the view links with its own main.
     /// </summary>
     protected static readonly string Fragment = string.Join(
         "\n",
@@ -75,6 +75,9 @@ public class GameLookEditorProcess : EditorProcess
         "uniform \tvec4 _Time;",
         "uniform \tvec3 _WorldSpaceCameraPos;",
         "uniform \tfloat _depth[4];",
+        "uniform \tvec4 unity_SHAr;",
+        "uniform \tvec4 unity_SHAg;",
+        "uniform \tvec4 unity_SHAb;",
         "UNITY_LOCATION(0) uniform  sampler2DArray _DiffuseArrayTex;",
         "UNITY_LOCATION(1) uniform  sampler2D _ClearedMaskTex;",
         "in  vec2 vs_TEXCOORD0;",
@@ -93,7 +96,8 @@ public class GameLookEditorProcess : EditorProcess
         "    SV_Target0 = vec4(mix(mask.rgb, ground, 0.5), 1.0);",
         "    SV_Target1 = vec4(0.04, 0.04, 0.04, 0.2);",
         "    SV_Target2 = vec4(vs_TEXCOORD1.z, vs_TEXCOORD2.z, vs_TEXCOORD3.z, 0.0) * 0.5 + 0.5;",
-        "    SV_Target3 = vec4(vec3(0.6) + depth * 0.0, 1.0);",
+        "    vec3 ambient = vec3(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w) + depth * 0.0;",
+        "    SV_Target3 = vec4(exp2(-SV_Target0.rgb * ambient), 1.0);",
         "}",
         "#endif",
         "");
@@ -196,8 +200,8 @@ public class GameLookEditorProcess : EditorProcess
     /// <summary>
     /// Models for three kinds of saved object in the test world's first zone, so the editor draws them from the game's
     /// files (and picks them by their meshes): a chest drawn see-through (glass), a fir tree with a cut-out texture, a
-    /// rock plain. And one for every dungeon room the game has (the tests' copy of its rooms), plain, so a dungeon of
-    /// the game's rooms is drawn solid. Each is one upright 3 m square standing on the ground.
+    /// rock plain. The chest shines red at night. And one for every dungeon room the game has (the tests' copy of its rooms), plain, so a dungeon of
+    /// the game's rooms is drawn solid, and lit the same way. Each is one upright 3 m square standing on the ground.
     /// </summary>
     /// <param name="b">The bundle the models go into.</param>
     private static void Models(TestBundle b)
@@ -217,13 +221,28 @@ public class GameLookEditorProcess : EditorProcess
             {
                 r.Mono("ZNetView", new Fields { ["m_persistent"] = true });
                 r.Child("body", c => c.Renderer(Fields.Ref(square), [Fields.Ref(material)]));
+                if (material == glass)
+                {
+                    Lamp(r);
+                }
             });
         }
         foreach (string room in Rooms())
         {
-            b.Prefab(room, r => r.Child("walls", c => c.Renderer(Fields.Ref(square), [Fields.Ref(plain)])));
+            b.Prefab(room, r =>
+            {
+                r.Child("walls", c => c.Renderer(Fields.Ref(square), [Fields.Ref(plain)]));
+                Lamp(r);
+            });
         }
     }
+
+    /// <summary>A red lamp 2 m up in front of the model's square: seen from dusk to dawn.</summary>
+    private static void Lamp(PrefabNode r) => r.Child("lamp", c =>
+    {
+        c.Position = (0, 2, -1);
+        c.Light((1, 0.3, 0.1), 2, 12);
+    });
 
     /// <summary>The names of the game's dungeon rooms, from the tests' copy of them (what the editor's dungeons are made of).</summary>
     private static IEnumerable<string> Rooms() =>

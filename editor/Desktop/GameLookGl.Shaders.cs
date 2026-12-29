@@ -33,6 +33,26 @@ public sealed partial class GameLookGl
 		""";
 
     /// <summary>
+    /// GLSL of every shader that lights something: the light of the fires, torches and lamps near the view on a point
+    /// with a normal (lampLight; both in the shader's own space), falling off as Unity's point lights do. None by day.
+    /// </summary>
+    public const string LampLight = """
+		uniform int uLamps;
+		// Where each is, with 1 / its range squared, and its light.
+		uniform vec4 uLampAt[64];
+		uniform vec4 uLampColor[64];
+		vec3 lampLight(vec3 p, vec3 n) {
+		  vec3 sum = vec3(0.0);
+		  for (int i = 0; i < uLamps; i++) {
+		    vec3 to = uLampAt[i].xyz - p;
+		    float d2 = dot(to, to), t = d2 * uLampAt[i].w;
+		    if (t < 1.0) sum += uLampColor[i].rgb * (max(dot(n, to), 0.0) * inversesqrt(d2 + 1e-6) * min((1.0 - t) / 0.36, 1.0) / (1.0 + 25.0 * t));
+		  }
+		  return sum;
+		}
+		""";
+
+    /// <summary>
     /// The terrain's vertex shader: hands the game's fragment shader its inputs as Unity names them (the paint mask's
     /// coordinates in vs_TEXCOORD0, tangent frame and world position in vs_TEXCOORD1..3, biome colour), and the ocean
     /// depth for the main to put in the shader's <c>_depth</c>.
@@ -82,7 +102,7 @@ public sealed partial class GameLookGl
 
     /// <summary>
     /// The terrain fragment shader's main, after the game's shader: nothing where the ground is cut, else its G-buffer
-    /// pass, lit like Unity's deferred Standard BRDF, then the view's slope colours, contour lines and limit marks, and
+    /// pass, lit like Unity's deferred Standard BRDF, then the lamps' light, the view's slope colours, contour lines and limit marks, and
     /// the fog.
     /// </summary>
     private const string TerrainMain = """
@@ -129,6 +149,7 @@ public sealed partial class GameLookGl
 		  float spec = max(0.0, vis * (a2 / (d * d + 1e-7)) * nl);
 		  vec3 fres = specColor + (1.0 - specColor) * pow(1.0 - lh, 5.0);
 		  vec3 col = ambient + (albedo * nl + spec * fres) * uSunColor;
+		  if (uLamps > 0) col += albedo * lampLight(wp, n);
 		  if (uSlope > 0.5) {
 		    vec3 ng = normalize(vec3(vs_TEXCOORD1.z, vs_TEXCOORD2.z, vs_TEXCOORD3.z));
 		    float deg = degrees(acos(clamp(ng.y, 0.0, 1.0)));
@@ -160,10 +181,11 @@ public sealed partial class GameLookGl
 		""";
 
     /// <summary>
-    /// The sky's fragment shader: the gradient, moving clouds on a flat layer, the sun and the fog at the horizon.
+    /// The sky's fragment shader: the gradient, moving clouds on a flat layer, the sun or the moon and the fog at
+    /// the horizon.
     /// </summary>
     private const string SkyFs = """
-		uniform vec3 uTop, uHorizon, uSunDir, uSunColor;
+		uniform vec3 uTop, uHorizon, uSunDir, uSunColor, uShine;
 		uniform vec4 _Time;
 		in vec3 vDir;
 		out vec4 fragColor;
@@ -182,7 +204,7 @@ public sealed partial class GameLookGl
 		  if (d.y > 0.01) {
 		    vec2 uv = du.xz / (d.y + 0.08) * 1.6 + vec2(_Time.y * 0.004, _Time.y * 0.002);
 		    float c = smoothstep(0.5, 0.78, fbm(uv));
-		    col = mix(col, vec3(0.92, 0.93, 0.95) * (0.75 + 0.25 * up), c * smoothstep(0.01, 0.2, d.y) * 0.85);
+		    col = mix(col, vec3(0.92, 0.93, 0.95) * uShine * (0.75 + 0.25 * up), c * smoothstep(0.01, 0.2, d.y) * 0.85);
 		  }
 		  float s = max(dot(du, uSunDir), 0.0);
 		  col += uSunColor * (pow(s, 1800.0) * 6.0 + pow(s, 12.0) * 0.12);
@@ -212,7 +234,7 @@ public sealed partial class GameLookGl
 		uniform vec4 uRegion;
 		uniform float uWater;
 		uniform vec3 uTop, uHorizon, uSunDir, uSunColor, _WorldSpaceCameraPos;
-		uniform vec3 uShallow, uDeep, uSurface;
+		uniform vec3 uShallow, uDeep, uSurface, uShine;
 		uniform vec4 uShore;
 		uniform vec4 _Time;
 		in vec3 vWorld;
@@ -234,7 +256,7 @@ public sealed partial class GameLookGl
 		  float viewDepth = depth / max(v.y, 0.15);
 		  vec3 body = mix(uShallow, uDeep, 1.0 - exp(-viewDepth * 0.16));
 		  body = mix(body, uShore.rgb, uShore.a * (1.0 - smoothstep(0.0, 2.5, viewDepth)));
-		  body *= 0.55 + 0.45 * max(dot(n, uSunDir), 0.0);
+		  body *= (0.55 + 0.45 * max(dot(n, uSunDir), 0.0)) * uShine + lampLight(vWorld, n);
 		  vec3 r = reflect(-v, n); r.y = abs(r.y);
 		  vec3 skyCol = mix(uHorizon, uTop, pow(max(r.y, 0.0), 0.55)) * uSurface;
 		  float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
@@ -243,7 +265,7 @@ public sealed partial class GameLookGl
 		  col += uSunColor * (pow(max(dot(n, h), 0.0), 2000.0) * 1.5 + pow(max(dot(n, h), 0.0), 120.0) * 0.08);
 		  // Foam where the water meets the shore.
 		  float foam = (1.0 - smoothstep(0.0, 0.35, depth)) * (0.6 + 0.4 * sin(_Time.y * 1.3 + dot(p, vec2(0.6, 0.8)) * 1.7));
-		  col = mix(col, vec3(0.8, 0.85, 0.85), foam * (inside ? 0.3 : 0.0));
+		  col = mix(col, vec3(0.8, 0.85, 0.85) * uShine, foam * (inside ? 0.3 : 0.0));
 		  float alpha = inside ? smoothstep(0.0, 0.35, depth) : 1.0;
 		  fragColor = vec4(toSRGB(applyFogDir(col, dist, -v, uSunDir)), alpha);
 		}

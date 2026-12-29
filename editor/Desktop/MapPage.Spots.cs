@@ -14,11 +14,14 @@ public sealed partial class MapPage
     {
         Spot = (zx, zz);
         Target = null;
+        Goal = null;
+        PickedAt(zx * 64f, zz * 64f);
         ShadeToGenerate([]);
         string biome = _session != null ? ZoneFilter.BiomeName(_session.Terrain.BiomeAt(zx * 64f, zz * 64f), _session.Terrain.Rules.Biomes).Shown : "";
         PickTitle.Text = Lang.T("map.label.zone", zx, zz, biome);
         _pickBox.IsVisible = true;
         ShowChosen();
+        ShowDensitySpot();
     }
 
     /// <summary>
@@ -59,6 +62,6 @@ public sealed partial class MapPage
         var (zx, zz) = Save.ChunkMath.SectorOf(x, z);
         var terrain = session.Terrain;
         return Lang.T("map.label.cursor", x, z, zx, zz, ZoneFilter.BiomeName(terrain.BiomeAt(x, z), terrain.Rules.Biomes).Shown)
-            + SpotExtras(session, x, z);
+            + SpotExtras(session, x, z) + DensityAt(zx, zz);
     }
 }
