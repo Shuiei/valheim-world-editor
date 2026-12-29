@@ -28,8 +28,9 @@ public partial class MainWindow
                 _workshopTerrain[cell] = _workshopTerrain.TryGetValue(cell, out float was) ? MathF.Min(was, y) : y;
             }
             RefreshSupport();
-            string name = (text == null ? Homestead.Read(path) : Homestead.Read(path, text.Split('\n')))?.Name ?? Path.GetFileNameWithoutExtension(path);
-            Msg(Said.Of("workshop.msg.added", name, placed) + UnknownLeftOut(unknown) + CreatureStand.Note(stood) + Said.Of("workshop.msg.undoHint"));
+            var entry = text == null ? Homestead.Read(path) : Homestead.Read(path, text.Split('\n'));
+            string name = entry?.Name ?? Path.GetFileNameWithoutExtension(path);
+            Msg(Said.Of("workshop.msg.added", name, placed) + (entry?.Ground == true ? Said.Of("workshop.msg.groundNotAdded") : Said.Empty) + UnknownLeftOut(unknown) + CreatureStand.Note(stood) + Said.Of("workshop.msg.undoHint"));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

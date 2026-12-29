@@ -110,6 +110,7 @@ public sealed partial class Scenes
             ("dungeon-frost", DungeonFrost),
             // The Workshop and blueprints (workshop.md).
             ("blueprints", Blueprints),
+            ("blueprint-ground", BlueprintGround),
             ("workshop", Workshop),
             // Build (build.md).
             ("build-world", BuildWorld),

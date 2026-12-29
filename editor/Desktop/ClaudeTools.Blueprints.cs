@@ -69,19 +69,26 @@ public sealed partial class ClaudeTools
 
     /// <summary>save_blueprint: the Workshop's building saved as a blueprint of the library (MainWindow.SaveWorkshopAs).</summary>
     [McpServerTool(Name = "save_blueprint", Title = "Save the Workshop's building as a blueprint")]
-    [Description("Saves the building on the Workshop's plot as a blueprint of the user's library (Homestead's), as the Workshop's Save blueprint does: its name, a description and tags, with what its objects hold (chest contents, stands' items) and a picture. After it, the Workshop holds nothing unsaved, so another blueprint can be opened (open_workshop). Refused when pieces would fall in game (support_check; evenIfFalling saves anyway) and when another blueprint of that name exists: replacing one (overwrite) is the user's call, ask first.")]
+    [Description("Saves the building on the Workshop's plot as a blueprint of the user's library (Homestead's), as the Workshop's Save blueprint does: its name, a description and tags, with what its objects hold (chest contents, stands' items) and a picture. A blueprint opened with the ground it stood on (list_blueprints: ground) keeps it, unless keepGround is false. After it, the Workshop holds nothing unsaved, so another blueprint can be opened (open_workshop). Refused when pieces would fall in game (support_check; evenIfFalling saves anyway) and when another blueprint of that name exists: replacing one (overwrite) is the user's call, ask first.")]
     public Task<string> SaveBlueprint(
         [Description("The blueprint's name (also its file's).")] string name,
         [Description("A few words about it, shown in the library (optional: the blueprint's own when one was opened or saved, else none).")] string? description = null,
         [Description("Words to find it by (optional: the blueprint's own when one was opened or saved, else none; a dungeon blueprint's include \"dungeon\"), e.g. [\"house\", \"log\"].")] string[]? tags = null,
         [Description("Replace a blueprint of that name (only when the user said so; default false).")] bool overwrite = false,
-        [Description("Save even if pieces would fall in game (default false).")] bool evenIfFalling = false) => OnUi(() =>
+        [Description("Save even if pieces would fall in game (default false).")] bool evenIfFalling = false,
+        [Description("Keep the ground the blueprint opened came with (optional: kept; false only when the user said to drop it).")] bool? keepGround = null) => OnUi(() =>
     {
         if (string.IsNullOrWhiteSpace(name))
         {
             return "Give the blueprint a name.";
         }
-        return _w.SaveWorkshopAs(DetailsFor(name, description, tags), overwrite, evenIfFalling) is string problem ? problem : _w.LastMessageEn + " " + ToJson(StateOf(_w));
+        if (_w.SaveWorkshopAs(DetailsFor(name, description, tags), overwrite, evenIfFalling, keepGround) is string problem)
+        {
+            return problem;
+        }
+        string moved = _w.WorkshopDetails?.Ground is { Keep: true, Moved: true }
+            ? " The building no longer stands where it did on that ground: tell the user, and save again with keepGround false if they do not want it." : "";
+        return _w.LastMessageEn + moved + " " + ToJson(StateOf(_w));
     });
 
     /// <summary>
@@ -100,11 +107,11 @@ public sealed partial class ClaudeTools
 
     /// <summary>list_blueprints: Homestead's library, filtered by words of the name, creator, description or tags.</summary>
     [McpServerTool(Name = "list_blueprints", ReadOnly = true, Title = "The blueprint library")]
-    [Description("The user's blueprints (Homestead's library): name, pieces, cost (what Homestead's hammer takes: pieces only the editor can place, such as statues, ships and creatures, cost nothing), how many pieces only the editor can place (editorOnly; null when the file does not say), description, tags. Open one in the Workshop (open_workshop) or add it to the plot (add_blueprint).")]
+    [Description("The user's blueprints (Homestead's library): name, pieces, cost (what Homestead's hammer takes: pieces only the editor can place, such as statues, ships and creatures, cost nothing), how many pieces only the editor can place (editorOnly; null when the file does not say), whether it keeps the ground the building stood on (ground: the user's Paste puts it down, add_blueprint does not), description, tags. Open one in the Workshop (open_workshop) or add it to the plot (add_blueprint).")]
     public Task<string> ListBlueprints([Description("Words to find in the name, creator, description or tags (optional).")] string? query = null) => OnUi(() =>
     {
         return ToJson(Homestead.List(_w.Blueprints.LookAgain().Folder)
             .Where(e => e.Matches(query))
-            .Select(e => new { name = e.Name, pieces = e.Pieces, cost = Homestead.Cost(e.Kinds).Describe(4, english: true), editorOnly = e.EditorOnlyNote?.English, description = e.Description, tags = e.Tags }));
+            .Select(e => new { name = e.Name, pieces = e.Pieces, cost = Homestead.Cost(e.Kinds).Describe(4, english: true), editorOnly = e.EditorOnlyNote?.English, ground = e.Ground, description = e.Description, tags = e.Tags }));
     });
 }

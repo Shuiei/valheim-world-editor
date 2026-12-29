@@ -51,11 +51,11 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Reads a blueprint to open in the Workshop: its name, its text and its details. Null when it cannot be read,
+    /// Reads a blueprint to open in the Workshop: its text, what is in it and its details. Null when it cannot be read,
     /// with the reason in the status bar (the world stays open as it was).
     /// </summary>
     /// <param name="path">The blueprint's file.</param>
-    private async Task<(string Name, string Text, Homestead.Details Details)?> ReadForWorkshop(string path)
+    private async Task<(string Text, BlueprintFormats.Parsed Parsed, Homestead.Details Details)?> ReadForWorkshop(string path)
     {
         try
         {
@@ -63,7 +63,7 @@ public partial class MainWindow
             var parsed = BlueprintFormats.Parse(path, text);
             string name = parsed.Name;
             var details = Homestead.Read(path)?.Details is { } d ? d with { Name = name } : new Homestead.Details(name, parsed.Description ?? "", []);
-            return (name, text, details);
+            return (text, parsed, details);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

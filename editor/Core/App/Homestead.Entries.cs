@@ -16,6 +16,9 @@ public static partial class Homestead
     /// <param name="Tags">Its tags (#Tags:).</param>
     public sealed record Details(string Name, string Description, List<string> Tags)
     {
+        /// <summary>Whether the ground goes in the file, asked when it is saved; null when there is none to keep.</summary>
+        public GroundChoice? Ground { get; init; }
+
         /// <summary>
         /// The tag that makes a blueprint a dungeon: pasted into a world, it goes 5000 m up behind an entrance on the
         /// ground, as a generated dungeon does (the Workshop's Dungeon switch sets it).
@@ -40,6 +43,11 @@ public static partial class Homestead
         public static List<string> ParseTags(string? text) => [.. (text ?? "").Split(TagSeparators).Select(t => t.Trim()).Where(t => t.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase).Take(12)];
     }
+
+    /// <summary>The choice of keeping the ground a building stands on in its blueprint.</summary>
+    /// <param name="Keep">It is kept.</param>
+    /// <param name="Moved">The building no longer stands on it as it did (moved in the Workshop): said beside the choice.</param>
+    public sealed record GroundChoice(bool Keep, bool Moved = false);
 
     /// <summary>
     /// One blueprint of the folder: its name, creator, description and tags, how many of each piece kind
@@ -69,6 +77,8 @@ public static partial class Homestead
         /// or Homestead's own), so nothing is said rather than a wrong zero.
         /// </summary>
         public int? EditorOnly { get; init; }
+        /// <summary>Whether it holds the ground the building stood on, for a paste from the editor.</summary>
+        public bool Ground { get; init; }
         /// <summary>
         /// "2 of 40 piece(s) only the editor can place", in the language in use and in English; null when the file does
         /// not say (<see cref="EditorOnly"/>).

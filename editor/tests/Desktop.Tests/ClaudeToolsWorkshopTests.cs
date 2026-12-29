@@ -58,6 +58,29 @@ public class ClaudeToolsWorkshopTests
         Assert.Equal(1, ClaudeRun.J(await r.T.OpenWorkshop("Tower")).GetProperty("area").GetProperty("objects").GetInt32());
     }
 
+    // The ground a blueprint keeps: listed, held while it is open and saved with it (said when the building no longer
+    // stands on it), left out when asked, and not put down by add_blueprint.
+    [AvaloniaFact]
+    public async Task TheGroundABlueprintKeepsIsListedAndSaved()
+    {
+        using var r = new ClaudeRun();
+        string path = GroundedFiles.Cellar(r.Homestead);
+        Assert.True(ClaudeRun.J(await r.T.ListBlueprints())[0].GetProperty("ground").GetBoolean());
+        await r.T.OpenWorkshop("Cellar");
+        string saved = await r.T.SaveBlueprint("Cellar", evenIfFalling: true);
+        Assert.Contains("The ground it stands on is kept with it.", saved);
+        Assert.DoesNotContain("no longer stands", saved);
+        Assert.Equal(GroundedFiles.Ground().Line(), GroundedFiles.LineOf(path));
+
+        GroundedFiles.TakeMostAway(r.W.Session!);
+        Assert.Contains("The building no longer stands where it did on that ground", await r.T.SaveBlueprint("Cellar", evenIfFalling: true));
+        Assert.Contains("Its ground was left out.", await r.T.SaveBlueprint("Cellar", evenIfFalling: true, keepGround: false));
+        Assert.Null(GroundedFiles.LineOf(path));
+
+        GroundedFiles.Cellar(r.Homestead, name: "Second");
+        Assert.Contains("The ground it keeps is not added", await r.T.AddBlueprint("Second", 10, 10));
+    }
+
     // On the plot: an empty one stands; a chest filled and a sign written keep their values on the piece; pieces
     // that cannot go down at all are named and nothing goes in.
     [AvaloniaFact]

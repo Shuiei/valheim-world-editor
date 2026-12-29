@@ -213,6 +213,7 @@ world and in a dungeon, where its metres count from the ground or the dungeon's 
 | **Description** | A few words, shown in the library and to people you share it with. Line breaks become spaces. |
 | **Tags (separated by commas)** | Words to find it by: `house, viking, stone`. Up to 12, duplicates dropped. |
 | **A dungeon: pasted into a world, it goes 5000 m up behind an entrance on the ground** | Makes it a dungeon blueprint: see [Dungeon](dungeons.md). |
+| **Keep the ground it stands on (shape and paint)** | Only when there is ground to keep: in a world, or for a blueprint opened with its ground. On at first. See [The ground under a building](#the-ground-under-a-building). |
 
 The dialog shows the **Cost in game**. Saving the blueprint you opened writes over it; another name makes a new one,
 and replaces one of that name only after asking. A picture is saved beside the file (a `.png`, the building seen from
@@ -226,7 +227,8 @@ off, and the **Cost in game** line above **Save**.*
 
 What is kept:
 
-- **Everything that stands on the plot**, not the plot's ground. The plot starts bare, so all of it is yours:
+- **Everything that stands on the plot**, not the plot's own ground (a blueprint opened with its ground keeps that:
+  see [The ground under a building](#the-ground-under-a-building)). The plot starts bare, so all of it is yours:
   the pieces you built, and whatever an opened or added blueprint brought (trees, rocks, creatures). There must be
   at least one building piece.
 - **What objects hold**: a chest's contents, a sign's text, an item stand's item, a creature's stars. Select an object
@@ -245,13 +247,14 @@ cost and its **Paste**, **Open**, **Details**, **.vbuild** and **Delete** button
 
 In a world, **Blueprints** on the tool rail (or **Blueprints…** in the Region panel) opens the library beside the rail;
 **✕** goes back to View. A banner says whether Homestead is installed, with its version, or offers **Get Homestead**.
-Each blueprint shows its picture, pieces, maker, the world it came from, its cost, description and tags.
+Each blueprint shows its picture, pieces, maker, the world it came from, `ground` when it keeps the ground it stood on,
+its cost, description and tags.
 **Search blueprints** matches name, maker, description and tags. It is the same list, with the same buttons, as the
 Workshop's [Library tab](#library-tab); a blueprint without a picture gets one drawn here too.
 
 | Button | What it does |
 |---|---|
-| **Paste** | Closes the panel and starts pasting it into the open area (see [Copy and paste](area.md#copy-and-paste)). Kinds this world cannot make are left out and listed. A dungeon blueprint goes up behind an entrance instead. |
+| **Paste** | Closes the panel and starts pasting it into the open area (see [Copy and paste](area.md#copy-and-paste)), with its ground when it keeps it. Kinds this world cannot make are left out and listed. A dungeon blueprint goes up behind an entrance instead. |
 | **Open** | Opens it in the Workshop, alone on the plot, to change it. |
 | **Details** | Changes its name, description, tags and the dungeon switch. A new name renames the file and picture when that name is free. |
 | **.vbuild** | Writes its objects (not the ground) as a `.vbuild` file (BuildShare and older tools) into the `export` folder of the editor's blueprints folder, and says where. |
@@ -265,15 +268,40 @@ The **Clipboard** row, above the blueprints, shows what was copied last with the
 | Button | What it does |
 |---|---|
 | **Paste** | Pastes the clipboard, as `Ctrl+V` does. |
-| **Save as blueprint…** | Saves the clipboard's objects as a Homestead blueprint, with a name, description and tags, and whether it is a dungeon (see [Dungeons](dungeons.md)). Ground and builders are not kept. A blueprint with the same name is replaced, after asking. The same as **Save blueprint…** in the Region panel. |
+| **Save as blueprint…** | Saves the clipboard as a Homestead blueprint, with a name, description and tags, whether it is a dungeon (see [Dungeons](dungeons.md)), and [the ground it stands on](#the-ground-under-a-building). Builders are not kept. A blueprint with the same name is replaced, after asking. The same as **Save blueprint…** in the Region panel. |
 
 Blueprints from editor versions before Homestead are under **Older editor blueprints**, with **Paste**, **To
-Homestead** (keeps it as a Homestead blueprint, numbered when the name is taken), **.vbuild** and **Delete**. Homestead blueprints hold no ground: a
-copy's ground shape is not kept, and the message says so.
+Homestead** (keeps it as a Homestead blueprint with its ground, numbered when the name is taken), **.vbuild** and **Delete**.
 
 **To save a blueprint from a world**, copy something with the Region or Select tool (`Ctrl+C`), open **Blueprints** on
 the rail and click **Save as blueprint…** on the **Clipboard** row. See
 [Paste a blueprint into a world](guides/paste-a-blueprint.md) for the other way.
+
+### The ground under a building
+
+A blueprint saved from a world can keep the ground its building stands on, height and paint: a cellar, a terrace or a
+moat comes back with the house when you paste it somewhere else. It is the ground a copy holds: under each building
+piece plus 1 m, fading out over 3 more metres (see [Copying](area.md#copy-and-paste)).
+
+![Two huts on paved, fenced terraces in a meadow: the one saved, and the one pasted from the library](images/blueprint-ground.jpg)
+*A hut on a terrace, with a cellar dug beside it. Left: the one it was copied from. Right: the blueprint pasted from the
+library on the flat meadow, turned 90°: the terrace, its paving and the cellar came with it.*
+
+- **Saving.** The dialog has **Keep the ground it stands on (shape and paint)**, on at first: a ground left out when
+  saving is gone, while one kept can still be left out when pasting. A copy without ground does not show it.
+- **Pasting.** The ground turns and mirrors with the building. Untick **Ground shape and paint** in the
+  [Paste panel](area.md#pasting) to paste the building alone.
+- **In game.** Homestead and PlanBuild build the pieces and pass over the ground: they do not change the terrain. A
+  blueprint that one of these mods saves again loses its ground.
+- **In the Workshop.** The plot stays flat and does not show the ground, but saving keeps it. When the building was
+  moved, turned or mostly rebuilt, the dialog says that the ground may no longer fit it: untick the box to drop
+  it. A blueprint added to the plot from the library leaves its ground out, and the message says so.
+- **A dungeon** blueprint is pasted 5000 m up, without any ground.
+- **A damaged ground** (a file cut short or changed by hand) is left out and the message says why; the building is
+  still pasted.
+
+![The Save blueprint dialog over the hut and its cellar, Keep the ground switched on](images/blueprint-ground-save.jpg)
+*Saving the hut from the world: **Keep the ground it stands on (shape and paint)** is on.*
 
 ## Blueprint files
 
@@ -291,14 +319,16 @@ your worlds):
 
 To share a building, share its `.blueprint` file and the `.png` beside it.
 
-**Import** reads `.blueprint` files of Homestead and PlanBuild (their ground marks are not kept) and `.vbuild` files.
+**Import** reads `.blueprint` files of Homestead and PlanBuild and `.vbuild` files. The ground the editor
+kept in a `.blueprint` file comes with it; PlanBuild's own terrain marks do not.
 The file becomes a Homestead blueprint under its own name, numbered (`House (2)`) when the name is taken. The message
 says how many pieces were unknown and how many lines could not be read.
 
 A Homestead blueprint is a PlanBuild `.blueprint` file with header lines (`#Name:`, `#Creator:`, `#Description:`,
 `#Category:`, `#HomesteadVersion:`...) and one line per piece after `#Pieces`:
 `prefab;Building;x;y;z;qx;qy;qz;qw;"";1;1;1`, its place in metres from the anchor, its turn and scale. The editor adds
-its own lines (`#Tags:`, `#EditorData:` for what objects hold, `#EditorRuin:1`), which Homestead and PlanBuild skip, so
+its own lines (`#Tags:`, `#EditorData:` for what objects hold, `#EditorRuin:1`, `#EditorGround:` for
+[the ground](#the-ground-under-a-building), one compressed line), which Homestead and PlanBuild skip, so
 the file still builds in game. Pieces are written lowest first, to the millimetre. The file name is the blueprint's
 name, with characters Windows or Linux refuse turned into `_`, at most 64 characters.
 

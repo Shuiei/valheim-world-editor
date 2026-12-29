@@ -2,7 +2,7 @@
 # The .NET fuzz targets (editor/tests/Fuzz/Program.cs). ClusterFuzzLite has no .NET of its own: each target is
 # libfuzzer-dotnet (libFuzzer's driver for a .NET program) compiled with editor/tests/Fuzz/target.cc, which
 # points it at the program and the target's name.
-TARGETS="blueprint homestead zdo inventory dungeon zonedb snapshot chunk png"
+TARGETS="blueprint ground homestead zdo inventory dungeon zonedb snapshot chunk png"
 
 # Self-contained: the runner image has no .NET. The game data the tests use goes beside it.
 dotnet publish editor/tests/Fuzz/Fuzz.csproj -c Release -r linux-x64 --self-contained -o $OUT/fuzz
