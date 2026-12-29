@@ -50,9 +50,11 @@ level, is the blueprint's **anchor**, the point Homestead measures every piece f
 - Along the bottom, the **Build dock**: the pieces, your mods' pieces and your blueprints (see
   [The Build dock](#the-build-dock)).
 - At the right, the **Materials** panel: what the building costs (see [Materials](#materials)).
-- There is no Mask, no View panel and no zone borders, and buildings are drawn solid.
-- The top bar has **Start**, undo and redo, the **Support check** switch, **Save blueprint**, **Materials** and
-  **History**. It counts the pieces, says how many would fall and whether the building is saved
+- **View** (`V`) has the look alone: **Game look**, **3D resolution** and **Time of day**, to see the building at dusk or
+  at night by the light of its own fires and torches (see [Time of day](editor-basics.md#time-of-day)).
+- There is no Mask and no zone borders, and buildings are drawn solid.
+- The top bar has **Start**, undo and redo, the **Support check** switch, **Save blueprint**, **Materials**,
+  **History** and **View**. It counts the pieces, says how many would fall and whether the building is saved
   (`12 piece(s) · 2 would fall · not saved as a blueprint`).
 - Under the title: what the building costs in game, in short; a long line ends in "…".
 - The status bar has the **Cut** slider, as in a world (see [Cut](#cut)).
@@ -62,9 +64,9 @@ There is no **Discard**: undo, or open the blueprint again. Leaving with a build
 
 ![The Workshop with a small wooden hut on the plot and the Build panel on its wooden pieces](images/workshop-overview.jpg)
 *The Workshop with a small hut on the plot: the rail with only **Build**, **Select** and **View**, the building bar
-beside it; the top bar with **Start**, **Support check**, the piece count, **Save blueprint** and
-**Materials**; the **Materials** panel at the right; the Build dock along the bottom on the **Building** tab, with the
-four pieces picked last under **Recent** and the wooden wall chosen.*
+beside it; the top bar with **Start**, **Support check**, the piece count, **Save blueprint**,
+**Materials**, **History** and **View**; the **Materials** panel at the right; the Build dock along the bottom on the
+**Building** tab, with the four pieces picked last under **Recent** and the wooden wall chosen.*
 
 ## Settings
 

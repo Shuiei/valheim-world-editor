@@ -99,6 +99,37 @@ public sealed partial class Scenes
         e.Shot(Out("walk.jpg"), keepMessage: true);
     }
 
+    /// <summary>
+    /// time-of-day-day.jpg, time-of-day-dusk.jpg, time-of-day-night.jpg: a small base with a fire and torches, the View
+    /// panel's Time of day at each of its quick choices.
+    /// </summary>
+    private void TimeOfDay(Editor e)
+    {
+        Bare(e, unsaved: false);
+        Level(e, P(-18, -18), P(18, 14));
+        Hut(e, P(-8, -4), P(4, 4), layers: 1);
+        // The fire and the seats inside, the torches at the corners outside.
+        BuildOne(e, "fire_pit", P(-2, 0));
+        BuildOne(e, "piece_bench01", P(-5, 1));
+        BuildOne(e, "piece_chest_wood", P(1, 2));
+        foreach (var at in new[] { P(-12, -8), P(8, -8), P(8, 8) })
+        {
+            BuildOne(e, "piece_groundtorch_wood", at);
+        }
+        BuildOne(e, "piece_groundtorch_green", P(-12, 8));
+        e.Send("key Escape");
+        // A wood behind the house, seen from the other side.
+        Trees(e, P(-26, -24), P(26, -25));
+        Camera(e, -3, 1, 200, 46, 25);
+        e.Send("panel view");
+        foreach (string hour in new[] { "Day", "Dusk", "Night" })
+        {
+            e.Send($"click {hour}");
+            e.Send("wait 1000");
+            e.Shot(Out($"time-of-day-{hour.ToLowerInvariant()}.jpg"));
+        }
+    }
+
     /// <summary>script.jpg: the Terraced hill example script, run on a 3 x 3 area.</summary>
     private void Script(Editor e)
     {
