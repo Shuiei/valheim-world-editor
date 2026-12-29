@@ -5,7 +5,7 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
-## v1.153.0 — unreleased
+## v1.152.0 — unreleased
 
 ### Added
 - **An arrow shows the front of a piece while you place it.** A yellow arrow on the ground points out of the front of a
