@@ -1286,7 +1286,7 @@
   "recovery.offerLive": "Das Spiel ist seitdem weitergelaufen. Der Editor kann deine Änderungen an der Welt, wie sie jetzt ist, wiederholen und fragt, wessen Version bleibt, wo das Spiel dasselbe geändert hat. Nichts geht ins Spiel, bis du es anwendest.",
   "recovery.offerPlot": "Der Editor wurde beendet, bevor {0} als Bauplan gespeichert war. Er hat behalten:\n\n• {1}\n• {2} Bauteil(e) und Objekt(e)\n\nDas Gebäude mit seinem Verlauf auf den Bauplatz zurückholen? Es ersetzt, was jetzt auf dem Bauplatz steht.",
   "recovery.bringBack": "Zurückholen",
-  "recovery.throwAway": "Verwerfen",
+  "recovery.throwAway": "Wegwerfen",
   "recovery.notNow": "Nicht jetzt",
   "recovery.reading": "Deine Arbeit wird zurückgeholt…",
   "recovery.done": "Deine Arbeit ist wieder da, noch nicht gespeichert: {0} Zone(n) Boden, {1} Objekt(e) zu löschen, {2} hinzuzufügen, {3} Zone(n) zurückzusetzen.",

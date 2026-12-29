@@ -67,7 +67,8 @@ public class EditReplayRecoveryTests
         using var w = new TempWorld();
         var (read, edits, first) = OpenEditsOfNearObject(w);
         edits.SetDeleted([first.Id], true);
-        GameSaves(w.Dir, [], []);
+        // The game saved, with another object gone: this one is as it was.
+        GameSaves(w.Dir, [], [Near(read)[1].Id]);
 
         Assert.Empty(EditReplay.Prepare(read, edits, EditReplay.Saved.None, w.Load()).Clashes);
         var clash = Assert.Single(EditReplay.Prepare(read, edits, EditReplay.Saved.None with { Unread = new HashSet<int> { first.Id } }, w.Load()).Clashes);

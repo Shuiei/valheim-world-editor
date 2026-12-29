@@ -52,7 +52,8 @@ public sealed class MainWindowWorkshopRecoveryTests : IDisposable
         Assert.Equal([0, 2], Walls(again));
         Assert.True(again.Session!.Redo());
         Assert.Equal([0, 2, 4], Walls(again));
-        Assert.True(again.Session.Undo() && again.Session.Undo());
+        Assert.True(again.Session.Undo());
+        Assert.True(again.Session.Undo());
         Assert.Equal([0], Walls(again));
         // Left without saving it (asked, answered Yes): not kept any more.
         await again.LeaveWorkshop();

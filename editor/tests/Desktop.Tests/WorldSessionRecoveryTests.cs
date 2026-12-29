@@ -56,9 +56,11 @@ public sealed class WorldSessionRecoveryTests
         Assert.Equal(raised, zone.Scene.Heights[32 * zone.Scene.W + 32], 3);
         Assert.Equal(3, zone.UndoList.Count);
         Assert.All(zone.UndoList, c => Assert.False(c.Applied || c.Earlier), throwIfEmpty: true);
-        Assert.True(zone.Undo() && zone.Undo());
+        Assert.True(zone.Undo());
+        Assert.True(zone.Undo());
         Assert.Equal((1, 0, 0, 1), again.Pending);
-        Assert.True(zone.Redo() && zone.Redo());
+        Assert.True(zone.Redo());
+        Assert.True(zone.Redo());
         // Saved like any other change.
         var saved = again.Save();
         Assert.True(saved.Done, saved.Message);
@@ -73,7 +75,8 @@ public sealed class WorldSessionRecoveryTests
         using (var world = WorldSession.Open(r.Dir))
         {
             var s = RaisedZone(world, 32, 32);
-            Assert.True(world.Save().Done);
+            // Saved from the area, as Save to world does there: its steps are marked saved.
+            Assert.True(s.Save().Saved);
             s.Shape(20, 20, Formula.Compile("2", []), 3, 0, "second");
             RecoveryRun.PlaceRock(s);
             Assert.True(s.Undo());
@@ -187,13 +190,15 @@ public sealed class WorldSessionRecoveryTests
     {
         using var r = new RecoveryRun();
         using var game = new FakeGame();
-        using (var world = await OpenLive(game))
+        // The same place both times, as a server or the player's game keeps its label: it is part of the world's key.
+        string label = FakeGame.Label();
+        using (var world = await OpenLive(game, label))
         {
             DeleteFirstObject(RaisedZone(world, 32, 32));
             RecoveryRun.Crash(world);
         }
 
-        using var again = await OpenLive(game);
+        using var again = await OpenLive(game, label);
         var work = again.PrepareRecovery(RecoveryRun.Left(again));
         Assert.False(work.Same);
         Assert.Null(work.Kept.Header.Stamp);
