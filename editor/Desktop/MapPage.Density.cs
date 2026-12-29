@@ -184,7 +184,7 @@ public sealed partial class MapPage
         const int Side = DensityCounts.Side;
         DensitySpot.Text = string.Join("\n", new[]
         {
-            Lang.T("density.spot.zone", x, z, counts.At(x, z)),
+            NotGenerated(x, z) ? Lang.T("density.spot.notGenerated", x, z) : Lang.T("density.spot.zone", x, z, counts.At(x, z)),
             most,
             Lang.T("density.spot.around", counts.Around(x, z), Side, Side * Side),
         }.Where(t => t.Length > 0));
@@ -204,5 +204,11 @@ public sealed partial class MapPage
     }
 
     /// <summary>What the cursor line adds while the density is shown: how many objects the zone under the mouse holds.</summary>
-    private string DensityAt(int x, int z) => _densityCounts is { } counts ? Lang.T("density.cursor", counts.At(x, z)) : "";
+    private string DensityAt(int x, int z) => _densityCounts is { } counts ? Lang.T(NotGenerated(x, z) ? "density.cursor.notGenerated" : "density.cursor", counts.At(x, z)) : "";
+
+    /// <summary>
+    /// Whether a zone without colour is one the game has not made yet: the map draws its forest all the same, from the
+    /// seed, so it is not to be taken for an empty one.
+    /// </summary>
+    private bool NotGenerated(int x, int z) => _densityCounts?.At(x, z) == 0 && _session?.World.Zones is { } zones && !zones.Generated.Contains(((short)x, (short)z));
 }

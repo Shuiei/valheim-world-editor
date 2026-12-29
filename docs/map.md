@@ -134,7 +134,8 @@ Find what makes a place heavy: every zone is coloured by how many objects it hol
 
 ![Zones coloured from dark violet to pale yellow by their objects, with the legend, the picked zone and the heaviest zones](images/map-density.jpg)
 *The paler the zone, the more it holds. The side panel gives the numbers of each colour, what the picked zone holds, and
-the heaviest zones.*
+the heaviest zones. Nearly all the bare squares in the forest are zones not generated yet, with a dungeon, a cave or a
+farm.*
 
 1. In the side panel, under **MAP**, tick **Object density**. The editor counts the objects of every zone (a moment).
 2. Choose what to count (below).
@@ -164,6 +165,11 @@ stands there. A game or server set to another simulation distance loads more or 
 The colours are not equal steps: they grow with the count (for example 1, 10, 30, 70, 150…), and follow what your world
 holds. One huge base therefore does not leave the rest of the map in one colour. The rooms of a dungeon count in the zone
 they lie above, that of the entrance or one beside it.
+
+**A zone without colour** holds nothing of what you count, or the game has not generated it yet: it does when a player
+first comes near. The map draws the forest from the world's seed, so there are trees on it even where nobody has been.
+Click the zone, or point at it, to know: it says "not generated yet". [Generate zones](#generate-zones) makes
+them, but those with a dungeon, a cave or a camp are left to the game.
 
 Changes you have not saved yet are counted, and the line under **Count again** says when and from which save. In live mode
 it also says when the world was read from the game: press **Reload from the game** to bring in what changed since.

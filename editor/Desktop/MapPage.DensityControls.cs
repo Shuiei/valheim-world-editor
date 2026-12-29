@@ -54,7 +54,9 @@ public sealed partial class MapPage
         DensityAgainButton.Tip("map.densityAgain");
         DensityStopButton.Tip("map.densityStop");
         DensityList.Tip("map.densityList");
-        _densityCounted.Children.AddRange([H2(Lang.T("density.head.legend")), DensityLegend, H2(Lang.T("density.head.spot")), DensitySpot, H2(Lang.T("density.head.heaviest")), DensityList]);
+        var none = Small();
+        none.Text = Lang.T("density.legend.none");
+        _densityCounted.Children.AddRange([H2(Lang.T("density.head.legend")), DensityLegend, none, H2(Lang.T("density.head.spot")), DensitySpot, H2(Lang.T("density.head.heaviest")), DensityList]);
         var hint = Small();
         hint.Text = Lang.T("density.hint");
         var panel = new StackPanel

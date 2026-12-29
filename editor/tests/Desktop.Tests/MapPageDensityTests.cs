@@ -90,7 +90,8 @@ public class MapPageDensityTests
         Assert.StartsWith("Zone 20, 20: 60 objects\n60 Boar\n61 with the zones around it (5 × 5, 25 zones)", m.DensitySpot.Text);
         // A zone with none, then places that are not in the list.
         m.Pick(40, 40);
-        Assert.StartsWith("Zone 40, 40: 0 objects\n0 with the zones around it", m.DensitySpot.Text);
+        Assert.EndsWith("unless its simulation distance is set otherwise.", m.DensitySpot.Text);
+        Assert.Contains("\n0 with the zones around it", m.DensitySpot.Text, StringComparison.Ordinal);
         m.GoToHeavy(-1);
         m.GoToHeavy(99);
         Assert.Equal((40, 40), m.Spot);
@@ -115,6 +116,30 @@ public class MapPageDensityTests
         Assert.Equal("", PrivateInvoke.Call<string>(typeof(MapPage), "DensityAt", r.M, 20, 20));
         await On(r.M);
         Assert.Equal(" · 60 objects", PrivateInvoke.Call<string>(typeof(MapPage), "DensityAt", r.M, 20, 20));
+    }
+
+    /// <summary>
+    /// The map draws the forest of a zone nobody has been to: without a colour, it is told from an empty zone by what the
+    /// picked zone and the cursor line say.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AZoneNotGeneratedYetIsToldFromAnEmptyOne()
+    {
+        using var r = await Open();
+        var generated = r.W.World!.World.Zones!.Generated;
+        generated.Remove((50, 50));
+        generated.Remove((22, 20));
+        generated.Add((51, 50));
+        await On(r.M);
+        string Cursor(int x, int z) => PrivateInvoke.Call<string>(typeof(MapPage), "DensityAt", r.M, x, z);
+        r.M.Pick(50, 50);
+        Assert.StartsWith("Zone 50, 50: not generated yet,", r.M.DensitySpot.Text);
+        Assert.Equal(" · not generated yet", Cursor(50, 50));
+        r.M.Pick(51, 50);
+        Assert.StartsWith("Zone 51, 50: 0 objects\n0 with the zones around it", r.M.DensitySpot.Text);
+        Assert.Equal(" · 0 objects", Cursor(51, 50));
+        // What was put there in the editor is counted all the same.
+        Assert.Equal(" · 2 objects", Cursor(22, 20));
     }
 
     /// <summary>A count held until it is let go, or stopped.</summary>

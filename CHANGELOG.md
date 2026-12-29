@@ -12,7 +12,7 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   with the numbers in a legend. Count everything, or only player-built pieces, creatures, dropped items, or lights and
   fires. The heaviest zones are listed, and a click goes there; the picked zone shows its count, its most common kinds
   and the total with the zones around it, about what the game loads round a player. Works in saved and live worlds, with
-  the changes not saved yet. The count is a hint, not a frame rate. (#777)
+  the changes not saved yet. A zone the game has not generated yet says so. The count is a hint, not a frame rate. (#777)
 
 ## v1.143.1 — unreleased
 
