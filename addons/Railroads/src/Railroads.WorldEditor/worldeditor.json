@@ -24,7 +24,7 @@
     "bf_driver": { "label": "Driver", "readOnly": true, "help": "The player driving." },
     "bf_dest": { "label": "Sent to", "readOnly": true, "help": "The station the train is on its way to." },
     "bf_switch": { "label": "Switch lever", "readOnly": true },
-    "bf_gear": { "label": "Speed lever", "readOnly": true },
+    "bf_gear": { "label": "Speed lever", "readOnly": true, "help": "-1 backward, 0 stop, 1 slow, 2 half, 3 full speed (Railroads 0.6.4; before, 1 was forward). On the hand cart, its way lever: 1 or -1." },
     "bf_way": { "label": "Way", "readOnly": true, "help": "Which way the sent train runs this leg: 1 forward, -1 backward." },
     "bf_trips": { "label": "Trips" },
     "bf_horn": { "label": "Whistle sound", "readOnly": true },

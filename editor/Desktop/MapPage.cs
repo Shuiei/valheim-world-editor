@@ -90,6 +90,7 @@ public sealed partial class MapPage : IDisposable
     /// </summary>
     public MapPage()
     {
+        CopyText = ToClipboard;
         var worlds = new Button { Content = Icons.With("back", Lang.T("map.label.worlds")), FontSize = 12.5 }.Classed("ghost");
         worlds.Tip("map.worlds");
         SaveButton.Tip("map.save");

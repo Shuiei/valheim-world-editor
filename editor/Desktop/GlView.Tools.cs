@@ -44,6 +44,10 @@ public sealed partial class GlView
     public event Action<float, bool>? BrushAltClick;
     /// <summary>The Area tool's state (its outline).</summary>
     public AreaTool Area { get; } = new();
+    /// <summary>Symmetry while building: what is repeated, about which axis, and the axis being put.</summary>
+    public SymmetryTool Symmetry { get; }
+    /// <summary>Whether symmetry applies to the tool in use, so its axis is drawn: Build and Select.</summary>
+    internal bool UsesSymmetry => SelectMode || Mode == ToolMode.Place && Place?.Tool.Building == true;
     /// <summary>The Place tool's mouse (set by the window).</summary>
     public PlaceInput? Place { get; set; }
     /// <summary>The left button went down with the Place tool.</summary>

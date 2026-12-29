@@ -182,6 +182,9 @@ public class ClaudeToolsGroundTests
         Assert.StartsWith("The mask lets nothing through: Height min is above max", ClaudeTools.MaskOf(new ClaudeTools.MaskSpec { HeightMin = 40, HeightMax = 20 }, s).Problem);
         Assert.Equal(1, ClaudeTools.MaskOf(new ClaudeTools.MaskSpec { HeightMax = 35 }, s).Mask!(100));
         Assert.Equal(0, ClaudeTools.MaskOf(new ClaudeTools.MaskSpec { HeightMin = 35 }, s).Mask!(100));
+        // 30 m is a quarter into a soft edge of 4 m up to 31 m, and flat ground passes a slope's in full.
+        Assert.Equal(0.15625f, ClaudeTools.MaskOf(new ClaudeTools.MaskSpec { HeightMax = 31, HeightSoft = 4 }, s).Mask!(100), 5);
+        Assert.Equal(1, ClaudeTools.MaskOf(new ClaudeTools.MaskSpec { SlopeMax = 20, SlopeSoft = 10 }, s).Mask!(100));
         // A Black Forest point: found by the biome's name, spaces and case aside.
         s.Scene.Biomes[100] = 8;
         Assert.Equal(1, ClaudeTools.MaskOf(new ClaudeTools.MaskSpec { Biomes = ["blackforest"] }, s).Mask!(100));

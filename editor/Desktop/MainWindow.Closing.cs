@@ -52,7 +52,7 @@ public sealed partial class MainWindow
     /// </summary>
     private void LayOutRightPanels()
     {
-        foreach (var right in new[] { ViewPanelCard, History.Card, Inspector.Card, HelpCard, Materials.Card })
+        foreach (var right in new[] { ViewPanelCard, History.Card, Inspector.Card, HelpCard, Materials.Card, BookmarksCard })
         {
             right.Margin = new Thickness(10, 70, 10, 58);
             right.HorizontalAlignment = HorizontalAlignment.Right;

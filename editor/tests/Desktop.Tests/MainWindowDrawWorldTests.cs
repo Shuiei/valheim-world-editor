@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
@@ -91,7 +92,15 @@ public sealed class MainWindowDrawWorldTests : WorldsFolder
             Assert.Contains("already holds a world", page.Problem.Text);
             Assert.Empty(_told);
 
-            await page.CreateRequested(Path.Combine(Dir, "Fresh"), "Fresh", "abc", WorldRules.Vanilla);
+            // The page is drawn again and again while the world is made and opened: it still has its pictures.
+            var making = page.CreateRequested(Path.Combine(Dir, "Fresh"), "Fresh", "abc", WorldRules.Vanilla);
+            while (!making.IsCompleted)
+            {
+                page.Canvas.InvalidateVisual();
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                await Task.Delay(5);
+            }
+            await making;
             Assert.Null(w.DrawWorld);
             Assert.NotNull(w.World);
             Assert.StartsWith("Made Fresh (seed abc).", Assert.Single(_told));

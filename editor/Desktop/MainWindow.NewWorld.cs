@@ -126,9 +126,11 @@ public sealed partial class MainWindow
         Busy(null);
         NewWorld?.Dispose();
         NewWorld = null;
-        DrawWorld?.Dispose();
+        var drawn = DrawWorld;
         DrawWorld = null;
         await OpenWorld(() => Task.Run(() => WorldSession.Open(folder)), Lang.T("newWorld.msg.opening", name));
+        // Only now: the page stays drawn under the busy veil until the world is open, and needs its pictures.
+        drawn?.Dispose();
         var said = radius > 0 ? Said.Of("newWorld.msg.madeZones", name, seed, made.Zones, made.Objects) : Said.Of("newWorld.msg.made", name, seed);
         // Opened: on its map, where the status bar is not shown.
         if (World != null)
