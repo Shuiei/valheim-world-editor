@@ -121,4 +121,20 @@ public class LivePlayersTests
         Assert.Equal(new[] { 10 - s.Cx, 30, 20 + s.Cz, 10 - s.Cx, 70, 20 + s.Cz }, beam);
         Assert.Empty(GlView.PlayerPosts(s, []));
     }
+
+    // A coordinate missing from the game's answer counts as 0 (it made the whole answer unreadable).
+    [AvaloniaFact]
+    public async Task APlayerWithNoPositionIsStillListed()
+    {
+        using var r = new WorldWindowRun();
+        await r.OpenLive();
+        r.Game!.Players = "[{\"name\":\"Ada\"},{\"name\":\"Bjorn\",\"x\":-40,\"y\":null,\"z\":5}]";
+
+        await r.W.PollPlayers();
+        Assert.Equal([("Ada", Vector3.Zero), ("Bjorn", new Vector3(-40, 0, 5))], r.W.LivePlayers.Select(p => (p.Name, p.World)));
+
+        await r.W.MapPage!.PollPlayers();
+        Assert.Equal("Live world · 2 player(s) online: Ada, Bjorn", r.W.MapPage.LiveText.Text);
+        Assert.Equal([("Ada", 0f, 0f), ("Bjorn", -40f, 5f)], r.W.MapPage.Map.Players);
+    }
 }

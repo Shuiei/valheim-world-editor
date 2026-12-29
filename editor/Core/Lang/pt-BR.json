@@ -1353,6 +1353,7 @@
   "recovery.plotBusy": "A construção não foi recuperada: outra foi começada no terreno nesse meio-tempo. Ela continua guardada; abra a Oficina de novo para a pergunta voltar.",
   "recovery.failed": "Não foi possível recuperar o trabalho guardado da última vez: {0}",
   "recovery.unreadable": "O trabalho guardado da última vez não pode ser lido: {0} Ele foi posto de lado como {1}.",
+  "recovery.unreadableLeft": "O trabalho guardado da última vez não pode ser lido: {0} Ele não pôde ser posto de lado e continua em {1}.",
   "recovery.newer": "Foi encontrado trabalho guardado por uma versão mais nova do editor. Abra o mundo com essa versão para recuperá-lo: {0}",
   "recovery.cannotKeep": "Por enquanto, suas alterações não salvas não podem ser guardadas contra uma falha: {0} Salve com frequência.",
   "dungeon.label.buildHere": "Construir aqui",

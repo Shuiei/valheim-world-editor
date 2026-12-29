@@ -77,6 +77,26 @@ internal static class DungeonDresserSupport
         return o;
     }
 
+    /// <summary>
+    /// Dresses a corner of a room, with nothing else in it and no space kept before its doorways, as the cluster kind
+    /// named, the way the rooms' own clusters are. Returns the pieces placed and the corner (local u, v and the way out of it).
+    /// </summary>
+    /// <param name="room">The room: its material may be another than the one it was planned with.</param>
+    /// <param name="kind">The cluster kind.</param>
+    /// <param name="seed">What the pieces are drawn from.</param>
+    public static (DungeonOut Out, (float U, float V, float Yaw) Corner) DressCorner(DressingRoom room, string kind, int seed)
+    {
+        var f = room.Frame;
+        var (u, v, yaw, _) = f.Corners().First(c => c.Convex);
+        var taken = f.Taken.ToList();
+        f.Taken.Clear();
+        var o = new DungeonOut();
+        DungeonDresser.DressClusterAs(f, kind, room.Material, room.Biome, room.Style, room.Settings, new Random(seed), o, (u, v, yaw));
+        f.Taken.Clear();
+        f.Taken.AddRange(taken);
+        return (o, (u, v, yaw));
+    }
+
     /// <summary>The pieces placed at a world point (x and z within a centimetre of it).</summary>
     public static IEnumerable<DungeonGen.Item> At(DungeonOut o, Vector3 p) =>
         o.Items.Where(i => Vector2.Distance(new(i.Position.X, i.Position.Z), new(p.X, p.Z)) < 0.01f);

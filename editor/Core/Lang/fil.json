@@ -1353,6 +1353,7 @@
   "recovery.plotBusy": "Hindi naibalik ang gusali: may sinimulang iba sa lote samantala. Nakatabi pa rin ito; buksan ulit ang Gawaan para matanong ka ulit.",
   "recovery.failed": "Hindi maibalik ang gawang naitabi noong huli: {0}",
   "recovery.unreadable": "Hindi mabasa ang gawang naitabi noong huli: {0} Itinabi ito bilang {1}.",
+  "recovery.unreadableLeft": "Hindi mabasa ang gawang naitabi noong huli: {0} Hindi ito naitabi at naroon pa rin sa {1}.",
   "recovery.newer": "May nakitang gawang itinabi ng mas bagong bersiyon ng editor. Buksan ang mundo gamit ang bersiyong iyon para maibalik ito: {0}",
   "recovery.cannotKeep": "Hindi muna maitatabi ang mga hindi naka-save na pagbabago mo laban sa pag-crash: {0} Mag-save nang madalas.",
   "dungeon.label.buildHere": "Itayo rito",

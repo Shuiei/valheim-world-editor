@@ -202,4 +202,29 @@ public sealed class ObjectTiesTests : ModManifestsTestBase
         Assert.Same(copy[1], made[1]);
         Assert.False(ObjectTies.AnyIn(copy, [Train, Deck]));
     }
+
+    [Fact]
+    public void EveryPieceOnADeckGoesWithIt()
+    {
+        // All the pieces built on a flatbed hold the flatbed's own number: only the first one went with it.
+        NewObject[] objects =
+        [
+            Made(Long("OnDeck", 77)),
+            Made(Long("DeckKey", 77)),
+            Made(Long("OnDeck", 77)),
+            Made(Long("OnDeck", 78)),
+            Made(Long("OnDeck", 77)),
+        ];
+
+        var (group, rule) = Assert.Single(ObjectTies.Groups([.. objects.Select((o, i) => (i, Data(o)))], [Deck]));
+        Assert.Equal([0, 1, 2, 4], group.Order());
+        Assert.Equal(1, group[0]);
+        Assert.Equal(Deck, rule);
+
+        // Pasted: all of them on the new deck.
+        var made = ObjectTies.Remap(objects, [Deck]);
+        string id = Value(made[1], "DeckKey")!;
+        Assert.NotEqual("77", id);
+        Assert.Equal([id, null, id, null, id], made.Select(o => Value(o, "OnDeck")));
+    }
 }

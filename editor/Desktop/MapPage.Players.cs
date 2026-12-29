@@ -27,7 +27,7 @@ public sealed partial class MapPage
                 return;
             }
             var json = System.Text.Json.Nodes.JsonNode.Parse(answer)?.AsArray();
-            var players = json?.Where(p => p?["name"] != null).Select(p => ((string)p!["name"]!, (float)(p["x"] ?? 0), (float)(p["z"] ?? 0))).ToList() ?? [];
+            var players = json?.Where(p => p?["name"] != null).Select(p => ((string)p!["name"]!, (float?)p["x"] ?? 0, (float?)p["z"] ?? 0)).ToList() ?? [];
             LiveText.Text = players.Count > 0
                 ? Lang.T("map.live.playersNamed", players.Count, string.Join(", ", players.Select(p => p.Item1)))
                 : Lang.T("map.live.players", players.Count);

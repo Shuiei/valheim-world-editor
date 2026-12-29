@@ -5,6 +5,19 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.143.1 — unreleased
+
+### Fixed
+- **A generated dungeon's furniture is whole again.** In the corners of its rooms, camps, armouries, workshops and
+  writing desks had only their main piece, and tables laid for a meal never appeared. Now the fire, the seats, the
+  chests and the stands are there too, tables and benches stand along the wall, and nothing overlaps. The same seed
+  still makes the same rooms; what stands in them differs.
+- Copying, moving or deleting a flatbed of the Railroads mod takes everything built on it, not only one piece.
+- A mod's tool whose icon cannot be read shows its first letter, instead of stopping the tools from loading.
+- The players of a live world are listed even when the game sends one without a position.
+- When the work kept after a crash cannot be read or put aside, the message says so and where the file still is; it
+  said the file had been put aside. In all seven languages.
+
 ## v1.143.0 — unreleased
 
 ### Added

@@ -1353,6 +1353,7 @@
   "recovery.plotBusy": "La construction n'a pas été reprise : une autre a été commencée sur le terrain entre-temps. Elle est gardée ; ouvrez à nouveau l'Atelier pour que la question revienne.",
   "recovery.failed": "Le travail gardé de la dernière fois n'a pas pu être repris : {0}",
   "recovery.unreadable": "Le travail gardé de la dernière fois ne peut pas être lu : {0} Il a été mis de côté sous {1}.",
+  "recovery.unreadableLeft": "Le travail gardé de la dernière fois ne peut pas être lu : {0} Il n'a pas pu être mis de côté et se trouve toujours ici : {1}.",
   "recovery.newer": "Du travail gardé par une version plus récente de l'éditeur a été trouvé. Ouvrez le monde avec cette version pour le reprendre : {0}",
   "recovery.cannotKeep": "Vos modifications non enregistrées ne peuvent pas être gardées contre un plantage pour le moment : {0} Enregistrez souvent.",
   "dungeon.label.buildHere": "Construire ici",

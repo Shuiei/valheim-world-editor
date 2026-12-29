@@ -94,9 +94,16 @@ internal sealed partial class DungeonDresser
         }
     }
 
-    /// <summary>Dresses a cluster of the kind named at the middle of a room, its anchor facing into it (tests: each kind).</summary>
-    internal static void DressClusterAs(Frame f, string kind, Material mat, Biome b, Style style, DungeonGen.Settings s, Random rnd, DungeonOut o)
-        => new DungeonDresser(mat, b, style, s, rnd, o, "Cluster").Cluster(f, kind, 0, 0, 0);
+    /// <summary>
+    /// Dresses a cluster of the kind named at the middle of a room, facing its far end, or at one of its corners as the
+    /// rooms' own are (tests: each kind).
+    /// </summary>
+    internal static void DressClusterAs(Frame f, string kind, Material mat, Biome b, Style style, DungeonGen.Settings s, Random rnd, DungeonOut o,
+        (float U, float V, float Yaw)? corner = null)
+    {
+        var d = new DungeonDresser(mat, b, style, s, rnd, o, "Cluster");
+        _ = corner is var (u, v, yaw) ? Array.Exists(ClusterSpots(f, kind, u, v, yaw), at => d.Cluster(f, kind, at)) : d.Cluster(f, kind, default);
+    }
 
     /// <summary>The dresser each room kind has, by kind (tests: the table Furnish looks each room up in).</summary>
     internal static IReadOnlyDictionary<Room, Action<Frame>> RoomDresserTable(Material mat, Biome b, Style style, DungeonGen.Settings s, Random rnd, DungeonOut o)

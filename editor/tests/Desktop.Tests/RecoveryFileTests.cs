@@ -59,6 +59,22 @@ public sealed class RecoveryFileTests
     }
 
     [Fact]
+    public void ADamagedFileThatCannotBePutAsideIsSaidToBeWhereItIs()
+    {
+        using var r = new RecoveryRun();
+        var (path, key) = LeftByACrash(r);
+        File.WriteAllBytes(path, [1, 2, 3, 4, 5]);
+        // The name it would be put aside under is taken by a folder.
+        Directory.CreateDirectory(path + ".unreadable");
+
+        var (files, unreadable) = RecoveryFile.Find(key);
+
+        Assert.Empty(files);
+        Assert.EndsWith("It could not be put aside and is still at " + path + ".", Assert.Single(unreadable).English);
+        Assert.Equal([1, 2, 3, 4, 5], File.ReadAllBytes(path));
+    }
+
+    [Fact]
     public void AFileOfANewerEditorIsLeftForIt()
     {
         using var r = new RecoveryRun();

@@ -1353,6 +1353,7 @@
   "recovery.plotBusy": "No se recuperó la construcción: mientras tanto se empezó otra en el terreno. Se conserva; vuelve a abrir el Taller para que se te pregunte de nuevo.",
   "recovery.failed": "No se pudo recuperar el trabajo conservado de la última vez: {0}",
   "recovery.unreadable": "No se puede leer el trabajo conservado de la última vez: {0} Se apartó como {1}.",
+  "recovery.unreadableLeft": "No se puede leer el trabajo conservado de la última vez: {0} No se pudo apartar y sigue en {1}.",
   "recovery.newer": "Se encontró trabajo conservado por una versión más reciente del editor. Abre el mundo con esa versión para recuperarlo: {0}",
   "recovery.cannotKeep": "Por ahora tus cambios sin guardar no se pueden conservar ante un cierre inesperado: {0} Guarda a menudo.",
   "dungeon.label.buildHere": "Construir aquí",

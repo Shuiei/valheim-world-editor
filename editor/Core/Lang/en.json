@@ -1353,6 +1353,7 @@
   "recovery.plotBusy": "The building was not brought back: another one was begun on the plot meanwhile. It is kept; open the Workshop again to be asked again.",
   "recovery.failed": "The work kept from the last time could not be brought back: {0}",
   "recovery.unreadable": "The work kept from the last time cannot be read: {0} It was put aside as {1}.",
+  "recovery.unreadableLeft": "The work kept from the last time cannot be read: {0} It could not be put aside and is still at {1}.",
   "recovery.newer": "Work kept by a newer version of the editor was found. Open the world with that version to bring it back: {0}",
   "recovery.cannotKeep": "Your unsaved changes cannot be kept against a crash for now: {0} Save often.",
   "dungeon.label.buildHere": "Build here",
