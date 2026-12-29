@@ -20,10 +20,11 @@ public static class Shaders
 		""";
 
     /// <summary>
-    /// The plain terrain's fragment shader: vertex colour lit by the sun or the moon and the ambient light; nothing where a mod's
+    /// The plain terrain's fragment shader: vertex colour lit by the sun or the moon, the ambient light and the lamps; nothing where a mod's
     /// extension cuts the ground (GroundCuts) or its layers stand in for a ground cell (SceneLayers).
     /// </summary>
-    public const string TerrainFs = """
+    public const string TerrainFs = GameLookGl.LampLight + """
+
 		in vec3 vNor; in vec3 vCol; in float vY; in float vCut; in vec2 vView;
 		uniform vec3 uSun, uSunColor, uAmbient;
 		uniform float uHolesOn;
@@ -36,7 +37,8 @@ public static class Shaders
 				ivec2 c = ivec2(floor(vec2(vView.x + uHoleGrid.x, -vView.y + uHoleGrid.y)));
 				if (c.x >= 0 && c.y >= 0 && float(c.x) < uHoleGrid.z && float(c.y) < uHoleGrid.w && texelFetch(uHoles, c, 0).r > 0.0) discard;
 			}
-			vec3 l = uAmbient + uSunColor * max(dot(normalize(vNor), uSun), 0.0);
+			vec3 n = normalize(vNor);
+			vec3 l = uAmbient + uSunColor * max(dot(n, uSun), 0.0) + lampLight(vec3(vView.x, vY, vView.y), n);
 			frag = vec4(pow(vCol * l, vec3(1.0 / 2.2)), 1.0);
 		}
 		""";
@@ -64,12 +66,13 @@ public static class Shaders
 		""";
 
     /// <summary>
-    /// The objects' fragment shader. Lit like the game look (sun or moon, flat ambient, fog), in view space (the
+    /// The objects' fragment shader. Lit like the game look (sun or moon, flat ambient, lamps, fog), in view space (the
     /// sun's z mirrored); also draws see-through materials (glass) by their alpha, the Place tool's ghosts, see-through
     /// buildings, the view's cut and the support check's tint; or one flat colour (uFlat, its alpha not zero), the
     /// selection's outline mask (GlView.Outline).
     /// </summary>
-    public const string ObjectFs = GameLookGl.Common + """
+    public const string ObjectFs = GameLookGl.Common + GameLookGl.LampLight + """
+
 		in vec3 vNor; in vec2 vUv; in vec3 vPos; in vec3 vTint;
 		uniform sampler2D uMap; uniform int uHasMap;
 		uniform vec4 uColor; uniform float uCutoff; uniform vec4 uUv;
@@ -83,7 +86,7 @@ public static class Shaders
 		uniform vec2 uCut;
 		// The selection's outline mask: this flat colour where the object is drawn (alpha zero: off).
 		uniform vec4 uFlat;
-		uniform vec3 uSun, uSunColor, uAmbient, uEye;
+		uniform vec3 uSun, uSunColor, uAmbient, uShine, uEye;
 		out vec4 frag;
 		void main() {
 			if (uCut.x > 0.5 && uGhost < 0.5 && vPos.y > uCut.y) discard;
@@ -94,12 +97,12 @@ public static class Shaders
 			vec3 n = normalize(vNor);
 			if (!gl_FrontFacing) n = -n;
 			// The support check, in the game's build-mode colours (WearNTear.Highlight): the colour tinted,
-			// glowing a little (the game glows with 0.4 of it, which hides the texture), so the piece
+			// glowing a little by day (the game glows with 0.4 of it, which hides the texture), so the piece
 			// still shows what it is.
 			bool tinted = vTint != vec3(0.0);
 			if (tinted) c.rgb *= mix(vec3(1.0), vTint, 0.75);
-			vec3 col = c.rgb * (uAmbient + uSunColor * max(dot(n, uSun), 0.0));
-			if (tinted) col += vTint * 0.12;
+			vec3 col = c.rgb * (uAmbient + uSunColor * max(dot(n, uSun), 0.0) + lampLight(vPos, n));
+			if (tinted) col += vTint * 0.12 * uShine;
 			vec3 toCam = uEye - vPos;
 			vec3 v = normalize(toCam);
 			col += vec3(0.15, 0.25, 0.35) * uGhost;

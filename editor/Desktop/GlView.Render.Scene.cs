@@ -21,6 +21,7 @@ public sealed partial class GlView
         // The game's look, unless switched off in View.
         var look = _gameLookOn ? _look : null;
         look?.Light = _light;
+        ChooseLamps(eye);
         DrawGround(vp, eye, time, look);
         var u = SetObjectUniforms(s, vp, eye);
         bool seeThrough = _seeThrough;
@@ -164,5 +165,6 @@ public sealed partial class GlView
         _gl.Uniform3(_u.At(_terrainProg, "uSun"), sun.X, sun.Y, sun.Z);
         _gl.Uniform3(_u.At(_terrainProg, "uSunColor"), sunColor.X, sunColor.Y, sunColor.Z);
         _gl.Uniform3(_u.At(_terrainProg, "uAmbient"), ambient.X, ambient.Y, ambient.Z);
+        SetLamps(_terrainProg, null);
     }
 }

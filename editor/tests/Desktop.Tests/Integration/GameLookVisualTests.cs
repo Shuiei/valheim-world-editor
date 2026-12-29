@@ -148,6 +148,12 @@ public sealed class GameLookVisualTests(GameLookEditorProcess editor) : VisualPi
         Assert.StartsWith("@@ ok ", placed);
         editor.Send("camera 0 0 0 45 80 5000");
         AssertDrawn(Picture("rooms"));
+        // At night a dungeon has the light of its rooms' lamps alone.
+        double red = PictureLook.Of(Path.Combine(Dir, "rooms.png")).Red;
+        editor.Send("look hour 0");
+        Picture("rooms-night");
+        Assert.True(PictureLook.Of(Path.Combine(Dir, "rooms-night.png")).Red > red);
+        editor.Send("look hour 12");
         // Pointed at where the dungeon went (5000 m over the view's middle): what is under the pointer is marked.
         editor.Send("mouse3 move 0 5000 0");
         AssertDrawn(Picture("rooms-hover"));
@@ -181,6 +187,42 @@ public sealed class GameLookVisualTests(GameLookEditorProcess editor) : VisualPi
         var (east, _) = DrawnInstances();
         Assert.True(east > 0 && east < both - 2000, $"{east} of {all} instances drawn");
         BackToStart(editor);
+    }
+
+    // The time of day: night is darker than day, and the chest's red lamp lights the ground around it then, not by day nor
+    // when its kind is hidden. And the plain look follows the hour too.
+    [Fact]
+    public void NightIsDarkAndLitByTheLampsOfTheObjectsShown()
+    {
+        OpenAreaWithTheGamesLook();
+        editor.Send("camera -11.5 -23.5 0 60 14");
+        PictureLook day = Look("hour-day");
+        editor.Send("look hour 0");
+        PictureLook lit = Look("hour-night");
+        Assert.True(lit.Mean < day.Mean - 10, $"night {lit}, day {day}");
+        // The chest's kind hidden (a building or furniture): the same ground without the lamp.
+        editor.Send("panel view");
+        editor.Send("check Your buildings|off");
+        editor.Send("check Furniture & props|off");
+        PictureLook unlit = Look("hour-unlit");
+        Assert.True(lit.Red > unlit.Red + 2, $"lit {lit}, unlit {unlit}");
+        editor.Send("click Defaults");
+        editor.Send("panel none");
+        // The simpler look, by night and by day.
+        editor.Send("look game off");
+        PictureLook plain = Look("hour-plain-night");
+        editor.Send("look hour 12");
+        Assert.True(plain.Mean < Look("hour-plain-day").Mean - 10);
+        editor.Send("look game on");
+        Assert.Equal(0, editor.Send("state").GetProperty("glErrors").GetInt32());
+        BackToStart(editor);
+    }
+
+    /// <summary>What a picture of the 3D view shows.</summary>
+    private PictureLook Look(string name)
+    {
+        AssertDrawn(Math.Min(Picture(name), 0.4));
+        return PictureLook.Of(Path.Combine(Dir, name + ".png"));
     }
 
     /// <summary>

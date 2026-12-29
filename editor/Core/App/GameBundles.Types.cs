@@ -43,7 +43,22 @@ public sealed partial class GameBundles
     /// <param name="Name">The prefab name.</param>
     /// <param name="Parts">What is drawn, relative to the root.</param>
     /// <param name="RootScale">The root's own local scale (x, y, z), left out of the parts' matrices.</param>
-    public sealed record Model(string Name, List<Part> Parts, float[] RootScale);
+    public sealed record Model(string Name, List<Part> Parts, float[] RootScale)
+    {
+        /// <summary>
+        /// The point lights it shines with (a fire's, a torch's or a lamp's), relative to the root as the parts are.
+        /// </summary>
+        public IReadOnlyList<Light> Lights { get; init; } = [];
+    }
+
+    /// <summary>
+    /// A point light of a prefab.
+    /// </summary>
+    /// <param name="Position">Where it is (x, y, z), in Unity's left-handed space, relative to the prefab's root.</param>
+    /// <param name="Color">Its colour as Unity keeps it (r, g, b, not linear).</param>
+    /// <param name="Intensity">Its intensity.</param>
+    /// <param name="Range">How far it reaches, in metres.</param>
+    public sealed record Light(float[] Position, float[] Color, float Intensity, float Range);
 
     /// <summary>
     /// A mesh's vertices and triangles, as the game has them (left-handed).

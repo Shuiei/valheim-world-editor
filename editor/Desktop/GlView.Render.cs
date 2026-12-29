@@ -99,7 +99,7 @@ public sealed partial class GlView
         Automate(now, pw, ph);
         CountGlErrors();
         // Full speed while something happens; the idle timer draws a few times a second otherwise.
-        if (camMoved || moving || _brushDown || now - _wokeAt < 1000 || !_ready.IsEmpty || _pending > 0)
+        if (camMoved || moving || _brushDown || now - _wokeAt < 1000 || !_ready.IsEmpty || _pending > 0 || _lampsStale && _light.Lamps > 0)
         {
             RequestNextFrameRendering();
         }

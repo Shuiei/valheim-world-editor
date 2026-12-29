@@ -24,11 +24,13 @@ public sealed partial class GlView
         void V3(string n, Vector3 v) => _gl.Uniform3(_u.At(_objectProg, n), v.X, v.Y, v.Z);
         V3("uSunColor", _light.SunColor);
         V3("uAmbient", _light.Ambient);
+        V3("uShine", _light.Shine);
         V3("uFogColor", _light.FogColor);
         V3("uSunFogColor", _light.SunFogColor);
         _gl.Uniform1(_u.At(_objectProg, "uFogDensity"), _light.FogDensity);
         _gl.Uniform1(_u.At(_objectProg, "uFogStart"), GameLookGl.FogStart);
         V3("uEye", eye);
+        SetLamps(_objectProg, null);
         var u = MaterialUniforms.Of(_u, _objectProg);
         _gl.Uniform1(_u.At(_objectProg, "uMap"), 0);
         _gl.ActiveTexture(TextureUnit.Texture0);

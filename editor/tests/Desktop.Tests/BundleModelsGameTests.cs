@@ -36,6 +36,7 @@ public class BundleModelsGameTests
             {
                 c.Position = (0, 1, 0);
                 c.Renderer(Fields.Ref(m), [Fields.Ref(mat)]);
+                c.Light((1, 1, 1), 1, 8);
             });
         });
         b.Prefab("vwe_test_troll", r =>
@@ -133,6 +134,7 @@ public class BundleModelsGameTests
         Assert.Equal($"models:{material}", part.Material);
         Assert.Equal(new Vector3(0, 1, 0), Vector3.Transform(Vector3.Zero, part.Matrix));
         Assert.Equal(Vector3.One, model.RootScale);
+        Assert.Equal([new Lamps.Lamp(new Vector3(0, 1, 0), Vector3.One, 8)], model.Lamps);
         Assert.Null(models.Model("vwe_test_nothing"));
         // A location is read as a room: without its saved objects (the chest), drawn as objects of their own.
         Assert.Single(models.Model("vwe_test_camp")!.Parts);

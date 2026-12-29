@@ -16,6 +16,7 @@ public sealed partial class GlView
         _shown[(int)k] = on;
         // Which markers are drawn changes, not which things are spawn points or nests: _spawns is kept.
         _marksDirty = true;
+        _lampsStale = true;
         Wake();
     }
     /// <summary>Whether the water is drawn.</summary>

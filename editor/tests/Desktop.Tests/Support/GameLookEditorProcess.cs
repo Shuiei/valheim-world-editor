@@ -196,8 +196,8 @@ public class GameLookEditorProcess : EditorProcess
     /// <summary>
     /// Models for three kinds of saved object in the test world's first zone, so the editor draws them from the game's
     /// files (and picks them by their meshes): a chest drawn see-through (glass), a fir tree with a cut-out texture, a
-    /// rock plain. And one for every dungeon room the game has (the tests' copy of its rooms), plain, so a dungeon of
-    /// the game's rooms is drawn solid. Each is one upright 3 m square standing on the ground.
+    /// rock plain. The chest shines red at night. And one for every dungeon room the game has (the tests' copy of its rooms), plain, so a dungeon of
+    /// the game's rooms is drawn solid, and lit the same way. Each is one upright 3 m square standing on the ground.
     /// </summary>
     /// <param name="b">The bundle the models go into.</param>
     private static void Models(TestBundle b)
@@ -217,13 +217,28 @@ public class GameLookEditorProcess : EditorProcess
             {
                 r.Mono("ZNetView", new Fields { ["m_persistent"] = true });
                 r.Child("body", c => c.Renderer(Fields.Ref(square), [Fields.Ref(material)]));
+                if (material == glass)
+                {
+                    Lamp(r);
+                }
             });
         }
         foreach (string room in Rooms())
         {
-            b.Prefab(room, r => r.Child("walls", c => c.Renderer(Fields.Ref(square), [Fields.Ref(plain)])));
+            b.Prefab(room, r =>
+            {
+                r.Child("walls", c => c.Renderer(Fields.Ref(square), [Fields.Ref(plain)]));
+                Lamp(r);
+            });
         }
     }
+
+    /// <summary>A red lamp 2 m up in front of the model's square: seen from dusk to dawn.</summary>
+    private static void Lamp(PrefabNode r) => r.Child("lamp", c =>
+    {
+        c.Position = (0, 2, -1);
+        c.Light((1, 0.3, 0.1), 2, 12);
+    });
 
     /// <summary>The names of the game's dungeon rooms, from the tests' copy of them (what the editor's dungeons are made of).</summary>
     private static IEnumerable<string> Rooms() =>

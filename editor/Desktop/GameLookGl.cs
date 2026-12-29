@@ -58,9 +58,9 @@ public sealed partial class GameLookGl
         // Rows of odd widths (the grid's 64n + 1 points, as half floats) are not padded to 4 bytes.
         _gl.PixelStore(PixelStoreParameter.UnpackAlignment, 1);
         // The extracted shader brings its own precision lines (GLSL ES); desktop OpenGL ignores them.
-        _terrain = _own.Program(program(TerrainVs, f.Fragment.Replace("#version 300 es", "") + Common + TerrainMain));
+        _terrain = _own.Program(program(TerrainVs, f.Fragment.Replace("#version 300 es", "") + Common + LampLight + TerrainMain));
         _sky = _own.Program(program(SkyVs, Common + SkyFs));
-        _water = _own.Program(program(WaterVs, Common + WaterFs));
+        _water = _own.Program(program(WaterVs, Common + LampLight + WaterFs));
         _tex["_DiffuseArrayTex"] = (Array2D(f.DiffuseArray, srgb: true), TextureTarget.Texture2DArray);
         _tex["_NormalArrayTex"] = (Array2D(f.NormalArray, srgb: false), TextureTarget.Texture2DArray);
         _tex["_NoiseTex"] = (Tex2D(f.Noise), TextureTarget.Texture2D);
@@ -193,6 +193,7 @@ public sealed partial class GameLookGl
     public void UseTerrain(Matrix4x4 vp, Vector3 eye, float time, bool slope, float contour, bool limit)
     {
         Shared(_terrain, vp, eye, time);
+        SetLamps?.Invoke(_terrain);
         void F(string n, float v) => _gl.Uniform1(_u.At(_terrain, n), v);
         _gl.Uniform4(_u.At(_terrain, "unity_SHAr"), 0, 0, 0, Light.Ambient.X);
         _gl.Uniform4(_u.At(_terrain, "unity_SHAg"), 0, 0, 0, Light.Ambient.Y);
@@ -218,6 +219,11 @@ public sealed partial class GameLookGl
 
     /// <summary>The terrain program (bound by <see cref="UseTerrain"/>).</summary>
     internal uint TerrainShader() => _terrain;
+
+    /// <summary>
+    /// Gives a program the view's lamps, in Unity's world space (GlView sets it; null: none, the shaders' own default).
+    /// </summary>
+    internal Action<uint>? SetLamps { get; set; }
 
     /// <summary>The first texture unit <see cref="UseTerrain"/> leaves free.</summary>
     internal int FreeUnit => _tex.Count;
@@ -258,6 +264,7 @@ public sealed partial class GameLookGl
     public unsafe void DrawWater(Matrix4x4 vp, Vector3 eye, float time)
     {
         Shared(_water, vp, eye, time);
+        SetLamps?.Invoke(_water);
         _gl.ActiveTexture(TextureUnit.Texture0);
         _gl.BindTexture(TextureTarget.Texture2D, _heightTex);
         _gl.Uniform1(_u.At(_water, "uHeight"), 0);

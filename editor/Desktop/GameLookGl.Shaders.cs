@@ -33,6 +33,26 @@ public sealed partial class GameLookGl
 		""";
 
     /// <summary>
+    /// GLSL of every shader that lights something: the light of the fires, torches and lamps near the view on a point
+    /// with a normal (lampLight; both in the shader's own space), falling off as Unity's point lights do. None by day.
+    /// </summary>
+    public const string LampLight = """
+		uniform int uLamps;
+		// Where each is, with 1 / its range squared, and its light.
+		uniform vec4 uLampAt[64];
+		uniform vec4 uLampColor[64];
+		vec3 lampLight(vec3 p, vec3 n) {
+		  vec3 sum = vec3(0.0);
+		  for (int i = 0; i < uLamps; i++) {
+		    vec3 to = uLampAt[i].xyz - p;
+		    float d2 = dot(to, to), t = d2 * uLampAt[i].w;
+		    if (t < 1.0) sum += uLampColor[i].rgb * (max(dot(n, to), 0.0) * inversesqrt(d2 + 1e-6) * min((1.0 - t) / 0.36, 1.0) / (1.0 + 25.0 * t));
+		  }
+		  return sum;
+		}
+		""";
+
+    /// <summary>
     /// The terrain's vertex shader: hands the game's fragment shader its inputs as Unity names them (the paint mask's
     /// coordinates in vs_TEXCOORD0, tangent frame and world position in vs_TEXCOORD1..3, biome colour), and the ocean
     /// depth for the main to put in the shader's <c>_depth</c>.
@@ -82,7 +102,7 @@ public sealed partial class GameLookGl
 
     /// <summary>
     /// The terrain fragment shader's main, after the game's shader: nothing where the ground is cut, else its G-buffer
-    /// pass, lit like Unity's deferred Standard BRDF, then the view's slope colours, contour lines and limit marks, and
+    /// pass, lit like Unity's deferred Standard BRDF, then the lamps' light, the view's slope colours, contour lines and limit marks, and
     /// the fog.
     /// </summary>
     private const string TerrainMain = """
@@ -129,6 +149,7 @@ public sealed partial class GameLookGl
 		  float spec = max(0.0, vis * (a2 / (d * d + 1e-7)) * nl);
 		  vec3 fres = specColor + (1.0 - specColor) * pow(1.0 - lh, 5.0);
 		  vec3 col = ambient + (albedo * nl + spec * fres) * uSunColor;
+		  if (uLamps > 0) col += albedo * lampLight(wp, n);
 		  if (uSlope > 0.5) {
 		    vec3 ng = normalize(vec3(vs_TEXCOORD1.z, vs_TEXCOORD2.z, vs_TEXCOORD3.z));
 		    float deg = degrees(acos(clamp(ng.y, 0.0, 1.0)));
@@ -235,7 +256,7 @@ public sealed partial class GameLookGl
 		  float viewDepth = depth / max(v.y, 0.15);
 		  vec3 body = mix(uShallow, uDeep, 1.0 - exp(-viewDepth * 0.16));
 		  body = mix(body, uShore.rgb, uShore.a * (1.0 - smoothstep(0.0, 2.5, viewDepth)));
-		  body *= (0.55 + 0.45 * max(dot(n, uSunDir), 0.0)) * uShine;
+		  body *= (0.55 + 0.45 * max(dot(n, uSunDir), 0.0)) * uShine + lampLight(vWorld, n);
 		  vec3 r = reflect(-v, n); r.y = abs(r.y);
 		  vec3 skyCol = mix(uHorizon, uTop, pow(max(r.y, 0.0), 0.55)) * uSurface;
 		  float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
