@@ -9,7 +9,7 @@
 #   core-tests, app-tests   the test projects on 3 and 8 runners (.github/workflows/test-classes.yml), the classes split
 #                       by time; app-tests on a virtual screen (Xvfb, Mesa's software OpenGL) for the visual tests
 #   addon-tests         every add-on loaded by the editor, each add-on's own tests, and the add-ons' zips
-#   windows-tests       Core.Tests on Windows: main, and the pull requests whose branch has "windows" in its name
+#   windows-tests       Core.Tests on Windows
 #   tests               the one check main's ruleset requires: every job above passed or was skipped
 #   test-results        main only: the tests' results (JUnit), passed or failed, sent to Codecov's Test Analytics
 #   packages, windows-smoke   main only: the release packages build, hold what they should, and start and draw the
@@ -209,12 +209,10 @@ jobs:
           name: addons
           path: /tmp/addons
 
-  # The Windows-only specs: Core.Tests on Windows, on main and on branches with "windows" in their name.
+  # Core.Tests on Windows, with the specs only Windows runs.
   windows-tests:
     needs: setup
-    if: >-
-      needs.setup.outputs.tests == 'true' &&
-      (github.ref == 'refs/heads/main' || contains(github.head_ref, 'windows'))
+    if: needs.setup.outputs.tests == 'true'
     runs-on: windows-latest
     steps:
       # Windows checks files out with CRLF; the repository's .editorconfig (and the build's analysis) wants LF.
@@ -244,7 +242,7 @@ jobs:
           if-no-files-found: ignore
 
   # The one check main's ruleset requires of a pull request: passes when every test job passed, or was skipped (a
-  # release pull request, windows-tests off main). A matrix or reusable job that is skipped reports under another
+  # release pull request). A matrix or reusable job that is skipped reports under another
   # name than when it runs, so the ruleset names this job, never them.
   tests:
     needs: [setup, code-analysis, formatting, core-tests, app-tests, addon-tests, windows-tests]

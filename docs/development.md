@@ -490,8 +490,7 @@ add-on's, Railroads itself, whose model files they read). Unity's classes Riverh
 
 GitHub Actions (`.github/workflows/ci.yml`, GitHub's standard runners, free for a public repository) runs on every
 push to main and every pull request (`packages`, `coverage` and
-`windows-smoke` on main only: they are slow, and the packaging they check seldom changes; `windows-tests` on main
-and on the branches whose name has `windows` in it, so a Windows fix is checked before it is merged). Main's ruleset requires one of its checks, `tests`, which passes
+`windows-smoke` on main only: they are slow, and the packaging they check seldom changes). Main's ruleset requires one of its checks, `tests`, which passes
 when every test job passed or was skipped (a release pull request's), with Codacy's and CodeQL's:
 
 | Job | What it checks |
