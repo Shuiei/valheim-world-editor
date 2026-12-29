@@ -84,8 +84,12 @@ public static class ClaudeGuide
 		  top surface. A wall standing on a floor whose top is at y: its origin at y + 1.
 		- A creature is never left inside a piece: placed or moved with its origin inside a floor or a wall,
 		  it is stood on top of the highest piece under it (the answer says how many were, and the final y).
-		- Yaw turns round the vertical: 0 = the piece's front faces north (+z), 90 east, 180 south, 270 west.
-		  A wall along x (an east-west wall) has yaw 0; along z, yaw 90.
+		- Yaw turns round the vertical, clockwise from above: at 0 the piece's own +z faces north, at 90 east,
+		  180 south, 270 west. A wall along x (an east-west wall) has yaw 0; along z, yaw 90.
+		- Seats, chests, stations, machines and stands have a front: piece_info gives it as front, the way
+		  it faces at yaw 0 (0 for most; 90 for a smelter, 180 for a wardrobe). To make it face a way:
+		  yaw = that way - front. Put the back to the wall and the front to the room. No front: the piece
+		  has none (a round table), or it is not known.
 		- Pieces snap: put a piece where it should join (within 0.5 m) and its snap points meet those of
 		  the pieces next to it, as the game's hammer does.
 

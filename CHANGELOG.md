@@ -5,6 +5,23 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.152.0 — unreleased
+
+### Added
+- **An arrow shows the front of a piece while you place it.** A yellow arrow on the ground points out of the front of a
+  chair, a chest, a smelter, a crafting station or a statue, and turns with it, in Build and in Place. The fronts of
+  seats, machines and signs are read from your game's files and your mods'; about 130 other pieces were looked at one by
+  one. No arrow for a piece without a front, or when it is not known. **View → Front arrow** turns it off. (#789)
+- Claude knows the front of a piece (`front` in `piece_info` and `find_prefabs`) and how to turn it to face a way.
+
+### Fixed
+- **Furniture of a generated dungeon no longer faces the wall.** Wardrobes, stone chests, log benches and evil statues
+  stood with their front to the wall they are against, and wall torches side-on to it. The same seed still makes the same
+  rooms with the same things in the same places; only the way some of them are turned differs.
+
+### Mods
+- A mod's `worldeditor.json` can tell the front of its prefabs (`front`, in degrees).
+
 ## v1.151.0 — unreleased
 
 ### Added

@@ -53,7 +53,17 @@ public sealed partial class PlaceInput
     /// <summary>
     /// What is drawn: the preview (or what a stroke has placed so far), as copies for the drawing thread.
     /// </summary>
-    public PlaceTool.Placement[] Shown { get; private set; } = [];
+    public PlaceTool.Placement[] Shown
+    {
+        get;
+        private set
+        {
+            Fronts = [.. FrontArrow.Of(value, Tool.ModelBox, _view.GroundHeight)];
+            field = value;
+        }
+    } = [];
+    /// <summary>The arrows on the ground at the fronts of what is shown (FrontArrow), worked out with it, for the drawing thread.</summary>
+    public Vector3[] Fronts { get; private set; } = [];
     /// <summary>What a click or Enter would place now.</summary>
     private List<PlaceTool.Placement> _preview = [];
     /// <summary>What a click or Enter would place now (for the panel's count).</summary>

@@ -27,7 +27,7 @@ public sealed partial class ClaudeTools
         public float? Z { get; set; }
 
         /// <summary>Turn round the vertical, in degrees; null: as it is.</summary>
-        [Description("Turn round the vertical, degrees (0: its front faces north; 90: east; optional: as it is).")]
+        [Description("Turn round the vertical, degrees, clockwise from above (0: its own +z faces north, 90: east; piece_info's front says which side is its front; optional: as it is).")]
         public float? Yaw { get; set; }
 
         /// <summary>Tilt forward, in degrees; null: as it is.</summary>

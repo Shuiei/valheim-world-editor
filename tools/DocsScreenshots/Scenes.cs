@@ -116,6 +116,7 @@ public sealed partial class Scenes
             ("workshop", Workshop),
             // Build (build.md).
             ("build-world", BuildWorld),
+            ("build-front", BuildFront),
             ("build-symmetry", BuildSymmetry),
             ("build-symmetry-tower", BuildSymmetryTower),
             ("workshop-dungeon", WorkshopDungeon),

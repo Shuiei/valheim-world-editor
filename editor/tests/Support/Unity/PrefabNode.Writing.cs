@@ -30,7 +30,7 @@ public sealed partial class PrefabNode
             ["m_Tag"] = Tag,
             ["m_IsActive"] = Active,
         }, pathId: Go);
-        _b.Assets.Add(UnityClass.Transform, UnityTypes.Transform, new Fields
+        _b.Assets.Add(Rect ? UnityClass.RectTransform : UnityClass.Transform, UnityTypes.Transform, new Fields
         {
             ["m_GameObject"] = Fields.Ref(Go),
             ["m_LocalRotation"] = Fields.Quaternion(Rotation.X, Rotation.Y, Rotation.Z, Rotation.W),

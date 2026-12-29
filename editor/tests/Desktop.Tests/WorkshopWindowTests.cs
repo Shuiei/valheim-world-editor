@@ -93,7 +93,7 @@ public class WorkshopWindowTests
         // The View panel keeps the look and the time of day, without what only worlds have.
         Assert.True(w.ViewButton.IsVisible);
         w.ShowRight(w.ViewPanelCard);
-        Assert.True(w.GameLookBox.IsEffectivelyVisible && w.HourSlider.IsEffectivelyVisible);
+        Assert.True(w.GameLookBox.IsEffectivelyVisible && w.HourSlider.IsEffectivelyVisible && w.FrontBox.IsEffectivelyVisible);
         Assert.False(w.SeeThroughBox.IsEffectivelyVisible || w.WaterBox.IsEffectivelyVisible || w.SlopeBox.IsEffectivelyVisible);
         Assert.False(w.View.IsOverlayShown(Overlays.Layer.Borders));
         // A building piece, one at a time, facing the turn.

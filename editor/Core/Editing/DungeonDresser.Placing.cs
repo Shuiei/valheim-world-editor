@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace TerrainEditor.Editing;
 
 internal sealed partial class DungeonDresser
@@ -20,8 +22,16 @@ internal sealed partial class DungeonDresser
         {
             f.Take(u, v, r);
         }
-        _o.Add(prefab, f.W(u, v, (OnMarble(prefab) ? f.F : f.Top) + Lift + y + DungeonProps.Foot(prefab)), f.Yaw(yaw + DungeonProps.Turn(prefab)), data);
+        Face(f, prefab, f.W(u, v, (OnMarble(prefab) ? f.F : f.Top) + Lift + y + DungeonProps.Foot(prefab)), yaw, data);
         return true;
+    }
+
+    /// <summary>Adds an object where it is told, its front (PieceFronts) facing yaw (local; 0 faces the far end).</summary>
+    private void Face(Frame f, string prefab, Vector3 at, float yaw, IReadOnlyList<(string, string, string)>? data = null)
+    {
+        var (sin, cos) = MathF.SinCos(yaw * MathF.PI / 180);
+        var ahead = f.W(sin, cos, 0) - f.W(0, 0, 0);
+        _o.Add(prefab, at + ahead * DungeonProps.Ahead(prefab), f.Yaw(yaw + DungeonProps.Turn(prefab)), data);
     }
 
     /// <summary>

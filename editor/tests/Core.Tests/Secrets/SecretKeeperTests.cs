@@ -20,8 +20,8 @@ public sealed class SecretKeeperTests : IDisposable
     {
         Assert.True(await SecretKeeper.Exists());
         Assert.Equal(SecretTrouble.Gone, (await SecretKeeper.Read("a")).Trouble);
-        Assert.Null((await SecretKeeper.Keep("a", "one")).Trouble);
-        Assert.Equal("one", (await SecretKeeper.Read("a")).Value);
+        Assert.Null((await SecretKeeper.Keep("a", "pass-one")).Trouble);
+        Assert.Equal("pass-one", (await SecretKeeper.Read("a")).Value);
         Assert.Null((await SecretKeeper.Forget("a")).Trouble);
         Assert.Empty(_store.Kept);
     }
@@ -29,10 +29,10 @@ public sealed class SecretKeeperTests : IDisposable
     [Fact]
     public async Task ASecretAlreadyKeptIsNotWrittenAgain()
     {
-        await SecretKeeper.Keep("a", "one");
+        await SecretKeeper.Keep("a", "pass-one");
         _store.Asked.Clear();
 
-        Assert.Null((await SecretKeeper.Keep("a", "one")).Trouble);
+        Assert.Null((await SecretKeeper.Keep("a", "pass-one")).Trouble);
 
         Assert.Equal(["read a"], _store.Asked);
     }
@@ -42,7 +42,7 @@ public sealed class SecretKeeperTests : IDisposable
     {
         _store.Altered = kept => kept == null ? null : kept + "?";
 
-        SecretAnswer answer = await SecretKeeper.Keep("a", "one");
+        SecretAnswer answer = await SecretKeeper.Keep("a", "pass-one");
 
         Assert.Equal(SecretTrouble.Failed, answer.Trouble);
         Assert.Equal("The password store could not do it: it did not give back what was kept.", answer.Why.English);
@@ -59,9 +59,9 @@ public sealed class SecretKeeperTests : IDisposable
             return Task.CompletedTask;
         };
 
-        Assert.Null((await SecretKeeper.Keep("a", "new")).Trouble);
+        Assert.Null((await SecretKeeper.Keep("a", "pass-new")).Trouble);
 
-        Assert.Equal("new", _store.Kept["a"]);
+        Assert.Equal("pass-new", _store.Kept["a"]);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class SecretKeeperTests : IDisposable
         SecretKeeper.Store = null;
 
         Assert.False(await SecretKeeper.Exists());
-        SecretAnswer[] answers = [await SecretKeeper.Read("a"), await SecretKeeper.Keep("a", "s"), await SecretKeeper.Forget("a")];
+        SecretAnswer[] answers = [await SecretKeeper.Read("a"), await SecretKeeper.Keep("a", "pass-any"), await SecretKeeper.Forget("a")];
 
         Assert.All(answers, a => Assert.Equal("This computer has no password store the editor can use.", a.Why.English));
     }

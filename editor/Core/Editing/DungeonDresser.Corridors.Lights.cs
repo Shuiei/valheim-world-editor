@@ -26,7 +26,7 @@ internal sealed partial class DungeonDresser
             if (sconces)
             {
                 var (wu, wv) = In(sp, 0.25f);
-                _o.Add("piece_walltorch", f.W(wu, wv, f.Top + 2.1f), f.Yaw(sp.Yaw));
+                Face(f, "piece_walltorch", f.W(wu, wv, f.Top + 2.1f), sp.Yaw);
             }
             else
             {

@@ -78,7 +78,7 @@ internal sealed partial class DungeonDresser
     {
         // The portal stands before the back wall; the dungeon's name on a sign beside it.
         f.Take(0, -f.HalfD + 1.2f, 1.9f);
-        _o.Add("sign", f.W(2.6f, -f.HalfD + 0.04f, f.Top + 2.1f), f.Yaw(DungeonProps.Turn("sign")),
+        Face(f, "sign", f.W(2.6f, -f.HalfD + 0.04f, f.Top + 2.1f), 0,
             [("strings", "text", _name)]);
         if (Chance(0.5))
         {

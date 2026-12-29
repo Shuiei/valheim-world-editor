@@ -54,4 +54,15 @@ public static partial class ModManifests
         flag = false;
         return n is null || n is JsonValue v && v.TryGetValue(out flag);
     }
+
+    /// <summary>Reads an optional turn in whole degrees, 0 to 359 (null when missing); false for anything else.</summary>
+    private static bool Degrees(JsonNode? n, out int? degrees)
+    {
+        degrees = null;
+        if (n is JsonValue v && v.TryGetValue(out int whole) && whole is >= 0 and < 360)
+        {
+            degrees = whole;
+        }
+        return n is null || degrees != null;
+    }
 }

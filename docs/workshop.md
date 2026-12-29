@@ -50,8 +50,9 @@ level, is the blueprint's **anchor**, the point Homestead measures every piece f
 - Along the bottom, the **Build dock**: the pieces, your mods' pieces and your blueprints (see
   [The Build dock](#the-build-dock)).
 - At the right, the **Materials** panel: what the building costs (see [Materials](#materials)).
-- **View** (`V`) has the look alone: **Game look**, **3D resolution** and **Time of day**, to see the building at dusk or
-  at night by the light of its own fires and torches (see [Time of day](editor-basics.md#time-of-day)).
+- **View** (`V`) has the look alone: **Game look**, **3D resolution**, **Time of day**, to see the building at dusk or
+  at night by the light of its own fires and torches (see [Time of day](editor-basics.md#time-of-day)), and **Front
+  arrow** (see [Which side is the front](build.md#which-side-is-the-front)).
 - There is no Mask and no zone borders, and buildings are drawn solid.
 - The top bar has **Start**, undo and redo, the **Support check** switch, **Save blueprint**, **Materials**,
   **History** and **View**. It counts the pieces, says how many would fall and whether the building is saved

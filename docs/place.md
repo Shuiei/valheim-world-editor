@@ -21,7 +21,8 @@ To plant a small wood:
 1. Press `T`.
 2. In the **Place** panel, under **Choose a preset**, choose **Meadows woods**.
 3. At the top of the panel, choose **Brush**.
-4. Point at the ground: the see-through preview shows what a click places.
+4. Point at the ground: the see-through preview shows what a click places. An object with a front (a statue, a chest)
+   has a yellow arrow before it: see [Which side is the front](build.md#which-side-is-the-front).
 5. Click to place it, or drag to keep adding.
 
 For Line, Grid and Polygon, draw the shape instead, check the preview, then press `Enter` (**Place (Enter)**). The

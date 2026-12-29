@@ -20,6 +20,7 @@ public sealed partial class MainWindow
         p.Bind(WaterBox, "view.water");
         p.Bind(UnsavedBox, "view.unsaved");
         p.Bind(LimitBox, "view.limit");
+        p.Bind(FrontBox, "view.front");
         foreach (var (layer, box) in _overlayBoxes)
         {
             p.Bind(box, $"view.overlay.{layer}");

@@ -254,6 +254,7 @@ be picked or selected, so hiding a kind also keeps it safe from a click.
 | | **See-through buildings** | Draws players' buildings half see-through, to see what is inside or behind them. Trees and rocks stay solid. |
 | | **3D resolution** | **Sharp (the screen's)**, **Balanced** (one pixel per screen point: fewer on a scaled high-resolution screen) or **Fast** (fewer still). Fewer pixels give more frames per second on a slow computer; the status bar says the size. |
 | | **Time of day** | The hour the view is lit at, from 00:00 to 24:00, with **Day** (12:00), **Dusk** (17:30) and **Night** (00:00). See [Time of day](#time-of-day). |
+| | **Front arrow** | The yellow arrow at the front of a piece being placed (on at first). See [Which side is the front](build.md#which-side-is-the-front). |
 | OBJECTS | **Your buildings**, **Ruins & structures**, **Furniture & props**, **Trees & logs**, **Rocks**, **Ore & deposits**, **Bushes & shrubs**, **Pickables**, **Bones & remains**, **Tamed animals**, **Creatures & NPCs**, **Spawn points**, **Creature nests**, **Runestones**, **Dungeon rooms**, **Effects & markers**, **Other objects** | Show or hide each kind. Only **Your buildings**, **Trees & logs**, **Rocks**, **Tamed animals**, **Runestones** and **Dungeon rooms** are on at first, so the editor does not spoil what is still to be found. |
 | | **Water** | The sea and lake surface. |
 | OVERLAYS | **Zone borders** | The 64 m zone lines (on at first). |
