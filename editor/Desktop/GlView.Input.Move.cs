@@ -18,6 +18,10 @@ public sealed partial class GlView
         _modKeys = e.KeyModifiers;
         _pointer = _heldAt = e.GetPosition(surface);
         _surfaceSize = surface.Bounds.Size;
+        if (UsesSymmetry)
+        {
+            Symmetry.Moved(_pointer.Value, _surfaceSize, _modKeys.HasFlag(KeyModifiers.Alt));
+        }
         MoveDrawing(_pointer.Value);
         MoveSelectOrHover(_pointer.Value, e);
         Drag(_pointer.Value);

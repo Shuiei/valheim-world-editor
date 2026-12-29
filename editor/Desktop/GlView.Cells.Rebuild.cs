@@ -48,6 +48,14 @@ public sealed partial class GlView
                 }
             }
         }
+        lock (_groups)
+        {
+            g.LampsPlaced = Lamps.Placed(g.Lamps, list.Select(e => e.M));
+        }
+        if (g.Lamps.Count > 0)
+        {
+            _lampsStale = true;
+        }
         // By cell, so each cell's instances are one run of the buffer.
         list.Sort((a, b) => a.Cell.CompareTo(b.Cell));
         var cells = Runs([.. list.Select(e => e.Cell)]);

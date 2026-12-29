@@ -70,11 +70,23 @@ public partial class MainWindow
             return;
         }
         string name = _workshopName ?? Lang.T("workshop.defaultName");
-        var clip = Workshop.Building(s.Scene, name, _workshopLift);
-        if (await Blueprints.SaveBuilding(clip, WorkshopDetails ?? new Homestead.Details(name, "", []), _workshopFile) is { } details)
+        var (clip, ground) = WorkshopCopy(s, name);
+        if (await Blueprints.SaveBuilding(clip, (WorkshopDetails ?? new Homestead.Details(name, "", [])) with { Ground = ground }, _workshopFile) is { } details)
         {
             WorkshopSavedAs(s, details);
         }
+    }
+
+    /// <summary>
+    /// The plot's building as a copy, with the ground the blueprint opened came with, and whether to keep that: as last
+    /// chosen, kept the first time (null: there is none).
+    /// </summary>
+    /// <param name="s">The plot's session.</param>
+    /// <param name="name">The copy's name.</param>
+    private (System.Text.Json.Nodes.JsonObject Clip, Homestead.GroundChoice? Ground) WorkshopCopy(EditSession s, string name)
+    {
+        var clip = Workshop.Building(s.Scene, name, _workshopLift);
+        return (clip, _workshopGround is { } held ? new(WorkshopDetails?.Ground?.Keep ?? true, held.Into(clip)) : null);
     }
 
     /// <summary>The plot's building is saved under these details: the Workshop takes its name and is no longer dirty.</summary>

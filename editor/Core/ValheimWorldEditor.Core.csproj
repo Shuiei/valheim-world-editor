@@ -33,6 +33,9 @@
     <PackageReference Include="AssetsTools.NET" Version="3.0.6" />
     <PackageReference Include="BCnEncoder.Net" Version="2.3.0" />
     <PackageReference Include="SSH.NET" Version="2026.0.1" />
+    <!-- Linux's password store, over D-Bus (Secrets/SecretServiceStore.cs). Avalonia brings the same library: the
+         packages grow by nothing. -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
     <!-- The terrain shader from Valheim for Windows (SPIR-V to GLSL, App/TerrainShader.cs). -->
     <PackageReference Include="Silk.NET.SPIRV.Cross" Version="2.23.0" />
     <PackageReference Include="Silk.NET.SPIRV.Cross.Native" Version="2.23.0" />

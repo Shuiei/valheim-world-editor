@@ -31,7 +31,9 @@ world, and uploads it when you save:
    not in the world you edit, and a running server does not see what you upload.
 2. In the editor: **A dedicated server** → **A rented server, by its files only (SFTP)**. Copy **Server address**,
    **SFTP port**, **User** and **Password** from the panel's SFTP page. Leave **World's folder on the server** empty:
-   the editor looks for the worlds. Tick **Save password** to open it again in one click.
+   the editor looks for the worlds. Tick **Save password** to open it again in one click: your
+   system's password store keeps it, never the editor's own files
+   (see [Passwords and tokens](../concepts/safety.md#passwords-and-tokens)).
 
    ![The form for a rented server filled in: name, server address, SFTP port 2022, user and password, the world's folder left empty](../images/rented-server-form.jpg)
    *The login is what the host's panel shows; the world's folder stays empty. The **?** opens this page.*

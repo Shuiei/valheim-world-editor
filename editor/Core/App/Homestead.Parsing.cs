@@ -49,6 +49,7 @@ public static partial class Homestead
             Tags = Details.ParseTags(head.Tags),
             Kinds = kinds,
             EditorOnly = head.HasMarks ? marked : null,
+            Ground = head.HasGround,
         };
     }
 
@@ -67,6 +68,8 @@ public static partial class Homestead
         public string? Tags { get; private set; }
         /// <summary>Whether the file carries the editor's marks (<c>BlueprintFormats.MarkedHeader</c>).</summary>
         public bool HasMarks { get; private set; }
+        /// <summary>Whether the file carries the ground the building stood on (<see cref="BlueprintGround"/>).</summary>
+        public bool HasGround { get; private set; }
         /// <summary>The lines (among the pieces, from 0) of the pieces marked as the editor's alone.</summary>
         public HashSet<int> Marked { get; } = [];
 
@@ -98,6 +101,10 @@ public static partial class Homestead
             else if (line == BlueprintFormats.MarkedHeader)
             {
                 HasMarks = true;
+            }
+            else if (line.StartsWith(BlueprintGround.Header, StringComparison.Ordinal))
+            {
+                HasGround = BlueprintGround.IsGround(line);
             }
             else if (BlueprintFormats.MarkedLine(line) is int at)
             {

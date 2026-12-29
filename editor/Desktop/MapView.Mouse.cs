@@ -7,7 +7,8 @@ using Vector2 = System.Numerics.Vector2;
 namespace TerrainEditor.Desktop;
 
 /// <summary>
-/// The mouse over the map: a drag slides the view, the wheel zooms toward the mouse, and a click picks a spot.
+/// The mouse over the map: a drag slides the view, the wheel zooms toward the mouse, a click picks a spot, and a right
+/// click asks for its menu.
 /// </summary>
 public sealed partial class MapView : OpenGlControlBase, IDisposable
 {
@@ -49,13 +50,18 @@ public sealed partial class MapView : OpenGlControlBase, IDisposable
         surface.PointerReleased += (_, e) =>
         {
             var p = e.GetPosition(surface);
-            if (_press is { } from && Point.Distance(from, p) < 5 && e.InitialPressMouseButton == MouseButton.Left)
-            {
-                var w = WorldAt(p);
-                Picked?.Invoke(w.X, w.Y);
-            }
+            bool clicked = _press is { } from && Point.Distance(from, p) < 5;
             _press = _last = null;
             e.Pointer.Capture(null);
+            var w = WorldAt(p);
+            if (clicked && e.InitialPressMouseButton == MouseButton.Left)
+            {
+                Picked?.Invoke(w.X, w.Y);
+            }
+            else if (clicked && e.InitialPressMouseButton == MouseButton.Right)
+            {
+                MenuAsked?.Invoke(surface, w.X, w.Y);
+            }
             RequestNextFrameRendering();
         };
         surface.PointerWheelChanged += (_, e) =>

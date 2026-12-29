@@ -232,7 +232,7 @@ public class AppSettingsFileTests : AppSettingsTestBase
         }
     }
 
-    // The settings hold Claude's token: only the user can read them, even over a file others could read.
+    // The settings may hold Claude's token (with no password store): only the user can read them, even over a file others could read.
     [Fact]
     public void OnlyTheUserCanReadTheSettings()
     {
@@ -247,7 +247,7 @@ public class AppSettingsFileTests : AppSettingsTestBase
         {
             File.WriteAllText(path, "{}");
             File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
-            new AppSettings { ClaudeToken = "secret" }.Save();
+            new AppSettings { ClaudeToken = "secret", ClaudeTokenInFile = true }.Save();
             Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(path));
             Assert.Equal("secret", AppSettings.Load().ClaudeToken);
         }

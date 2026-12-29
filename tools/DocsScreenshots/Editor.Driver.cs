@@ -33,7 +33,8 @@ public sealed partial class Editor
         {
             start.ArgumentList.Add(app);
         }
-        foreach (string a in new[] { "--driver", "--window", $"{width}x{height}" }.Concat(extra ?? []))
+        // Passwords and tokens only in the app's memory: never in this computer's password store.
+        foreach (string a in new[] { "--driver", "--secret-store", "memory", "--window", $"{width}x{height}" }.Concat(extra ?? []))
         {
             start.ArgumentList.Add(a);
         }

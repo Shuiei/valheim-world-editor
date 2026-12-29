@@ -99,6 +99,37 @@ public sealed partial class Scenes
         e.Shot(Out("walk.jpg"), keepMessage: true);
     }
 
+    /// <summary>
+    /// time-of-day-day.jpg, time-of-day-dusk.jpg, time-of-day-night.jpg: a small base with a fire and torches, the View
+    /// panel's Time of day at each of its quick choices.
+    /// </summary>
+    private void TimeOfDay(Editor e)
+    {
+        Bare(e, unsaved: false);
+        Level(e, P(-18, -18), P(18, 14));
+        Hut(e, P(-8, -4), P(4, 4), layers: 1);
+        // The fire and the seats inside, the torches at the corners outside.
+        BuildOne(e, "fire_pit", P(-2, 0));
+        BuildOne(e, "piece_bench01", P(-5, 1));
+        BuildOne(e, "piece_chest_wood", P(1, 2));
+        foreach (var at in new[] { P(-12, -8), P(8, -8), P(8, 8) })
+        {
+            BuildOne(e, "piece_groundtorch_wood", at);
+        }
+        BuildOne(e, "piece_groundtorch_green", P(-12, 8));
+        e.Send("key Escape");
+        // A wood behind the house, seen from the other side.
+        Trees(e, P(-26, -24), P(26, -25));
+        Camera(e, -3, 1, 200, 46, 25);
+        e.Send("panel view");
+        foreach (string hour in new[] { "Day", "Dusk", "Night" })
+        {
+            e.Send($"click {hour}");
+            e.Send("wait 1000");
+            e.Shot(Out($"time-of-day-{hour.ToLowerInvariant()}.jpg"));
+        }
+    }
+
     /// <summary>script.jpg: the Terraced hill example script, run on a 3 x 3 area.</summary>
     private void Script(Editor e)
     {
@@ -201,6 +232,36 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// map-bookmarks.jpg: three places gone to and kept on the map, their marks and their list; bookmarks.jpg: the same
+    /// list in the 3D editor, one of them gone to.
+    /// </summary>
+    private void MapBookmarks(Editor e)
+    {
+        e.Send($"world {World}");
+        e.Send($"mapview {Cx + 60} {Cz} 0.9");
+        e.Send("click Bookmarks");
+        foreach (var (name, x, z) in new[] { ("Harbour", Cx - 190, Cz + 176), ("New village", Cx, Cz), ("Portal hill", Cx + 230, Cz - 120) })
+        {
+            e.Send(FormattableString.Invariant($"type Go to|{x}, {z}"));
+            e.Send("click Go");
+            e.Send("click Keep this place…");
+            e.Send("wait 500");
+            e.Send($"type |{name}");
+            e.Send("click OK");
+            e.Send("wait 300");
+        }
+        e.Send($"mapview {Cx + 60} {Cz} 0.9");
+        e.Send("wait 1500");
+        e.Shot(Out("map-bookmarks.jpg"));
+        e.Send($"area {ZoneX} {ZoneZ} 5");
+        e.CloseLocationNote();
+        e.Send("panel bookmarks");
+        e.Send("click New village");
+        e.Send("wait 3000");
+        e.Shot(Out("bookmarks.jpg"));
+    }
+
+    /// <summary>
     /// map-bulk-summary.jpg: every birch of the world ticked in the search results, and the question before oaks take
     /// their place: how many objects, of which kinds, in how many zones; map-bulk-done.jpg: the oaks found, those put
     /// in among them, and the change's Undo on the map.
@@ -225,6 +286,23 @@ public sealed partial class Scenes
         e.Send("search Oak1");
         e.Send("wait 1500");
         e.Shot(Out("map-bulk-done.jpg"));
+    }
+
+    /// <summary>
+    /// map-density.jpg: the zones coloured by how many objects they hold, one of the heaviest picked, the side
+    /// panel scrolled down to the legend, the picked zone and the heaviest zones.
+    /// </summary>
+    private void MapDensity(Editor e)
+    {
+        e.Send($"world {World}");
+        e.Send("click Object density");
+        e.Send("wait 1500");
+        e.Send("mapview -150 0 3");
+        e.Send("mappick 4 3");
+        e.Send("wait 1500");
+        // Over the texts at the top, not over the list, which scrolls too.
+        e.Scroll(170, 75, 20);
+        e.Shot(Out("map-density.jpg"));
     }
 
     /// <summary>
@@ -664,6 +742,18 @@ public sealed partial class Scenes
         e.Send("click Connect");
         e.Send("wait 3000");
         e.Shot(Out("start-server-error.jpg"));
+    }
+
+    /// <summary>
+    /// start-server-no-store.jpg: the form of A dedicated server on a computer with no password store (the app is
+    /// started without one): Save password greyed out, and why.
+    /// </summary>
+    private void StartServerNoStore(Editor e)
+    {
+        WaitForLook(e);
+        e.Send("click A dedicated server");
+        e.Send("wait 800");
+        e.Shot(Out("start-server-no-store.jpg"));
     }
 
     /// <summary>

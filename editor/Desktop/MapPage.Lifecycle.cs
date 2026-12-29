@@ -32,6 +32,10 @@ public sealed partial class MapPage
             Cursor.Text = "";
             Spot = null;
             Target = null;
+            Goal = null;
+            Place = null;
+            GoBox.Text = "";
+            SayGo("");
             Map.Chosen = null;
             _pickBox.IsVisible = false;
             _hits = [];
@@ -74,9 +78,11 @@ public sealed partial class MapPage
         SaveButton.Tip(session.IsLive ? "map.apply" : "map.save");
         UpdatePending();
         FillEdited();
+        DensityOfShown(same);
         _players.Stop();
         Map.Players = [];
-        PlaceLabels();
+        // Read again: the 3D view may have kept or deleted some since. Places the labels too.
+        BookmarkRows.Refresh();
         if (session.IsLive)
         {
             _ = PollPlayers();
@@ -97,12 +103,13 @@ public sealed partial class MapPage
     {
         Stop();
         StopAltBiomes();
+        ForgetDensity();
         _altsAsked = null;
         _alts = null;
         _hovered = null;
         _session = null;
         Map.Players = [];
-        PlaceLabels();
+        BookmarkRows.Refresh();
     }
 
     /// <summary>
@@ -112,6 +119,7 @@ public sealed partial class MapPage
     {
         Stop();
         StopAltBiomes();
+        StopDensity();
         Map.Dispose();
     }
 

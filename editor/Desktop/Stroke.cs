@@ -8,6 +8,11 @@ public sealed class Stroke
     public required BrushTool Tool { get; init; }
     /// <summary>The ground as it was when the stroke started.</summary>
     public required Ground.State Start { get; init; }
+    /// <summary>
+    /// The ground as the stroke would leave it if the Mask let its soft edge through in full; null when the Mask has no
+    /// soft edge. See <see cref="Sculpt.Apply"/>.
+    /// </summary>
+    public Ground? Full { get; init; }
     /// <summary>The grid points the stroke changed.</summary>
     public HashSet<int> Touched { get; } = [];
     /// <summary>Naturalize: each point's aim, worked out once per stroke.</summary>

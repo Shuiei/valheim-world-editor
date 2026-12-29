@@ -56,6 +56,9 @@ public static partial class Hammer
     /// <summary>A piece's data, or null when the scan has no such piece.</summary>
     public static Data? Get(string prefab) => _all.GetValueOrDefault(prefab);
 
+    /// <summary>Every piece the scan has, by prefab name; another table once other pieces are known (<see cref="Use"/>).</summary>
+    internal static IReadOnlyDictionary<string, Data> Known => _all;
+
     /// <summary>The longest reach (<see cref="Data.Radius"/>) of any piece the scan has (0 for none).</summary>
     public static float MaxRadius() => _all.Values.Select(d => d.Radius).DefaultIfEmpty(0).Max();
 }

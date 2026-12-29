@@ -7,7 +7,10 @@ public sealed partial class BlueprintsPanel
 {
     /// <summary>A blueprint as a copy (the clipboard format), its name and the world it came from, or null.</summary>
     /// <param name="id">The blueprint's id ("hs:" and its file name, or its store id).</param>
-    /// <param name="problem">Why a blueprint file could not be made a copy, when that is why (null otherwise).</param>
+    /// <param name="problem">
+    /// Why a blueprint file could not be made a copy, when that is why; with a copy, that its ground could not be read
+    /// (null otherwise).
+    /// </param>
     private (JsonObject Clip, string Name, string? World, bool Dungeon)? Load(string id, out Said? problem)
     {
         problem = null;
@@ -32,6 +35,7 @@ public sealed partial class BlueprintsPanel
                 problem = Said.Of("blueprints.msg.unreadableWhy", ex.Message);
                 return null;
             }
+            problem = GroundUnreadable(parsed);
             // A dungeon by its tags: pasted, it goes up behind an entrance.
             return (clip, parsed.Name, null, new Homestead.Details(parsed.Name, "", Homestead.Details.ParseTags(TagsOf(text))).Dungeon);
         }

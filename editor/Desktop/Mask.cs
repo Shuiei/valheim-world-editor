@@ -46,6 +46,11 @@ public sealed class Mask
     /// </summary>
     public float? HeightMax { get; set; }
     /// <summary>
+    /// The height limits' soft edge, in metres: this far inside a limit the mask lets a tool work in part, fading to
+    /// nothing at the limit. 0: a hard edge.
+    /// </summary>
+    public float HeightSoft { get; set; }
+    /// <summary>
     /// Smallest slope that passes, in degrees; null for no limit.
     /// </summary>
     public float? SlopeMin { get; set; }
@@ -53,6 +58,14 @@ public sealed class Mask
     /// Largest slope that passes, in degrees; null for no limit.
     /// </summary>
     public float? SlopeMax { get; set; }
+    /// <summary>
+    /// The slope limits' soft edge, in degrees, as <see cref="HeightSoft"/>. 0: a hard edge.
+    /// </summary>
+    public float SlopeSoft { get; set; }
+    /// <summary>
+    /// Whether some ground may pass in part: a height or slope limit with a soft edge.
+    /// </summary>
+    public bool Fades => (HeightSoft > 0 && (HeightMin ?? HeightMax) != null) || (SlopeSoft > 0 && (SlopeMin ?? SlopeMax) != null);
     /// <summary>
     /// The rule on painted ground.
     /// </summary>
@@ -91,14 +104,14 @@ public sealed class Mask
     }
 
     /// <summary>
-    /// The mask over a ground (1 where it passes, 0 elsewhere), or null when off. The ground is judged as it is now,
-    /// when the mask is made: an edit that changes it while asking (a mountain, a shape, a paste, a brush stroke) is
+    /// The mask over a ground (1 where it passes, 0 where it does not, between the two within a soft edge), or null when
+    /// off. The ground is judged as it is now, when the mask is made: an edit that changes it while asking (a mountain, a shape, a paste, a brush stroke) is
     /// not judged against its own changes (a slope then mixed changed and unchanged neighbours).
     /// </summary>
     /// <param name="g">The ground to judge; its heights and paint are copied now.</param>
     /// <param name="biomes">Each point's biome, by ground point index.</param>
     /// <param name="frozen">Each point is also judged only once (the answer is remembered).</param>
-    /// <returns>A test by ground point index, or null when the mask is off.</returns>
+    /// <returns>How much each ground point (by index) may change, 0 to 1, or null when the mask is off.</returns>
     public Func<int, float>? For(Ground g, int[] biomes, bool frozen = false)
     {
         if (!On)

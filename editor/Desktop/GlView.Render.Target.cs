@@ -1,3 +1,4 @@
+using System.Numerics;
 using Silk.NET.OpenGL;
 
 namespace TerrainEditor.Desktop;
@@ -77,7 +78,9 @@ public sealed partial class GlView
         (_frameFbo, _frameW, _frameH) = (low ? _lowFbo : (uint)fb, rw, rh);
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, _frameFbo);
         _gl.Viewport(0, 0, (uint)rw, (uint)rh);
-        _gl.ClearColor(0.42f, 0.58f, 0.74f, 1);
+        // The plain look's sky (the game's covers it), as bright as the hour.
+        var sky = new Vector3(0.42f, 0.58f, 0.74f) * _light.PlainShine;
+        _gl.ClearColor(sky.X, sky.Y, sky.Z, 1);
         _gl.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
         _gl.Enable(EnableCap.DepthTest);
         _gl.DepthFunc(DepthFunction.Lequal);

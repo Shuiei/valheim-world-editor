@@ -18,6 +18,11 @@ public partial class MainWindow
                 View.PickObjectOnce = null;
                 Msg("view.msg.pickCancelled");
             }),
+            // The symmetry's axis following the pointer: , and . turn it by the building bar's step (Shift: 1°), R a
+            // quarter, Esc puts it back.
+            Take([Key.Escape], KeyMods.NoCtrl, _ => AxisFollows, _ => View.Symmetry.Cancel()),
+            Take([Key.OemComma, Key.OemPeriod], KeyMods.NoCtrl, _ => AxisFollows, p => TurnAxis(p.Key, p.Shift)),
+            Take([Key.R], KeyMods.NoCtrl, _ => AxisFollows, _ => View.Symmetry.Turn(90)),
             // The right-hand panels, as in the web editor: V the View panel, L the history, ? (or F3) the help. ? is Shift
             // and the / key (OemQuestion and Oem2 are that one key): / alone is not it.
             Take([Key.F3], KeyMods.NoCtrl, null, _ => ShowRight(HelpCard.IsVisible ? null : HelpCard)),

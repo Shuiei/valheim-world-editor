@@ -134,7 +134,7 @@ public sealed class TunnelLoginTests : TunnelTestBase, IClassFixture<LocalSshd>
     {
         Ssh.Need();
         string id = $"{Ssh.User}@127.0.0.1:{Ssh.Port}";
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Saved", Host = "127.0.0.1", SshPort = Ssh.Port, User = Ssh.User, Token = "saved-token", BridgePort = BridgePort, HostKey = Ssh.Fingerprint, GameFolder = "/nowhere" });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Saved", Host = "127.0.0.1", SshPort = Ssh.Port, User = Ssh.User, Token = "saved-token", BridgePort = BridgePort, HostKey = Ssh.Fingerprint, GameFolder = "/nowhere" });
         Assert.Contains(ServerConfig.Load(), s => s.Id == id);
         // The same key: the saved token, port, name and folder fill what the request leaves out.
         var r = await Tunnel.Start(Req(token: " ", bridge: null));
@@ -145,17 +145,33 @@ public sealed class TunnelLoginTests : TunnelTestBase, IClassFixture<LocalSshd>
         Assert.Equal("/nowhere", r.Server.GameFolder);
         Assert.Equal("hello from the plugin", ReadThrough(r.LocalPort));
         // Another key than the one remembered: refused, saying both, and naming every entry that pins the old key.
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Other account", Host = "127.0.0.1", SshPort = Ssh.Port, User = "someone-else", HostKey = "SHA256:somethingelse" });
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Saved", Host = "127.0.0.1", SshPort = Ssh.Port, User = Ssh.User, HostKey = "SHA256:somethingelse" });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Other account", Host = "127.0.0.1", SshPort = Ssh.Port, User = "someone-else", HostKey = "SHA256:somethingelse" });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Saved", Host = "127.0.0.1", SshPort = Ssh.Port, User = Ssh.User, HostKey = "SHA256:somethingelse" });
         r = await Tunnel.Start(Req());
         Assert.StartsWith($"The server's identity changed (it was SHA256:somethingelse, now {Ssh.Fingerprint}).", r.Error);
         Assert.Contains("empty the HostKey line of [Saved], [Other account] in", r.Error);
         Assert.False(Tunnel.Open);
         // Known under another account only: the same server, so still refused (it was trusted afresh).
-        ServerConfig.Forget(id);
+        await ServerConfig.Forget(id);
         r = await Tunnel.Start(Req());
         Assert.StartsWith("The server's identity changed (it was SHA256:somethingelse", r.Error);
         Assert.Contains("empty the HostKey line of [Other account] in", r.Error);
+    }
+
+    [Fact]
+    public async Task ASavedTokenThatCannotBeReadIsSaid()
+    {
+        Ssh.Need();
+        using var store = new StandInStore();
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Saved", Host = "127.0.0.1", SshPort = Ssh.Port, User = Ssh.User, Token = "saved-token", BridgePort = BridgePort, HostKey = Ssh.Fingerprint });
+        store.Trouble = SecretTrouble.Locked;
+
+        var r = await Tunnel.Start(Req(token: ""));
+
+        Assert.Equal("The password store is locked and was not unlocked.", r.Error);
+        Assert.False(Tunnel.Open);
+        // Typed, it is not asked for.
+        Assert.Null((await Tunnel.Start(Req(token: "typed", bridge: BridgePort))).Error);
     }
 
     [Fact]

@@ -305,7 +305,7 @@ check are in [The Workshop](workshop.md).
 
 | Setting | What it does |
 |---|---|
-| **Save blueprint…** | Saves the clipboard's objects (what Region or Select copied last) as a Homestead blueprint, with a name, description and tags, and whether it is a dungeon (see [Dungeons](dungeons.md)). Ground and builders are not kept. A blueprint with the same name is replaced, after asking. |
+| **Save blueprint…** | Saves the clipboard (what Region or Select copied last) as a Homestead blueprint, with a name, description and tags, whether it is a dungeon (see [Dungeons](dungeons.md)), and [the ground it stands on](workshop.md#the-ground-under-a-building). Builders are not kept. A blueprint with the same name is replaced, after asking. |
 | **Blueprints…** | Opens the library (also **Blueprints** on the rail). **Paste** puts a blueprint on the clipboard and starts pasting. |
 
 Pasted pieces keep what the blueprint holds (sign texts, items on stands, chest contents) and are built by the player

@@ -17,7 +17,8 @@ public static partial class BlueprintFormats
     /// <summary>
     /// The objects of a clipboard (blueprint file content) as a PlanBuild .blueprint or a .vbuild file. The .blueprint
     /// also gets the editor's lines for what objects hold (as Homestead's, read back when opened again); a .vbuild has
-    /// no place for them. Ground is not written: PlanBuild's terrain entries cannot describe free-form ground.
+    /// no place for them. Ground is not written: PlanBuild's terrain entries cannot describe free-form ground, and the
+    /// places are measured from a corner here, not from the ground's middle.
     /// </summary>
     /// <param name="clip">The clipboard: its "objects" are written.</param>
     /// <param name="format">"vbuild" for a .vbuild file, anything else for a PlanBuild .blueprint.</param>
@@ -31,7 +32,7 @@ public static partial class BlueprintFormats
         StringBuilder sb = new();
         if (format == "vbuild")
         {
-            foreach (var (prefab, x, y, z, rot, _, _) in objs)
+            foreach (var (prefab, x, y, z, rot, _, _, _) in objs)
             {
                 sb.Append(prefab).Append(' ').Append(S(rot.X)).Append(' ').Append(S(rot.Y)).Append(' ').Append(S(rot.Z)).Append(' ').Append(S(rot.W))
                     .Append(' ').Append(S(x - minX)).Append(' ').Append(S(y)).Append(' ').Append(S(z - minZ)).Append('\n');
@@ -46,7 +47,7 @@ public static partial class BlueprintFormats
         // The editor's own lines (what the pieces hold), read back when the file is opened again.
         Homestead.DataLines(sb, objs);
         sb.Append("#Pieces\n");
-        foreach (var (prefab, x, y, z, rot, scale, _) in objs)
+        foreach (var (prefab, x, y, z, rot, scale, _, _) in objs)
         {
             int cat = category(prefab);
             float s = scale > 0 ? scale : 1f;

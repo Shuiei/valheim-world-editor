@@ -44,8 +44,9 @@ public sealed partial class MainWindow
         // The game's look: copied from the player's Valheim when missing or after a game update
         // (when driven by the tests, only whether it is there: they never copy from the game).
         GameLook.Check(Settings);
-        // Claude's connection, when chosen in Settings.
-        await ClaudeServer.Apply(Settings, this);
+        // Claude's connection, when chosen in Settings. Not waited for: its token may wait for the user to unlock the
+        // password store.
+        var claude = ClaudeServer.Apply(Settings, this);
         if (!Options.Driver)
         {
             // The copy older editors made of the game's look: nothing reads it any more.
@@ -76,7 +77,10 @@ public sealed partial class MainWindow
         }
         if (Options.Driver)
         {
+            // Its commands find the connection made.
+            await claude;
             Driver.Start(this);
         }
+        await claude;
     }
 }

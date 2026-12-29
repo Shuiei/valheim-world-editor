@@ -113,6 +113,13 @@ public sealed class RecoveryFileContentsTests
         Assert.Equal(("Longhouse", "By the sea"), (kept.Details!.Name, kept.Details.Description));
         Assert.Equal(["wood", "house"], kept.Details.Tags);
         Assert.Equal(ground, kept.Terrain);
+        Assert.Null(kept.Ground);
+
+        // The ground its blueprint keeps, and what stood on it.
+        var held = new Workshop.HeldGround(GroundedFiles.Ground(), [new("woodwall", new Vector3(1, 2, 3), false), new("Beech1", new Vector3(-4, 0, 2), true)]);
+        kept = Through(r, world, Pending(world) with { Plot = plot with { Ground = held } }).Plot!;
+        Assert.Equal(held.Ground.Line(), kept.Ground!.Ground.Line());
+        Assert.Equal(held.Spots, kept.Ground.Spots);
 
         // A building never saved: no name, no file, no blueprint's details.
         kept = Through(r, world, Pending(world) with { Plot = new RecoveryFile.Plot(null, null, 0, null, false, []) }).Plot!;

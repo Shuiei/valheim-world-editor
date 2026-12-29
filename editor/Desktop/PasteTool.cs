@@ -1,4 +1,5 @@
 using System.Numerics;
+using TerrainEditor.Editing;
 
 namespace TerrainEditor.Desktop;
 
@@ -88,10 +89,10 @@ public sealed partial class PasteTool
     }
 
     /// <summary>
-    /// A copied object's Euler angles (degrees) where it lands: mirrored east to west, which keeps the pitch
-    /// (X) and reverses the yaw and the roll, then turned.
+    /// A copied object's Euler angles (degrees) where it lands: mirrored east to west (<see cref="PieceMirror.EastWest"/>),
+    /// then turned.
     /// </summary>
-    public Vector3 Rotated(Vector3 r) => new(r.X, (Mirror ? -r.Y : r.Y) - Turn, Mirror ? -r.Z : r.Z);
+    public Vector3 Rotated(Vector3 r) => (Mirror ? PieceMirror.EastWest(r) : r) - new Vector3(0, Turn, 0);
 
     /// <summary>Offset where it lands → source offset: the inverse of <see cref="Xf"/>.</summary>
     public Vector2 Inv(Vector2 d)

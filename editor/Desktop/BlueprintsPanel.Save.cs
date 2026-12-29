@@ -6,7 +6,7 @@ public sealed partial class BlueprintsPanel
 {
     /// <summary>
     /// Saves the clipboard as a Homestead blueprint (asks for the name; one with that name is replaced
-    /// after asking). Homestead blueprints hold pieces only: copied ground is not kept.
+    /// after asking), with the ground its buildings stand on unless the dialog's choice is taken off.
     /// </summary>
     /// <returns>The name it was saved under, null when not saved.</returns>
     public async Task<string?> Save()
@@ -19,7 +19,7 @@ public sealed partial class BlueprintsPanel
         }
         Status = FindHomestead();
         var json = CopyFormat.ToJson(clip.WithoutBuilders());
-        if (await Ask(Named(clip.Name ?? Lang.T("blueprints.defaultName", DateTime.Now)), json) is not { } details)
+        if (await Ask(WithGround(Named(clip.Name ?? Lang.T("blueprints.defaultName", DateTime.Now)), json), json) is not { } details)
         {
             return null;
         }
@@ -36,7 +36,7 @@ public sealed partial class BlueprintsPanel
             Message?.Invoke(Said.Of("blueprints.msg.saveFailed", ex.Message));
             return null;
         }
-        Message?.Invoke(Said.Of("blueprints.msg.saved", name, clip.Objects.Count) + GroundNotKept(json) + Reminder);
+        Message?.Invoke(Said.Of("blueprints.msg.saved", name, clip.Objects.Count) + GroundSaid(json, details) + Reminder);
         Refresh();
         // The clipboard carries the name it was saved under.
         ShowClipboard();

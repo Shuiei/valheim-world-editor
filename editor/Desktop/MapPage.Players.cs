@@ -63,6 +63,7 @@ public sealed partial class MapPage
     {
         Labels.Children.Clear();
         PlacePortalTags();
+        PlaceBookmarkNames();
         foreach (var (name, x, z) in Map.Players)
         {
             Label(name, x, z, Brushes.White);
@@ -77,12 +78,13 @@ public sealed partial class MapPage
     /// <param name="z">World z (metres).</param>
     /// <param name="colour">The text's colour.</param>
     /// <param name="style">The text's style.</param>
-    private void Label(string text, float x, float z, IBrush colour, FontStyle style = FontStyle.Normal)
+    /// <param name="up">How much higher than beside the position, in pixels (a bookmark's mark stands over it).</param>
+    private void Label(string text, float x, float z, IBrush colour, FontStyle style = FontStyle.Normal, double up = 0)
     {
         var at = Map.ScreenOf(x, z);
         var t = new TextBlock { Text = text, FontSize = 12, Foreground = colour, FontStyle = style, FontWeight = FontWeight.SemiBold, Effect = new DropShadowEffect { BlurRadius = 3, OffsetX = 0, OffsetY = 0, Color = Colors.Black, Opacity = 1 } };
         Canvas.SetLeft(t, at.X + 10);
-        Canvas.SetTop(t, at.Y - 8);
+        Canvas.SetTop(t, at.Y - 8 - up);
         Labels.Children.Add(t);
     }
 }
