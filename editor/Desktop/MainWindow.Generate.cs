@@ -57,7 +57,11 @@ public sealed partial class MainWindow
         string waiting = w.Pending == default ? "" : "\n\n" + Lang.T("generate.ask.pending", Describe(w.Pending));
         string text = Lang.T("generate.ask.text", plan!.Zones.Count, size.Objects, Megabytes(size.Bytes), Ui.Tilde(w.World.Directory))
             + (plan.Already > 0 ? "\n\n" + Lang.T("generate.ask.already", plan.Already) : "") + LeftText(plan.LeftToGame) + waiting;
-        if (await Ask(Lang.T("generate.ask.title"), text, Lang.T("generate.ask.yes"), Lang.T("common.cancel")) && World == w)
+        // Shown on the map while asked: which of them are left out can be seen.
+        MapPage?.ShadeToGenerate(plan.Zones);
+        bool yes = await Ask(Lang.T("generate.ask.title"), text, Lang.T("generate.ask.yes"), Lang.T("common.cancel"));
+        MapPage?.ShadeToGenerate([]);
+        if (yes && World == w)
         {
             await WriteWorld(w, plan);
         }

@@ -1,4 +1,5 @@
 using TerrainEditor.App;
+using TerrainEditor.Save;
 
 namespace TerrainEditor.Desktop;
 
@@ -89,7 +90,7 @@ public sealed partial class MainWindow
     internal async Task<string?> CreateWorld(string folder, string name, string seed, ValheimGen.WorldRules? rules = null, int radius = 0)
     {
         Busy(Lang.T("newWorld.msg.making", name));
-        TerrainEditor.Save.WorldCreator.Created? made = null;
+        WorldCreator.Created? made = null;
         try
         {
             if (radius > 0)
@@ -102,7 +103,7 @@ public sealed partial class MainWindow
                 }
             }
             var with = rules ?? WorldGenerators.ForNewWorld(AppSettings.Load());
-            made = await Task.Run(() => TerrainEditor.Save.WorldCreator.Create(folder, name, seed, radius, rules: with, start: true));
+            made = await Task.Run(() => WorldCreator.Create(folder, name, seed, radius, rules: with, start: true));
             Console.WriteLine($"New world: made {name} (seed {seed}) in {folder}.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)

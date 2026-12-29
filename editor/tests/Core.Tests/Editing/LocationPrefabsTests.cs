@@ -174,6 +174,6 @@ public class LocationPrefabsTests
     {
         using var doc = System.Text.Json.JsonDocument.Parse("""{"contents":[["A",0,0,0,0,0,0,1,-1],["B",0,0,0,0,0,0,1,-1,0.5],["C",0,0,0,0,0,0,1,-1,null,2,3,4],["D",0,0,0,0,0,0,1,-1,0.5,2,2,2]],"spawns":[],"picks":[],"nodes":[]}""");
         var (contents, _, _, _) = Dungeons.Parts(doc.RootElement);
-        Assert.Equal([(null, null), (0.5f, null), (null, new System.Numerics.Vector3(2, 3, 4)), (0.5f, new System.Numerics.Vector3(2, 2, 2))], contents.Select(c => (c.Snap, c.Scale)));
+        Assert.Equal([(null, null), (0.5f, null), (null, new Vector3(2, 3, 4)), (0.5f, new Vector3(2, 2, 2))], contents.Select(c => (c.Snap, c.Scale)));
     }
 }

@@ -1,4 +1,5 @@
 using TerrainEditor.App;
+using TerrainEditor.Save;
 
 namespace TerrainEditor.Desktop;
 
@@ -50,7 +51,7 @@ public sealed partial class MainWindow
     /// </summary>
     /// <param name="w">The world.</param>
     /// <param name="generate">Zones to generate with the save; null for none.</param>
-    private async Task WriteWorld(WorldSession w, TerrainEditor.Save.ZoneMaker.Plan? generate)
+    private async Task WriteWorld(WorldSession w, ZoneMaker.Plan? generate)
     {
         Busy(Lang.T("save.msg.saving"));
         string msg;

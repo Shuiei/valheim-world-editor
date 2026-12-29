@@ -31,6 +31,12 @@ Yes: an edited world is still a normal Valheim world, and the editor's ground pa
 are worlds that need a mod themselves: one made with Riverheim, or a server running Homestead, turns away players
 without the mod, and console players cannot install mods. See [A new world](../new-world.md#tips-and-limits).
 
+## Can I edit places nobody has visited yet?
+
+Yes, in a saved world: [generate the zones](../map.md#generate-zones) from the map first, or answer **Generate** when a
+save offers it. Trees, rocks, ruins and creature spawns are made as the game would, and nobody needs a mod. Zones with a
+dungeon or a village are left to the game, so visit those in game before you edit them.
+
 ## Can I edit while the game is running?
 
 Yes, in live mode, with the WorldEditorBridge plugin in the game or server: see

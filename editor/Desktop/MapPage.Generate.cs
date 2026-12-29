@@ -5,8 +5,8 @@ using TerrainEditor.App;
 namespace TerrainEditor.Desktop;
 
 /// <summary>
-/// Zones to generate, picked on the map: the ones in the zone filter's biomes and distances, or those round the picked spot. The window
-/// asks and writes them (GenerateRequested). Not for a live world: the running game makes its own.
+/// Zones to generate, picked on the map: the ones in the zone filter's biomes and distances, or those round the picked
+/// spot. The window asks and writes them (GenerateRequested). Not for a live world: the running game makes its own.
 /// </summary>
 public sealed partial class MapPage
 {
@@ -31,11 +31,12 @@ public sealed partial class MapPage
         GenerateRadius.Tip("map.generateSpot");
         GenerateButton.Click += async (_, _) => await GenerateMatching();
         GenerateSpotButton.Click += (_, _) => GenerateSpot();
+        GenerateRadius.ValueChanged += (_, _) => ShadeRound();
         _generateRow = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 6,
-            Children = { GenerateSpotButton, GenerateRadius, new TextBlock { Text = Lang.T("map.label.zonesRound"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center } },
+            Children = { GenerateSpotButton, GenerateRadius, new TextBlock { Text = Lang.T("map.label.zonesRound"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, Ui.HelpButton(() => HelpTopics.Generate) },
         };
         return _generateRow;
     }
@@ -88,6 +89,24 @@ public sealed partial class MapPage
         {
             GenerateRequested?.Invoke(Round(x, z, (int)(GenerateRadius.Value ?? 0)));
         }
+    }
+
+    /// <summary>Shades the zones that the radius takes in round the picked one, but those generated already.</summary>
+    private void ShadeRound()
+    {
+        if (Spot is var (x, z) && _session is { } s)
+        {
+            var generated = s.World.Zones?.Generated ?? [];
+            ShadeToGenerate([.. Round(x, z, (int)(GenerateRadius.Value ?? 0)).Where(t => !generated.Contains(((short)t.X, (short)t.Z)))]);
+        }
+    }
+
+    /// <summary>Shades zones on the map as chosen to generate; none clears it.</summary>
+    /// <param name="zones">The zones.</param>
+    internal void ShadeToGenerate(IReadOnlyList<(int X, int Z)> zones)
+    {
+        Map.ToGenerate = zones;
+        Map.RequestNextFrameRendering();
     }
 
     /// <summary>The zones within a radius, in zones, of one.</summary>

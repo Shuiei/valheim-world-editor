@@ -41,6 +41,7 @@ public sealed partial class MapPage
             Map.PinChosen = -1;
             Matches = [];
             Map.Matches = Matches;
+            Map.ToGenerate = [];
             _filtered = false;
             ZoneInfo.Text = "";
             // Where the map was last looked at (remembered), or the whole world.

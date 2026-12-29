@@ -178,6 +178,10 @@ public sealed partial class MapView : OpenGlControlBase, IDisposable
     /// </summary>
     public IReadOnlyList<(int X, int Z)> Matches { get; set; } = [];
     /// <summary>
+    /// The zones chosen to generate, filled in green.
+    /// </summary>
+    public IReadOnlyList<(int X, int Z)> ToGenerate { get; set; } = [];
+    /// <summary>
     /// The view moved or zoomed (labels over the map follow).
     /// </summary>
     public event Action? ViewChanged;

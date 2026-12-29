@@ -120,6 +120,8 @@ public sealed partial class Scenes
             // The map, the start page, a new world (map.md, README, new-world.md).
             ("map", Map),
             ("map-reset", MapReset),
+            ("generate", Generate),
+            ("new-world-zones", NewWorldZones),
             ("map-edited-zones", MapEditedZones),
             ("concept-area-zones", ConceptAreaZones),
             ("game-saved-replay", GameSavedReplay),

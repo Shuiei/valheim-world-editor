@@ -50,7 +50,12 @@ public sealed class MapPageGenerateTests
         r.M.GenerateSpot();
         Assert.Null(asked);
         r.M.Pick(5, -3);
+        // The radius being set shades what it takes in, but the zones generated already; another spot clears it.
+        r.W.World!.World.Zones!.Generated.Add((5, -4));
         r.M.GenerateRadius.Value = 1;
+        Assert.Equal([(4, -3), (5, -3), (6, -3), (5, -2)], r.M.Map.ToGenerate);
+        r.M.Pick(5, -3);
+        Assert.Empty(r.M.Map.ToGenerate);
         r.M.GenerateSpot();
         Assert.Equal([(5, -4), (4, -3), (5, -3), (6, -3), (5, -2)], asked);
         r.M.GenerateRadius.Value = 0;

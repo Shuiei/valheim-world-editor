@@ -12,6 +12,9 @@ public static class HelpTopics
     /// <summary>The world map.</summary>
     public static HelpTarget Map { get; } = new("map.md");
 
+    /// <summary>The world map's Generate: zones the game has not made yet.</summary>
+    public static HelpTarget Generate { get; } = new("map.md", "generate-zones");
+
     /// <summary>A new world: a seed's world before it exists.</summary>
     public static HelpTarget NewWorld { get; } = new("new-world.md");
 
@@ -80,6 +83,6 @@ public static class HelpTopics
 
     /// <summary>Every place above, each tool's included (HelpTopicsTests).</summary>
     public static IEnumerable<HelpTarget> All =>
-        [StartPage, Map, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings,
+        [StartPage, Map, Generate, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings,
             .. Enum.GetValues<ToolMode>().Select(m => Tool(m)), .. Enum.GetValues<BrushTool>().Select(b => Tool(ToolMode.Brush, b))];
 }

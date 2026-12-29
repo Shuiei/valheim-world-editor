@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 using TerrainEditor.App;
+using TerrainEditor.Save;
 
 namespace TerrainEditor.Desktop;
 
@@ -11,7 +12,7 @@ namespace TerrainEditor.Desktop;
 public sealed partial class NewWorldPage : IDisposable
 {
     /// <summary>The largest radius offered, in zones.</summary>
-    internal const int MaxZonesRadius = TerrainEditor.Save.WorldCreator.MaxRadius;
+    internal const int MaxZonesRadius = WorldCreator.MaxRadius;
 
     /// <summary>Generate the zones round the start with the world.</summary>
     internal CheckBox ZonesBox { get; } = new CheckBox { Content = Lang.T("newWorld.label.zones"), FontSize = 12 }.Tip("newWorld.zones");

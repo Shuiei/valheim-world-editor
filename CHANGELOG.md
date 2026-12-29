@@ -5,6 +5,25 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.140.0 — unreleased
+
+### Added
+- **Generate zones without visiting them in game.** On a saved world's map, pick a spot and a radius, or biomes and a
+  distance from the centre, and press Generate: the editor makes the zones the game has not made yet, with their
+  places, trees, rocks, ore and creature spawns, as the game would from the seed. It first says how many zones, about
+  how many objects and megabytes, and writes them with a save, read back and checked like any other. Zones generated
+  already are never touched. Zones with a dungeon, a village the game lays out itself or a trader's possible spot are
+  left to the game, and listed. No mod is needed in the game, on the server or for the players. Not in live mode: the
+  running game makes its own zones.
+- **A save offers to generate the zones it could not write into.** Changes in zones nobody has visited were left out of
+  the save; now the editor offers to generate those zones and saves the changes with them.
+- **A new world can come with the zones round its start**, so that you can edit there at once: Generate the zones round
+  the start, on A new world.
+
+### Changed
+- **Regrow nature follows the game more closely where things stand close together.** What already grew in a zone keeps
+  off what comes after it by its real shape, as in the game.
+
 ## v1.138.0 — 2026-12-27
 
 ### Added

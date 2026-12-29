@@ -59,11 +59,15 @@ the game does, so a world it saved opens in the game like any other:
    only the newest save stays.
 4. **It writes the history** with the world (see [History](#history)).
 
+**Generated zones** (see [Generate zones](../map.md#generate-zones)) are written by the same steps. The save read back must
+hold exactly the zones and objects that were to be made, with every earlier object as it was. Generating is not a step of
+the history: to take the zones back, reset them.
+
 **Close the game first.** A running game or server keeps the world in memory and writes over your save the next time
 it saves. To change a world while it runs, use [live mode](live-editing.md).
 
 **What cannot be saved** is listed with the reason: edits in a zone no player has been near (the world has no data
-there yet: see [Zones](areas-and-zones.md#zones)), and new ground in a world where nobody ever dug or levelled in game
+there yet: see [Zones](areas-and-zones.md#zones)) and that you chose not to generate, and new ground in a world where nobody ever dug or levelled in game
 (the editor makes ground edits by copying one the game made, so dig once anywhere in game first).
 
 ### The game saved since you opened it
