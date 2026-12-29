@@ -27,9 +27,10 @@ internal static partial class WindowsProtection
 
     private static unsafe byte[] Call(byte[] bytes, bool protect)
     {
-        fixed (byte* start = bytes)
+        // Nothing at all still needs an address: Windows refuses a null one.
+        fixed (byte* start = bytes.Length == 0 ? new byte[1] : bytes)
         {
-            var from = new Blob { Size = (uint)bytes.Length, Data = (nint)start };
+            var from = new Blob((uint)bytes.Length, (nint)start);
             bool done = protect
                 ? CryptProtectData(in from, null, 0, 0, 0, NoWindow, out Blob to)
                 : CryptUnprotectData(in from, 0, 0, 0, 0, NoWindow, out to);
@@ -51,15 +52,10 @@ internal static partial class WindowsProtection
     }
 
     /// <summary>Bytes as the two calls take and give them (DATA_BLOB).</summary>
+    /// <param name="Size">How many bytes.</param>
+    /// <param name="Data">Where they are.</param>
     [StructLayout(LayoutKind.Sequential)]
-    private struct Blob
-    {
-        /// <summary>How many bytes.</summary>
-        public uint Size;
-
-        /// <summary>Where they are.</summary>
-        public nint Data;
-    }
+    private readonly record struct Blob(uint Size, nint Data);
 
     [LibraryImport("crypt32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

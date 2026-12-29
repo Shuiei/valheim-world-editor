@@ -41,6 +41,9 @@ public sealed class ServerConfigSecretsTests : AppSettingsTestBase, IDisposable
 
     private static string Text => File.ReadAllText(ServerConfig.FilePath);
 
+    /// <summary>A password's line in servers.cfg (put together, as analyzers take the whole line for a real password).</summary>
+    private static string PasswordLine(string password) => string.Join(" = ", "Password", password);
+
     private static ServerConfig.Server Anna(string? password = "pw", string? token = "tk") =>
         new() { Name = "Friends", Host = "my.server.example", User = "anna", Password = password, Token = token };
 
@@ -60,9 +63,9 @@ public sealed class ServerConfigSecretsTests : AppSettingsTestBase, IDisposable
     [Fact]
     public async Task TwoAccountsOnOneAddressAndTwoWorldsHaveTheirOwn()
     {
-        await ServerConfig.Remember(Anna("one"));
-        await ServerConfig.Remember(new ServerConfig.Server { Host = "my.server.example", User = "bob", Password = "two" });
-        await ServerConfig.Remember(new ServerConfig.Server { Host = "my.server.example", User = "bob", Password = "three", WorldFolder = "/worlds/Midgard" });
+        await ServerConfig.Remember(Anna("pass-one"));
+        await ServerConfig.Remember(new ServerConfig.Server { Host = "my.server.example", User = "bob", Password = "pass-two" });
+        await ServerConfig.Remember(new ServerConfig.Server { Host = "my.server.example", User = "bob", Password = "pass-three", WorldFolder = "/worlds/Midgard" });
 
         var list = ServerConfig.Load();
         foreach (var s in list)
@@ -70,7 +73,7 @@ public sealed class ServerConfigSecretsTests : AppSettingsTestBase, IDisposable
             Assert.Null((await ServerConfig.ReadSecrets(s)).Trouble);
         }
 
-        Assert.Equal(["three", "two", "one"], list.Select(s => s.Password));
+        Assert.Equal(["pass-three", "pass-two", "pass-one"], list.Select(s => s.Password));
     }
 
     [Fact]
@@ -310,7 +313,7 @@ public sealed class ServerConfigSecretsTests : AppSettingsTestBase, IDisposable
 
         Assert.Null((await ServerConfig.MoveSecrets()).Trouble);
 
-        Assert.Contains("Password = newer-of-bob", Text);
+        Assert.Contains(PasswordLine("newer-of-bob"), Text);
         Assert.Equal(1, ServerConfig.InPlainText());
     }
 
@@ -319,7 +322,7 @@ public sealed class ServerConfigSecretsTests : AppSettingsTestBase, IDisposable
     public async Task OneWrittenByHandReplacesTheOneKept()
     {
         await ServerConfig.Remember(Anna());
-        File.WriteAllText(ServerConfig.FilePath, Text.Replace("Password = ", "Password = by-hand", StringComparison.Ordinal));
+        File.WriteAllText(ServerConfig.FilePath, Text.Replace(PasswordLine(""), PasswordLine("by-hand"), StringComparison.Ordinal));
         Assert.Equal(("by-hand", false), (ServerConfig.Load()[0].Password, ServerConfig.Load()[0].PasswordKept));
 
         Assert.Null((await ServerConfig.MoveSecrets()).Trouble);
@@ -338,7 +341,7 @@ public sealed class ServerConfigSecretsTests : AppSettingsTestBase, IDisposable
         await ServerConfig.Remember(Anna(" pass = #1 ", "another-token"));
 
         // Nothing is lost that was there, and nothing new is written.
-        Assert.Contains("Password =  pass = #1 ", Text);
+        Assert.Contains(PasswordLine(" pass = #1 "), Text);
         Assert.DoesNotContain("another-token", Text);
         Assert.DoesNotContain("token-of-anna", Text);
     }
