@@ -9,9 +9,10 @@ namespace ExampleVehicles.WorldEditor;
 /// The Canals tool, the mod's own on the editor's rail (the tool hooks): click the ground along a canal's way, then
 /// Dig (Enter) adds a canal object keeping that path (Canals draws it); Shift + click a canal fills it in (removes it);
 /// Ctrl + click a canal gives it the sliders' width and depth (changes it). Backspace takes the last point back, Esc
-/// clears them.
+/// clears them. The path laid out is previewed: a blue band, with a wooden stake at each point.
 /// </summary>
-public sealed class CanalTool : IEditorTool
+/// <param name="stakes">Draws the stakes.</param>
+public sealed class CanalTool(Posts stakes) : IEditorTool
 {
     /// <summary>How near a click must be to a canal's path to pick it, in metres.</summary>
     private const float PickReach = 3f;
@@ -166,6 +167,12 @@ public sealed class CanalTool : IEditorTool
         for (int i = 0; i + 1 < line.Count; i++)
         {
             shapes.Add(Band(ctx.Area, line[i], line[i + 1], ctx.Number("width") / 2));
+        }
+        foreach (var p in _points)
+        {
+            var stake = stakes.At(new Vector3(p.X, ctx.Area.GroundHeight(p.X, p.Y), p.Y));
+            stake.WorldSpace = true;
+            shapes.Add(stake);
         }
         ctx.Preview(shapes);
     }

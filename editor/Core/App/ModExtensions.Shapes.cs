@@ -1,3 +1,4 @@
+using System.Numerics;
 using ValheimWorldEditor.Sdk;
 
 namespace TerrainEditor.App;
@@ -7,6 +8,9 @@ namespace TerrainEditor.App;
 /// </summary>
 public static partial class ModExtensions
 {
+    /// <summary>The longest material name a shape may give, and the largest picture file, in bytes.</summary>
+    private const int LongestMaterial = 256, LargestPicture = 16 << 20;
+
     /// <summary>Whether a running extension draws shapes at all.</summary>
     public static bool AnyShapes => _state.Hooks.Any(l => l.Shapes.Count > 0);
 
@@ -24,14 +28,27 @@ public static partial class ModExtensions
         {
             foreach (var p in l.Shapes.GetValueOrDefault(prefab) ?? [])
             {
-                shapes.AddRange(Guard(l, () => p.ShapesOf(obj, world)?.Where(Valid).ToList() ?? [], []));
+                shapes.AddRange(Guard(l, () => p.ShapesOf(obj, world)?.Where(CanDraw).ToList() ?? [], []));
             }
         }
         return shapes;
     }
-    /// <summary>Whether a shape can be drawn: whole triangles of corners it has, finite corners.</summary>
-    private static bool Valid(Shape s) =>
-        s.Vertices != null && s.Triangles != null && s.Triangles.Length % 3 == 0
-        && s.Triangles.All(i => i >= 0 && i < s.Vertices.Length)
-        && s.Vertices.All(v => float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z));
+
+    /// <summary>
+    /// Whether a shape an extension gave can be drawn: whole triangles of corners it has, finite corners, and, when given,
+    /// as many normals and texture places as corners, all finite, finite colours, a material's name no longer than a name
+    /// is and a picture no larger than one needs to be.
+    /// </summary>
+    public static bool CanDraw(Shape? s) =>
+        s?.Vertices != null && s.Triangles != null && s.Triangles.Length % 3 == 0
+        && Array.TrueForAll(s.Triangles, i => i >= 0 && i < s.Vertices.Length)
+        && Array.TrueForAll(s.Vertices, Finite)
+        && (s.Normals == null || s.Normals.Length == s.Vertices.Length && Array.TrueForAll(s.Normals, Finite))
+        && (s.Uvs == null || s.Uvs.Length == s.Vertices.Length && Array.TrueForAll(s.Uvs, u => float.IsFinite(u.X) && float.IsFinite(u.Y)))
+        && Finite(s.Color) && (s.PlainColor is not { } plain || Finite(plain))
+        && s.Material is not { Length: > LongestMaterial }
+        && (s.Picture == null || s.Picture.File is { Length: > 0 and <= LargestPicture });
+
+    /// <summary>Whether a colour is all numbers.</summary>
+    private static bool Finite(Vector4 c) => float.IsFinite(c.X) && float.IsFinite(c.Y) && float.IsFinite(c.Z) && float.IsFinite(c.W);
 }

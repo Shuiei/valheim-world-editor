@@ -1,4 +1,3 @@
-using System.Numerics;
 using Silk.NET.OpenGL;
 using TerrainEditor.App;
 
@@ -14,6 +13,8 @@ public sealed partial class GlView
     private bool _shapesDirty = true;
     /// <summary>The extensions (ModExtensions.Generation) the shapes were made with.</summary>
     private int _shapesGeneration = -1;
+    /// <summary>The looks (ShapeLooks.Version) the shapes were made with.</summary>
+    private int _shapesLooks = -1;
 
     /// <summary>
     /// The scene's cut grid once the extensions' cuts were marked into it (null: none were, it holds zeros): the next
@@ -23,15 +24,16 @@ public sealed partial class GlView
 
     /// <summary>
     /// The shapes the mods' running extensions draw for the area's things (ModExtensions.ShapesOf), made again: in view
-    /// space, one batch per kind of object, colour and sidedness, each a single instance the object passes draw like any
-    /// model (see-through ones with the glass). And where they cut the ground (ModExtensions.CutsOf): the grid points
+    /// space, one batch per kind of object and material (the game's, a picture or a plain colour), each a single instance the
+    /// object passes draw like any model (see-through ones with the glass). And where they cut the ground (ModExtensions.CutsOf): the grid points
     /// inside their outlines marked (WorldScene.Cut) and sent to the terrain. Their data read from the world and this
     /// session's objects.
     /// </summary>
-    private unsafe void RebuildShapes(WorldScene s)
+    private void RebuildShapes(WorldScene s)
     {
         _shapesDirty = false;
         _shapesGeneration = ModExtensions.Generation;
+        _shapesLooks = _shapeLooks.Version;
         ClearShapeBatches();
         if (s.Cut.Length != s.W * s.H)
         {
@@ -61,7 +63,7 @@ public sealed partial class GlView
             return;
         }
         var around = new ShapeWorld(world, session, all, s);
-        var meshes = new Dictionary<(ObjectKind Kind, Vector4 Color, bool BothSides), (List<float> V, List<uint> I)>();
+        var meshes = new Dictionary<(ObjectKind Kind, ModelStore.MaterialData Material), ShapeMesh>();
         foreach (var t in things)
         {
             if (ShapeWorld.ViewOf(world, session, t) is { } view)
@@ -69,14 +71,16 @@ public sealed partial class GlView
                 AddThingShapes(s, t, view, around, meshes);
             }
         }
-        _gl.BindVertexArray(0);
-        foreach (var ((kind, color, both), (v, idx)) in meshes)
+        foreach (var ((kind, material), mesh) in meshes)
         {
-            if (idx.Count != 0)
+            if (mesh.Triangles.Length != 0)
             {
-                MakeShapeBatch(kind, color, both, v, idx);
+                var b = MakeShapeBatch(kind, material, mesh);
+                _batches.Add(b);
+                _shapeBatches.Add(b);
             }
         }
+        _shapeLooks.ReadAsked();
         SendCuts(s, wasCut);
     }
 
@@ -86,10 +90,7 @@ public sealed partial class GlView
         foreach (var b in _shapeBatches)
         {
             _batches.Remove(b);
-            _own.DeleteVertexArray(b.Vao);
-            _own.DeleteBuffer(b.InstanceVbo);
-            _own.DeleteBuffer(b.OwnVbo);
-            _own.DeleteBuffer(b.OwnEbo);
+            DeleteShapeBatch(b);
         }
         _shapeBatches.Clear();
     }

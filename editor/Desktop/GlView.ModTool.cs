@@ -25,6 +25,15 @@ public sealed partial class GlView
     /// <summary>The mod's tool's preview: triangles in the view's frame by colour, swapped whole.</summary>
     private volatile (Vector4 Color, float[] Triangles)[] _modPreview = [];
 
+    /// <summary>The preview's shapes that have more than a colour, and the area they are over.</summary>
+    private sealed record ToolShapes(WorldScene Scene, Shape[] Shapes);
+
+    /// <summary>Those shapes, null when there are none; swapped whole.</summary>
+    private volatile ToolShapes? _modRich;
+
+    /// <summary>What they were made into for the graphics card (drawing thread), and which they were.</summary>
+    private (ToolShapes Of, PreviewShapes Made)? _modRichMade;
+
     /// <summary>The preview's vertex array and buffer.</summary>
     private uint _modPreviewVao, _modPreviewVbo;
 
@@ -125,14 +134,16 @@ public sealed partial class GlView
 
     /// <summary>
     /// What a mod's tool shows over the area: its shapes' triangles in the view's frame (their own frame taken as the
-    /// world's), drawn see-through over everything until it says otherwise; none clears it.
+    /// world's), drawn see-through over everything until it says otherwise (those with more than a colour as the game's pieces'
+    /// previews are: lit, textured, behind what is in front of them); none clears it.
     /// </summary>
     /// <param name="s">The area.</param>
     /// <param name="shapes">The shapes.</param>
     internal void SetModPreview(WorldScene s, IReadOnlyList<Shape> shapes)
     {
         var parts = new List<(Vector4, float[])>();
-        foreach (var shape in shapes.Where(ValidPreview))
+        var drawn = shapes.Where(ModExtensions.CanDraw).ToLookup(ShapeMesh.IsRich);
+        foreach (var shape in drawn[false])
         {
             float[] tris = new float[shape.Triangles.Length * 3];
             for (int k = 0; k < shape.Triangles.Length; k++)
@@ -143,13 +154,9 @@ public sealed partial class GlView
             parts.Add((shape.Color, tris));
         }
         _modPreview = [.. parts];
+        _modRich = drawn.Contains(true) ? new ToolShapes(s, [.. drawn[true]]) : null;
         Wake();
     }
-
-    /// <summary>Whether a preview shape can be drawn: whole triangles of corners it has, finite corners.</summary>
-    private static bool ValidPreview(Shape s) =>
-        s?.Vertices != null && s.Triangles != null && s.Triangles.Length % 3 == 0 && s.Triangles.All(i => i >= 0 && i < s.Vertices.Length)
-        && s.Vertices.All(v => float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z));
 
     /// <summary>The mod's tool's preview, while it is in use.</summary>
     private void DrawModPreview(Matrix4x4 vp)
@@ -162,5 +169,27 @@ public sealed partial class GlView
         {
             DrawLines(ref _modPreviewVao, ref _modPreviewVbo, tris, vp, color, PrimitiveType.Triangles, blend: true);
         }
+        DrawRichModPreview();
+    }
+
+    /// <summary>The preview's shapes that have more than a colour, made again when they or their looks changed.</summary>
+    private void DrawRichModPreview()
+    {
+        if (_modRich is not { } rich)
+        {
+            return;
+        }
+        if (_modRichMade is not { } kept || !ReferenceEquals(kept.Of, rich) || !UpToDate(kept.Made))
+        {
+            DeletePreviewShapes(_modRichMade?.Made);
+            var worlds = ShapeMesh.Frame(1, Quaternion.Identity, SceneLayers.ToView(rich.Scene, Vector3.Zero));
+            _modRichMade = kept = (rich, MakePreviewShapes(rich.Shapes, worlds));
+        }
+        var u = StartGhosts();
+        foreach (var b in kept.Made.Batches)
+        {
+            DrawPlaced(b, [Matrix4x4.Identity], u);
+        }
+        EndGhosts();
     }
 }

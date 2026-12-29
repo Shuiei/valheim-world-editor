@@ -9,22 +9,40 @@ public sealed partial class GlView
     /// A loaded model's textures. Also for a model dropped before it was drawn (a new area): its loader
     /// claimed them, so no other loader reads them.
     /// </summary>
-    private unsafe void UploadTextures(ReadyModel r)
+    private void UploadTextures(ReadyModel r)
     {
         foreach (var (file, img) in r.Images)
         {
-            if (img == null || _textures.ContainsKey(file))
+            if (img != null)
             {
-                continue;
+                UploadTexture(file, img);
             }
-            uint tex = _own.Texture();
-            UploadMipmapped(tex, img);
-            // With its mipmaps, a third more.
-            _gpuBytes += (long)img.Width * img.Height * 4 * 4 / 3;
-            lock (_textures)
-            {
-                _textures[file] = tex;
-            }
+        }
+    }
+
+    /// <summary>The textures read for the mods' extensions' shapes (ShapeLooks).</summary>
+    private void UploadShapeTextures()
+    {
+        while (_shapeLooks.Images.TryDequeue(out var read))
+        {
+            UploadTexture(read.Id, read.Image);
+        }
+    }
+
+    /// <summary>Sends a texture to the graphics card, unless it is there.</summary>
+    private void UploadTexture(string file, ModelStore.ImageData img)
+    {
+        if (_textures.ContainsKey(file))
+        {
+            return;
+        }
+        uint tex = _own.Texture();
+        UploadMipmapped(tex, img);
+        // With its mipmaps, a third more.
+        _gpuBytes += (long)img.Width * img.Height * 4 * 4 / 3;
+        lock (_textures)
+        {
+            _textures[file] = tex;
         }
     }
 

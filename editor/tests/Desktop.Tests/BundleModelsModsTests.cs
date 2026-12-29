@@ -183,6 +183,19 @@ public sealed class BundleModelsModsTests : IDisposable
             parts.Select(p => p.Mesh));
     }
 
+    // For the shapes extensions draw (Shape.Material): the game's when it has one, else a mod's, the first with a texture.
+    [Fact]
+    public void AMaterialNamedIsTheGamesElseAMods()
+    {
+        var models = Models();
+
+        Assert.Equal($"game_parts:{_wood}", models.MaterialNamed("wood"));
+        Assert.Equal($"+finemod:{_fineWood}", models.MaterialNamed("fine_wood"));
+        Assert.Equal($"+finemod:{_fineTexture}", models.Material(models.MaterialNamed("fine_wood")!).Map);
+        Assert.Null(models.MaterialNamed("nothing"));
+        Assert.Null(Models(mods: false).MaterialNamed("fine_wood"));
+    }
+
     [Fact]
     public void AModsPlaceholderMaterialsAreTheGamesOwn()
     {

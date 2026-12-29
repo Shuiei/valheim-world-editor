@@ -219,4 +219,21 @@ public sealed class GlViewModToolTests : IDisposable
         b.V.SetModPreview(b.Scene, []);
         Assert.Empty(((Vector4, float[])[])PrivateMember.Get(b.V, "_modPreview")!);
     }
+
+    // Those with more than a colour are drawn lit and textured (ShapeMesh.IsRich), apart from the flat ones; checked alike.
+    [AvaloniaFact]
+    public void APreviewsTexturedShapesAreKeptApart()
+    {
+        var b = new BareGlView(TestScenes.Flat(2));
+        Vector3[] corners = [new(32, 31, 32), new(33, 31, 32), new(32, 31, 33)];
+        var wooden = new Shape(corners, [0, 1, 2], Vector4.One) { Material = "wood" };
+
+        b.V.SetModPreview(b.Scene, [new Shape(corners, [0, 1, 2], Vector4.One), wooden, new Shape(corners, [0, 1, 2], Vector4.One) { Normals = [Vector3.UnitY] }]);
+
+        Assert.Single(((Vector4, float[])[])PrivateMember.Get(b.V, "_modPreview")!);
+        object rich = PrivateMember.Get(b.V, "_modRich")!;
+        Assert.Same(wooden, Assert.Single((Shape[])rich.GetType().GetProperty("Shapes")!.GetValue(rich)!));
+        b.V.SetModPreview(b.Scene, []);
+        Assert.Null(PrivateMember.Get(b.V, "_modRich"));
+    }
 }

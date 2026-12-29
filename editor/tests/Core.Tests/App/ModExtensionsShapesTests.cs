@@ -71,4 +71,50 @@ public sealed class ModExtensionsShapesTests : IDisposable
 
         Assert.Same(good, Assert.Single(Drawn()));
     }
+
+    /// <summary>A whole triangle with these normals, texture places, material, picture and colours.</summary>
+    private static Shape Dressed(Vector3[]? normals = null, Vector2[]? uvs = null, string? material = null, byte[]? picture = null, Vector4? color = null, Vector4? plain = null) =>
+        new(Corners(), [0, 1, 2], color ?? Vector4.One)
+        {
+            Normals = normals,
+            Uvs = uvs,
+            Material = material,
+            Picture = picture == null ? null : new ShapePicture(picture),
+            PlainColor = plain,
+        };
+
+    [Fact]
+    public void AShapeWithNormalsTexturePlacesAndAMaterialIsDrawn()
+    {
+        var shape = Dressed([default, Vector3.UnitY, Vector3.UnitY], [default, new(-3, 0), new(0, 7)], new string('m', 256), [1], new Vector4(1.35f, 0, 0, 1), Vector4.Zero);
+        ModExtensions.UseForTests(("Sails", new Sails([shape])));
+
+        Assert.Same(shape, Assert.Single(Drawn()));
+    }
+
+    [Fact]
+    public void ShapesWhoseLookCannotBeDrawnAreLeftOut()
+    {
+        ModExtensions.UseForTests(("Sails", new Sails(
+        [
+            Dressed(normals: [Vector3.UnitY, Vector3.UnitY]),
+            Dressed(normals: [Vector3.UnitY, Vector3.UnitY, new(0, float.NaN, 0)]),
+            Dressed(uvs: [default, default, default, default]),
+            Dressed(uvs: [default, new(float.NaN, 0), default]),
+            Dressed(uvs: [default, default, new(0, float.PositiveInfinity)]),
+            Dressed(material: new string('m', 257)),
+            Dressed(picture: []),
+            Dressed(picture: new byte[(16 << 20) + 1]),
+            new Shape(Corners(), [0, 1, 2], Vector4.One) { Picture = new ShapePicture(null!) },
+            Dressed(color: new Vector4(float.NaN, 0, 0, 1)),
+            Dressed(color: new Vector4(0, float.NaN, 0, 1)),
+            Dressed(color: new Vector4(0, 0, float.NegativeInfinity, 1)),
+            Dressed(color: new Vector4(0, 0, 0, float.NaN)),
+            Dressed(plain: new Vector4(0, 0, float.NaN, 1)),
+            null!,
+        ])));
+
+        Assert.Empty(Drawn());
+        Assert.Equal(ModExtensions.Status.Running, Assert.Single(ModExtensions.Offered).State);
+    }
 }

@@ -16,7 +16,7 @@ replaced. Tests from that time check that what it did still works (`KeysAndMouse
 | `editor/Core/ValheimWorldEditor.Core.csproj` | `TerrainEditor.App`, `.Save`, `.Editing`, `.Terrain`, `ValheimGen` | Everything that is not the window: reading and writing saves, pending changes, the world generator, live mode's client, the game data read from Valheim, settings, blueprints, SSH. No Avalonia. |
 | `editor/Desktop/ValheimWorldEditor.Desktop.csproj` | `TerrainEditor.Desktop` | The program, `ValheimWorldEditor`: the Avalonia window, the pages, the 3D view and the map (OpenGL through Silk.NET), the tools and panels, the Script tool (Roslyn), the Claude MCP server (ASP.NET Core). |
 | `sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj` | `ValheimWorldEditor.Sdk` | What mods' editor extensions are built against (netstandard2.0): `IWorldEditorExtension`, `IExtensionRegistry`, the hooks' interfaces, `IObjectView`, `Shape`. Only what the editor hands over, nothing of the editor; Core references it, and extensions load against the editor's copy. Released as `ValheimWorldEditor.Sdk-<version>.zip` (`tools/sdk.sh`). Add, do not rename: built extensions bind to it. |
-| `sdk/samples/ExampleVehicles.WorldEditor/` | `ExampleVehicles.WorldEditor` | The SDK's sample extension, a made-up mod's (packed ids, sails, cables, pits), built and tested with Core's tests, never loaded by the editor by itself. The editor holds nothing for any real mod. |
+| `sdk/samples/ExampleVehicles.WorldEditor/` | `ExampleVehicles.WorldEditor` | The SDK's sample extension, a made-up mod's (packed ids, sails, posts, cables, pits, canals), built and tested with Core's tests, never loaded by the editor by itself. The editor holds nothing for any real mod. |
 | `sdk/WorldEditorBridge.Api/` | `WorldEditorBridge.Api` | What mods' own plugins build against to take part in live mode (netstandard2.0, no game types): `BridgeApi` (a registry), `IBridgeListener`, `IBridgeRoutes`, `AppliedChanges`. Shipped beside the plugin and in the SDK's zip; the plugin references it. Add, do not rename. |
 | `sdk/samples/ExampleVehicles.Bridge/` | `ExampleVehicles.Bridge` | The SDK's sample plugin (the game side of the made-up mod): registers a listener and routes. Built in the release job against the game's DLLs, never shipped. |
 | `editor/plugin/WorldEditorBridge/` | `WorldEditorBridge` | The BepInEx plugin for live mode: `WorldEditorBridgePlugin.cs` (and `WorldEditorBridgePlugin.Catalogue.cs`, `.Models.cs` for `GET /catalogue`, `POST /models`), .NET Framework 4.7.2, inside the game. It shares no code with the editor, only a byte format and `VERSION`. |
@@ -642,7 +642,12 @@ start of every `EditSession.Commit`: the step's new objects of a placer's prefab
 thing the step takes away of their kind stood, are read as `CopyView`s from `WorldSave.NewObjectBytes`, handed over with
 a `SceneLayers.AreaView` leaving the step's taken-away things out, and what the placer changed is added to each
 `NewObject.Data`, so it is saved and applied live as any data) and `ShapesOf` (`GlView.RebuildShapes`,
-batches of their own in view space among `_batches`, made again when things or `ModExtensions.Generation` change; its
+batches of their own in view space among `_batches`, one per kind and material, made again when things,
+`ModExtensions.Generation` or `ShapeLooks.Version` change; `ShapeMesh` gathers their triangles, z mirrored and two
+corners of each swapped as the models' are; `ShapeLooks` finds a shape's material by name
+(`BundleModels.MaterialNamed`) or decodes the mod's picture on a worker, each once, its texture among the models'
+(`_textures`), and gives the plain colour until then; previews of shapes with more than a colour are batches in their
+own frame drawn as ghosts, `GlView.Shapes.Previews.cs`; its
 `ShapeWorld` finds objects by a links rule's id through `LinkIndex.Holder`, for shapes reaching another object) and
 `CutsOf` (the same rebuild: each cut's outline is marked on the area's grid, `GroundCuts.Mark` into `WorldScene.Cut`,
 one float per point sent as the terrain's attribute 7, which both terrain shaders `discard` on; `Picking.HitGround`
