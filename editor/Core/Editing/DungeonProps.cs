@@ -2,7 +2,7 @@ namespace TerrainEditor.Editing;
 
 /// <summary>
 /// Facts about the props generated dungeons use, from the game's models: how far a prop's position is
-/// above its foot, which way it faces, how it hangs on a wall; and the game's way of writing a chest's
+/// above its foot, the turn its front asks for, how it hangs on a wall; and the game's way of writing a chest's
 /// contents.
 /// </summary>
 internal static class DungeonProps
@@ -117,17 +117,16 @@ internal static class DungeonProps
     public static float Foot(string prefab) => Feet.GetValueOrDefault(prefab);
 
     /// <summary>
-    /// Turned this much more (degrees), so its front faces where it is turned to.
-    /// The models' fronts are +z (seats' backs, beds' heads at -z) but for these, measured from them.
+    /// The extra turn (degrees) the prop needs so its front faces where it is turned to (PieceFronts); 0 for most, and for
+    /// one whose front is not known.
     /// </summary>
-    private static readonly Dictionary<string, float> Turns = new()
-    {
-        ["dvergrprops_shelf"] = 180,
-        ["prop_piece_workbench_ext2"] = 180,
-    };
+    public static float Turn(string prefab) => -(PieceFronts.Of(prefab) ?? 0);
 
-    /// <summary>The extra turn (degrees) the prop needs so its front faces where it is turned to; 0 for most.</summary>
-    public static float Turn(string prefab) => Turns.GetValueOrDefault(prefab);
+    /// <summary>
+    /// How far ahead of its spot the prop stands (metres, the way it faces), so its back keeps off the wall behind it: the
+    /// evil statue reaches 16 cm further back than ahead.
+    /// </summary>
+    public static float Ahead(string prefab) => prefab == "StatueEvil" ? 0.16f : 0;
 
     /// <summary>
     /// How a hanging is put on a wall in a room <paramref name="h"/> metres high: its position above the floor,

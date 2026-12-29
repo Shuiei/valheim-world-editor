@@ -57,7 +57,8 @@ public static partial class ModManifests
     /// name and cost even before a live game told the editor of it; null for none.
     /// </param>
     /// <param name="Mod">The mod whose manifest says it (its folder's name), when it is one's.</param>
-    public sealed record PrefabNote(bool Hidden, string? Group, bool Data = false, PieceNote? Piece = null, string? Mod = null);
+    /// <param name="Front">Which side is its front, in degrees clockwise from its +z seen from above (PieceFronts); null when it says none.</param>
+    public sealed record PrefabNote(bool Hidden, string? Group, bool Data = false, PieceNote? Piece = null, string? Mod = null, int? Front = null);
 
     /// <summary>
     /// A build piece a manifest describes ("piece" of a prefab).

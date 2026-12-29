@@ -46,6 +46,7 @@ public sealed class PrefsWindowTests : PrefsFolder
         w.KindBoxes[kind].IsChecked = !w.KindBoxes[kind].IsChecked;
         bool kindOn = w.KindBoxes[kind].IsChecked == true;
         w.WaterBox.IsChecked = false;
+        w.FrontBox.IsChecked = false;
         var layer = w.OverlayBoxes.Keys.Last();
         w.OverlayBoxes[layer].IsChecked = !w.OverlayBoxes[layer].IsChecked;
         bool layerOn = w.OverlayBoxes[layer].IsChecked == true;
@@ -72,6 +73,8 @@ public sealed class PrefsWindowTests : PrefsFolder
         Assert.Equal(kindOn, v.KindBoxes[kind].IsChecked);
         Assert.Equal(kindOn, v.View.IsShown(kind));
         Assert.False(v.WaterBox.IsChecked);
+        Assert.False(v.FrontBox.IsChecked);
+        Assert.False(v.View.FrontArrows);
         Assert.Equal(layerOn, v.OverlayBoxes[layer].IsChecked);
         Assert.Equal(layerOn, v.View.IsOverlayShown(layer));
         Assert.True(v.SlopeBox.IsChecked);

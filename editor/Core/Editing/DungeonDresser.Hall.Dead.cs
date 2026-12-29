@@ -16,8 +16,8 @@ internal sealed partial class DungeonDresser
         Steps(f, 0, f.HalfD - 6, 180, 6);
         _o.Add("crypt_skeleton_chest", f.W(0, f.HalfD - 3, f.F + 1 + Lift * 2), f.Yaw(90));
         string[] statues = Statues();
-        _o.Add(statues[0], f.W(-2.3f, f.HalfD - 2.4f, f.F + 1 + Lift * 2), f.Yaw(180));
-        _o.Add(statues[1], f.W(2.3f, f.HalfD - 2.4f, f.F + 1 + Lift * 2), f.Yaw(180));
+        Face(f, statues[0], f.W(-2.3f, f.HalfD - 2.4f, f.F + 1 + Lift * 2), 180);
+        Face(f, statues[1], f.W(2.3f, f.HalfD - 2.4f, f.F + 1 + Lift * 2), 180);
         for (float v = -f.HalfD + 3; v <= f.HalfD - 8; v += 4)
         {
             Pillar(f, -(f.HalfA - 2.2f), v);

@@ -19,7 +19,7 @@ internal sealed partial class DungeonDresser
             {
                 // The doorway's middle is on the wall's centre line: the sign goes on its inner face, a touch out.
                 float yaw = MathF.Atan2(sideU, sideV) * 180 / MathF.PI, inset = _mat.Thick / 2 + 0.04f;
-                _o.Add("sign", f.W(u + alongU * 2.6f + sideU * inset, v + alongV * 2.6f + sideV * inset, f.Top + 2.1f), f.Yaw(yaw + DungeonProps.Turn("sign")),
+                Face(f, "sign", f.W(u + alongU * 2.6f + sideU * inset, v + alongV * 2.6f + sideV * inset, f.Top + 2.1f), yaw,
                     [("strings", "text", "Sealed. The key lies within these halls.")]);
             }
         }

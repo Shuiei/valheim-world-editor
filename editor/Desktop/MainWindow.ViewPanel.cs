@@ -143,6 +143,9 @@ public sealed partial class MainWindow
         list.Children.Add(SeeThroughBox);
         list.Children.Add(new StackPanel { Spacing = 2, Children = { new TextBlock { Text = Lang.T("view.label.res3d"), FontSize = 12 }, ResolutionBox } });
         list.Children.Add(HourRows());
+        // In the Workshop too: pieces are placed there.
+        FrontBox.Tip("view.front");
+        list.Children.Add(FrontBox);
         var world = _worldView;
         list.Children.Add(world);
         world.Children.Add(Heading(Lang.T("view.head.objects")));
@@ -214,6 +217,7 @@ public sealed partial class MainWindow
         WaterBox.IsCheckedChanged += (_, _) => View.ShowWater = WaterBox.IsChecked == true;
         UnsavedBox.IsCheckedChanged += (_, _) => View.ShowNewMarkers = UnsavedBox.IsChecked == true;
         LimitBox.IsCheckedChanged += (_, _) => View.LimitMarks = LimitBox.IsChecked == true;
+        FrontBox.IsCheckedChanged += (_, _) => View.FrontArrows = FrontBox.IsChecked == true;
         foreach (var (layer, box) in _overlayBoxes)
         {
             box.IsCheckedChanged += (_, _) => View.SetOverlay(layer, box.IsChecked == true);

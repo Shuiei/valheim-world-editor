@@ -40,7 +40,7 @@ internal sealed partial class DungeonDresser
             foreach (float du in new[] { -2f, 0f, 2f })
             {
                 _o.Add(Chance(0.7) ? FeastFood : "prop_Tankard", f.W(du, f.HalfD - 2, f.F + 1.82f + Lift * 2), f.Yaw(R(0, 360)));
-                _o.Add("piece_chair03", f.W(du, f.HalfD - 1.1f, f.F + 1 + Lift * 2), f.Yaw(180));
+                Face(f, "piece_chair03", f.W(du, f.HalfD - 1.1f, f.F + 1 + Lift * 2), 180);
             }
             Steps(f, 0, f.HalfD - 4, 180, 2);
             Put(f, One("prop_bonfire", "Morkhalla_firepit"), 0, -1, R(0, 360), 1.6f);

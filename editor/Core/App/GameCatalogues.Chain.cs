@@ -30,7 +30,7 @@ public static partial class GameCatalogues
                 long trPid = 0;
                 foreach (var (t, pid) in b.ComponentIds(go))
                 {
-                    if (t == TransformType && b.Field(pid) is { } f)
+                    if (t is TransformType or RectTransformType && b.Field(pid) is { } f)
                     {
                         (tr, trPid) = (f, pid);
                     }

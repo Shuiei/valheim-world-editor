@@ -18,6 +18,9 @@ public static partial class GameCatalogues
     /// Unity's class id of a Transform.
     /// </summary>
     private const int TransformType = (int)AssetClassID.Transform;
+
+    /// <summary>A RectTransform's type: the Transform of a part of a dialog or of a text in the world.</summary>
+    private const int RectTransformType = (int)AssetClassID.RectTransform;
     /// <summary>
     /// Unity's class id of a MonoBehaviour.
     /// </summary>

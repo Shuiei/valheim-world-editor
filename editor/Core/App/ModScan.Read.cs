@@ -13,7 +13,7 @@ public static partial class ModScan
     public static string FilePath => Path.Combine(AppSettings.DataDir, "mod-scan.json");
 
     /// <summary>The kept file's format; another is read again.</summary>
-    private const int Version = 1;
+    private const int Version = 2;
 
     /// <summary>A mod's English texts file larger than this is not read.</summary>
     private const long MaxTexts = 4L << 20;
@@ -156,6 +156,7 @@ public static partial class ModScan
         var pieces = Of("pieces");
         var place = Of("piece-place");
         var support = Of("piece-support");
+        var fronts = Of("piece-fronts");
         var cost = Of("piece-cost");
         var costPieces = cost["pieces"]?.AsObject() ?? [];
         var items = cost["items"]?.AsObject() ?? [];
@@ -184,6 +185,10 @@ public static partial class ModScan
             if (support[name] is { } su)
             {
                 data.Entries["piece-support"][name] = su.DeepClone();
+            }
+            if (fronts[name] is { } fr)
+            {
+                data.Entries["piece-fronts"][name] = fr.DeepClone();
             }
             if (costPieces[name] is JsonObject c)
             {

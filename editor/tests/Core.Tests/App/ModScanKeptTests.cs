@@ -21,7 +21,7 @@ public sealed class ModScanKeptTests : PretendHomeTestBase
     }
 
     /// <summary>
-    /// The mod's bundle: a stone (an item), a wall with its Piece that costs three of them, a dome and a post with
+    /// The mod's bundle: a stone (an item), a wall with its Piece that costs three of them and a seat on it, a dome and a post with
     /// snap points and no Piece, a second dome of the same name, and two prefabs that are no pieces: a rock without snap
     /// points and a club (an item).
     /// </summary>
@@ -44,6 +44,9 @@ public sealed class ModScanKeptTests : PretendHomeTestBase
                 ["m_resources"] = new List<Fields> { new() { ["m_resItem"] = Fields.Ref(stone), ["m_amount"] = 3, ["m_recover"] = true } },
             });
             r.Box((0, 1, 0), (2, 2, 0.5));
+            // A seat on it, looking to its right.
+            var seat = r.Child("seat", c => c.Rotation = CatalogueGame.Quarter);
+            r.Mono("Chair", new Fields { ["m_attachPoint"] = Fields.Ref(seat.Tr) }, fields: [UnityField.Ref("m_attachPoint")]);
         });
         b.Prefab("zz_dome", r =>
         {
@@ -96,6 +99,9 @@ public sealed class ModScanKeptTests : PretendHomeTestBase
         Assert.Equal("Zeta wall", data.Entries["piece-cost"]["zz_wall"]["n"]!.GetValue<string>());
         Assert.Equal("Stone", data.Items["Stone"]);
         Assert.Equal(3, data.Entries["pieces"]["zz_wall"]["cat"]!.GetValue<int>());
+        // Its front: the way its seat looks. None for the others.
+        Assert.Equal(90, Assert.Single(data.Entries["piece-fronts"]).Value.GetValue<int>());
+        Assert.True(data.Entries["piece-fronts"].ContainsKey("zz_wall"));
         // The first dome found, round its box; the post round its snap points.
         var dome = data.Entries["pieces"]["zz_dome"];
         Assert.Equal(2, dome["snap"]!.AsArray().Count);
@@ -119,7 +125,7 @@ public sealed class ModScanKeptTests : PretendHomeTestBase
     public void AKeptReadingsGapsAreLeftOut()
     {
         File.WriteAllText(ModScan.FilePath, """
-            {"version":1,"stamp":"[]","kinds":{"pieces":{"zz_a":{"cat":2},"zz_none":null}},
+            {"version":2,"stamp":"[]","kinds":{"pieces":{"zz_a":{"cat":2},"zz_none":null}},
              "items":{"Stone":"Stone","Odd":null},"mods":{"zz_a":"Mod A","zz_none":null}}
             """);
 
@@ -131,14 +137,14 @@ public sealed class ModScanKeptTests : PretendHomeTestBase
         Assert.Equal(["Stone"], data.Items.Keys);
 
         // Nothing but the format and the stamp: a reading of no pieces.
-        File.WriteAllText(ModScan.FilePath, """{"version":1,"stamp":"[]"}""");
+        File.WriteAllText(ModScan.FilePath, """{"version":2,"stamp":"[]"}""");
         Assert.Equal(0, ModScan.Scan(Settings(), Home, new HashSet<string>()).Count);
     }
 
     [Theory]
-    [InlineData("""{"version":2,"stamp":"[]","mods":{"zz_a":"Mod A"}}""")]
-    [InlineData("""{"version":1,"stamp":"other mods","mods":{"zz_a":"Mod A"}}""")]
-    [InlineData("""{"version":1,"mods":{"zz_a":"Mod A"}}""")]
+    [InlineData("""{"version":1,"stamp":"[]","mods":{"zz_a":"Mod A"}}""")]
+    [InlineData("""{"version":2,"stamp":"other mods","mods":{"zz_a":"Mod A"}}""")]
+    [InlineData("""{"version":2,"mods":{"zz_a":"Mod A"}}""")]
     [InlineData("""{"stamp":"[]","mods":{"zz_a":"Mod A"}}""")]
     [InlineData("null")]
     public void AKeptReadingOfAnotherFormatOrOtherModsIsReadAgain(string kept)
@@ -149,7 +155,7 @@ public sealed class ModScanKeptTests : PretendHomeTestBase
 
         // Kept anew, as this version writes it.
         var root = JsonNode.Parse(File.ReadAllText(ModScan.FilePath))!;
-        Assert.Equal((1, "[]"), (root["version"]!.GetValue<int>(), root["stamp"]!.GetValue<string>()));
+        Assert.Equal((2, "[]"), (root["version"]!.GetValue<int>(), root["stamp"]!.GetValue<string>()));
         Assert.Empty(root["mods"]!.AsObject());
     }
 

@@ -147,6 +147,26 @@ public sealed partial class Scenes
         Lay(e, "One piece");
     }
 
+    /// <summary>
+    /// build-front.jpg: the arrow at the front of a piece being placed (build.md): a chair following the pointer on
+    /// a floor in the Workshop, its back to the wall, the arrow on the floor before its seat.
+    /// </summary>
+    private void BuildFront(Editor e)
+    {
+        e.Send($"workshop {WriteBlueprint("Dining corner",
+        [
+            .. from x in new[] { -4, -2, 0, 2, 4 } from z in new[] { -2, 0, 2 } select new Part("wood_floor", x, 0.05, z),
+            .. from x in new[] { -4, -2, 0, 2, 4 } select new Part("woodwall", x, 1.05, -3),
+            new("piece_table", -2.6, 0.05, 0.4),
+            new("piece_chest_wood", 3.2, 0.05, -2.3),
+        ])}");
+        e.Send("wait 1500");
+        e.Send("check Support check|off");
+        Piece(e, "piece_chair02");
+        PlotCamera(e, 0.2, 2.2, 200, 38, 11, 0.6, -1.2);
+        e.Shot(Out("build-front.jpg"));
+    }
+
     /// <summary>The Build panel's Pieces tab on its Building tab, its list scrolled down to the wooden pieces.</summary>
     private static void WoodPieces(Editor e)
     {

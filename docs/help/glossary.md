@@ -73,6 +73,9 @@ See [How the game keeps dungeons](../concepts/dungeons.md#how-the-game-keeps-dun
 **Follow.** A top bar switch: the area grows by itself when you look near its edge. See
 [Follow](../concepts/areas-and-zones.md#follow).
 
+**Front.** The side of a piece that faces the room: a seat's view, a chest's lock, a smelter's output. A yellow arrow
+shows it while placing. See [Which side is the front](../build.md#which-side-is-the-front).
+
 **Game look.** Drawing the world with the game's own textures and models, read from your Valheim. Off: plain colours,
 faster. See [View panel](../editor-basics.md#view-panel).
 

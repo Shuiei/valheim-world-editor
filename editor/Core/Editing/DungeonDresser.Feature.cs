@@ -55,7 +55,7 @@ internal sealed partial class DungeonDresser
         }
         f.Take(0, back - 2.5f, 3.6f);
         string throne = PickThrone();
-        _o.Add(throne, f.W(0, back - 1.2f, f.F + 1 + Lift * 2), f.Yaw(180 + DungeonProps.Turn(throne)));
+        Face(f, throne, f.W(0, back - 1.2f, f.F + 1 + Lift * 2), 180);
         Brazier(f, -3.6f, back - 1.5f);
         Brazier(f, 3.6f, back - 1.5f);
     }

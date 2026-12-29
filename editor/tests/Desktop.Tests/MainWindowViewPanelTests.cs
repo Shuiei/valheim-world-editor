@@ -40,4 +40,17 @@ public class MainWindowViewPanelTests
         w.WaterBox.IsChecked = false;
         Assert.False(w.View.ShowWater);
     }
+
+    [AvaloniaFact]
+    public void TheFrontArrowIsOnAtFirstAndCanBeTurnedOff()
+    {
+        var w = new MainWindow(load: false);
+        w.Show();
+        Assert.True(w.FrontBox.IsChecked);
+        Assert.True(w.View.FrontArrows);
+        w.FrontBox.IsChecked = false;
+        Assert.False(w.View.FrontArrows);
+        w.FrontBox.IsChecked = true;
+        Assert.True(w.View.FrontArrows);
+    }
 }

@@ -35,9 +35,10 @@ public static partial class ModManifests
         }
         foreach (var (name, e) in prefabs)
         {
-            if (e is JsonObject o && Flag(o["hidden"], out bool hidden) && Text(o["group"], out string? group) && Flag(o["data"], out bool data))
+            if (e is JsonObject o && Flag(o["hidden"], out bool hidden) && Text(o["group"], out string? group) && Flag(o["data"], out bool data)
+                && Degrees(o["front"], out int? front))
             {
-                notes.Prefabs[name] = new PrefabNote(hidden, group, data, PieceOf(o["piece"]), mod);
+                notes.Prefabs[name] = new PrefabNote(hidden, group, data, PieceOf(o["piece"]), mod, front);
             }
         }
     }

@@ -88,5 +88,6 @@ public sealed partial class GlView
             }
         }
         DrawLines(ref _placeShapeVao, ref _placeShapeVbo, [.. data], vp, new Vector4(0.62f, 0.88f, 1, 1));
+        DrawFronts(s, pl, vp);
     }
 }
