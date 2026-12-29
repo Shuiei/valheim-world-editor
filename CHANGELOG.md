@@ -5,6 +5,19 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.146.0 — unreleased
+
+### Added
+- **Go to coordinates on the map.** Type or paste `812, -260`, `812 34 -260` or the whole line the game's `pos` command
+  prints: the map centres there, picks the zone, and **Edit in 3D** opens looking at that place. A place outside the
+  world is refused. `Ctrl+C`, or a right-click, copies the coordinates under the pointer. (#776)
+- **Bookmarks.** Keep a place under a name, from the map or from the 3D view with its camera, and go back to it from
+  either; outside the open area, the area moves there. They show on the map as small named marks, which can be switched
+  off. Each world has its own list, kept by the editor: the world is not changed. (#776)
+
+### Fixed
+- Making a world on the **Draw a world** page could stop the editor with an error while the new world was opening.
+
 ## v1.145.0 — unreleased
 
 ### Added

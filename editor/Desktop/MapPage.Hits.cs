@@ -42,6 +42,7 @@ public sealed partial class MapPage
         Map.LookAt(h.X, h.Z, MathF.Min(Map.MetersPerPixel, 0.6f));
         var (zx, zz) = Save.ChunkMath.SectorOf(h.X, h.Z);
         Pick(zx, zz);
+        PickedAt(h.X, h.Z);
         Target = (h.Id, _searchWhat != "kinds");
         PickTitle.Text = Lang.T("map.label.hit", h.Name, h.X, h.Z, zx, zz);
     }

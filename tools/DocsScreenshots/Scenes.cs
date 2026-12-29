@@ -123,6 +123,7 @@ public sealed partial class Scenes
             ("script-error", ScriptError),
             // The map, the start page, a new world (map.md, README, new-world.md).
             ("map", Map),
+            ("map-bookmarks", MapBookmarks),
             ("map-bulk", MapBulk),
             ("map-reset", MapReset),
             ("generate", Generate),

@@ -78,6 +78,7 @@ Build dock's size, the right-hand panel you left open, **Follow**, **Auto**, the
 | **Map** | Back to the world map. What is not saved or applied stays pending. In the Workshop this is **Start**. |
 | Name and area | The world's name; under it the area's size, its first and last zone and how many objects it holds. |
 | **Area** ◀ ▲ ▼ ▶, size list, **Follow** | Move the area, change its size, let it grow as you look around. See [The area](#the-area). |
+| The ribbon | The world's [bookmarks](map.md#bookmarks): go to a place you kept, or keep the view you have now. |
 | Undo, redo (the curved arrows) | Undo the last change (`Ctrl+Z`); redo it (`Ctrl+Y` or `Ctrl+Shift+Z`). Their hover text names the step, e.g. "Undo Raise (Ctrl+Z)". A step from an earlier session may ask first. |
 | **LIVE** (live) | Shows you are connected to the running game through the WorldEditorBridge plugin. |
 | Player list, **Go** (live) | Beside **LIVE**, while a player is connected: choose a connected player, then **Go**. The camera turns to the player when they are in the area; otherwise the area moves to them. Players show in the view as blue posts with their names. |

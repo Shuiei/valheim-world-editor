@@ -47,6 +47,7 @@ public sealed partial class MainWindow
             // Shown: the world's area, even if a load dropped meanwhile had reset it.
             world.Area = scene.Session;
             FocusSearchTarget(scene, spot);
+            LookAtMapGoal(spot);
             return true;
         }
         catch (Exception ex)

@@ -27,6 +27,7 @@ public static class TestApp
         // What the editor remembers between runs, and saved selections: files of the tests' too.
         Prefs.PathOverride = Path.Combine(Path.GetTempPath(), $"vwe-prefs-{Environment.ProcessId}.json");
         SavedSelections.PathOverride ??= Path.Combine(Path.GetTempPath(), $"vwe-selections-{Environment.ProcessId}.json");
+        Bookmarks.PathOverride ??= Path.Combine(Path.GetTempPath(), $"vwe-bookmarks-{Environment.ProcessId}.json");
         // A changed game folder never starts a copy of the game's look.
         SettingsDialog.CheckGameLook = _ => { };
         KeepThreadsForShortWork();
