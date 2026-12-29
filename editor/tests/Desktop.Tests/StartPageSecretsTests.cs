@@ -34,6 +34,8 @@ public sealed class StartPageSecretsTests : IDisposable
     /// <summary>A page over a servers.cfg an older editor wrote.</summary>
     private static async Task<StartPage> FromBefore(Run r)
     {
+        // (The run's own page moves passwords too: done before there are any.)
+        await r.P.SecretsMoved;
         File.WriteAllText(ServerConfig.FilePath, $"[Valhalla]\nHost = 203.0.113.10\nUser = valheim\n{PasswordLine("made-up")}\nToken = tk\n");
         var page = new StartPage(r.Settings);
         page.FillServers();
@@ -62,6 +64,8 @@ public sealed class StartPageSecretsTests : IDisposable
         using var r = new Run();
         var unlocked = new TaskCompletionSource();
         _store.Before = _ => unlocked.Task;
+        // (The run's own page moves passwords too: done before there are any.)
+        await r.P.SecretsMoved;
         File.WriteAllText(ServerConfig.FilePath, $"[Valhalla]\nHost = 203.0.113.10\nUser = valheim\n{PasswordLine("made-up")}\n");
         var page = new StartPage(r.Settings);
 
@@ -112,6 +116,8 @@ public sealed class StartPageSecretsTests : IDisposable
             _store.Before = null;
             return Task.CompletedTask;
         };
+        // (The run's own page moves passwords too: done before there are any.)
+        await r.P.SecretsMoved;
         File.WriteAllText(ServerConfig.FilePath, $"[Valhalla]\nHost = 203.0.113.10\nUser = valheim\n{PasswordLine("made-up")}\n");
         var page = new StartPage(r.Settings);
 

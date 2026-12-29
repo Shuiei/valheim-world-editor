@@ -27,7 +27,8 @@ internal static partial class WindowsProtection
 
     private static unsafe byte[] Call(byte[] bytes, bool protect)
     {
-        fixed (byte* start = bytes)
+        // Nothing at all still needs an address: Windows refuses a null one.
+        fixed (byte* start = bytes.Length == 0 ? new byte[1] : bytes)
         {
             var from = new Blob((uint)bytes.Length, (nint)start);
             bool done = protect
