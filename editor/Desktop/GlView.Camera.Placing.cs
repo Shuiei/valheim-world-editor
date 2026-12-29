@@ -83,11 +83,11 @@ public sealed partial class GlView
         {
             (_yaw, _pitch, _distance) = (StartYaw, StartPitch, StartDistance);
         }
-        StopWalking();
+        TurnAroundTarget();
     }
 
-    /// <summary>Walk and Fly ended: the camera turns around its target again, wherever that is.</summary>
-    private void StopWalking()
+    /// <summary>Walk and Fly ended: the camera turns around its target again, wherever that is (StopWalking: around where it came to).</summary>
+    private void TurnAroundTarget()
     {
         bool eyeChanged;
         lock (_camLock)
