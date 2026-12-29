@@ -23,7 +23,7 @@ public sealed partial class MainWindow
         }
         View.SelectTool.Commit();
         var (z, d, a, r) = s.Pending;
-        if (z + d + a + r == 0)
+        if (z + d + a + r == 0 && s.Scene.Owner?.NotUploaded != true)
         {
             await Tell(Lang.T("save.msg.noChanges"));
             return;
@@ -33,8 +33,7 @@ public sealed partial class MainWindow
             await ApplyNow();
             return;
         }
-        string what = Describe(s.Pending);
-        if (!await ConfirmSave(SaveConfirmText(what, s.Scene.World.Directory)))
+        if (!await ConfirmSave(SaveQuestion(s.Scene.Owner, s.Scene.World.Directory)))
         {
             return;
         }
@@ -45,7 +44,7 @@ public sealed partial class MainWindow
         int? newer = null;
         try
         {
-            var o = await Task.Run(s.SaveOutcome);
+            var o = await SaveFiles(s.Scene.Owner, s.SaveOutcome);
             var res = o.Saved!;
             string msg = o.Message;
             if (res.Skipped.Count > 0)
@@ -53,9 +52,11 @@ public sealed partial class MainWindow
                 msg = Lang.T("save.msg.skipped", msg, string.Join("\n• ", res.Skipped));
             }
             Msg(o.Report);
+            // Behind the message already: a server's world is uploaded, or waits for the next save.
+            UpdateSaveBar();
             // The log stays English.
             Options.Say("Save: " + o.Report.English);
-            newer = res.Saved ? null : s.Scene.Owner?.GameSaveSince();
+            newer = NewerSave(s.Scene.Owner, res.Saved);
             if (newer == null)
             {
                 await Tell(msg);

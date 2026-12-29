@@ -30,6 +30,8 @@ public sealed partial class MainWindow
                 }
             };
             StartPage.Confirm = text => Dialogs.Ask(this, "Valheim World Editor", text, Lang.T("common.yes"));
+            StartPage.Choose = (text, first, second) => Ask("Valheim World Editor", text, first, second);
+            StartPage.ShowProgress = ShowProgress;
             StartPage.PickFolder = title => Pickers.Folder(StorageProvider, title);
             StartPage.PickFile = title => Pickers.File(StorageProvider, title);
         }
@@ -73,6 +75,7 @@ public sealed partial class MainWindow
         // What the status bar said was about the world or the Workshop left (an area opened next would show it).
         Msg(Said.Empty);
         ShowMap();
+        SayPutAside();
     }
 
     /// <summary>

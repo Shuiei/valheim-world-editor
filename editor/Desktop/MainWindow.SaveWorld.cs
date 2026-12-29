@@ -36,8 +36,7 @@ public sealed partial class MainWindow
             await Tell(message);
             return;
         }
-        string what = Describe(w.Pending);
-        if (!await ConfirmSave(SaveConfirmText(what, w.World.Directory)))
+        if (!await ConfirmSave(SaveQuestion(w, w.World.Directory)))
         {
             return;
         }
@@ -46,7 +45,7 @@ public sealed partial class MainWindow
         int? newer = null;
         try
         {
-            var o = await Task.Run(w.Save);
+            var o = await SaveFiles(w, w.Save);
             msg = o.Message;
             if (o.Saved is { } r)
             {
@@ -55,7 +54,7 @@ public sealed partial class MainWindow
                     msg = Lang.T("save.msg.skipped", msg, string.Join("\n• ", r.Skipped));
                 }
             }
-            newer = o.Done ? null : w.GameSaveSince();
+            newer = NewerSave(w, o.Done);
         }
         catch (Exception ex)
         {

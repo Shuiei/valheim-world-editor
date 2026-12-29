@@ -56,10 +56,15 @@ public sealed partial class WorldSession
 
     /// <summary>
     /// Offline: the number of a save the game made after the editor read the world (or last saved it), which a save
-    /// would throw away (<see cref="Save"/> refuses); null when there is none.
+    /// would throw away (<see cref="Save"/> refuses); null when there is none. Of a server's world, the save found there
+    /// when it was last looked at.
     /// </summary>
     public int? GameSaveSince()
     {
+        if (Remote != null)
+        {
+            return RemoteSaveSince();
+        }
         int known = SaveNumber;
         return !IsLive && Directory.Exists(World.Directory) && WorldSave.CommittedSave(World.Directory) is int newest && newest > known ? newest : null;
     }

@@ -16,10 +16,14 @@ public sealed partial class MainWindow
     /// <param name="area">The area open in the 3D editor when Save was pressed there (null: from the map).</param>
     internal async Task OfferReplay(WorldSession w, int newest, WorldScene? area)
     {
-        if (!await Ask(Lang.T("replay.title"), Lang.T("replay.offer", newest), Lang.T("replay.bring"), Lang.T("replay.notNow")))
+        if (!await Ask(Lang.T("replay.title"), w.Remote != null ? Lang.T("remote.ask.replay.text", newest) : Lang.T("replay.offer", newest), Lang.T("replay.bring"), Lang.T("replay.notNow")))
         {
-            Say(Said.Of("replay.notNowSaid", newest));
+            Say(w.Remote != null ? Said.Of("remote.msg.changed") : Said.Of("replay.notNowSaid", newest));
             return;
+        }
+        if (w.Remote is { } remote)
+        {
+            remote.Progress = said => ShowProgress(said.Shown);
         }
         Busy(Lang.T("replay.reading"));
         EditReplay? plan;

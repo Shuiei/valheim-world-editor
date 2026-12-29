@@ -10,7 +10,8 @@ public sealed partial class WorldSession
     /// <summary>
     /// Offline, after the game saved the world since it was read (<see cref="GameSaveSince"/>): reads the game's save and
     /// works out how the pending changes go onto it, and what the game changed too (<see cref="EditReplay.Clashes"/>).
-    /// Nothing changes yet; <see cref="Replay"/> does it. Null when the game made no newer save.
+    /// Nothing changes yet; <see cref="Replay"/> does it. Null when the game made no newer save. A server's newer save
+    /// is downloaded first, beside the working copy.
     /// </summary>
     public EditReplay? PrepareReplay()
     {
@@ -18,7 +19,7 @@ public sealed partial class WorldSession
         {
             return null;
         }
-        var newer = WorldSave.Load(World.Directory);
+        var newer = WorldSave.Load(Remote?.FetchNewer() ?? World.Directory);
         newer.Rules = World.Rules;
         return EditReplay.Prepare(World, Edits, new EditReplay.Saved(_savedZones, _savedDeleted, _savedAdded), newer);
     }
@@ -35,15 +36,31 @@ public sealed partial class WorldSession
     /// <param name="keepMine">Per kind of clash: true keeps the editor's change, false the game's version.</param>
     public Outcome Replay(EditReplay plan, Func<ReplayClash, bool> keepMine)
     {
-        // The game saved again since its save was read: that save is not the latest any more.
-        if (WorldSave.CommittedSave(World.Directory) != plan.Newer.SaveNumber)
+        // The game saved again since its save was read: that save is not the latest any more. (A server's is looked at
+        // again by the next save.)
+        if (Remote == null && WorldSave.CommittedSave(World.Directory) != plan.Newer.SaveNumber)
         {
             return new Outcome(false, Said.Of("replay.savedAgain"), false);
         }
+        if (!plan.Fits(Edits))
+        {
+            return new Outcome(false, Said.Of("replay.stale"), false);
+        }
         var kept = Area?.Export() ?? History;
-        var r = plan.Apply(keepMine, Edits, NextId);
+        (Action? letGo, Action? putBack) = Remote == null ? default : TakeRemoteSave(plan);
+        EditReplay.Replayed? r;
+        try
+        {
+            r = plan.Apply(keepMine, Edits, NextId);
+        }
+        catch
+        {
+            putBack?.Invoke();
+            throw;
+        }
         if (r == null)
         {
+            putBack?.Invoke();
             return new Outcome(false, Said.Of("replay.stale"), false);
         }
         World = plan.Newer;
@@ -52,6 +69,7 @@ public sealed partial class WorldSession
         ForgetSaves();
         Area = null;
         var (history, steps, dropped) = Refit(kept, plan, r);
+        letGo?.Invoke();
         History = history;
         Restored = history == null ? null : new HistoryFile.Restored(history, steps, true, DateTime.Now) { Replayed = true };
         EarlierAllowed = false;
@@ -68,6 +86,10 @@ public sealed partial class WorldSession
         if (steps + dropped > 0)
         {
             text += dropped > 0 ? Said.Of("replay.historyDropped", steps, dropped) : Said.Of("replay.history", steps);
+        }
+        if (Remote?.PutAside is string aside)
+        {
+            text += Said.Of("remote.msg.putAside", Path.GetFileName(aside));
         }
         return new Outcome(true, text, true);
     }

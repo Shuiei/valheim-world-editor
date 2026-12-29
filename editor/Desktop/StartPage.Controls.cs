@@ -18,6 +18,12 @@ public sealed partial class StartPage
     internal Func<string, Task<bool>> Confirm { get; set; } = _ => Task.FromResult(true);
     /// <summary>Tests: the SSH tunnel (the real one otherwise).</summary>
     internal Func<Tunnel.Request, Task<Tunnel.Result>> StartTunnel { get; set; } = Tunnel.Start;
+    /// <summary>Asks the window to choose between two ways to go on, each named on its button; true for the first.</summary>
+    internal Func<string, string, string, Task<bool>> Choose { get; set; } = (_, _, _) => Task.FromResult(true);
+    /// <summary>Tests: a server's files over SFTP (the real ones otherwise), with the host key it must have, if known.</summary>
+    internal Func<Tunnel.Request, string?, Save.IRemoteFiles> ConnectFiles { get; set; } = Save.SftpFiles.Connect;
+    /// <summary>Says how a download goes while the window opens a server's world.</summary>
+    internal Action<string> ShowProgress { get; set; } = _ => { };
     /// <summary>Tests: the worlds found on this computer (the real ones otherwise).</summary>
     internal Func<AppSettings, List<Worlds.Info>> FindWorlds { get; set; } = Worlds.Find;
     /// <summary>The Settings button was clicked.</summary>

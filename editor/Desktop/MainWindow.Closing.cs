@@ -28,13 +28,18 @@ public sealed partial class MainWindow
             }
             return;
         }
-        if (_closeAnyway || pending is (0, 0, 0, 0))
+        string? question = pending is (0, 0, 0, 0) ? null
+            : World?.IsLive == true ? Lang.T("save.ask.quitLive.text", Describe(pending)) : Lang.T("save.ask.quit.text", Describe(pending));
+        if (World is { NotUploaded: true } w)
+        {
+            question = LeaveQuestion(w, () => question ?? "");
+        }
+        if (_closeAnyway || question == null)
         {
             Tunnel.Close();
             return;
         }
         e.Cancel = true;
-        string question = World?.IsLive == true ? Lang.T("save.ask.quitLive.text", Describe(pending)) : Lang.T("save.ask.quit.text", Describe(pending));
         if (await Ask(Lang.T("save.ask.quit.title"), question, Lang.T("save.ask.quit.yes"), Lang.T("save.ask.quit.no")))
         {
             _closeAnyway = true;

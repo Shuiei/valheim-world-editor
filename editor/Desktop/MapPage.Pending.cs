@@ -8,7 +8,8 @@ namespace TerrainEditor.Desktop;
 public sealed partial class MapPage
 {
     /// <summary>
-    /// Shows what is waiting to be saved or applied; Save and Discard are enabled only when something is.
+    /// Shows what is waiting to be saved or applied; Save and Discard are enabled only when something is
+    /// (Save alone when a save is still to be uploaded to its server).
     /// </summary>
     public void UpdatePending()
     {
@@ -17,8 +18,11 @@ public sealed partial class MapPage
             return;
         }
         var pending = _session.Pending;
-        Pending.Text = PendingText(pending, _session.IsLive);
-        SaveButton.IsEnabled = DiscardButton.IsEnabled = pending != default;
+        // A server's world saved here but not there: Save uploads it.
+        bool waiting = pending == default && _session.NotUploaded;
+        Pending.Text = waiting ? Lang.T("remote.pending") : PendingText(pending, _session.IsLive);
+        DiscardButton.IsEnabled = pending != default;
+        SaveButton.IsEnabled = waiting || pending != default;
         Map.RequestNextFrameRendering();
     }
 
