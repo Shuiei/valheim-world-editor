@@ -157,7 +157,7 @@ public class MaskSoftEdgeTests
         var mask = new Mask { On = true, HeightMin = 33, HeightMax = 41, SlopeMin = 4, SlopeMax = 30 };
         var asked = Hills();
         var judge = new MaskJudge(mask, asked, new int[N * N]);
-        float[] heights = Enumerable.Range(0, N * N).Select(asked.HeightOf).ToArray();
+        float[] heights = [.. Enumerable.Range(0, N * N).Select(asked.HeightOf)];
         Ground before = Run(tool, p => heights[p] >= 33 && heights[p] <= 41 && judge.Slope(p) >= 4 && judge.Slope(p) <= 30 ? 1 : 0);
         Ground now = Run(tool, mask.For(asked, new int[N * N], frozen: true)!);
         Ground.State a = before.Snapshot(), b = now.Snapshot();
