@@ -11,32 +11,45 @@ namespace TerrainEditor.Desktop.Tests;
 [Collection("World files")]
 public sealed class MapPageGenerateTests
 {
+    /// <summary>
+    /// A map page of the run's world of its own, whose requests only this test takes: the window's would go on to count
+    /// the zones and ask, after the test ended.
+    /// </summary>
+    private static MapPage Alone(MapPageRun r)
+    {
+        var m = new MapPage { Tell = t => { r.Told.Add(t); return Task.CompletedTask; } };
+        m.Show(r.W.World!);
+        return m;
+    }
+
     [AvaloniaFact]
     public async Task TheFiltersBiomesAndDistancesPickTheZonesNotGeneratedYet()
     {
         using var r = new MapPageRun();
         await r.Open();
+        var m = Alone(r);
         var asked = new List<IReadOnlyList<(int X, int Z)>>();
-        r.M.GenerateRequested += asked.Add;
+        m.GenerateRequested += asked.Add;
         var world = r.W.World!;
         world.World.Zones!.Generated.Add((0, 0));
-        r.M.RMaxBox.Text = "128";
-        await r.M.GenerateMatching();
+        m.RMaxBox.Text = "128";
+        await m.GenerateMatching();
         // Two zones round the middle, but the one generated; the other boxes (on at first) say nothing here.
         Assert.Equal(MapPage.Round(0, 0, 2).Where(z => z != (0, 0)), Assert.Single(asked));
         // One biome only.
         int biome = (int)world.Terrain.BiomeAt(64f, 0f);
-        r.M.BiomeButtons[biome].IsChecked = true;
-        await r.M.GenerateMatching();
+        m.BiomeButtons[biome].IsChecked = true;
+        await m.GenerateMatching();
         Assert.All(asked[1], z => Assert.Equal(biome, (int)world.Terrain.BiomeAt(z.X * 64f, z.Z * 64f)), throwIfEmpty: true);
         // None left there, and a distance that is not a number: said, nothing asked for.
-        r.M.RMaxBox.Text = "0";
-        await r.M.GenerateMatching();
+        m.RMaxBox.Text = "0";
+        await m.GenerateMatching();
         Assert.Equal("Every zone of these biomes and distances is generated already.", r.Told[^1]);
-        r.M.RMaxBox.Text = "far";
-        await r.M.GenerateMatching();
+        m.RMaxBox.Text = "far";
+        await m.GenerateMatching();
         Assert.Equal(2, r.Told.Count);
         Assert.Equal(2, asked.Count);
+        m.Dispose();
     }
 
     [AvaloniaFact]
@@ -44,25 +57,27 @@ public sealed class MapPageGenerateTests
     {
         using var r = new MapPageRun();
         await r.Open();
+        var m = Alone(r);
         IReadOnlyList<(int X, int Z)>? asked = null;
-        r.M.GenerateRequested += z => asked = z;
-        Assert.True(r.M.GenerateButton.IsVisible);
-        r.M.GenerateSpot();
+        m.GenerateRequested += z => asked = z;
+        Assert.True(m.GenerateButton.IsVisible);
+        m.GenerateSpot();
         Assert.Null(asked);
-        r.M.Pick(5, -3);
+        m.Pick(5, -3);
         // The radius being set shades what it takes in, but the zones generated already; another spot clears it.
         r.W.World!.World.Zones!.Generated.Add((5, -4));
-        r.M.GenerateRadius.Value = 1;
-        Assert.Equal([(4, -3), (5, -3), (6, -3), (5, -2)], r.M.Map.ToGenerate);
-        r.M.Pick(5, -3);
-        Assert.Empty(r.M.Map.ToGenerate);
-        r.M.GenerateSpot();
+        m.GenerateRadius.Value = 1;
+        Assert.Equal([(4, -3), (5, -3), (6, -3), (5, -2)], m.Map.ToGenerate);
+        m.Pick(5, -3);
+        Assert.Empty(m.Map.ToGenerate);
+        m.GenerateSpot();
         Assert.Equal([(5, -4), (4, -3), (5, -3), (6, -3), (5, -2)], asked);
-        r.M.GenerateRadius.Value = 0;
-        r.M.GenerateSpot();
+        m.GenerateRadius.Value = 0;
+        m.GenerateSpot();
         Assert.Equal([(5, -3)], asked);
         // The largest radius is within what can be made at once.
         Assert.InRange(MapPage.Round(0, 0, MapPage.MaxGenerateRadius).Count, 1, ZoneMaker.MaxZones);
+        m.Dispose();
     }
 
     [AvaloniaFact]

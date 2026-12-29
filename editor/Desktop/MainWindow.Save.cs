@@ -39,6 +39,11 @@ public sealed partial class MainWindow
             return;
         }
         var generate = s.Scene.Owner is { } world ? await OfferToGenerate(world) : null;
+        // The window closed, or the area left, while that was worked out and asked.
+        if (HasQuit || Session != s)
+        {
+            return;
+        }
         SaveButton.IsEnabled = false;
         Msg("save.msg.saving");
         // The veil keeps the keys (Ctrl+S, Ctrl+Z), the mouse and Follow off the area while it is written.

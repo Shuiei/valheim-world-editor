@@ -21,30 +21,37 @@ public sealed partial class MainWindow
         {
             return;
         }
-        ZoneMaker.Plan? plan;
+        ZoneMaker.Plan? plan = null;
         ZoneMaker.Size? size = null;
+        string? problem;
         try
         {
             Busy(Lang.T("generate.msg.looking"));
             await GameLocations.UseGameRules(GameLook.Bundles);
-            var problem = await Task.Run(w.GenerateProblem);
+            problem = (await Task.Run(w.GenerateProblem))?.Shown;
             plan = problem == null ? await Task.Run(() => w.PlanZones(asked)) : null;
             if (plan is { Zones.Count: > 0 and <= ZoneMaker.MaxZones })
             {
                 size = await Task.Run(() => w.EstimateZones(plan));
             }
-            Busy(null);
-            if (problem != null)
-            {
-                await Tell(problem.Shown);
-                return;
-            }
         }
         catch (Exception ex)
         {
             Log.Caught(ex, "working out the zones to generate");
+            problem = Lang.T("generate.msg.failed", ex.Message);
+        }
+        finally
+        {
             Busy(null);
-            await Tell(Lang.T("generate.msg.failed", ex.Message));
+        }
+        // The window closed, or the world left, meanwhile.
+        if (HasQuit || World != w)
+        {
+            return;
+        }
+        if (problem != null)
+        {
+            await Tell(problem);
             return;
         }
         if (size == null)
@@ -61,7 +68,7 @@ public sealed partial class MainWindow
         MapPage?.ShadeToGenerate(plan.Zones);
         bool yes = await Ask(Lang.T("generate.ask.title"), text, Lang.T("generate.ask.yes"), Lang.T("common.cancel"));
         MapPage?.ShadeToGenerate([]);
-        if (yes && World == w)
+        if (yes && !HasQuit && World == w)
         {
             await WriteWorld(w, plan);
         }
@@ -70,7 +77,7 @@ public sealed partial class MainWindow
     /// <summary>
     /// Before a save: when some of the changes lie in zones no chunk file holds yet, offers to generate those zones with
     /// it. Null when there is nothing to offer, or the offer is declined: the save then leaves those changes out, and
-    /// says so.
+    /// says so. The caller checks <see cref="HasQuit"/> before it goes on with the save.
     /// </summary>
     /// <param name="w">The world to be saved.</param>
     internal async Task<ZoneMaker.Plan?> OfferToGenerate(WorldSession w)
@@ -104,6 +111,10 @@ public sealed partial class MainWindow
         finally
         {
             Busy(null);
+        }
+        if (HasQuit)
+        {
+            return null;
         }
         string text = Lang.T("generate.offer.text", plan.Zones.Count) + LeftText(plan.LeftToGame);
         return await Ask(Lang.T("generate.ask.title"), text, Lang.T("generate.ask.yes"), Lang.T("generate.offer.no")) ? plan : null;

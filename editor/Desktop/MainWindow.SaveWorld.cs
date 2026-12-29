@@ -42,7 +42,11 @@ public sealed partial class MainWindow
         {
             return;
         }
-        await WriteWorld(w, await OfferToGenerate(w));
+        var generate = await OfferToGenerate(w);
+        if (!HasQuit && World == w)
+        {
+            await WriteWorld(w, generate);
+        }
     }
 
     /// <summary>
@@ -78,6 +82,10 @@ public sealed partial class MainWindow
         finally
         {
             Busy(null);
+        }
+        if (_closed)
+        {
+            return;
         }
         if (newer is int game)
         {

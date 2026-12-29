@@ -42,7 +42,7 @@ public sealed class MainWindowGenerateTests
 
         string asked = Assert.Single(r.Asked);
         Assert.StartsWith("Generate 2 zone(s) as the game would", asked);
-        Assert.Contains("The unsaved changes (1 zone) are saved with them.", asked);
+        Assert.Contains("The unsaved changes (1 zone(s) of ground) are saved with them.", asked);
         Assert.Contains("2 generated zone(s)", Assert.Single(r.Told));
         // The world is the one written: its zones generated, its ground saved, nothing waiting.
         var now = r.W.World!.World;
@@ -79,7 +79,11 @@ public sealed class MainWindowGenerateTests
         await r.Open();
         var w = r.W.World!;
         var (x, z) = Uncovered(w.World);
-        w.Edits.AddObjects([new NewObject(w.Edits.Added.Count - 1000, StableHash.Of("wood_floor"), new Vector3(x * 64f, 40f, z * 64f), Vector3.Zero, 0f)]);
+        AddFloor(w, x, z);
+        var ground = new ZoneEdit(x, z);
+        ground.Modified[2000] = true;
+        ground.Level[2000] = 1.5f;
+        w.Edits.Put(ground);
         Assert.Equal([(x, z)], w.UnsavedZones());
 
         // Declined: left out and said, as before.
@@ -92,8 +96,66 @@ public sealed class MainWindowGenerateTests
         await r.W.SaveWorld();
         var saved = WorldSave.Load(r.Dir);
         Assert.True(IsGenerated(saved, x, z));
-        Assert.Contains(saved.Objects, o => o.Prefab == StableHash.Of("wood_floor") && ChunkMath.SectorOf(o.Position.X, o.Position.Z) == (x, z));
+        // What was built and shaped there is in the save, once, as it was made (a piece: not among the save's Objects).
+        var floor = Assert.Single(saved.ObjectRefs, o => o.Prefab == StableHash.Of("wood_floor") && o.Zone == (x, z));
+        Assert.Equal(new Vector3(x * 64f, 40f, z * 64f), floor.Position);
+        var shaped = Assert.Single(saved.TerrainZones, t => (t.ZoneX, t.ZoneZ) == (x, z));
+        Assert.True(shaped.ModifiedHeight[2000]);
+        Assert.Equal(1.5f, shaped.LevelDelta[2000]);
         Assert.Empty(w.UnsavedZones());
+        Assert.Equal(default, w.Pending);
+
+        // Built there after that: saved as anywhere else, with what was there.
+        AddFloor(w, x, z, 45f);
+        await r.W.SaveWorld();
+        Assert.Equal(2, r.Asked.Count);
+        Assert.Equal([40f, 45f], WorldSave.Load(r.Dir).ObjectRefs.Where(o => o.Prefab == StableHash.Of("wood_floor") && o.Zone == (x, z)).Select(o => o.Position.Y).Order());
+    }
+
+    /// <summary>A floor built in the middle of a zone.</summary>
+    private static void AddFloor(WorldSession w, int x, int z, float y = 40f) =>
+        w.Edits.AddObjects([new NewObject(w.Edits.Added.Count - 1000, StableHash.Of("wood_floor"), new Vector3(x * 64f, y, z * 64f), Vector3.Zero, 0f)]);
+
+    [AvaloniaFact]
+    public async Task ClosingTheWindowWhileTheZonesAreCountedAsksNothing()
+    {
+        using var r = Run();
+        await r.Open();
+        int number = r.W.World!.World.SaveNumber;
+        r.Answers.Enqueue(true);
+        var counting = r.W.GenerateZones([(6, 6)]);
+        Assert.True(r.W.IsBusy);
+        r.W.Close();
+        Assert.False(r.W.IsVisible);
+        await counting;
+        Assert.Empty(r.Asked);
+        Assert.Empty(r.Told);
+        Assert.Equal(number, WorldSave.Load(r.Dir).SaveNumber);
+    }
+
+    /// <summary>The changes were given up with the window: the save the offer came before is not made any more.</summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task QuittingOnTheOfferSavesNothing(bool area)
+    {
+        using var r = Run();
+        await r.Open();
+        var w = r.W.World!;
+        int number = w.World.SaveNumber;
+        r.Raise();
+        var (x, z) = Uncovered(w.World);
+        AddFloor(w, x, z);
+        r.W.Ask = (_, text, _, _) =>
+        {
+            r.Asked.Add(text);
+            r.W.CloseWithoutAsking();
+            return Task.FromResult(false);
+        };
+        await (area ? r.W.Save() : r.W.SaveWorld());
+        Assert.StartsWith("Some of your changes lie in 1 zone(s)", Assert.Single(r.Asked));
+        Assert.Empty(r.Told);
+        Assert.Equal(number, WorldSave.Load(r.Dir).SaveNumber);
     }
 
     [AvaloniaFact]
