@@ -137,29 +137,29 @@ public class MapPageGoToTests
         m.Map.LookAt(812, -260, 1);
         Dispatcher.UIThread.RunJobs();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        // The middle of the map is clear of the side panel.
-        var middle = m.Map.TranslatePoint(new Point(m.Map.Bounds.Width / 2, m.Map.Bounds.Height / 2), r.W)!.Value;
-        r.W.MouseDown(middle, MouseButton.Right);
-        r.W.MouseUp(middle, MouseButton.Right);
+        // Clear of the side panel, and of the line in the middle while the map is drawn.
+        var at = m.Map.TranslatePoint(new Point(m.Map.Bounds.Width / 2 + 100, m.Map.Bounds.Height / 2 + 150), r.W)!.Value;
+        r.W.MouseDown(at, MouseButton.Right);
+        r.W.MouseUp(at, MouseButton.Right);
         Dispatcher.UIThread.RunJobs();
 
         Assert.NotNull(m.PointMenu);
         var items = m.PointMenu.Items.Cast<MenuItem>().ToArray();
-        Assert.Equal([Lang.T("map.menu.copy", "812, -260"), Lang.T("map.menu.keep")], items.Select(i => (string)i.Header!));
+        Assert.Equal([Lang.T("map.menu.copy", "912, -410"), Lang.T("map.menu.keep")], items.Select(i => (string)i.Header!));
         Assert.Null(m.Spot);
         foreach (var item in items)
         {
             item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         }
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal("812, -260", copied);
+        Assert.Equal("912, -410", copied);
         m.PointMenu.Hide();
 
         // A drag with the right button opens nothing new.
         var menu = m.PointMenu;
-        r.W.MouseDown(middle, MouseButton.Right);
-        r.W.MouseMove(middle + new Point(40, 0));
-        r.W.MouseUp(middle + new Point(40, 0), MouseButton.Right);
+        r.W.MouseDown(at, MouseButton.Right);
+        r.W.MouseMove(at + new Point(40, 0));
+        r.W.MouseUp(at + new Point(40, 0), MouseButton.Right);
         Assert.Same(menu, m.PointMenu);
     }
 }

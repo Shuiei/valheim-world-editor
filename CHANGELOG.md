@@ -15,6 +15,9 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   either; outside the open area, the area moves there. They show on the map as small named marks, which can be switched
   off. Each world has its own list, kept by the editor: the world is not changed. (#776)
 
+### Fixed
+- Making a world on the **Draw a world** page could stop the editor with an error while the new world was opening.
+
 ## v1.143.1 — unreleased
 
 ### Fixed
