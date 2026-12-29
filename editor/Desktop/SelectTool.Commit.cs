@@ -28,6 +28,9 @@ public sealed partial class SelectTool
         GroundBlock(m);
         Snap(m);
         var moves = m.Items.Select(it => (it.Index, Target(m, it), it.Thing.Rotation + new Vector3(0, m.Turn, 0), it.Thing.Scale)).ToList();
+        moves.AddRange(MirrorTargets(m).Select(t => (t.Index, t.Position, t.Rotation, session.Scene.Things[t.Index].Scale)));
+        // Those the game took away meanwhile get no copy.
+        int own = m.Items.Count(it => !session.Scene.Things[it.Index].Gone), mirrored = m.Mirrors.Count(x => !session.Scene.Things[x.Mirror.Piece.Index].Gone);
         // A creature moved into a piece stands on top of it.
         int stood = CreatureStand.Apply(session.Scene, null, moves);
         // The step is whoever started the move's: a key move of the user's committed by a control Claude sets (the
@@ -43,9 +46,23 @@ public sealed partial class SelectTool
         {
             ClaudeTools.Acting.Value = acting;
         }
+        // The mirror pieces come after the selection's own: they stay out of it, so the next move finds them again.
+        copies.RemoveRange(own, mirrored);
         _view.Select(copies);
-        Message?.Invoke(Said.Of("select.msg.moved", copies.Count, WholeGroups(m.Groups, m.Noun, deleted: false)) + CreatureStand.Note(stood), false);
+        Message?.Invoke(Said.Of("select.msg.moved", copies.Count, WholeGroups(m.Groups, m.Noun, deleted: false)) + MirroredToo(mirrored) + CreatureStand.Note(stood), false);
     }
+
+    /// <summary>With symmetry: where the mirror pieces of a move's items go, as far and turned as those are, mirrored.</summary>
+    /// <param name="m">The move.</param>
+    private IEnumerable<(int Index, Vector3 Position, Vector3 Rotation)> MirrorTargets(Move m) => m.Mirrors.Select(x =>
+    {
+        var (position, rotation) = SymmetryTool.Followed(m.Symmetry, x.Mirror, x.Of.Thing, Target(m, x.Of), x.Of.Thing.Rotation + new Vector3(0, m.Turn, 0));
+        return (x.Mirror.Piece.Index, position, rotation);
+    });
+
+    /// <summary>What a message adds when mirror pieces were moved or deleted too (empty when none).</summary>
+    /// <param name="count">How many.</param>
+    private static Said MirroredToo(int count) => count > 0 ? Said.Of("build.msg.mirrorsToo", count) : Said.Empty;
 
     /// <summary>What a message adds when whole linked groups go along (empty when none): one clause per case.</summary>
     /// <param name="count">How many groups.</param>

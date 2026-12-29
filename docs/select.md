@@ -124,7 +124,10 @@ work on them.
 
 The building bar beside the panel is the one [Build](build.md) and Paste use: **Snap** (**Auto**: moved pieces lock
 onto the nearest snap points within 0.75 m, like the hammer; **Free**: they stay where you drag them), **Grid** (pieces
-that do not snap go by it), **Turn by** and **Lift** (the steps of the keys below) and **Built by**.
+that do not snap go by it), **Turn by** and **Lift** (the steps of the keys below), **Symmetry** and **Built by**.
+
+With [Symmetry](build.md#symmetry) on, the mirror pieces of the selected ones move, turn, lift, drop and are deleted
+with them, in the same undo step. Only the pieces you selected stay selected.
 
 The status bar follows the move: "Moving 12 object(s): 4.5 m, turned 15°, +0.25 m · snapped to woodwall". A moved
 object keeps its data: a chest its contents, a sign its text, a piece its builder. See

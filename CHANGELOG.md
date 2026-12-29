@@ -14,6 +14,17 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
   follow it, and the fade stays the same however long you hold the brush; Place thins the objects out. Claude can use
   them too. At 0, the Mask works as before. (#775)
 
+## v1.144.0 — unreleased
+
+### Added
+- **Symmetry while building.** The building bar has a **Symmetry** choice: **One axis**, **Two axes**, or **Around a
+  point** 3, 4, 6 or 8 times. Build one side of a gate, a longhouse or a round tower, and the other sides go up with it.
+  It works in worlds, live, in the Workshop and in dungeons, with single pieces, rows and **Lay**. The mirror pieces show
+  before the click. Taking a piece away, moving, turning or lifting it with **Select** does the same to its mirror
+  pieces, as one undo step. Put the axis on a snap point, a piece's middle or the grid with **Place axis**, and turn it.
+  Roof corners and other pieces are turned the right way round, and the game's opposite piece is used where there is one;
+  for the few pieces with no mirror image (a portal), the status bar says so. The axis is never saved in the world. (#774)
+
 ## v1.143.1 — unreleased
 
 ### Fixed

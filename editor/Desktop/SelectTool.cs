@@ -2,6 +2,7 @@ using System.Numerics;
 using Avalonia;
 using Avalonia.Threading;
 using TerrainEditor.App;
+using TerrainEditor.Editing;
 using TerrainEditor.Terrain;
 
 namespace TerrainEditor.Desktop;
@@ -93,6 +94,10 @@ public sealed partial class SelectTool
     {
         /// <summary>What is moved (runestones and gone objects left out).</summary>
         public required List<Item> Items;
+        /// <summary>With symmetry: the pieces standing as mirrors of those moved, each with the item it follows.</summary>
+        public List<(Symmetry.Mirror Mirror, Item Of)> Mirrors = [];
+        /// <summary>The symmetry when the move began.</summary>
+        public Symmetry Symmetry = Symmetry.None;
         /// <summary>
         /// The selection's middle when the move began (Cx, Cz: turns go around it); how far it moved (Dx, Dz) and was
         /// lifted (Dy), in metres; the turn in degrees (-180..180); the snap's shift (Sx, Sy, Sz); how far the

@@ -45,7 +45,7 @@ level, is the blueprint's **anchor**, the point Homestead measures every piece f
 
 - The tool rail has only [Build](build.md) (`U` or `T`), **Select** (`E`) and **View**. The ground tools are for
   worlds.
-- Beside the rail, the **building bar**: **Snap**, **Grid**, **Turn by** and **Lift** (see
+- Beside the rail, the **building bar**: **Snap**, **Grid**, **Turn by**, **Lift** and **Symmetry** (see
   [The building bar](#the-building-bar)).
 - Along the bottom, the **Build dock**: the pieces, your mods' pieces and your blueprints (see
   [The Build dock](#the-build-dock)).
@@ -127,8 +127,9 @@ the piece along a line, round a circle or a rectangle, or in a grid instead: see
 ### The building bar
 
 The bar beside the tool rail holds how the piece goes down: **Snap** (**Auto**, **Manual**, **Free**), **Grid**,
-**Turn by** and **Lift**. It is the same bar in a world, where Select and Paste share it and it also has **Built by**:
-see [The building bar](build.md#the-building-bar).
+**Turn by**, **Lift** and **Symmetry** (build one side, the other sides are built too: see
+[Symmetry](build.md#symmetry)). It is the same bar in a world, where Select and Paste share it and it also has
+**Built by**: see [The building bar](build.md#the-building-bar).
 
 ### Library tab
 
