@@ -1,5 +1,9 @@
+using System.Numerics;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
 using TerrainEditor.App;
+using TerrainEditor.Editing;
 using TerrainEditor.Save;
 using WorldEditor.Tests;
 using Xunit;
@@ -67,4 +71,26 @@ public sealed class InspectorPanelManifestTests : IDisposable
         Assert.True(ins.Open(scene.Things.FindIndex(t => t.Prefab == Chest)));
         Assert.True(ins.ItemsBox.IsEnabled);
     }
+
+    [AvaloniaFact]
+    public void AModsPieceIsCalledWhatItsAddOnCallsItAndANumberWhenNothingNamesIt()
+    {
+        string folder = Path.Combine(_dir, "BepInEx", "plugins", "Trains");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, ModManifests.FileName), """{ "version": 1, "prefabs": { "pm_engine": { "piece": { "name": "Engine" } } } }""");
+        var (w, s) = TestWindows.EditingFlat();
+        var at = new Vector3(5, 30, 5);
+        int engine = s.Commit("Engine", null, [], [(new NewObject(0, StableHash.Of("pm_engine"), at, Vector3.Zero, 0, null, false, MadeObjects.Zdo("pm_engine", at)), true)])[0];
+        var ins = w.Inspector;
+        Assert.True(ins.Open(engine));
+        Assert.Contains(Texts(ins), t => t == $"Prefab {StableHash.Of("pm_engine")}");
+
+        ModManifests.Refresh(new AppSettings { BepInExFolders = [Path.Combine(_dir, "BepInEx")] });
+        Assert.True(ins.Open(engine));
+        Assert.Contains("Engine (pm_engine)", Texts(ins));
+        Assert.Contains(Texts(ins), t => t.EndsWith("From the mod Trains", StringComparison.Ordinal));
+    }
+
+    /// <summary>The texts the card shows.</summary>
+    private static List<string> Texts(InspectorPanel panel) => [.. panel.Card.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text ?? "")];
 }

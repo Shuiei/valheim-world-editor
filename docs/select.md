@@ -156,7 +156,8 @@ or double-click a chest (or any object that is not a building piece).
 how many, then every value under DATA.*
 
 At the top: the object's name, id, place and turn. For a spawn point or a nest, what it spawns
-(`Spawn point: Boar · 0–2 ★ · spawns once`); for a mod's object, which mod it is from.
+(`Spawn point: Boar · 0–2 ★ · spawns once`); for a mod's object, which mod it is from. A piece an add-on knows is
+called what the mod calls it, with its name in the save after it (`Locomotive (bf_locomotive)`).
 
 | Part | What it does |
 |---|---|
