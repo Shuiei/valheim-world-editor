@@ -1,0 +1,99 @@
+using TerrainEditor.App;
+using TerrainEditor.Editing;
+using TerrainEditor.Save;
+using Xunit;
+
+namespace TerrainEditor.Desktop.Tests;
+
+/// <summary>
+/// The copy of the world's folder made before the first save of a session (WorldSession.Save, SaveBackups): once, only
+/// when there is something to save and Settings asks for it; when it cannot be made nothing is written, unless the user
+/// chose to go without.
+/// </summary>
+[Collection("DataDir")]
+public sealed class WorldSessionBackupTests : IDisposable
+{
+    private readonly RecoveryRun _run = new();
+    private readonly int _kept = SaveBackups.Kept;
+
+    public WorldSessionBackupTests() => SaveBackups.Kept = 2;
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        SaveBackups.Kept = _kept;
+        _run.Dispose();
+    }
+
+    /// <summary>Something to save.</summary>
+    private static void Change(WorldSession world, int zone) => world.Edits.SetReset(new ZoneReset(zone, 5, true, false), true);
+
+    [Fact]
+    public void OnlyTheFirstSaveOfASessionCopiesTheWorldAsItWas()
+    {
+        using var world = WorldSession.Open(_run.Dir);
+        int number = world.World.SaveNumber;
+        // Nothing to save: no copy.
+        world.Save();
+        Assert.Empty(Backups.Find(_run.Dir));
+
+        Change(world, 5);
+        var first = world.Save();
+        Assert.True(first.Done, first.Message);
+        var copy = Assert.Single(Backups.Find(_run.Dir));
+        Assert.EndsWith(Said.Of("save.backup.made", Path.GetFileName(copy.Path)).English, first.Report.English);
+        Assert.Equal(number, WorldSave.Load(copy.Path).SaveNumber);
+
+        Change(world, 6);
+        Assert.True(world.Save().Done);
+        Assert.Single(Backups.Find(_run.Dir));
+        // The next session makes its own.
+        using var next = WorldSession.Open(_run.Dir);
+        Change(next, 7);
+        Assert.True(next.Save().Done);
+        Assert.Equal(2, Backups.Find(_run.Dir).Count);
+    }
+
+    [Fact]
+    public void TurnedOffNoneIsMade()
+    {
+        SaveBackups.Kept = 0;
+        using var world = WorldSession.Open(_run.Dir);
+        Change(world, 5);
+
+        Assert.True(world.Save().Done);
+
+        Assert.Empty(Backups.Find(_run.Dir));
+    }
+
+    [Fact]
+    public void WhenItCannotBeMadeNothingIsWrittenUntilToldToGoWithout()
+    {
+        if (OperatingSystem.IsWindows() || Environment.UserName == "root")
+        {
+            return;
+        }
+        using var world = WorldSession.Open(_run.Dir);
+        Change(world, 5);
+        var before = Directory.GetFiles(_run.Dir).ToDictionary(f => f, File.ReadAllBytes);
+        string parent = Path.GetDirectoryName(_run.Dir)!;
+        File.SetUnixFileMode(parent, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            var o = world.Save();
+            Assert.True(o is { Done: false, NoBackup: true }, o.Message);
+            Assert.StartsWith("Nothing was saved", o.Message);
+            Assert.Equal(before.Keys.Order(), Directory.GetFiles(_run.Dir).Order());
+            Assert.All(before, f => Assert.Equal(f.Value, File.ReadAllBytes(f.Key)), throwIfEmpty: true);
+            Assert.Equal((0, 0, 0, 1), world.Pending);
+
+            world.WithoutBackup = true;
+            Assert.True(world.Save().Done);
+        }
+        finally
+        {
+            File.SetUnixFileMode(parent, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+        Assert.Empty(Backups.Find(_run.Dir));
+    }
+}

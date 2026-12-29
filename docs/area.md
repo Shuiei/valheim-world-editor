@@ -178,7 +178,7 @@ without rolling back the whole world. Step by step: [Restore one area from a bac
 
 | Setting | What it does |
 |---|---|
-| **Backup** | The backups next to the world folder, newest first: the game's own ("Game · date") and the editor's from older versions ("Editor · date"). **Another folder…** picks any other copy of the same world, such as a server backup copied to this computer; live, the list is empty, so that is the way. A copy of another world (another seed) is refused. The line under it says which save it is and how many objects it holds. |
+| **Backup** | The backups next to the world folder, newest first: the game's own ("Game · date"), and the copies the editor makes before a first save and those you made ("Editor · date"). **Another folder…** picks any other copy of the same world, such as a server backup copied to this computer; live, the list is empty, so that is the way. A copy of another world (another seed) is refused. The line under it says which save it is and how many objects it holds. |
 | **Ground (height and paint)** | The ground inside comes back exactly as in the backup, No limit ground included; within **Soft edge** it blends in. The Mask applies. |
 | **Objects of the kinds chosen above** | Objects of the kinds chosen with the [kind chips](#object-actions) come back with all their data: a restored chest has its contents. Choose **Your buildings** to bring buildings back. |
 | **Back to the backup (Enter)** | Does it: one step in History. |

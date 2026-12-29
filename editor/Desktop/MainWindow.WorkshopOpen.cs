@@ -54,6 +54,15 @@ public partial class MainWindow
             msg = Said.Of("workshop.msg.opened", name, placed) + UnknownLeftOut(unknown) + CreatureStand.Note(stood) + Said.Of("workshop.msg.changeIt");
         }
         _workshopSaved = scene.Session!.Edits.Version;
+        ShowPlotTools();
+        Msg(msg);
+        KeepPlotAgainstCrash(scene.Session);
+        RecoveryOffered = OfferPlotRecovery(scene.Session);
+    }
+
+    /// <summary>The window's bars and panels for the plot just shown.</summary>
+    private void ShowPlotTools()
+    {
         EnterBuilding();
         MapButton.Content = Icons.With("back", Lang.T("workshop.label.start"));
         MapButton.IsVisible = true;
@@ -65,6 +74,5 @@ public partial class MainWindow
         _ = ScanModPieces();
         RefreshSupport();
         UpdateSaveBar();
-        Msg(msg);
     }
 }

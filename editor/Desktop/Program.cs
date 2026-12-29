@@ -65,7 +65,7 @@ public static class Program
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Options.Say($"crash: {TerrainEditor.App.Log.Scrub(e.ExceptionObject.ToString() ?? "")}");
         TaskScheduler.UnobservedTaskException += (_, e) => Options.Say($"error in a background task: {TerrainEditor.App.Log.Scrub(e.Exception.ToString())}");
         // Logging out, shutting down or `kill` (SIGTERM, SIGHUP): the tunnel closes,
-        // then the app ends (changes not saved are lost, as when the computer turns off).
+        // then the app ends (changes not saved are kept, and offered when the world is opened again).
         using var term = System.Runtime.InteropServices.PosixSignalRegistration.Create(System.Runtime.InteropServices.PosixSignal.SIGTERM, Quit);
         using var hup = System.Runtime.InteropServices.PosixSignalRegistration.Create(System.Runtime.InteropServices.PosixSignal.SIGHUP, Quit);
         // VWE_TRACE=1: Avalonia's warnings on the console.
@@ -78,6 +78,10 @@ public static class Program
         Options.Say($"language: {TerrainEditor.App.Lang.Use(settings.Language)}");
         // How many steps the history keeps (Settings).
         EditSession.StepLimit = settings.HistorySteps;
+        // What is not saved is kept against a crash, and offered when the world is opened again.
+        RecoveryKeeper.On = true;
+        // How many copies of a world are kept, one made before its first save of a session (Settings).
+        TerrainEditor.App.SaveBackups.Kept = settings.BackupsToKeep;
         AppBuilder.Configure<App>().UsePlatformDetect().LogToTrace(Avalonia.Logging.LogEventLevel.Warning)
             .With(new Win32PlatformOptions { RenderingMode = WindowsRendering(settings.DriverOpenGl) })
             // Linux: Avalonia turns OpenGL off for software renderers (Mesa's llvmpipe, VMware's
@@ -100,7 +104,13 @@ public static class Program
         c.Cancel = true;
         Options.Say($"quit: {c.Signal}");
         TerrainEditor.App.Tunnel.Close();
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown());
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            var app = Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
+            // Nobody is asked: what is not saved is offered when the world is opened again.
+            (app?.MainWindow as MainWindow)?.KeepRecovery();
+            app?.Shutdown();
+        });
     }
 
     /// <summary>

@@ -13,7 +13,7 @@ internal static class WorldSessionRun
     /// <summary>
     /// Opens a live world on the stand-in game.
     /// </summary>
-    internal static Task<WorldSession> OpenLive(FakeGame game) => WorldSession.OpenLive(new LiveBridge(game.Url, game.Token), FakeGame.Label());
+    internal static Task<WorldSession> OpenLive(FakeGame game, string? label = null) => WorldSession.OpenLive(new LiveBridge(game.Url, game.Token), label ?? FakeGame.Label());
 
     /// <summary>
     /// The world's first zone as an edit session.

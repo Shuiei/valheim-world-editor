@@ -64,12 +64,7 @@ public static partial class HistoryFile
             o.Write(e.ZoneX);
             o.Write(e.ZoneZ);
             o.Write(l.Written);
-            o.Write([.. e.Modified.Select(m => (byte)(m ? 1 : 0))]);
-            WriteFloats(o, e.Level);
-            WriteFloats(o, e.Smooth);
-            o.Write([.. e.PaintModified.Select(m => (byte)(m ? 1 : 0))]);
-            WriteFloats(o, e.Paint);
-            WriteFloats(o, e.Lift);
+            WriteGround(o, e);
             WriteFloats(o, l.Bases);
             // Version 4: the game's window shift there (all 0 for none).
             WriteFloats(o, l.Holds ?? new float[EditStore.Cells]);
@@ -78,8 +73,33 @@ public static partial class HistoryFile
         }
     }
 
+    /// <summary>Writes a zone's ground values (not which zone it is).</summary>
+    internal static void WriteGround(BinaryWriter o, ZoneEdit e)
+    {
+        o.Write([.. e.Modified.Select(m => (byte)(m ? 1 : 0))]);
+        WriteFloats(o, e.Level);
+        WriteFloats(o, e.Smooth);
+        o.Write([.. e.PaintModified.Select(m => (byte)(m ? 1 : 0))]);
+        WriteFloats(o, e.Paint);
+        WriteFloats(o, e.Lift);
+    }
+
+    /// <summary>Reads a zone's ground values written by <see cref="WriteGround"/>.</summary>
+    /// <param name="i">Where they are.</param>
+    /// <param name="zx">The zone, x.</param>
+    /// <param name="zz">The zone, z.</param>
+    internal static ZoneEdit ReadGround(BinaryReader i, int zx, int zz) => new(zx, zz)
+    {
+        Modified = [.. i.ReadExactBytes(EditStore.Cells).Select(b => b != 0)],
+        Level = ReadFloats(i, EditStore.Cells),
+        Smooth = ReadFloats(i, EditStore.Cells),
+        PaintModified = [.. i.ReadExactBytes(EditStore.Cells).Select(b => b != 0)],
+        Paint = ReadFloats(i, EditStore.Cells * 4),
+        Lift = ReadFloats(i, EditStore.Cells),
+    };
+
     /// <summary>Writes floats, one after the other.</summary>
-    private static void WriteFloats(BinaryWriter o, float[] values)
+    internal static void WriteFloats(BinaryWriter o, float[] values)
     {
         foreach (float f in values)
         {
@@ -96,15 +116,7 @@ public static partial class HistoryFile
         {
             int zx = i.ReadInt32(), zz = i.ReadInt32();
             long written = i.ReadInt64();
-            var e = new ZoneEdit(zx, zz)
-            {
-                Modified = [.. i.ReadExactBytes(EditStore.Cells).Select(b => b != 0)],
-                Level = ReadFloats(i, EditStore.Cells),
-                Smooth = ReadFloats(i, EditStore.Cells),
-                PaintModified = [.. i.ReadExactBytes(EditStore.Cells).Select(b => b != 0)],
-                Paint = ReadFloats(i, EditStore.Cells * 4),
-                Lift = ReadFloats(i, EditStore.Cells),
-            };
+            var e = ReadGround(i, zx, zz);
             float[] bases = ReadFloats(i, EditStore.Cells);
             float[]? holds = version >= 4 ? ReadFloats(i, EditStore.Cells) : null;
             lifted.Add(new KeptLift(e, bases, written, holds, version >= 5 ? ReadFloats(i, EditStore.Cells) : null));
