@@ -20,7 +20,7 @@ public sealed partial class ClaudeTools
     }
 
     /// <summary>
-    /// What the window shows, for editor_state and other answers: the page (start, map, area or workshop), the world,
+    /// What the window shows, for editor_state and other answers: the page (start, map, worldSettings, area or workshop), the world,
     /// the area's bounds in world metres, what is pending, whether undo is possible, and the last message.
     /// </summary>
     internal static object StateOf(MainWindow w)

@@ -17,7 +17,7 @@ without a mod: a normal game or server reads what you set.
 1. Open the world. On its map, press **World settings**.
 2. Change what you want: check a boss, choose a modifier, set a day. Each change waits, like any
    [pending change](concepts/saving-and-history.md#pending-changes), and the bar at the top counts it.
-3. Press **Save to world…**. Changes made in the 3D editor are saved with it.
+3. At the top, press **Save to world…**: changes made in the 3D editor are saved with it.
 
 **Map** goes back to the map. The changes stay pending until you save or discard them.
 
