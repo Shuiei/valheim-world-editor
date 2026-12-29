@@ -156,16 +156,17 @@ public class DrawWorldPictureTests
     public async Task AFileReadAfterThePageWasLeftTouchesNothing()
     {
         using var r = new DrawWorldRun();
-        string file = r.PathOf("isle.png"), gray = r.PathOf("gray.png");
+        string file = r.PathOf("isle.png"), gray = r.PathOf("gray.png"), bad = r.PathOf("notes.png");
         await r.P.SavePicture(file);
         await File.WriteAllBytesAsync(gray, Flat(0.5f), TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(bad, "not a picture", TestContext.Current.CancellationToken);
         var map = r.Map;
         var picture = r.P.OpenPicture(file);
-        var missing = r.P.OpenPicture(r.PathOf("missing.png"));
+        var notes = r.P.OpenPicture(bad);
         var heightmap = r.P.OpenHeightmap(gray);
         r.Leave();
         Assert.False(await picture);
-        Assert.False(await missing);
+        Assert.False(await notes);
         await heightmap;
         Assert.Same(map, r.Map);
         Assert.Equal("Saved isle.png.", r.P.NoteText.Text);
