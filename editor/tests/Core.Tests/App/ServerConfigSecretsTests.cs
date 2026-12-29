@@ -63,9 +63,9 @@ public sealed class ServerConfigSecretsTests : AppSettingsTestBase, IDisposable
     [Fact]
     public async Task TwoAccountsOnOneAddressAndTwoWorldsHaveTheirOwn()
     {
-        await ServerConfig.Remember(Anna("pass-one"));
-        await ServerConfig.Remember(new ServerConfig.Server { Host = "my.server.example", User = "bob", Password = "pass-two" });
-        await ServerConfig.Remember(new ServerConfig.Server { Host = "my.server.example", User = "bob", Password = "pass-three", WorldFolder = "/worlds/Midgard" });
+        await ServerConfig.Remember(Anna("pw-1"));
+        await ServerConfig.Remember(new ServerConfig.Server { Host = "my.server.example", User = "bob", Password = "pw-2" });
+        await ServerConfig.Remember(new ServerConfig.Server { Host = "my.server.example", User = "bob", Password = "pw-3", WorldFolder = "/worlds/Midgard" });
 
         var list = ServerConfig.Load();
         foreach (var s in list)
@@ -73,7 +73,7 @@ public sealed class ServerConfigSecretsTests : AppSettingsTestBase, IDisposable
             Assert.Null((await ServerConfig.ReadSecrets(s)).Trouble);
         }
 
-        Assert.Equal(["pass-three", "pass-two", "pass-one"], list.Select(s => s.Password));
+        Assert.Equal(["pw-3", "pw-2", "pw-1"], list.Select(s => s.Password));
     }
 
     [Fact]
