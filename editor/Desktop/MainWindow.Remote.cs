@@ -42,17 +42,18 @@ public sealed partial class MainWindow
     private static int? NewerSave(WorldSession? w, bool saved) => saved && w?.NotUploaded != true ? null : w?.GameSaveSince();
 
     /// <summary>The question asked before a save: into the world's folder, or up to its server, which must be stopped.</summary>
-    /// <param name="w">The world.</param>
+    /// <param name="w">The world (null: an area of none).</param>
+    /// <param name="pending">What is not saved: the world's, or the area's when it has none.</param>
     /// <param name="directory">The world's folder on this computer.</param>
-    private static string SaveQuestion(WorldSession? w, string directory)
+    private static string SaveQuestion(WorldSession? w, (int Zones, int Deleted, int Added, int Resets) pending, string directory)
     {
         if (w?.Remote is not { } remote)
         {
-            return SaveConfirmText(Describe(w?.Pending ?? default), directory);
+            return SaveConfirmText(Describe(pending), directory);
         }
-        return w.Pending is (0, 0, 0, 0)
+        return pending is (0, 0, 0, 0)
             ? Lang.T("remote.ask.upload.text", remote.Server, remote.Folder)
-            : Lang.T("remote.ask.save.text", Describe(w.Pending), remote.Server, remote.Folder);
+            : Lang.T("remote.ask.save.text", Describe(pending), remote.Server, remote.Folder);
     }
 
     /// <summary>

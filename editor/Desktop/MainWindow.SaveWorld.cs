@@ -36,7 +36,7 @@ public sealed partial class MainWindow
             await Tell(message);
             return;
         }
-        if (!await ConfirmSave(SaveQuestion(w, w.World.Directory)))
+        if (!await ConfirmSave(SaveQuestion(w, w.Pending, w.World.Directory)))
         {
             return;
         }

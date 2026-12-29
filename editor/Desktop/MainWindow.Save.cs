@@ -33,7 +33,7 @@ public sealed partial class MainWindow
             await ApplyNow();
             return;
         }
-        if (!await ConfirmSave(SaveQuestion(s.Scene.Owner, s.Scene.World.Directory)))
+        if (!await ConfirmSave(SaveQuestion(s.Scene.Owner, s.Pending, s.Scene.World.Directory)))
         {
             return;
         }
