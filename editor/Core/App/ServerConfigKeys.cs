@@ -24,6 +24,7 @@ internal static class ServerConfigKeys
             case "bridgeport": cur.BridgePort = int.TryParse(value, out int bp) && ServerConfig.IsPort(bp) ? bp : 5182; break;
             case "hostkey": cur.HostKey = opt; break;
             case "gamefolder": cur.GameFolder = opt; break;
+            case "worldfolder": cur.WorldFolder = opt; break;
             default:
                 break;
         }

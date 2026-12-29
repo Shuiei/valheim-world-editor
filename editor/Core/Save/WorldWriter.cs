@@ -78,7 +78,10 @@ public static partial class WorldWriter
     /// put back): the new save is written even when nothing differs from the save it is made from, so that it takes the
     /// earlier one's place.
     /// </param>
-    public sealed record Options(bool KeepBase = false, IReadOnlyCollection<string>? Drop = null, int? Latest = null, bool Rewrite = false);
+    /// <param name="Taken">
+    /// File names the save must not use though the folder has them not: those of the server's folder it is uploaded to.
+    /// </param>
+    public sealed record Options(bool KeepBase = false, IReadOnlyCollection<string>? Drop = null, int? Latest = null, bool Rewrite = false, IReadOnlySet<string>? Taken = null);
 
     /// <summary>Writes a new save of the world with these changes, or nothing at all (see the type's steps).</summary>
     /// <param name="world">The world as loaded; its save is the base of the new one.</param>
@@ -140,7 +143,7 @@ public static partial class WorldWriter
         {
             return Refused(Said.Of("save.writer.nothingSaved"), skipped);
         }
-        if (Commit(world, plan, resets, events) is Result failed)
+        if (Commit(world, plan, resets, events, options.Taken) is Result failed)
         {
             return failed;
         }

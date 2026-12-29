@@ -46,6 +46,10 @@ public sealed partial class EditReplay
         }
     }
 
+    /// <summary>Whether the pending edits are still the ones this was worked out from (<see cref="Apply"/> refuses others).</summary>
+    /// <param name="edits">The pending edits.</param>
+    internal bool Fits(EditStore edits) => edits.Version == _version;
+
     /// <summary>
     /// Makes the edits the game's save with the pending changes on it: the store starts from that save, takes every
     /// change that does not clash, and of those that do, the editor's where <paramref name="keepMine"/> says so (a zone
