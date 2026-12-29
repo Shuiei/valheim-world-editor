@@ -27,6 +27,20 @@ public class UpliftPlanTests
         Assert.Contains("not generated yet", plan.Describe().English);
     }
 
+    // A save that generates zones has room for the lift in them: nothing of it is dropped.
+    [Fact]
+    public void LiftInZonesTheSaveGeneratesIsKept()
+    {
+        using var w = new TempWorld();
+        var o = Of(w.Load());
+        const float Cx = 15 * 64 + 32, Cz = 300;
+        o.Lift(Cx, Cz, Bell(Cx, Cz, 20, 40));
+        var plan = Uplift.Make(o.World, o.Terrain, o.Edits, o.NextId, everywhere: true)!;
+        Assert.Equal(0, plan.Ungenerated);
+        Assert.Contains(plan.Add, n => n.Position.X > 16 * 64f - 32f);
+        Assert.DoesNotContain("not generated yet", plan.Describe().English);
+    }
+
     [Fact]
     public void AChainOfHillsIsPlannedOnTheZonesNearThem()
     {

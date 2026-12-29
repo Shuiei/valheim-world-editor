@@ -41,12 +41,23 @@ public sealed partial class MainWindow
         {
             return;
         }
+        await WriteWorld(w, await OfferToGenerate(w));
+    }
+
+    /// <summary>
+    /// Writes the world's changes into its files and says what was done, or why nothing was: when the game saved the
+    /// world meanwhile, offers to bring the changes onto its save.
+    /// </summary>
+    /// <param name="w">The world.</param>
+    /// <param name="generate">Zones to generate with the save; null for none.</param>
+    private async Task WriteWorld(WorldSession w, TerrainEditor.Save.ZoneMaker.Plan? generate)
+    {
         Busy(Lang.T("save.msg.saving"));
         string msg;
         int? newer = null;
         try
         {
-            var o = await Task.Run(w.Save);
+            var o = await Task.Run(() => w.Save(generate));
             msg = o.Message;
             if (o.Saved is { } r)
             {
@@ -55,6 +66,7 @@ public sealed partial class MainWindow
                     msg = Lang.T("save.msg.skipped", msg, string.Join("\n• ", r.Skipped));
                 }
             }
+            msg += LeftText(o.Made?.LeftToGame ?? []);
             newer = o.Done ? null : w.GameSaveSince();
         }
         catch (Exception ex)

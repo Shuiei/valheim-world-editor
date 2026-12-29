@@ -38,6 +38,7 @@ public sealed partial class MainWindow
         {
             return;
         }
+        var generate = s.Scene.Owner is { } world ? await OfferToGenerate(world) : null;
         SaveButton.IsEnabled = false;
         Msg("save.msg.saving");
         // The veil keeps the keys (Ctrl+S, Ctrl+Z), the mouse and Follow off the area while it is written.
@@ -45,13 +46,14 @@ public sealed partial class MainWindow
         int? newer = null;
         try
         {
-            var o = await Task.Run(s.SaveOutcome);
+            var o = await Task.Run(() => s.SaveOutcome(generate));
             var res = o.Saved!;
             string msg = o.Message;
             if (res.Skipped.Count > 0)
             {
                 msg = Lang.T("save.msg.skipped", msg, string.Join("\n• ", res.Skipped));
             }
+            msg += LeftText(o.Made?.LeftToGame ?? []);
             Msg(o.Report);
             // The log stays English.
             Options.Say("Save: " + o.Report.English);

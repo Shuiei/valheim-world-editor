@@ -120,6 +120,22 @@ public sealed class WorldCreatorZonesTests : WorldCreatorTestBase
         }
     }
 
+    // This seed's start temple is four zones from the middle: asked for round the start, the zones lie round it.
+    [Fact]
+    public void TheZonesCanLieRoundTheStart()
+    {
+        Fixtures.UseLocations();
+        string folder = Folder("Start");
+        var made = WorldCreator.Create(folder, "Start", "yjRO99yNTI", radius: 1, start: true);
+        Assert.Equal(9, made.Zones);
+        var db = WorldSave.Load(folder).Zones!;
+        Assert.Equal(Enumerable.Range(1, 3).SelectMany(z => Enumerable.Range(-5, 3).Select(x => ((short)x, (short)z))).Order(), db.Generated.Order());
+        var (_, at, placed) = Assert.Single(db.Locations, l => l.Hash == StableHash.Of("StartTemple"));
+        Assert.True(placed);
+        Assert.Equal((-4, 2), ChunkMath.SectorOf(at.X, at.Z));
+        Assert.Throws<ArgumentException>(() => { _ = WorldCreator.Create(Folder("Both"), "Both", "yjRO99yNTI", radius: 2, flat: true, start: true); });
+    }
+
     [Fact]
     public void ALocationSpawnsOnTheTerrainMeshUnderItsSpot()
     {

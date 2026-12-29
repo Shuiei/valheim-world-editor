@@ -66,6 +66,7 @@ public sealed partial class MapPage
             ? Lang.T("map.meta.live", w.Name, LiveName(session.Label), w.SeedName, w.ObjectCount)
             : Lang.T("map.meta.file", w.Name, w.SeedName, session.SaveNumber, w.ObjectCount, w.ChunkCount);
         _liveBox.IsVisible = session.IsLive;
+        ShowGenerate(session.IsLive);
         SaveButton.Content = session.IsLive ? Lang.T("save.label.apply") : Lang.T("map.label.save");
         SaveButton.Tip(session.IsLive ? "map.apply" : "map.save");
         UpdatePending();

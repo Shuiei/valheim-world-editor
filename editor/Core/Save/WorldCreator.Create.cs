@@ -22,15 +22,23 @@ public static partial class WorldCreator
     /// the game's own values. The world file gets no settings of the mod's: Expand World Size writes its own on the
     /// first save.
     /// </param>
+    /// <param name="start">
+    /// The generated zones lie round the zone of the seed's start temple rather than round the middle (when the game's
+    /// location rules are in use; not with <paramref name="flat"/>).
+    /// </param>
     /// <exception cref="ArgumentException">A bad name, seed, radius or flat request.</exception>
     /// <exception cref="InvalidOperationException">
     /// The folder already holds a world, or no zone is fit to be the flat one.
     /// </exception>
-    public static Created Create(string folder, string name, string seedName, int radius = 0, long? uid = null, bool flat = false, ValheimGen.WorldRules? rules = null)
+    public static Created Create(string folder, string name, string seedName, int radius = 0, long? uid = null, bool flat = false, ValheimGen.WorldRules? rules = null, bool start = false)
     {
         name = name.Trim();
         seedName = seedName.Trim();
         CheckRequest(name, seedName, radius, flat);
+        if (flat && start)
+        {
+            throw new ArgumentException("The bare zone is looked for round the middle, not round the start.", nameof(start));
+        }
         RefuseExistingWorld(folder);
         // What is written is taken away again should anything fail (no zone fit to be the flat one, a full disk): a
         // part-written world would stop the next try in this folder.
@@ -47,7 +55,7 @@ public static partial class WorldCreator
             var db = ZoneDb.Empty(SaveFileVersion, LocationVersion, Tail());
             db.Save(main + ".db2");
 
-            var growth = radius > 0 ? GrowVegetation(folder, main, db, written, radius, flat, rules ?? ValheimGen.WorldRules.Vanilla) : new Growth(0, 0, 0, null, []);
+            var growth = radius > 0 ? GrowVegetation(folder, main, db, written, radius, flat, start, rules ?? ValheimGen.WorldRules.Vanilla) : new Growth(0, 0, 0, null, []);
             // Written last, like the game: only then is the save complete. Every file and its name are on disk before it
             // (a crash must not leave a marker vouching for files that are not), the marker's name after it.
             written.Add(main + ".ok");

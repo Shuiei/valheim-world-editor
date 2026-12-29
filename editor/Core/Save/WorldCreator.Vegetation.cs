@@ -25,15 +25,17 @@ public static partial class WorldCreator
     /// <param name="written">The files written so far (the chunk files are added here).</param>
     /// <param name="radius">The generated radius in zones.</param>
     /// <param name="flat">Whether one zone is left bare.</param>
+    /// <param name="start">Whether the zones lie round the start temple's rather than round the middle.</param>
     /// <param name="rules">What a world generation mod changes about the world.</param>
     /// <returns>What was made.</returns>
-    private static Growth GrowVegetation(string folder, string main, ZoneDb db, List<string> written, int radius, bool flat, ValheimGen.WorldRules rules)
+    private static Growth GrowVegetation(string folder, string main, ZoneDb db, List<string> written, int radius, bool flat, bool start, ValheimGen.WorldRules rules)
     {
         var empty = WorldSave.Load(folder);
         empty.Rules = rules;
         var terrain = new ValheimGen.TerrainService(empty);
         var laidOut = ValheimGen.SeedLocations.AvailableFor(terrain.Generator) ? ValheimGen.SeedLocations.Place(terrain.Generator, ValheimGen.SeedLocations.Which.All, parallel: true) : [];
-        var square = Enumerable.Range(-radius, 2 * radius + 1).SelectMany(z => Enumerable.Range(-radius, 2 * radius + 1).Select(x => (x, z)));
+        var (cx, cz) = start ? laidOut.Where(p => p.Rule.Prefab == ValheimGen.SeedLocations.Placer.StartPrefab).Select(p => ChunkMath.SectorOf(p.X, p.Z)).FirstOrDefault() : default;
+        var square = Enumerable.Range(cz - radius, 2 * radius + 1).SelectMany(z => Enumerable.Range(cx - radius, 2 * radius + 1).Select(x => (x, z)));
         var plan = ZoneMaker.Sort(terrain, square, [.. laidOut.Select(p => (StableHash.Of(p.Rule.Prefab), new Vector3(p.X, p.Y, p.Z), false))]);
         (int X, int Z)? bare = null;
         (int X, int Z, float Span)? flatZone = null;

@@ -56,7 +56,7 @@ public sealed partial class WorldSession
 
     /// <summary>
     /// Offline: the number of a save the game made after the editor read the world (or last saved it), which a save
-    /// would throw away (<see cref="Save"/> refuses); null when there is none.
+    /// would throw away (<see cref="Save()"/> refuses); null when there is none.
     /// </summary>
     public int? GameSaveSince()
     {
