@@ -124,6 +124,8 @@ public class DriverTests
         Assert.True(r.W.SeeThroughBox.IsChecked);
         await r.Send("look res fast");
         Assert.Equal(2, r.W.ResolutionBox.SelectedIndex);
+        await r.Send("look hour 18.25");
+        Assert.Equal(18.25f, r.W.View.Hour);
         // The panel shown, then a list's entry, a switch, and a button by their words.
         await r.Send("panel view");
         Assert.True(r.W.ViewPanelCard.IsVisible);

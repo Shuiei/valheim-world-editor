@@ -62,6 +62,29 @@ public sealed class MainWindowWorkshopRecoveryTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task TheGroundOfTheBlueprintOpenedComesBackToo()
+    {
+        using (var before = new BlueprintsPanelRun())
+        {
+            var w = await before.OpenWorkshop(GroundedFiles.Cellar(before.Homestead));
+            AddWall(w, 0);
+            w.KeepRecovery();
+        }
+
+        using var r = new BlueprintsPanelRun();
+        r.W.AskRecovery = (_, _) => Task.FromResult(RecoveryAnswer.BringBack);
+        var again = await r.OpenWorkshop();
+        await again.RecoveryOffered;
+        r.B.AskDetails = (d, _) => Task.FromResult<TerrainEditor.App.Homestead.Details?>(d);
+        await again.SaveWorkshop();
+
+        var saved = Assert.Single(r.Listed);
+        Assert.Equal(GroundedFiles.Ground().Line(), GroundedFiles.LineOf(saved.Path));
+        await again.LeaveWorkshop();
+        again.StartPage?.Stop();
+    }
+
+    [AvaloniaFact]
     public async Task AnEmptyPlotKeepsNothing()
     {
         using var r = new BlueprintsPanelRun();

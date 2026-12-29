@@ -28,7 +28,7 @@ public sealed partial class GlView
         }
         if (s != null && _look == null && _lookFiles is { } lf && _terrainVao != 0)
         {
-            var made = new GameLookGl();
+            var made = new GameLookGl { SetLamps = program => SetLamps(program, s) };
             try
             {
                 made.Init(_gl, Link, lf, s);

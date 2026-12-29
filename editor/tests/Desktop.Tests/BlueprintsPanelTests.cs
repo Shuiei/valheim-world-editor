@@ -147,7 +147,8 @@ public class BlueprintsPanelTests
         Assert.Equal("Gate", moved.Name);
         Assert.NotNull(moved.Picture);
         Assert.Contains("now a Homestead blueprint", r.Said);
-        // Its ground (the copy had some) is not kept.
-        Assert.Contains("ground shape is not kept", r.Said);
+        // With its ground (the copy had some).
+        Assert.True(moved.Ground);
+        Assert.Contains("The ground it stands on is kept with it", r.Said);
     }
 }

@@ -223,6 +223,67 @@ public sealed partial class Scenes
     }
 
     /// <summary>
+    /// blueprint-ground-save.jpg (a hut on a raised, paved and fenced terrace with a cellar dug in it, copied and being saved: Keep
+    /// the ground in the dialog) and blueprint-ground.jpg (the blueprint pasted from the library on the flat meadow
+    /// beside it, turned a quarter, its terrace and cellar with it: the first one left, the pasted one right).
+    /// </summary>
+    private void BlueprintGround(Editor e)
+    {
+        Bare(e, unsaved: false);
+        Stage(e);
+        // The terrace, paved but for its edge, and the cellar beside the hut's place.
+        GroundBox(e, P(6, -9), P(24, 7), "Raise", "set Amount|3");
+        GroundBox(e, P(7, -8), P(23, 6), "Paint", "choose Paved");
+        GroundBox(e, P(8, -6), P(13, 4), "Lower", "set Amount|2.5");
+        Hut(e, P(15, -5), P(21, 3));
+        BuildOne(e, "piece_chest_wood", P(10, 0));
+        // A fence round the terrace: a copy takes the ground its pieces stand on, so all of it.
+        BuildWalls(e, "wood_fence", P(7, -8), P(23, 6));
+        e.Send("key Escape");
+        e.Send("key B");
+        e.Send("click Box");
+        Drag(e, P(0, -15), P(30, 13));
+        RegionAction(e, "Copy and paste");
+        e.Send("key C ctrl");
+        e.Send("click Clear selection (Esc)");
+        // The hut and its cellar right of where the dialog stands.
+        Camera(e, 27, 3, 200, 40, 44);
+        e.Send("click Save blueprint…");
+        e.Send("wait 500");
+        e.Send("type |Hut with a cellar");
+        e.Shot(Out("blueprint-ground-save.jpg"));
+        e.Send("click Save");
+        e.Send("wait 500");
+        e.Send("click Blueprints…");
+        e.Send("click Paste");
+        e.Send("wait 500");
+        // 90°: four steps of the building bar's 22.5°, the cellar towards the camera.
+        for (int i = 0; i < 4; i++)
+        {
+            e.Send("key OemPeriod");
+        }
+        Move(e, P(-16, 0));
+        e.Send("wait 300");
+        Click(e, P(-16, 0));
+        e.Send("wait 500");
+        e.Send("key Escape");
+        e.Send("panel none");
+        Camera(e, 5, 2, 200, 45, 56);
+        e.Send("wait 800");
+        e.Shot(Out("blueprint-ground.jpg"));
+    }
+
+    /// <summary>One of the Region tool's ground actions on a box, with no soft edge, its one setting given as a command.</summary>
+    private static void GroundBox(Editor e, (double X, double Z) a, (double X, double Z) b, string action, string setting)
+    {
+        AreaAction(e, a, b, action, apply: false);
+        e.Send("set Soft edge|0");
+        e.Send(setting);
+        e.Send("key Return");
+        e.Send("click Clear selection (Esc)");
+    }
+
+    /// <summary>
     /// The Workshop's pictures, with blueprints made as a player has them from friends (files opened in the Workshop,
     /// then saved to the library): workshop-save-dialog.jpg (the Save blueprint dialog over a small hut),
     /// workshop-overview.jpg (the hut on the plot, the Build dock on the wooden pieces), workshop-snap-manual.jpg (Manual

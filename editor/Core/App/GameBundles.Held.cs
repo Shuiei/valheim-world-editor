@@ -108,9 +108,10 @@ public sealed partial class GameBundles
         var walk = new ModelWalk(this, root.Bundle);
         walk.Scan(root.PathId);
         walk.Walk(drawn, Matrix.Identity(), true);
+        walk.WalkLights(drawn, Matrix.Identity(), true);
         var (scaleByQuality, offsets) = ItemFacts(root.Bundle, rootGo);
         var (equipName, _, equipTr) = children.FirstOrDefault(c => c.Name == "equipoffset");
-        return new HeldModel(new Model(StandLook.ModelName(item, use), walk.Parts, [1, 1, 1]), V3(tr["m_LocalPosition"]), Q4(tr["m_LocalRotation"]), V3(tr["m_LocalScale"]),
+        return new HeldModel(new Model(StandLook.ModelName(item, use), walk.Parts, [1, 1, 1]) { Lights = walk.Lights }, V3(tr["m_LocalPosition"]), Q4(tr["m_LocalRotation"]), V3(tr["m_LocalScale"]),
             attachName == "attach_skin", scaleByQuality, offsets, equipName == null ? null : (V3(equipTr["m_LocalPosition"]), Q4(equipTr["m_LocalRotation"])));
     }
 

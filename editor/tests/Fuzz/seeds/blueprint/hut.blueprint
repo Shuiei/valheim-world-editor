@@ -10,6 +10,7 @@
 #Terrain
 square;0;0;0;3;45;false;paved
 circle;2;0.5;1;2.5;0;true;dirt
+#EditorGround:1;4;3;eJxjEBBgEJCXF2cQEGAAAeH7DP8Y+MTBbAZGBkYGfCA0lOH///+rQDQY/P+PSyWGBACUdAq1
 #Pieces
 wood_floor;Building;0;0;0;0;0;0;1;"";1;1;1
 wood_wall_half(Clone);Building;1,5;0,25;-2,5;0;0.7071068;0;0.7071068;"";1;1;1

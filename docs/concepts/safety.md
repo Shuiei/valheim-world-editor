@@ -27,7 +27,7 @@ save a blueprint. **Delete** removes both, after asking.
 
 | What | Files |
 |---|---|
-| Your settings and choices | `settings.json`, `prefs.json`, `place.json` (Place presets, favourites, recent kinds), `stamps.json`, `selections.json` |
+| Your settings and choices | `settings.json`, `prefs.json`, `place.json` (Place presets, favourites, recent kinds), `stamps.json`, `selections.json`, `bookmarks.json` |
 | Saved servers | `servers.cfg`: address, user, the server's identity. Passwords and tokens are not in it (see [Passwords and tokens](#passwords-and-tokens)) |
 | Passwords and tokens, on Windows only | `secrets.json`, encrypted by Windows for your account |
 | History | `history/`, one file per world (see [History](saving-and-history.md#history)) |

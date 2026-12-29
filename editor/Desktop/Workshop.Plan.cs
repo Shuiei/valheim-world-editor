@@ -16,7 +16,8 @@ public static partial class Workshop
     {
         text ??= File.ReadAllText(path);
         var parsed = BlueprintFormats.Parse(Path.GetFileName(path), text);
-        bool homestead = text.Contains("#HomesteadVersion:", StringComparison.OrdinalIgnoreCase);
+        // One that keeps its ground is measured from its anchor too, as the ground is.
+        bool homestead = parsed.Ground != null || text.Contains("#HomesteadVersion:", StringComparison.OrdinalIgnoreCase);
         var known = parsed.Pieces.Where(p => s.Scene.World.CanCreate(StableHash.Of(p.Name))).ToList();
         var unknown = parsed.Pieces.Select(p => p.Name).Where(n => !s.Scene.World.CanCreate(StableHash.Of(n))).Distinct().OrderBy(n => n).ToList();
         // The building as it is, moved as one: its lowest buildable piece (the colliders, as the game has
@@ -83,6 +84,6 @@ public static partial class Workshop
         }
         // A creature inside one of the pieces (its own, or those on the plot) stands on top of it.
         int stood = CreatureStand.Apply(s.Scene, adds);
-        return new Planned(parsed.Name, at == null, parsed.Ruin, adds, unknown, shift.Y, terrain, stood);
+        return new Planned(parsed.Name, at == null, parsed.Ruin, adds, unknown, shift.Y, terrain, stood) { Ground = parsed.Ground != null };
     }
 }

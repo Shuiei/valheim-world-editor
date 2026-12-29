@@ -30,6 +30,7 @@ public sealed partial class MainWindow
         FollowButton.Tip("top.follow");
         FollowButton.Classes.Set("on", Settings.AreaFollow);
         FollowButton.Click += (_, _) => SetFollow(!Settings.AreaFollow);
+        AreaNav.Children.Add(BookmarksButton);
         _followTimer.Tick += async (_, _) => await CheckFollow();
         // While the window is open (a running timer keeps the window alive).
         Opened += (_, _) => _followTimer.Start();

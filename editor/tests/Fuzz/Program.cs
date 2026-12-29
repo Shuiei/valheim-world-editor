@@ -13,6 +13,7 @@ using TerrainEditor.Terrain;
 Dictionary<string, Action<byte[]>> targets = new()
 {
     ["blueprint"] = Blueprint,
+    ["ground"] = Ground,
     ["homestead"] = HomesteadFile,
     ["zdo"] = Zdo,
     ["inventory"] = Inventory,
@@ -74,6 +75,31 @@ static void Blueprint(byte[] data)
     }
     string name = (data[0] % 3) switch { 0 => "x.blueprint", 1 => "x.vbuild", _ => "x.txt" };
     BlueprintFormats.Parse(name, Encoding.UTF8.GetString(data, 1, data.Length - 1));
+}
+
+// The ground a blueprint keeps: the first two bytes are its size, the rest its unpacked bytes, packed here (mutations of
+// the packed line itself, which the blueprint target has, rarely get past its base64 and checksum). Bytes missing are
+// 0, so a ground is read at any size; what is read is written back and read again.
+static void Ground(byte[] data)
+{
+    if (data.Length < 2)
+    {
+        return;
+    }
+    int w = data[0] % 24 + 1, h = data[1] % 24 + 1;
+    byte[] raw = new byte[Math.Max(w * h * BlueprintGround.PointBytes, data.Length - 2)];
+    data.AsSpan(2).CopyTo(raw);
+    var ground = BlueprintGround.Read(BlueprintGround.LineOf(w, h, raw));
+    string line = ground.Line();
+    if (BlueprintGround.Read(line).Line() != line)
+    {
+        throw new InvalidOperationException("the ground does not read back as it was written");
+    }
+    var parsed = BlueprintFormats.Parse("x.blueprint", line + "\n#Pieces\nwood_floor;Building;0;0;0;0;0;0;1;\"\";1;1;1");
+    if (BlueprintGround.FromClip(BlueprintFormats.ToClip(parsed, _ => true, out _))?.Line() != line)
+    {
+        throw new InvalidOperationException("the clipboard does not hold the blueprint's ground");
+    }
 }
 
 // A Homestead blueprint file, line by line as File.ReadLines gives them.

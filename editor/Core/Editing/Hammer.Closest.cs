@@ -5,7 +5,7 @@ namespace TerrainEditor.Editing;
 public static partial class Hammer
 {
     /// <summary>The angle between two rotations (degrees, 0 to 180).</summary>
-    private static float AngleDegrees(Quaternion a, Quaternion b) => MathF.Acos(MathF.Min(1, MathF.Abs(Quaternion.Dot(a, b)))) * 2 * 180 / MathF.PI;
+    internal static float AngleDegrees(Quaternion a, Quaternion b) => MathF.Acos(MathF.Min(1, MathF.Abs(Quaternion.Dot(a, b)))) * 2 * 180 / MathF.PI;
 
     // ---- Collider.ClosestPoint.
     /// <summary>Collider.ClosestPoint, in the piece's frame (p inside: p itself).</summary>

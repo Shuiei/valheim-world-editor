@@ -27,10 +27,11 @@ public sealed partial class MainWindow
         p.Bind(SlopeBox, "view.slope");
         p.Bind(ContourBox, "view.contour");
         p.Bind(ContourStepBox, "view.contourStep");
-        // The look: the game's or plain, buildings see-through, the 3D view's resolution.
+        // The look: the game's or plain, buildings see-through, the 3D view's resolution, the hour it is lit at.
         p.Bind(GameLookBox, "view.gameLook");
         p.Bind(SeeThroughBox, "view.seeThrough");
         p.Bind(ResolutionBox, "view.res3d");
+        p.Bind(HourSlider, "view.hour");
         // The brush's shape and falloff, the Region action, Select's options.
         p.Bind(Tools.ShapeBox, "brush.shape");
         p.Bind(Tools.FalloffBox, "brush.falloff");

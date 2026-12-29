@@ -243,6 +243,12 @@ public static class UnityTypes
     public static readonly UnityField SkinnedMeshRenderer = Component("SkinnedMeshRenderer", Of("bool", "m_Enabled", align: true), List("m_Materials", Ref("data")), Ref("m_Mesh"));
 
     /// <summary>
+    /// A light: enabled, its type (0 spot, 1 directional, 2 point), colour, intensity and range.
+    /// </summary>
+    public static readonly UnityField Light = Component("Light", Of("bool", "m_Enabled", align: true), Of("int", "m_Type"),
+        Struct("ColorRGBA", "m_Color", Of("float", "r"), Of("float", "g"), Of("float", "b"), Of("float", "a")), Of("float", "m_Intensity"), Of("float", "m_Range"));
+
+    /// <summary>
     /// A LOD group: its levels, each with its renderers.
     /// </summary>
     public static readonly UnityField LodGroup = Component("LODGroup", List("m_LODs", Struct("LOD", "data", Of("float", "screenRelativeHeight"), List("renderers", Struct("LODRenderer", "data", Ref("renderer"))))));

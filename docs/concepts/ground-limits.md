@@ -162,8 +162,8 @@ or the brush's soft edge gives a blend. That is also why **Clear paint** and **R
 ## How the Mask judges the ground
 
 The [Mask](../masks.md) limits a tool to the ground that matches all of its settings. It judges each ground point on
-its own, and there is no blend: where it leaves ground out, the tool does nothing at all; where it lets ground
-through, the tool works as usual.
+its own: where it leaves ground out, the tool does nothing at all; where it lets ground through, the tool works as
+usual. Between the two, the height and slope limits can have a **soft edge**, where the tool works at part strength.
 
 | Setting | What is compared |
 |---|---|
@@ -177,8 +177,22 @@ Mask's height keeps rising past it until you let go, and a stroke that changes t
 halfway. Edits made all at once (Landform, a paste, Path, the Region tool's actions) are each judged on
 the ground just before them.
 
-Because there is no soft edge, sculpting with a Mask can leave a step where matching ground meets ground left out,
-most of all with Raise, Lower and a Landform. Smooth it afterwards with the Mask off.
+**The soft edge** starts at the limit and goes inwards, so ground past the limits you typed never changes. The strength
+goes from 0 at the limit to 1 as far inside as the edge is wide, slowly at both ends (the curve of the other tools' Soft
+edge). A height edge and a slope edge multiply, and so do the brush's falloff and the tool's own Soft edge. Two edges
+too wide for the range between min and max each get half of it. A slope is never below 0° or above 90°, so a limit there
+has no edge.
+
+- **One-click tools** (Landform, Path, Region, a paste) change each point by its strength: at 0.5, half the metres, half
+  the way to the target, half the paint (Erode, which works in many small passes, wears it less, not exactly by half).
+- **A brush stroke** works out where it would take the ground without the edge, and each point goes its share of the way
+  there. A share of every moment would not do: Flatten, Smooth and paint keep pulling as long as you hold them, and in the
+  end the fade would be gone.
+- **Place** keeps a share of the objects. The same layout keeps the same ones. When you drag, each spot is in or out for
+  good, so a long drag does not fill the edge up, and `Shift`+drag removes from the same spots.
+
+With both edges at 0, or at the border of a biome or of painted ground, sculpting can leave a step, most of all with
+Raise, Lower and a Landform. Smooth it afterwards with the Mask off.
 
 ## How the tools shape the ground
 

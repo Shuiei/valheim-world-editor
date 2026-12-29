@@ -118,7 +118,7 @@ public sealed class PieceShapes(RailPiece piece, ModelLibrary models) : IShapePr
         Add(shapes, RailroadsMod.BellArms, Vector3.Zero);
         if (models.Get(RailroadsMod.Bell) is { } bell)
         {
-            shapes.AddRange(from at in RailroadsMod.BellsAt
+            shapes.AddRange(from at in RailroadsMod.BellsOn(models.Get(RailroadsMod.BellArms))
                             from part in bell.Parts
                             select new Shape([.. part.Positions.Select(p => at + p)], part.Triangles,
                                 part.Slot == "wood" ? RailroadsMod.CordColour : RailroadsMod.BellColour));
@@ -198,7 +198,7 @@ public sealed class PieceShapes(RailPiece piece, ModelLibrary models) : IShapePr
             }
             if (big != null)
             {
-                shapes.AddRange(Placed(big, RailroadsMod.BigAxleAt, Quaternion.Identity));
+                shapes.AddRange(Placed(big, RailroadsMod.BigAxleOn(body), Quaternion.Identity));
             }
             // The stripes are painted on the arm, in its frame.
             if (arm != null)

@@ -29,6 +29,8 @@ public static class UnityClass
     public const int MeshCollider = 64;
     /// <summary>A BoxCollider.</summary>
     public const int BoxCollider = 65;
+    /// <summary>A Light.</summary>
+    public const int Light = 108;
     /// <summary>A MonoBehaviour (a script's object).</summary>
     public const int MonoBehaviour = 114;
     /// <summary>A MonoScript (a script).</summary>

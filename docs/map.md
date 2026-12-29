@@ -1,7 +1,8 @@
 # World map
 
-See the whole world, pick the place to edit in 3D, search every object, chest and sign, change what the search found,
-generate zones nobody has visited, reset zones anywhere at once, and save what is waiting.
+See the whole world, pick the place to edit in 3D, go to coordinates, keep places as bookmarks, search every object,
+chest and sign, change what the search found, find the zones that hold the most, generate zones nobody has visited,
+reset zones anywhere at once, and save what is waiting.
 
 **Where:** opens with every world; **Map** in the editor's top bar goes back to it · **Key:** none (`F1` opens this
 page) · **Works in:**
@@ -50,12 +51,67 @@ page: with changes pending it asks first, and **Leave anyway** loses them.
 | **Show painted ground (dirt, paved, fields) when zoomed in** | Close up, the map is drawn at 1 m detail with your pending ground changes; this also shows dirt, paved and cultivated ground. On at first. |
 | **Zone grid** | Draws the lines between the 64 m [zones](concepts/areas-and-zones.md#zones), when zoomed in enough. |
 | **Clouds (as in game)** | Draws the drifting cloud shadows of the in-game map. |
+| **Show bookmarks** | Marks the world's [bookmarks](#bookmarks) on the map, with their names. On at first. Remembered between runs. |
+| **Object density** | Colours each zone by how many objects it holds: see [Object density](#object-density). |
 | **Edit in 3D** | Opens the 3D editor on the area around the picked zone. |
 | Size list (next to **Edit in 3D**) | How much ground the editor loads: **3 × 3 zones (192 m)**, **5 × 5 zones (320 m)** (default), **7 × 7**, **9 × 9**, **13 × 13** or **17 × 17 zones (1088 m)**. Use 5 × 5 for most work, 9 × 9 or more to paste a town or raise a big mountain. Bigger areas are slower. You can change it later in the top bar. |
 
 In live mode the players online show as blue dots with their names, updated every 5 seconds. Changes stay
 [pending](concepts/saving-and-history.md#pending-changes) across areas: edit one area, come back to the map, open
 another, and save everything at once.
+
+## Go to coordinates
+
+Type or paste a place in **Go to x, z** and press **Go** (or `Enter`). The map centres on it and picks its zone.
+**Edit in 3D** then opens looking at that very place.
+
+| You can type | Example |
+|---|---|
+| x and z, with a comma, a space or a semicolon between them | `812, -260` |
+| x, height and z | `812 34 -260` |
+| The line the game's `pos` command prints, whole | `Player position (X,Y,Z): (812, 34, -260) , Zone: 13,-4, …` |
+
+Brackets and the letters x, y, z may stay. The map does not need the height; the 3D view uses it only for a dungeon,
+which the game keeps high above the world. The box is read the same way in every language:
+
+- A comma alone parts two numbers: `12,5` is x 12, z 5.
+- With a space or a semicolon between the numbers, a comma inside one is a decimal comma: `12,5 30,2` is x 12.5, z 30.2.
+- What can be read in two ways is refused, for example `12,5, 30`. Write decimals with a point.
+
+A place outside the world is refused: the line under the box says how far the edge is.
+
+**To copy coordinates**, point at the map and press `Ctrl+C`, or right-click and choose **Copy coordinates**. They are
+copied as `812, -260`, in whole metres, ready for the box or for a message to a friend.
+
+## Bookmarks
+
+Keep places under a name and come back to them, from the map or from the 3D view. Only the editor knows them: the world
+is not changed, and other players do not see them.
+
+![The map with three bookmarks, each a small cream ribbon with its name, and their list in the side panel under Go to x, z](images/map-bookmarks.jpg)
+*Three bookmarks: their marks on the map, and their list in the side panel.*
+
+**On the map:** click a place (or go to one), open **Bookmarks** and press **Keep this place…**. Or right-click the map
+and choose **Keep as a bookmark…**.
+
+**In the 3D view:** press the ribbon in the top bar, beside **Follow**, then **Keep this view…**. The bookmark also
+keeps the camera: where it looks, its angle and its distance. Walking or flying, it keeps what you see ahead.
+
+![The Bookmarks panel in the 3D editor: Keep this view… and three bookmarks with their coordinates, rename and delete buttons](images/bookmarks.jpg)
+*The same list in the 3D editor. Going to a bookmark brings back the view it was kept with.*
+
+| Control | What it does |
+|---|---|
+| A bookmark in the list | Goes there. On the map: centres it and picks the zone, and **Edit in 3D** then opens with the bookmark's view. In 3D: turns the camera to it. Outside the open area, the area moves there first, as **Go** does for a player. |
+| The pencil | Gives it another name. |
+| The bin | Deletes it, after asking. |
+
+A name left empty becomes "Place 1", "Place 2"… Two bookmarks may have the same name. A bookmark kept on the map has no
+camera: the 3D view then looks at the place from above, at about 60 m.
+
+Each world has its own list, by the world's name: a saved world and the same world opened live share it. The Workshop
+has no bookmarks. They are kept in `bookmarks.json` in the [editor's own data folder](concepts/safety.md). When that file
+is damaged, the editor says so and keeps it as `bookmarks.json.bad`.
 
 ## Search the world
 
@@ -125,6 +181,52 @@ back; **Redo: …** does it again. `Ctrl+Z` in any area does the same, and so do
 
 The map takes back only changes made across the world. A later change in an area to the same objects comes first: open
 that area and undo it there.
+
+## Object density
+
+Find what makes a place heavy: every zone is coloured by how many objects it holds.
+
+![Zones coloured from dark violet to pale yellow by their objects, with the legend, the picked zone and the heaviest zones](images/map-density.jpg)
+*The paler the zone, the more it holds. The side panel gives the numbers of each colour, what the picked zone holds, and
+the heaviest zones. Nearly all the bare squares in the forest are zones not generated yet, with a dungeon, a cave or a
+farm.*
+
+1. In the side panel, under **MAP**, tick **Object density**. The editor counts the objects of every zone (a moment).
+2. Choose what to count (below).
+3. Click a row of **Heaviest zones**: the map goes there. Or click any zone on the map.
+4. Read **Picked zone**: how many objects it holds, its most common kinds, and the total with the zones around it.
+
+| Count | What it counts |
+|---|---|
+| **Count everything** | Every object: trees, rocks, ruins, pieces, creatures, items. |
+| **Count player-built pieces** | What a player built: the pieces that have a builder. |
+| **Count creatures** | Creatures, wild and tamed, with the traders and birds. The points they spawn from are not creatures. |
+| **Count dropped items** | Items lying in the world. Not what is in chests, nor food a player set on a table. |
+| **Count lights and fires** | What burns fuel (fires, torches, smelters, ovens) and what is a lantern, candle or brazier by its name. Other things that glow, such as portals, and a mod's lamps under other names are missed. |
+
+One object can be in two groups: a torch you built is a piece and a light.
+
+**Also the game's own bookkeeping objects** adds what the game keeps for itself: zone markers, ground edits and the marks
+of the world's places. Off at first, as they are not things you can see or remove.
+
+> [!NOTE]
+> **The count is only a hint.** A creature or a fire costs the game more than a rock, and computers differ. Nothing
+> here says what frame rate you will get.
+
+**The zones around it** are 5 × 5 zones, 25 with the picked one: about what the game loads at once round a player who
+stands there. A game or server set to another simulation distance loads more or fewer.
+
+The colours are not equal steps: they grow with the count (for example 1, 10, 30, 70, 150…), and follow what your world
+holds. One huge base therefore does not leave the rest of the map in one colour. The rooms of a dungeon count in the zone
+they lie above, that of the entrance or one beside it.
+
+**A zone without colour** holds nothing of what you count, or the game has not generated it yet: it does when a player
+first comes near. The map draws the forest from the world's seed, so there are trees on it even where nobody has been.
+Click the zone, or point at it, to know: it says "not generated yet". [Generate zones](#generate-zones) makes
+them, but those with a dungeon, a cave or a camp are left to the game.
+
+Changes you have not saved yet are counted, and the line under **Count again** says when and from which save. In live mode
+it also says when the world was read from the game: press **Reload from the game** to bring in what changed since.
 
 ## Generate zones
 
@@ -230,6 +332,9 @@ it, ready for **Edit in 3D**.
 | Drag | Move the map. |
 | Mouse wheel | Zoom towards the pointer. |
 | Click | Pick the zone there. |
+| Right-click | Copy the coordinates there, or keep the place as a bookmark. |
+| `Ctrl+C` | Copy the coordinates under the pointer. |
+| `Enter` in **Go to x, z** | Go there. |
 | `Enter` in the search box | Find. |
 
 ## Tips and limits

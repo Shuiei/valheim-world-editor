@@ -41,6 +41,7 @@ public sealed partial class Scenes
             ("history", History),
             ("help", Help),
             ("walk", Walk),
+            ("time-of-day", TimeOfDay),
             // Ground tools (terrain.md).
             ("sculpt", Sculpt),
             ("brush-shapes", BrushShapes),
@@ -67,6 +68,7 @@ public sealed partial class Scenes
             ("path-river", PathRiver),
             // Mask, Measure (masks.md, measure.md).
             ("mask", Mask),
+            ("mask-soft-edge", MaskSoftEdge),
             ("mask-warning", MaskWarning),
             ("measure", Measure),
             ("height-lines", HeightLines),
@@ -110,9 +112,12 @@ public sealed partial class Scenes
             ("dungeon-frost", DungeonFrost),
             // The Workshop and blueprints (workshop.md).
             ("blueprints", Blueprints),
+            ("blueprint-ground", BlueprintGround),
             ("workshop", Workshop),
             // Build (build.md).
             ("build-world", BuildWorld),
+            ("build-symmetry", BuildSymmetry),
+            ("build-symmetry-tower", BuildSymmetryTower),
             ("workshop-dungeon", WorkshopDungeon),
             ("support-stone-wood", SupportStoneWood),
             // Script (scripting.md).
@@ -120,7 +125,9 @@ public sealed partial class Scenes
             ("script-error", ScriptError),
             // The map, the start page, a new world (map.md, README, new-world.md).
             ("map", Map),
+            ("map-bookmarks", MapBookmarks),
             ("map-bulk", MapBulk),
+            ("map-density", MapDensity),
             ("map-reset", MapReset),
             ("generate", Generate),
             ("new-world-zones", NewWorldZones),

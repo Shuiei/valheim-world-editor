@@ -3,8 +3,8 @@ namespace TerrainEditor.Desktop;
 public partial class MainWindow
 {
     /// <summary>
-    /// The world tools away (the rail keeps Build, Select and View), the View panel and the Mask closed, no zone
-    /// borders; the Place tool set for building.
+    /// The world tools away (the rail keeps Build, Select and View), the View panel down to the look, the Mask closed, no
+    /// zone borders; the Place tool set for building.
     /// </summary>
     private void EnterBuilding()
     {
@@ -17,9 +17,9 @@ public partial class MainWindow
         View.ShowNewMarkers = false;
         // The view's cut counts from the plot here, off at first.
         ViewCut.FromPlot(Workshop.Ground);
-        // Solid pieces (the View panel and its See-through switch are away).
+        // Solid pieces: the View panel keeps only the look (without its See-through switch) and the time of day.
         View.SeeThroughBuildings = false;
-        ViewButton.IsVisible = false;
+        SeeThroughBox.IsVisible = _worldView.IsVisible = false;
         MaterialsButton.IsVisible = true;
         ShowRight(ChosenRight());
         MaskPanel.Card.IsVisible = false;
@@ -43,7 +43,7 @@ public partial class MainWindow
         ViewCut.FromGround(forget: true);
         View.ShowNewMarkers = UnsavedBox.IsChecked == true;
         View.SeeThroughBuildings = SeeThroughBox.IsChecked == true;
-        ViewButton.IsVisible = true;
+        SeeThroughBox.IsVisible = _worldView.IsVisible = true;
         MaterialsButton.IsVisible = false;
         // The worlds' own right-hand panel again (the Workshop's choice is kept apart).
         ShowRight(ChosenRight());

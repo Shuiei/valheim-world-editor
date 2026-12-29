@@ -120,6 +120,8 @@ public sealed partial class MainWindow
             MapPage.ReloadRequested += async () => await ReloadWorld();
             MapPage.Confirm = text => Dialogs.Ask(this, "Valheim World Editor", text, Lang.T("common.yes"));
             MapPage.Tell = text => Dialogs.Tell(this, "Valheim World Editor", text);
+            Prefs.Bind(MapPage.BookmarksBox, "map.bookmarks");
+            WireBookmarkDialogs(MapPage.BookmarkRows);
             MapPage.AllowEarlier = step => AllowEarlier(World, [step]);
             MapPage.AskKind = kinds => BulkDialogs.AskKind(this, kinds);
             MapPage.AskValue = values => BulkDialogs.AskValue(this, values);
