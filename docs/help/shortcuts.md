@@ -183,7 +183,7 @@ always makes the step finer.
 | `R` | Turn the selection a quarter turn. |
 | `End` | Drop it onto the ground. |
 | `Del` | Delete the selected objects. |
-| `I` | Open the Inspector of the selected object (one object selected). |
+| `I` | Open the Inspector on the selected objects, one or several. |
 | `Esc` | Cancel a move under way, or a box or outline being drawn. |
 
 ### Other tools

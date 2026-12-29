@@ -100,7 +100,8 @@ one, and the apply message says how many: to other mods those are new objects. *
 it** to keep everything about it.
 
 An object whose data you change (in the [Select](select.md) tool's inspector, or with a mod's tool) also keeps its
-identity in the game. The parts of a mod's linked group (such as a ship) and creatures are always made again.
+identity in the game, also when you change [many at once](map.md#change-many-results-at-once). The parts of a mod's
+linked group (such as a ship) and creatures are always made again.
 
 ## Undo after applying
 

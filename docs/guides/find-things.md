@@ -30,6 +30,7 @@ The search changes nothing. A change you make to the object is one step: `Ctrl+Z
 
 ## Related
 
+- [Change many objects at once](change-many-objects.md)
 - [World map](../map.md#search-the-world)
 - [Change what a chest holds or a sign says](fill-a-chest.md)
 - [Select](../select.md)
