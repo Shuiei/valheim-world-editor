@@ -21,7 +21,8 @@ public class CopyViewWritingTests
         c.SetFloat("f", 1.5f);
 
         Assert.Equal("1.5", data.Single(f => f.Key == StableHash.Of("f")).Value);
-        Assert.True(c.TryGetFloat("f", out float value) && value == 1.5f);
+        Assert.True(c.TryGetFloat("f", out float value));
+        Assert.Equal(1.5f, value);
     }
 
     [Fact]
