@@ -26,6 +26,25 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 - **Places built along a slope face down it, as in the game**, in the worlds the editor makes: ruined towers and the like
   were turned across it.
 
+## v1.139.0 — unreleased
+
+### Added
+
+- **Recover unsaved work after a crash.** While changes wait to be saved, the editor keeps them in its data folder. When
+  you open the world again after a crash, a power cut or a killed editor, it says how many steps it kept and when the
+  last one was made, and offers to bring them back, throw them away or ask again later. What is brought back is pending
+  again, with its history: nothing reaches the world until you save. If the world was saved since, or is live, your
+  changes are made again on it as it is now, and you are asked wherever both changed the same thing. The Workshop's
+  building is kept too. (#768)
+- **A backup before the first save.** The editor copies a world's folder before your first save each time you open it,
+  beside the world, where **Back to a backup** finds it. The two newest copies are kept for each world; Settings, **World
+  backups** changes how many, or turns it off. If the copy cannot be made, nothing is written and the editor asks whether
+  to save without one. (#768)
+
+### Fixed
+
+- **Bring my changes over** kept a wrong id for hidden objects in the steps it made again.
+
 ## v1.138.0 — 2026-12-27
 
 ### Added

@@ -135,6 +135,7 @@ public partial class MainWindow
         if (b.Entry is { } e && IsWorkshopFile(e.Path) && !File.Exists(e.Path))
         {
             _workshopSaved = -1;
+            Recovery?.LookAgain();
             UpdateSaveBar();
         }
         BuildPanel.RenderLibrary();

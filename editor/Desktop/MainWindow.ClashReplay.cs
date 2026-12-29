@@ -40,15 +40,7 @@ public sealed partial class MainWindow
             await Tell(Lang.T("replay.failed", Lang.T("replay.noNewer")));
             return;
         }
-        var keep = new Dictionary<ReplayClash, bool>();
-        foreach (var kind in Enum.GetValues<ReplayClash>())
-        {
-            var clashes = plan.Clashes.Where(c => c.Kind == kind).ToList();
-            if (clashes.Count > 0)
-            {
-                keep[kind] = await Ask(Lang.T("replay.clashTitle"), ClashText(kind, clashes), Lang.T("replay.keepMine"), Lang.T("replay.keepGame"));
-            }
-        }
+        var keep = await AskClashes(plan);
         Busy(Lang.T("replay.applying"));
         WorldSession.Outcome o;
         try
@@ -69,6 +61,23 @@ public sealed partial class MainWindow
         }
         Msg(o.Report);
         await Tell(o.Message);
+    }
+
+    /// <summary>Asks, for each kind of change the game made too, whose version stays.</summary>
+    /// <param name="plan">The replay worked out.</param>
+    /// <returns>Per kind that clashes: true keeps the editor's change.</returns>
+    private async Task<Dictionary<ReplayClash, bool>> AskClashes(EditReplay plan)
+    {
+        var keep = new Dictionary<ReplayClash, bool>();
+        foreach (var kind in Enum.GetValues<ReplayClash>())
+        {
+            var clashes = plan.Clashes.Where(c => c.Kind == kind).ToList();
+            if (clashes.Count > 0)
+            {
+                keep[kind] = await Ask(Lang.T("replay.clashTitle"), ClashText(kind, clashes), Lang.T("replay.keepMine"), Lang.T("replay.keepGame"));
+            }
+        }
+        return keep;
     }
 
     /// <summary>The question for one kind of change the game made too: what it is, the first few of them, and the two ways.</summary>

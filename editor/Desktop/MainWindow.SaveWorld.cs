@@ -60,9 +60,11 @@ public sealed partial class MainWindow
         Busy(Lang.T("save.msg.saving"));
         string msg;
         int? newer = null;
+        bool told = false;
         try
         {
-            var o = await Task.Run(() => w.Save(generate));
+            var o = await SaveAsking(w, () => w.Save(generate));
+            told = o.NoBackup;
             msg = o.Message;
             if (o.Saved is { } r)
             {
@@ -92,7 +94,7 @@ public sealed partial class MainWindow
             await OfferReplay(w, game, null);
         }
         MapPage?.Show(w);
-        if (newer == null)
+        if (newer == null && !told)
         {
             await Tell(msg);
         }

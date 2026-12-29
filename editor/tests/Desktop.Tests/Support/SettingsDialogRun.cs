@@ -57,9 +57,9 @@ internal static class SettingsDialogRun
     }
 
     /// <summary>
-    /// The folders' boxes (not Claude's port and command, nor the history's steps).
+    /// The folders' boxes (not Claude's port and command, nor the history's steps and the backups kept).
     /// </summary>
-    internal static List<TextBox> Boxes(Window d) => [.. d.GetLogicalDescendants().OfType<TextBox>().Where(b => b.Name?.StartsWith("Claude", StringComparison.Ordinal) != true && b.Name != "HistorySteps")];
+    internal static List<TextBox> Boxes(Window d) => [.. d.GetLogicalDescendants().OfType<TextBox>().Where(b => b.Name?.StartsWith("Claude", StringComparison.Ordinal) != true && b.Name is not ("HistorySteps" or "BackupsKept"))];
 
     /// <summary>
     /// The text box with this name.

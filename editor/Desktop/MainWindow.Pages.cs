@@ -73,6 +73,12 @@ public sealed partial class MainWindow
         // What the status bar said was about the world or the Workshop left (an area opened next would show it).
         Msg(Said.Empty);
         ShowMap();
+        if (World is { } opened)
+        {
+            KeepAgainstCrash(opened);
+            // Not waited for: the world is open, whoever asked for it (Claude too) goes on.
+            RecoveryOffered = OfferRecovery(opened);
+        }
     }
 
     /// <summary>

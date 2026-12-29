@@ -2,6 +2,10 @@
 
 Make a copy of a world's folder that you can always go back to, whatever happens to the world afterwards.
 
+The editor copies a world by itself before your first save each time you open it, and keeps the two newest copies (see
+[Backups](../concepts/saving-and-history.md#backups)). A copy you make yourself is never deleted, so make one before a
+big change, or for a world you want to be able to go back to for a long time.
+
 **You need:** the world's name, and Valheim closed (or the server that runs the world stopped).
 
 1. Close Valheim, or stop the server. A running game keeps writing the world, so a copy made while it runs may be
@@ -28,7 +32,8 @@ Make a copy of a world's folder that you can always go back to, whatever happens
 - The copy holds the same files as the world: `_main.<n>.chunks`, `.db2`, `.fwl2`, `.ok` and the `.chunk` files.
 - On the start page, **A saved world** lists the copy too, under its own name. Open the world itself to edit, not
   the copy.
-- In a world's 3D view, the [Region](../area.md) tool's **Back to a backup** lists the copy as **Editor · \<date\>**.
+- In a world's 3D view, the [Region](../area.md) tool's **Back to a backup** lists the copy as **Editor · \<date\>**,
+  beside those the editor made.
 
 ## Undo it
 
@@ -42,8 +47,8 @@ To put the whole world back as it was in the copy:
 3. Rename the copy (`Midgard_backup_2026-10-22`) to the world's name (`Midgard`).
 4. Start the game: it loads the world as it was when you copied it.
 
-The game keeps its own backups next to the world too (`<World>_backup_auto-<date>`); the editor lists them as
-**Game · \<date\>**.
+The copies the editor makes (`<World>_backup_terraineditor-<date>`) go back the same way. The game keeps its own backups
+next to the world too (`<World>_backup_auto-<date>`); the editor lists them as **Game · \<date\>**.
 
 ## Related
 

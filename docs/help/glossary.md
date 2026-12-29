@@ -22,7 +22,8 @@ can still be undone. See [Applying live](../concepts/saving-and-history.md#apply
 [Live mode](../live-mode.md).
 
 **Backup.** A copy of a world's folder, named `<World>_backup_<something>` next to it. The game makes its own
-(`_backup_auto-`); you make yours before editing. See [Backups](../concepts/saving-and-history.md#backups) and
+(`_backup_auto-`), the editor makes one before your first save (`_backup_terraineditor-`), and you can make yours. See
+[Backups](../concepts/saving-and-history.md#backups) and
 [Back up a world before editing](../guides/back-up-a-world.md).
 
 **BepInEx.** The mod loader for Valheim. The game or server that hosts a world needs it, with the WorldEditorBridge

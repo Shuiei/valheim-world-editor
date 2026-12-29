@@ -660,7 +660,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// settings.jpg (Settings from Language down to History and Save, Claude off: its top and its end side by side)
+    /// settings.jpg (Settings from Language down to World backups and Save, Claude off: its top and its end side by side)
     /// and settings-claude.jpg (Claude switched on and listening, its section beside the end of Settings, the token
     /// and the program's path replaced after the shot). The app runs from the stand-in home (Program.cs), so the
     /// folders it names read "~". Port 5731 must be free: run it with no other editor allowing Claude, or in a

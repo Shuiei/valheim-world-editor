@@ -54,11 +54,10 @@ public sealed partial class Scenes
         new(new SKRectI(511, 415, 900, 432), 511.4f, 428, "\"/home/you/ValheimWorldEditor/ValheimWorldEditor\","),
     ];
 
-    /// <summary>The same in the shot of Settings' end, Claude on (both boxes are higher there).</summary>
+    /// <summary>The same in the shot of Settings' end, Claude on: the command with the token is scrolled out of it.</summary>
     private static readonly Retyped[] EndSecrets =
     [
-        new(new SKRectI(554, 147, 925, 164), 554.6f, 160, "<token>\""),
-        new(new SKRectI(511, 268, 900, 285), 511.4f, 281, "\"/home/you/ValheimWorldEditor/ValheimWorldEditor\","),
+        new(new SKRectI(511, 123, 900, 140), 511.4f, 136, "\"/home/you/ValheimWorldEditor/ValheimWorldEditor\","),
     ];
 
     /// <summary>A text written over a shot.</summary>

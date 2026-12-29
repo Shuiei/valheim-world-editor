@@ -10,7 +10,7 @@ public static partial class SettingsDialog
         /// <summary>
         /// Checks the port and applies the window's choices, saving them with the folders. A problem leaves the window open
         /// with its message, and the choices as they were; the extensions turned on run now, those turned off stop, and the
-        /// history keeps the steps chosen from the next change on.
+        /// history keeps the steps chosen from the next change on, and a world as many backups from its next one on.
         /// </summary>
         private void Save()
         {
@@ -29,9 +29,14 @@ public static partial class SettingsDialog
                 _error.Text = Lang.T("settings.badHistorySteps");
                 return;
             }
+            if (ReadBackupsKept() is not int backupsKept)
+            {
+                _error.Text = Lang.T("settings.badBackupsKept");
+                return;
+            }
             // Set before Apply, which saves them with the folders; taken back when the folders are refused, so a
             // Cancel after that keeps nothing.
-            var before = (_settings.ClaudeConnect, _settings.ClaudeScripts, _settings.ClaudePort, _settings.ClaudeAddress, _settings.ClaudeToken, _settings.DriverOpenGl, _settings.Language, _settings.HistorySteps);
+            var before = (_settings.ClaudeConnect, _settings.ClaudeScripts, _settings.ClaudePort, _settings.ClaudeAddress, _settings.ClaudeToken, _settings.DriverOpenGl, _settings.Language, _settings.HistorySteps, _settings.BackupBeforeSave, _settings.BackupsKept);
             var allowedBefore = new Dictionary<string, string>(_settings.Extensions);
             foreach (var (box, x) in _extensionBoxes)
             {
@@ -46,10 +51,12 @@ public static partial class SettingsDialog
             _settings.ClaudeToken = _token;
             _settings.DriverOpenGl = _driverGl.IsChecked == true;
             _settings.HistorySteps = historySteps;
+            _settings.BackupBeforeSave = _backups.IsChecked == true;
+            _settings.BackupsKept = backupsKept;
             _settings.Language = _language.SelectedIndex > 0 ? _languages[_language.SelectedIndex - 1].Code : null;
             if (Apply(_settings, _valheim.Text, _readBep(), _readWorlds()) is string problem)
             {
-                (_settings.ClaudeConnect, _settings.ClaudeScripts, _settings.ClaudePort, _settings.ClaudeAddress, _settings.ClaudeToken, _settings.DriverOpenGl, _settings.Language, _settings.HistorySteps) = before;
+                (_settings.ClaudeConnect, _settings.ClaudeScripts, _settings.ClaudePort, _settings.ClaudeAddress, _settings.ClaudeToken, _settings.DriverOpenGl, _settings.Language, _settings.HistorySteps, _settings.BackupBeforeSave, _settings.BackupsKept) = before;
                 _settings.Extensions = allowedBefore;
                 _settings.AddOnsOff = offBefore;
                 _error.Text = problem;
@@ -58,6 +65,7 @@ public static partial class SettingsDialog
             // The extensions turned on run now, those turned off stop.
             ModExtensions.Refresh(_settings);
             EditSession.StepLimit = historySteps;
+            SaveBackups.Kept = _settings.BackupsToKeep;
             Saved = true;
             Dialog.Close();
         }

@@ -212,7 +212,8 @@ save, or live every step the game has.
 
 **Map**, the arrows and the size list keep everything pending. Leaving the world for the start page (**Worlds** on
 the map) and closing the window lose what is pending, so both ask first: **Leave anyway** / **Stay**, and **Quit
-anyway** / **Keep editing**.
+anyway** / **Keep editing**. After a crash they are offered again when you open the world: see
+[After a crash](concepts/saving-and-history.md#after-a-crash).
 
 ## History
 
@@ -356,9 +357,9 @@ editor finds the usual places by itself: Valheim in every Steam library (Flatpak
 BepInEx in the Valheim folder and in the default r2modman and Thunderstore Mod Manager profiles, and worlds in
 Valheim's own world folders (Proton's too).
 
-![Settings in two halves: Language, the folders and Claude (off) on the left; Mod extensions, Add-ons, History and Save on the right](images/settings.jpg)
-*Settings scrolls: its top on the left, its end on the right, down to **History** and **Save**. **Drawing** shows only
-on Windows.*
+![Settings in two halves: Language, the folders and Claude (off) on the left; Add-ons, History, World backups and Save on the right](images/settings.jpg)
+*Settings scrolls: its top on the left, its end on the right, down to **World backups** and **Save**.
+**Drawing** shows only on Windows.*
 
 | Setting | What it does |
 |---|---|
@@ -370,6 +371,7 @@ on Windows.*
 | **Mod extensions** | One switch per extension a mod in the folders above offers. Turn on only those of mods you trust. See [For mod authors](modding.md). |
 | **Add-ons** | The add-ons unpacked into the `addons` folder next to the editor, whether each is in use, and a switch to turn one off without removing it. An add-on is used while its mod is in the plugins folders above. |
 | **History** | **Steps kept**: how many changes History keeps to undo. Empty or 0: no limit, until History takes 2 GB of memory; the oldest go first. |
+| **World backups** | **Copy the world's folder before its first save**: once each time you open a world, on at first. **Copies kept per world**: 2 at first, up to 99; the oldest go first. Each copy takes as much room as the world. See [Backups](concepts/saving-and-history.md#backups). |
 | **Drawing** (Windows) | **Draw with the graphics driver's OpenGL**. Off by default: the editor draws through Direct3D, as games do. Taken when the editor starts again. |
 
 ## Shortcuts
