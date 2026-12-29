@@ -117,7 +117,7 @@ public static partial class BulkEdits
         lock (world.Sync)
         {
             var read = Reader(world, edits);
-            foreach (var o in Existing(world, edits, ids).Where(o => Protected(o) == null))
+            foreach (var o in Existing(world, edits, ids).Where(o => Protected(world, o) == null))
             {
                 if (Data(read, o.Id) is not var (_, z))
                 {

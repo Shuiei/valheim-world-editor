@@ -81,6 +81,23 @@ public sealed partial class InspectorPanel
     private static Dictionary<int, int> IdsOf(EditSession s, IReadOnlyList<int> many) =>
         many.Where(i => !s.Scene.Things[i].Gone).GroupBy(i => s.Scene.Things[i].Id).ToDictionary(g => g.Key, g => g.First());
 
+    /// <summary>
+    /// After a change of the area: closes when the object shown is gone (its change undone), and shows the ones left
+    /// when some of several are.
+    /// </summary>
+    internal void DropGone()
+    {
+        if (!IsOpen || _session() is not { } s)
+        {
+            return;
+        }
+        bool Gone(int i) => i >= s.Scene.Things.Count || s.Scene.Things[i].Gone;
+        if (Many is { } many ? many.Any(Gone) && !OpenMany([.. many.Where(i => !Gone(i))]) : Index is { } one && Gone(one))
+        {
+            Close();
+        }
+    }
+
     /// <summary>Back to the values the several objects have, nothing changed.</summary>
     private void ResetMany()
     {

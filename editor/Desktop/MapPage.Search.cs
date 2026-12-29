@@ -53,6 +53,7 @@ public sealed partial class MapPage
         if (q.Length == 0)
         {
             _hits = [];
+            _found = null;
             ShowRows(null, 0);
             SearchInfo.Text = "";
             Map.Pins = [];

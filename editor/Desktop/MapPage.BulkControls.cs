@@ -102,6 +102,8 @@ public sealed partial class MapPage
             LineSpacing = 4,
             Children = { BulkTakeButton, BulkStackButton, BulkTextButton, BulkDeleteButton, BulkReplaceButton, BulkValueButton },
         });
+        BulkInfo.IsVisible = false;
+        BulkInfo.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) { BulkInfo.IsVisible = !string.IsNullOrEmpty(BulkInfo.Text); } };
         return new StackPanel { Spacing = 6, Children = { _bulk, BulkInfo } };
     }
 

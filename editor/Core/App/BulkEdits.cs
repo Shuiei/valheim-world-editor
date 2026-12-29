@@ -43,7 +43,7 @@ public static partial class BulkEdits
             var read = Reader(world, edits);
             foreach (var o in Existing(world, edits, ids))
             {
-                if (Protected(o) is { } kept)
+                if (Protected(world, o) is { } kept)
                 {
                     plan.Skip(kept);
                 }
@@ -98,14 +98,18 @@ public static partial class BulkEdits
         }
     }
 
-    /// <summary>Why an object is never changed with others; null when it can be.</summary>
-    private static BulkSkip? Protected(Found o)
+    /// <summary>
+    /// Why an object is never changed with others; null when it can be. One off the world's grid, where no player goes, is
+    /// a mod's: some keep their data in an ordinary piece put far away.
+    /// </summary>
+    private static BulkSkip? Protected(WorldSave world, Found o)
     {
         if (o.Prefab == WorldWriter.TombstonePrefab)
         {
             return BulkSkip.Tombstone;
         }
-        return o.Terrain || o.Prefab == WorldSave.LocationProxyPrefab || ModManifests.IsData(o.Prefab)
+        var (x, z) = ChunkMath.SectorOf(o.Position.X, o.Position.Z);
+        return o.Terrain || !ChunkMath.InWorld(x, z, world.GridWidth) || o.Prefab == WorldSave.LocationProxyPrefab || ModManifests.IsData(o.Prefab)
             || PrefabCatalog.NameOf(o.Prefab)?.StartsWith('_') == true ? BulkSkip.Kept : null;
     }
 

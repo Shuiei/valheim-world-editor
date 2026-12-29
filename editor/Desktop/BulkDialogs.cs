@@ -50,8 +50,8 @@ internal static class BulkDialogs
         };
         await Show(owner, Lang.T("bulk.ask.value.title"), Lang.T("bulk.ask.value.text"),
             [
-                Ui.Row(Lang.T("bulk.label.which"), which, columns: "90,*,0"),
-                Ui.Row(Lang.T("bulk.label.to"), to, columns: "90,*,0"),
+                Ui.Row(Lang.T("bulk.label.which"), which, columns: "115,*,0"),
+                Ui.Row(Lang.T("bulk.label.to"), to, columns: "115,*,0"),
                 remove,
                 everywhere,
             ], which,
@@ -102,7 +102,7 @@ internal static class BulkDialogs
             {
                 who.SelectionChanged += (_, _) => check();
                 id.TextChanged += (_, _) => check();
-            });
+            }, Lang.T("common.ok"));
         return result;
     }
 
@@ -117,7 +117,7 @@ internal static class BulkDialogs
         var with = new TextBox().Tip("bulk.with");
         var matchCase = new CheckBox { Content = Lang.T("bulk.label.matchCase"), FontSize = 12 }.Tip("bulk.matchCase");
         await Show(owner, Lang.T("bulk.ask.text.title"), Lang.T("bulk.ask.text.text"),
-            [Ui.Row(Lang.T("bulk.label.findText"), from, columns: "90,*,0"), Ui.Row(Lang.T("bulk.label.withText"), with, columns: "90,*,0"), matchCase], with,
+            [Ui.Row(Lang.T("bulk.label.findText"), from, columns: "115,*,0"), Ui.Row(Lang.T("bulk.label.withText"), with, columns: "115,*,0"), matchCase], with,
             () => !string.IsNullOrEmpty(from.Text), () => result = (from.Text!, with.Text ?? "", matchCase.IsChecked == true),
             check => from.TextChanged += (_, _) => check());
         return result;
@@ -132,10 +132,11 @@ internal static class BulkDialogs
     /// <param name="usable">Whether the fields can be used as they are.</param>
     /// <param name="take">Takes the answer, on OK.</param>
     /// <param name="watch">Calls back when a field changes.</param>
-    private static async Task Show(Window owner, string title, string text, Control[] fields, Control first, Func<bool> usable, Action take, Action<Action> watch)
+    /// <param name="yes">The first button (null: Show what changes, a summary being next).</param>
+    private static async Task Show(Window owner, string title, string text, Control[] fields, Control first, Func<bool> usable, Action take, Action<Action> watch, string? yes = null)
     {
         var dialog = Dialogs.Modal(title, 460);
-        var ok = new Button { Content = Lang.T("bulk.label.next"), IsDefault = true, IsEnabled = usable() }.Tip("bulk.next");
+        var ok = new Button { Content = yes ?? Lang.T("bulk.label.next"), IsDefault = true, IsEnabled = usable() }.Tip("bulk.next");
         ok.Click += (_, _) => { take(); dialog.Close(); };
         watch(() => ok.IsEnabled = usable());
         var panel = new StackPanel { Margin = new Thickness(18), Spacing = 12, Children = { new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 13 } } };

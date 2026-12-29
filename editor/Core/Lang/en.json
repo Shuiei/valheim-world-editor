@@ -142,7 +142,7 @@
   "inspect.label.fillFuel": "Fill fuel",
   "inspect.label.builder": "Change builder…",
   "inspect.msg.badValue": "“{0}” cannot be a value of {1}: nothing changed.",
-  "inspect.msg.left": " Left as they are: {0}.",
+  "inspect.msg.left": "Left as they are: {0}.",
   "inspect.msg.manyChanged": "{0}. Ctrl+Z puts the old ones back; Save writes them.",
   "inspect.msg.manyNotInArea": "These objects are not in the open area any more: nothing changed.",
   "inspect.msg.manyNothing": "None of these objects needed a change.",

@@ -7,7 +7,14 @@ namespace TerrainEditor.App;
 public static partial class BulkEdits
 {
     /// <summary>The data keys of the texts found and replaced: a sign's text and a portal's tag.</summary>
-    public static readonly IReadOnlyList<int> TextKeys = [StableHash.Of("text"), StableHash.Of("tag")];
+    private static readonly int SignKey = StableHash.Of("text"), PortalKey = StableHash.Of("tag");
+
+    /// <summary>
+    /// The key of the text a player writes on an object: a sign's text, a portal's tag; null for the others. Creatures
+    /// and pieces can have a "text" too, which a server's mod shows over them and writes again itself.
+    /// </summary>
+    private static int? TextKey(int prefab) =>
+        PortalMap.IsPortal(prefab) ? PortalKey : PrefabCatalog.NameOf(prefab)?.Contains("sign", StringComparison.OrdinalIgnoreCase) == true ? SignKey : null;
 
     /// <summary>Items taken out of containers: every stack of the items named for each. The other items stay as they are.</summary>
     /// <param name="items">The items to take out of each container, by its id: their prefab names.</param>
@@ -82,8 +89,8 @@ public static partial class BulkEdits
     }
 
     /// <summary>
-    /// A text found and replaced in signs' texts and portals' tags, everywhere it is in them; other texts (names, ids)
-    /// are never touched.
+    /// A text found and replaced in signs' texts and portals' tags, everywhere it is in them; other texts (names, ids,
+    /// what a mod shows over an object) are never touched.
     /// </summary>
     /// <param name="find">The text to find (not empty).</param>
     /// <param name="with">What to put in its place.</param>
@@ -92,10 +99,11 @@ public static partial class BulkEdits
     {
         var how = matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
         int found = 0, changed = 0;
+        int? written = TextKey(z.Prefab);
         for (int n = 0; n < z.StringList.Count; n++)
         {
             var (key, text) = z.StringList[n];
-            if (!TextKeys.Contains(key) || !text.Contains(find, how))
+            if (key != written || !text.Contains(find, how))
             {
                 continue;
             }

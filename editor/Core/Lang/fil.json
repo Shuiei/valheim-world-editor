@@ -142,7 +142,7 @@
   "inspect.label.fillFuel": "Punuin ng panggatong",
   "inspect.label.builder": "Palitan ang nagtayo…",
   "inspect.msg.badValue": "Hindi maaaring maging value ng {1} ang “{0}”: walang nagbago.",
-  "inspect.msg.left": " Hinayaang ganoon: {0}.",
+  "inspect.msg.left": "Hinayaang ganoon: {0}.",
   "inspect.msg.manyChanged": "{0}. Ibinabalik ng Ctrl+Z ang mga luma; isinusulat sila ng I-save.",
   "inspect.msg.manyNotInArea": "Wala na sa bukas na area ang mga object na ito: walang nagbago.",
   "inspect.msg.manyNothing": "Walang kailangang baguhin sa mga object na ito.",

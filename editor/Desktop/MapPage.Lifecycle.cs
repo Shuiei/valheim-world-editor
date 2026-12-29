@@ -35,6 +35,7 @@ public sealed partial class MapPage
             Map.Chosen = null;
             _pickBox.IsVisible = false;
             _hits = [];
+            _found = null;
             ShowRows(null, 0);
             BulkInfo.Text = "";
             SearchInfo.Text = "";

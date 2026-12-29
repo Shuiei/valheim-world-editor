@@ -10,7 +10,7 @@ public enum BulkSkip
 {
     /// <summary>A dead player's grave: what they carried is in it.</summary>
     Tombstone,
-    /// <summary>The game's own bookkeeping, a location (a runestone), or an object that only holds a mod's data.</summary>
+    /// <summary>The game's own bookkeeping, a location (a runestone), an object that only holds a mod's data, or one off the map.</summary>
     Kept,
     /// <summary>Part of a group a mod links into one (a ship): not replaced by another kind.</summary>
     Linked,

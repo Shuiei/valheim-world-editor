@@ -142,7 +142,7 @@
   "inspect.label.fillFuel": "Remplir le combustible",
   "inspect.label.builder": "Changer le constructeur…",
   "inspect.msg.badValue": "« {0} » ne peut pas être une valeur de {1} : rien n'a changé.",
-  "inspect.msg.left": " Laissés tels quels : {0}.",
+  "inspect.msg.left": "Laissés tels quels : {0}.",
   "inspect.msg.manyChanged": "{0}. Ctrl+Z remet les anciens ; Enregistrer les écrit.",
   "inspect.msg.manyNotInArea": "Ces objets ne sont plus dans la zone ouverte : rien n'a changé.",
   "inspect.msg.manyNothing": "Aucun de ces objets n'avait besoin d'un changement.",

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Media;
 using TerrainEditor.App;
 
 namespace TerrainEditor.Desktop;
@@ -33,7 +34,12 @@ public sealed partial class MapPage
         static void Name(Button b, string icon, string? text)
         {
             b.IsVisible = text != null;
-            b.Content = text == null ? null : Icons.With(icon, text);
+            b.Content = text == null ? null : new Grid
+            {
+                ColumnDefinitions = new ColumnDefinitions("Auto,*"),
+                ColumnSpacing = 6,
+                Children = { Icons.Make(icon, 16), Ui.Col(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }, 1) },
+            };
         }
     }
 
@@ -63,7 +69,8 @@ public sealed partial class MapPage
     private async Task ShowChanged(WorldSession s, string said)
     {
         Show(s);
-        if (_total > 0 || _hits.Count > 0)
+        // Nothing found before can be something now (a deletion undone).
+        if (_found != null)
         {
             await Search();
         }
