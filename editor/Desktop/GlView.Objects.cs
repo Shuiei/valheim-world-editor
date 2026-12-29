@@ -52,12 +52,7 @@ public sealed partial class GlView
     /// </summary>
     private void DrawGhostInstances(WorldScene s, IEnumerable<(int Prefab, Vector3 Position, Vector3 Rotation, float Scale)> shown, HashSet<int>? drawn = null)
     {
-        _gl.UseProgram(_objectProg);
-        _gl.Uniform1(_u.At(_objectProg, "uGhost"), 1f);
-        var u = MaterialUniforms.Of(_u, _objectProg);
-        // Ghosts are see-through whole.
-        GlBlend.Over(_gl);
-        _gl.DepthMask(false);
+        var u = StartGhosts();
         foreach (var byKind in shown.GroupBy(o => o.Prefab))
         {
             int prefab = byKind.Key;
@@ -73,6 +68,22 @@ public sealed partial class GlView
                 DrawPlaced(b, [.. placements.Select(m => pre * m)], u);
             }
         }
+        EndGhosts();
+    }
+
+    /// <summary>Sets the object shader up for ghosts: see-through whole, not hiding what is drawn after.</summary>
+    private MaterialUniforms StartGhosts()
+    {
+        _gl.UseProgram(_objectProg);
+        _gl.Uniform1(_u.At(_objectProg, "uGhost"), 1f);
+        GlBlend.Over(_gl);
+        _gl.DepthMask(false);
+        return MaterialUniforms.Of(_u, _objectProg);
+    }
+
+    /// <summary>Back from ghosts to objects.</summary>
+    private void EndGhosts()
+    {
         _gl.Uniform1(_u.At(_objectProg, "uGhost"), 0f);
         _gl.DepthMask(true);
         _gl.Disable(EnableCap.Blend);

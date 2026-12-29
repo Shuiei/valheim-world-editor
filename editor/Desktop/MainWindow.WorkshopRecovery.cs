@@ -21,7 +21,7 @@ public sealed partial class MainWindow
         var asked = new RecoveryFile.Asked(edits.Deleted, edits.Added, [.. edits.Gone.Where(n => named.Contains(n.Id))], new HashSet<int>(), [], [], [], []);
         var now = DateTime.Now;
         var header = new RecoveryFile.Header(RecoveryFile.PlotKey, _workshopName ?? "", null, now, undo.Count > 0 ? undo.Max(c => c.Time) : now, undo.Count, s.Pending, false);
-        var plot = new RecoveryFile.Plot(_workshopName, WorkshopDetails, _workshopLift, _workshopFile, s.Scene.Ruin, new(_workshopTerrain));
+        var plot = new RecoveryFile.Plot(_workshopName, WorkshopDetails, _workshopLift, _workshopFile, s.Scene.Ruin, new(_workshopTerrain)) { Ground = _workshopGround };
         return new RecoveryFile.Snapshot(header, world, [.. edits.ChangedShared().Select(z => new RecoveryFile.KeptZone(z.Mine, z.Last, null, null, null))], asked, steps, undo.Count, plot, cache);
     }
 
@@ -71,6 +71,7 @@ public sealed partial class MainWindow
         WorkshopDetails = plot?.Details;
         _workshopLift = plot?.Lift ?? 0;
         _workshopTerrain = plot?.Terrain ?? [];
+        _workshopGround = plot?.Ground;
         // Saved over without asking only where the editor would now: Homestead's folder may be another one.
         _workshopFile = plot?.File is { } file && Path.GetDirectoryName(file) is { } dir && Places.FolderKey(dir) == Places.FolderKey(Blueprints.Status.Folder) ? file : null;
         // Not saved as a blueprint.

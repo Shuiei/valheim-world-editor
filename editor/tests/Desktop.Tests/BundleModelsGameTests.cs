@@ -36,6 +36,7 @@ public class BundleModelsGameTests
             {
                 c.Position = (0, 1, 0);
                 c.Renderer(Fields.Ref(m), [Fields.Ref(mat)]);
+                c.Light((1, 1, 1), 1, 8);
             });
         });
         b.Prefab("vwe_test_troll", r =>
@@ -133,6 +134,7 @@ public class BundleModelsGameTests
         Assert.Equal($"models:{material}", part.Material);
         Assert.Equal(new Vector3(0, 1, 0), Vector3.Transform(Vector3.Zero, part.Matrix));
         Assert.Equal(Vector3.One, model.RootScale);
+        Assert.Equal([new Lamps.Lamp(new Vector3(0, 1, 0), Vector3.One, 8)], model.Lamps);
         Assert.Null(models.Model("vwe_test_nothing"));
         // A location is read as a room: without its saved objects (the chest), drawn as objects of their own.
         Assert.Single(models.Model("vwe_test_camp")!.Parts);
@@ -168,5 +170,31 @@ public class BundleModelsGameTests
         using var empty = new TestGame();
         empty.Save();
         Assert.Null(BundleModels.For(empty.Bundles()));
+    }
+
+    // Many of the game's materials share a name: always the same one, the first with a texture whatever order the
+    // bundles were read in; without any, the first.
+    [Fact]
+    public void OfSeveralMaterialsSoNamedTheFirstWithATextureIsTaken()
+    {
+        using var game = new TestGame();
+        var b = game.Bundle("b_second");
+        var a = game.Bundle("a_first");
+        var c = game.Bundle("c_third");
+        static long Textured(TestBundle bundle, string name) =>
+            TestAssets.Material(bundle, name, textures: [("_MainTex", Fields.Ref(TestAssets.Texture(bundle, "t", 1, 1, Rgba32, 1, [1, 2, 3, 255])), (1, 1), (0, 0))]);
+        Textured(c, "bark");
+        long bark = Textured(b, "bark");
+        TestAssets.Material(a, "bark");
+        TestAssets.Material(b, "bare");
+        long bare = TestAssets.Material(a, "bare");
+        a.Prefab("vwe_test_tree");
+        game.Save();
+        using var bundles = game.Bundles();
+        var models = new ModelStore(new BundleModels(bundles, () => null));
+
+        Assert.Equal($"b_second:{bark}", models.MaterialNamed("bark"));
+        Assert.Equal($"a_first:{bare}", models.MaterialNamed("bare"));
+        Assert.Null(models.MaterialNamed("Bark"));
     }
 }

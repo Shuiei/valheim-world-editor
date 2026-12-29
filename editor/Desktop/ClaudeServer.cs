@@ -294,15 +294,29 @@ public sealed class ClaudeServer
             }
             // Said again below for this start; none when off (not the last start's problem).
             Status = null;
+            // The token goes in the system's password store (out of a settings file from before too), and comes from it.
             if (!settings.ClaudeConnect)
             {
+                if (settings.ClaudeTokenInFile)
+                {
+                    await ClaudeTokens.Keep(settings);
+                }
                 return null;
+            }
+            SecretAnswer read = await ClaudeTokens.Read(settings);
+            if (read.Trouble is SecretTrouble.Locked or SecretTrouble.NoAnswer or SecretTrouble.Failed)
+            {
+                // It is there: another one made now would shut out the Claude that has it.
+                Status = $"Could not start: the token could not be read. {read.Why.English}";
+                Console.WriteLine($"claude: {Status}");
+                return Status;
             }
             if (string.IsNullOrEmpty(settings.ClaudeToken))
             {
-                settings.ClaudeToken = NewToken();
-                settings.Save();
+                ClaudeTokens.Replace(settings, NewToken());
             }
+            SecretAnswer kept = await ClaudeTokens.Keep(settings);
+            string unkept = kept.Trouble is null or SecretTrouble.NoStore || settings.ClaudeTokenInFile ? "" : $". The token was not saved, and changes the next time the editor starts: {kept.Why.English}";
             if (ParseAddress(settings.ClaudeAddress) is not IPAddress address)
             {
                 Status = $"Could not listen on {settings.ClaudeAddress}: not an IP address written in full (127.0.0.1, 0.0.0.0, or one of this computer's)";
@@ -316,6 +330,7 @@ public sealed class ClaudeServer
                     : IsEveryAddress(address)
                         ? $"Listening on {Endpoint(address, settings.ClaudePort)}, from other computers too ({RemoteUrls(settings.ClaudePort)}; here: {Url(settings.ClaudePort)}), unencrypted"
                         : $"Listening on {Url(settings.ClaudePort, settings.ClaudeAddress)}, from other computers too, unencrypted";
+                Status += unkept;
                 Console.WriteLine($"claude: {Status}");
                 return null;
             }

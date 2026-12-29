@@ -107,5 +107,9 @@ public static partial class Workshop
     /// <param name="Terrain">The ground it stood on, lowest height per whole metre (x, z).</param>
     /// <param name="Stood">How many of its creatures were stood on the piece under them (CreatureStand).</param>
     public sealed record Planned(string Name, bool AtMiddle, bool Ruin, List<(NewObject Object, bool Piece)> Adds, List<string> Unknown, float Lift,
-        Dictionary<(int, int), float> Terrain, int Stood);
+        Dictionary<(int, int), float> Terrain, int Stood)
+    {
+        /// <summary>It keeps the ground it stood on, which is not put down with it.</summary>
+        public bool Ground { get; init; }
+    }
 }

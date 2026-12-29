@@ -68,6 +68,10 @@ public sealed partial class GlView
         public readonly HashSet<int> Members = [];
         /// <summary>The model's root scale, applied to every copy.</summary>
         public Vector3 RootScale = Vector3.One;
+        /// <summary>The model's lights, relative to its root.</summary>
+        public IReadOnlyList<Lamps.Lamp> Lamps = [];
+        /// <summary>Its things' lights, where they are now (none for one gone or hidden).</summary>
+        public List<Lamps.Lamp> LampsPlaced = [];
         /// <summary>The model's box in its own frame (for picking), known once read.</summary>
         public (Vector3 Min, Vector3 Max)? Box;
         /// <summary>Its batches, each with the part's own matrix within the model.</summary>

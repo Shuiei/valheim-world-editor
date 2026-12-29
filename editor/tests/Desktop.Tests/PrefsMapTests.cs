@@ -58,12 +58,16 @@ public sealed class PrefsMapTests : IDisposable
         w.GameLookBox.IsChecked = false;
         w.SeeThroughBox.IsChecked = true;
         w.ResolutionBox.SelectedIndex = 2;
+        Assert.Equal(12, w.HourSlider.Value);
+        w.HourSlider.Value = 17.5;
         w.Prefs.Flush();
         var v = new MainWindow(load: false, prefs: Prefs.Load(_file)) { Width = 1200, Height = 900 };
         v.Show();
         Assert.False(v.GameLookBox.IsChecked);
         Assert.True(v.SeeThroughBox.IsChecked);
         Assert.Equal(2, v.ResolutionBox.SelectedIndex);
+        Assert.Equal(17.5, v.HourSlider.Value);
+        Assert.Equal(17.5f, v.View.Hour);
     }
 
     [AvaloniaFact]

@@ -29,6 +29,8 @@ public sealed partial class GlView
             _textures.Clear();
             _claimed.Clear();
         }
+        // Their textures went: read again when the shapes are made again.
+        _shapeLooks.Forget();
         Status?.Invoke(Said.Of("world.msg.modelsFreed", _gpuBytes >> 20));
         _gpuBytes = 0;
     }
@@ -38,13 +40,13 @@ public sealed partial class GlView
     {
         foreach (var b in _batches)
         {
-            _own.DeleteVertexArray(b.Vao);
-            _own.DeleteBuffer(b.InstanceVbo);
             if (b.OwnVbo != 0)
             {
-                _own.DeleteBuffer(b.OwnVbo);
-                _own.DeleteBuffer(b.OwnEbo);
+                DeleteShapeBatch(b);
+                continue;
             }
+            _own.DeleteVertexArray(b.Vao);
+            _own.DeleteBuffer(b.InstanceVbo);
         }
         _batches.Clear();
         _shapeBatches.Clear();

@@ -18,6 +18,7 @@ public static partial class Driver
             case "game": w.GameLookBox.IsChecked = args[1] == "on"; break;
             case "seethrough": w.SeeThroughBox.IsChecked = args[1] == "on"; break;
             case "res": w.ResolutionBox.SelectedIndex = Array.IndexOf(Resolutions, args[1]); break;
+            case "hour": w.HourSlider.Value = call.F(1); break;
             default: throw new InvalidOperationException("unknown look " + args[0]);
         }
         return Task.FromResult(State(w));

@@ -56,8 +56,8 @@ public sealed class StartPageLangTests : IDisposable
         // Saved today and weeks ago: the tiles say when in words, and as a date.
         StartPageBlueprintsTests.Blueprint("Hut", 0);
         StartPageBlueprintsTests.Blueprint("Longhouse", 20);
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Valhalla", Host = "203.0.113.10", User = "valheim", Password = "pw", Token = "t" });
-        ServerConfig.Remember(new ServerConfig.Server { Name = "Bare", Host = "203.0.113.11", User = "admin", KeyFile = "/keys/id" });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Valhalla", Host = "203.0.113.10", User = "valheim", Password = "pw", Token = "t" });
+        await ServerConfig.Remember(new ServerConfig.Server { Name = "Bare", Host = "203.0.113.11", User = "admin", KeyFile = "/keys/id" });
         string world = Path.Combine(_dir, "Midgard");
         Directory.CreateDirectory(world);
         var settings = new AppSettings();

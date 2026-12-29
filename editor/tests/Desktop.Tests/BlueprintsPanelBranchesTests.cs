@@ -164,7 +164,7 @@ public sealed class BlueprintsPanelBranchesTests : IDisposable
         File.WriteAllText(file, "#Terrain\nsquare;0;0;0;2;0;0;dirt\n#Pieces\nwoodwall;Misc;0;0;0;0;0;0;1;\"\";1;1;1\nbroken\n"
             + string.Concat(Enumerable.Range(0, 6).Select(i => $"NoSuch_{i};Misc;{i};0;0;0;0;0;1;\"\";1;1;1\n")));
         Assert.Equal("Imported", r.B.Import(file));
-        Assert.Contains("Its terrain marks are not kept", r.Said);
+        Assert.Contains("Its PlanBuild terrain marks are not kept", r.Said);
         Assert.Contains("6 kind(s) the game does not know were left out (mods?): ", r.Said);
         Assert.Contains("….", r.Said);
         Assert.Contains("1 unreadable line(s) skipped.", r.Said);

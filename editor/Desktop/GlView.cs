@@ -36,6 +36,8 @@ public sealed partial class GlView : OpenGlControlBase
     public GlView()
     {
         SelectTool = new SelectTool(this);
+        Symmetry = new SymmetryTool(this);
+        _shapeLooks = new ShapeLooks(ClaimTexture, ReleaseTexture, Wake, Console.Error.WriteLine);
         // Idle: a few frames a second, 20 with the game look (its water and clouds move).
         // Only while the view is shown: a running timer is held by the dispatcher, and through its Tick
         // this view, its scene and its models, so a view that kept it after its window closed was never freed.

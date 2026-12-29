@@ -17,8 +17,8 @@ public sealed partial class MainWindow
     internal ComboBox BuilderBox => BuildingBar.BuilderBox;
 
     /// <summary>
-    /// Wires the building bar: Select and Paste take its settings as they change (Build takes them itself), Reset takes
-    /// a paste's height back, the bar shows a paste's height, and Built by sets the builder.
+    /// Wires the building bar: Select and Paste take its settings as they change (Build takes them itself), its symmetry
+    /// is the view's, Reset takes a paste's height back, the bar shows a paste's height, and Built by sets the builder.
     /// </summary>
     private void WireBuildingBar()
     {
@@ -30,6 +30,12 @@ public sealed partial class MainWindow
                 PastePanel.OffsetBox.Value = 0;
             }
         };
+        var symmetry = View.Symmetry;
+        BuildingBar.SymmetryChosen += symmetry.Choose;
+        BuildingBar.AxisAsked += symmetry.Place;
+        BuildingBar.AxisTurnAsked += () => symmetry.Turn(SymmetryTool.ButtonTurn);
+        symmetry.Changed += () => BuildingBar.ShowSymmetry(symmetry.Now.Kind, symmetry.Placing);
+        symmetry.Message += Msg;
         View.Paste.Changed += ShowPasteLift;
         BuilderBox.SelectionChanged += async (_, _) => await BuilderChosen();
         TakeBuildingBar();
@@ -44,6 +50,7 @@ public sealed partial class MainWindow
         select.TurnStep = BuildingBar.TurnStep;
         select.LiftStep = BuildingBar.LiftStep;
         View.Paste.GridStep = BuildingBar.GridStep;
+        View.Symmetry.GridStep = BuildingBar.GridStep;
     }
 
     /// <summary>Pasting: the building bar shows the paste's height.</summary>

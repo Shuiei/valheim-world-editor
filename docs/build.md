@@ -111,6 +111,7 @@ shows the parts it uses. On a narrow window the bar wraps onto two rows.
 | **Grid** | **Off** (as in game), **0.5 m**, **1 m** or **2 m**: a point on the ground is rounded to this grid, counted from the area's middle. A piece pointed at another piece snaps as usual. | Pieces dragged across the ground that do not snap go by the grid. | The paste goes by the grid. |
 | **Turn by** | How far `,` and `.` (or `Alt` + wheel) turn the piece: **1°**, **15°**, **22.5°** (the game's step, the default), **45°** or **90°**. | The same keys turn the selection. | The same keys turn the paste. |
 | **Lift** | How far `PgUp`, `PgDn` or `Ctrl` + wheel lift the piece: **0.1 m**, **0.25 m**, **0.5 m** (the default) or **1 m**. The bar shows the lift (`+1.5 m`); **Reset** takes it back to none. | The same keys lift the selection. | The same keys raise or lower the paste (its **Height**); **Reset** takes it back. |
+| **Symmetry** | **Off**, **One axis**, **Two axes** or **Around a point** 3, 4, 6 or 8 times: each piece is built on the other sides too. See [Symmetry](#symmetry). | Pieces moved, turned, lifted or deleted take their mirror pieces with them. | Not used: the paste has its own **Mirror**. |
 | **Built by** | The player written as the builder of the pieces you put down. | The builder **Make player built** and **Replace** write. | The builder of the pieces pasted. |
 
 **`Shift` always makes a step finer**, in the three tools: `,` and `.` turn by 1°, and the lift goes by a fifth of
@@ -135,6 +136,43 @@ id when you can. The choice is remembered per world.
 It is not on the bar in the Workshop: a blueprint keeps no builder, and its pieces get theirs when it is pasted. Why
 the builder matters: see [Player-built pieces](concepts/objects.md#player-built-pieces).
 
+## Symmetry
+
+With **Symmetry** on, you build one side and the editor builds the others: a gate with two towers, a longhouse alike left
+and right, a round tower. It works in worlds, live, in the Workshop and in dungeons, with single pieces, rows and
+**Lay**.
+
+1. On the building bar, choose a **Symmetry**: **One axis** (left and right of a line), **Two axes** (the four quarters)
+   or **Around a point** × 3, 4, 6 or 8 (for towers).
+2. The axis follows the pointer. Point at a piece to put it on one of its snap points or its middle, or at the ground
+   to put it on the grid (1 m when **Grid** is off, a quarter metre with `Alt`). `,` and `.` turn it. Click to put it
+   down, or press `Esc` to cancel.
+3. Build. The mirror pieces show see-through with the piece, before you click.
+
+![Symmetry with one axis: a gatehouse, the mirror pieces shown on the other side before the click](images/build-symmetry.jpg)
+*One axis through the middle of a gatehouse: the wall that follows the pointer and its mirror piece, both see-through.*
+
+- **One undo step.** A piece and its mirror pieces go down, and come back with `Ctrl+Z`, together.
+- **Take away, move, turn, lift.** `Shift` + right click in Build, and the moves and `Del` in [Select](select.md), do the
+  same to the mirror pieces that stand there. A mirror piece counts when it is the same kind, at the same place (within
+  6 cm) and turned alike. Where one is missing, nothing happens on that side. Only the piece you chose stays selected.
+- **On the axis**, a piece is placed once. Nor is a mirror piece put where the same piece stands already.
+- **Outside the open area**, a mirror piece is left out, and the status bar says how many.
+- **Place axis** moves the axis; **Turn 45°** turns it, for a building that stands at an angle.
+- The axis is a setting of the view. It is not saved in the world, and it goes when you open another world or an area it
+  is not in.
+
+![A round tower built with symmetry around a point, 8 times](images/build-symmetry-tower.jpg)
+*Around a point × 8: each click with one wall made a whole ring, and one torch lights it all round. The fence follows the
+pointer.*
+
+**Pieces without a mirror image.** A piece can be turned, but the game cannot flip it. Most pieces are alike on both sides,
+so turning is enough: walls, roofs, roof corners, stairs. For the pieces the game has in a left and a right version, the
+editor uses the other one. A few pieces are alike on no side and have no opposite (portals, spinning wheels, heaps of
+stone): their mirror pieces are turned as near as can be, and the status bar says so once.
+
+**Cut**, **Replace** and **Paste** leave the mirror pieces alone.
+
 ## Shortcuts
 
 | Key or mouse | What it does |
@@ -149,6 +187,7 @@ the builder matters: see [Player-built pieces](concepts/objects.md#player-built-
 | `Q` / `E` | **Manual** snap: the piece's previous / next snap point. |
 | `Shift` + right click | Take away the piece under the pointer. |
 | Middle click | Build with the kind of the piece under the pointer. |
+| `,` `.` `R` `Esc`, while the symmetry's axis follows the pointer | Turn the axis, by a quarter turn, or cancel. |
 | `Enter` | Put down the line, figure or grid. |
 | `Backspace` | Remove the line's last point. |
 | `Esc` | Clear the line, figure or grid; with nothing drawn, back to **View**. |

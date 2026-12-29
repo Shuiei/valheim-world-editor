@@ -64,6 +64,7 @@ public sealed partial class GlView
         {
             g.RootScale = model?.RootScale ?? Vector3.One;
             g.HasModel = model != null;
+            g.Lamps = model?.Lamps ?? [];
             g.DrawnByShapes = shapes != null;
             g.Box = (lo, hi);
         }

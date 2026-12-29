@@ -12,7 +12,8 @@ public partial class MainWindow
         View.KindAsked += KindClicked;
     }
 
-    /// <summary>Shift + right click while building: the object (and its linked parts) taken away, as one undo step.</summary>
+    /// <summary>Shift + right click while building: the object (and its linked parts, and with symmetry its mirror pieces) taken
+    /// away, as one undo step.</summary>
     /// <param name="index">The object, an index into the scene's things.</param>
     internal void RemoveClicked(int index)
     {
@@ -21,9 +22,10 @@ public partial class MainWindow
             return;
         }
         string name = PieceCost.PieceName(PrefabCatalog.NameOf(s.Scene.Things[index].Prefab) ?? "?");
-        s.Delete([index]);
+        var mirrors = View.Symmetry.StandingMirrors([index]);
+        s.Delete([index, .. mirrors.Select(m => m.Piece.Index)]);
         PlaceInput.Refresh();
-        Msg(Said.Of("build.msg.removed", name));
+        Msg(Said.Of("build.msg.removed", name) + (mirrors.Count > 0 ? Said.Of("build.msg.mirrorsToo", mirrors.Count) : Said.Empty));
     }
 
     /// <summary>

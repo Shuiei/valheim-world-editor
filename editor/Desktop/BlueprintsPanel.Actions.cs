@@ -3,7 +3,7 @@ namespace TerrainEditor.Desktop;
 
 public sealed partial class BlueprintsPanel
 {
-    /// <summary>An older editor blueprint as a Homestead blueprint (objects only).</summary>
+    /// <summary>An older editor blueprint as a Homestead blueprint, with its ground.</summary>
     /// <returns>The name it was saved under (numbered when taken), null when not saved.</returns>
     public string? ToHomestead(string id)
     {
@@ -13,11 +13,12 @@ public sealed partial class BlueprintsPanel
             return null;
         }
         string target = Homestead.FreeName(name, HomesteadExists);
-        if (!TryWrite(() => WriteHomestead(clip, Named(target), world)))
+        var details = WithGround(Named(target), clip);
+        if (!TryWrite(() => WriteHomestead(clip, details, world)))
         {
             return null;
         }
-        Message?.Invoke(Said.Of("blueprints.msg.movedToHomestead", target) + GroundNotKept(clip) + Reminder);
+        Message?.Invoke(Said.Of("blueprints.msg.movedToHomestead", target) + GroundSaid(clip, details) + Reminder);
         Refresh();
         return target;
     }

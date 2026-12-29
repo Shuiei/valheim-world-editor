@@ -27,7 +27,7 @@ public class ExampleVehiclesCanalToolTests
     [Fact]
     public void ClicksLayAPathOutAndDigAddsACanal()
     {
-        var tool = new CanalTool();
+        var tool = new CanalTool(new Posts(new GameMaterials("1.151.0")));
         var ed = new Editor();
         tool.OnChosen(ed);
         Assert.Equal("No points yet.", ed.Texts["points"]);
@@ -35,8 +35,14 @@ public class ExampleVehiclesCanalToolTests
         tool.OnPointer(ed, Click(10, 0));
         tool.OnPointer(ed, new PointerInput(PointerAction.Move, KeyModifiers.None, default, default) { Target = PointerTarget.Ground, Point = new Vector3(10, 40, 5) });
         Assert.Equal("2 point(s) laid out.", ed.Texts["points"]);
-        Assert.Equal(2, ed.Shown.Count);
-        Assert.All(ed.Shown, s => Assert.True(s.WorldSpace && s.Vertices.All(v => v.Y == 40.2f)), throwIfEmpty: true);
+        // A stretch to the second point and one to the pointer, and a stake standing on each of the two points.
+        Assert.All(ed.Shown, s => Assert.True(s.WorldSpace), throwIfEmpty: true);
+        var stakes = ed.Shown.Where(s => s.Material == Posts.Wood).ToList();
+        Assert.Equal([0f, 10f], stakes.Select(s => (s.Vertices.Min(v => v.X) + s.Vertices.Max(v => v.X)) / 2));
+        Assert.All(stakes, s => Assert.Equal(40, s.Vertices.Min(v => v.Y)), throwIfEmpty: true);
+        var bands = ed.Shown.Except(stakes).ToList();
+        Assert.Equal(2, bands.Count);
+        Assert.All(bands, s => Assert.All(s.Vertices, v => Assert.Equal(40.2f, v.Y)), throwIfEmpty: true);
         Assert.True(tool.OnKey(ed, "Enter", KeyModifiers.None));
         var (label, edit) = Assert.Single(ed.Commits);
         Assert.Equal("Dig a canal", label);
@@ -56,7 +62,7 @@ public class ExampleVehiclesCanalToolTests
     [Fact]
     public void ACanalNeedsTwoPointsAndKeysTakePointsBack()
     {
-        var tool = new CanalTool();
+        var tool = new CanalTool(new Posts(new GameMaterials("1.151.0")));
         var ed = new Editor();
         tool.OnPointer(ed, Click(0, 0));
         tool.OnControl(ed, "dig");
@@ -79,7 +85,7 @@ public class ExampleVehiclesCanalToolTests
         var z = new ZdoData { Prefab = StableHash.Of(Keys.Canal) };
         z.ByteList.Add((StableHash.Of(Keys.Path), Canals.WritePath([new(0, 0), new(10, 0)])));
         var canal = new ObjectView(Keys.Canal, Vector3.Zero, Vector3.Zero, z);
-        var tool = new CanalTool();
+        var tool = new CanalTool(new Posts(new GameMaterials("1.151.0")));
         var ed = new Editor(canal);
         tool.OnPointer(ed, Click(5, 20, KeyModifiers.Shift));
         Assert.Equal("No canal there.", ed.Said);

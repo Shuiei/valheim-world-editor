@@ -20,7 +20,7 @@ public static partial class Tunnel
     /// <param name="BridgePort">
     /// The plugin's port; null: from the server's plugin settings, the saved server or 5182.
     /// </param>
-    /// <param name="SavePassword">Whether to keep the password in servers.cfg.</param>
+    /// <param name="SavePassword">Whether to keep the password, in the system's password store.</param>
     /// <param name="Name">The name to save the server under.</param>
     /// <param name="GameFolder">The server's Valheim folder, for the plugin's port and precise errors.</param>
     public sealed record Request(string Host, int Port, string User, string? Password, string? KeyPath, string? Passphrase, string? Token, int? BridgePort, bool SavePassword, string? Name, string? GameFolder = null);

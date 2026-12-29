@@ -27,6 +27,8 @@ public sealed partial class GlView
         public readonly List<(Batch Batch, uint Vbo, int Count, (int Cell, int Start, int Count)[] Runs)> Draws = [];
         /// <summary>The cells (<c>_cellsMade</c>) whose boxes were grown by these instances' boxes; -1 for none.</summary>
         public int Cells = -1;
+        /// <summary>The lights of the models drawn, where they are.</summary>
+        public readonly List<Lamps.Lamp> Lamps = [];
         /// <summary>The buffers made so far, used again when the instances are made again.</summary>
         public readonly List<uint> Buffers = [];
 
@@ -38,6 +40,7 @@ public sealed partial class GlView
             Cells = -1;
             Kinds.Clear();
             Draws.Clear();
+            Lamps.Clear();
             Buffers.Clear();
         }
     }
@@ -87,6 +90,8 @@ public sealed partial class GlView
         made.Cells = _cellsMade;
         made.Kinds.Clear();
         made.Draws.Clear();
+        made.Lamps.Clear();
+        _lampsStale = true;
         int used = 0;
         foreach (var byKind in shown.GroupBy(o => o.Prefab))
         {
@@ -104,6 +109,7 @@ public sealed partial class GlView
             {
                 box = g.Box;
             }
+            made.Lamps.AddRange(Lamps.Placed(g.Lamps, placements));
             int[] cells = new int[placements.Count];
             for (int i = 0; i < cells.Length; i++)
             {

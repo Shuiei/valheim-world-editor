@@ -34,6 +34,10 @@ public static partial class BlueprintFormats
                 ["scale"] = MathF.Abs(p.Scale - 1f) < 1e-3f ? 0 : R(p.Scale),
                 ["sourceId"] = null,
             });
+            if (p.Follow)
+            {
+                ((JsonObject)objects[^1]!)["follow"] = true;
+            }
             if (p.Data is { Count: > 0 } fields)
             {
                 ((JsonObject)objects[^1]!)["data"] = DataJson(fields);
