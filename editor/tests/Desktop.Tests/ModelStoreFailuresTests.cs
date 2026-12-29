@@ -29,6 +29,8 @@ public class ModelStoreFailuresTests
         public ModelStore.MaterialData Material(string id) => throw new InvalidDataException("damaged");
 
         public ModelStore.ImageData? Texture(string id) => throw new EndOfStreamException("damaged");
+
+        public TerrainEditor.App.DungeonSolids.Shape? Solids(string name) => throw new InvalidDataException("damaged");
     }
 
     [Fact]
@@ -43,6 +45,7 @@ public class ModelStoreFailuresTests
         Assert.Null(store.LoadMesh("m"));
         Assert.Null(store.BoundsOf("m"));
         Assert.Null(store.LoadTexture("t.png"));
+        Assert.Null(store.LoadSolids("woodwall"));
         var white = store.Material("mat");
         Assert.Equal(Vector4.One, white.Color);
         Assert.Null(white.Map);

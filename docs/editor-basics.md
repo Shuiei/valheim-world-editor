@@ -139,8 +139,8 @@ Workshop it keeps only **Build** (`U` or `T`), **Select** and **View**.
 3. **The usual view**: `F` a third time. The view turns around a point on the ground 20 m ahead of where you were.
 
 The status bar says which mode is on and its keys. While walking or flying the wheel does not zoom and drags do not
-slide the view; every tool still works. In a dungeon (5000 m up, where the game keeps dungeon rooms) the camera does
-not keep to the ground.
+slide the view; every tool still works. In a dungeon (5000 m up, where the game keeps dungeon rooms) `F`
+walks on its floors, stopped by its walls: see [Walk in it](dungeons.md#walk-in-it).
 
 ## The area
 
@@ -277,7 +277,9 @@ What the kinds hold:
 - **Tamed animals** are the creatures players tamed; wild ones are under **Creatures & NPCs**.
 - **Spawn points** are the game's invisible spawn points, shown with a marker and the creature's name.
   **Creature nests** are greydwarf nests, bone piles and the like.
-- **Dungeon rooms** are high above their entrances (5000 m up). Edit them with the [Dungeon](dungeons.md) tool.
+- **Dungeon rooms** are high above their entrances (5000 m up). [Look inside](dungeons.md#look-inside-a-dungeon) from an
+  entrance, or edit them with the [Dungeon](dungeons.md) tool.
+- Going into a dungeon from its entrance switches on the kinds that are in it, until you leave.
 - What item stands and armour stands hold is drawn with the stand, in Game look, and shown or hidden with its kind.
   Shields and capes show in their first style, an armour stand in its resting pose. The items cannot be picked: pick
   the stand.
@@ -301,6 +303,7 @@ its metres count from changes.
 | A world | The ground (or the sea) in the middle of the view; walking or flying, the ground under the camera. The cut follows the view as it moves. | 0 to 39 m |
 | The [Workshop](workshop.md#cut) | The plot. | 0 to 39 m |
 | A dungeon, with the [Dungeon](dungeons.md) tool or **Build here** | About the floor of the dungeon's entrance. | 0 to 29 m |
+| A dungeon [looked into](dungeons.md#look-inside-a-dungeon) from its entrance | The floor of the level shown. | 0 to 29 m |
 
 The slider moves 1 m a step. Its left end cuts at the ground, the plot or the floor; its right end is off. Beside it,
 the bar reads "Cut at N m" or "Cut: off". It is off each time the editor starts.
@@ -310,7 +313,7 @@ the bar reads "Cut at N m" or "Cut: off". It is off each time the editor starts.
 - **In a world, the cut moves with the view.** On a slope, turn the view around a building rather than slide it: the
   height is counted from the ground in the middle of the view.
 - **A world and a dungeon each keep their own cut.** Choosing the Dungeon tool takes the dungeon's cut (off at first;
-  **Go to the dungeon** cuts at 4 m), and leaving it brings the world's back. The Workshop starts with none.
+  the tool's **Go to the dungeon** cuts at 4 m, an entrance's at 2 m), and leaving it brings the world's back. The Workshop starts with none.
 - **Other ways to see inside**: **View → See-through buildings**, and the [Select](select.md) tool's **Hide** and
   **Select through**.
 

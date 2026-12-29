@@ -135,13 +135,22 @@ public partial class MainWindow
         {
             return;
         }
+        ToEntrance(p.Entrance);
+    }
+
+    /// <summary>The view down to a dungeon's entrance on the ground, nothing cut away.</summary>
+    /// <param name="entrance">Where the entrance is, in world metres.</param>
+    private void ToEntrance(Vector3 entrance)
+    {
+        View.StopWalking();
+        HideInside();
         DungeonPanel.ShowRoofs();
         // Asked for without the Dungeon tool (it puts the cut back on the ground when it is left): on the ground now.
         if (Tools.Mode != ToolMode.Dungeon && !BuildingInDungeon)
         {
             ViewCut.FromGround();
         }
-        View.Orbit(p.Entrance.X, p.Entrance.Z, View.Camera.Yaw * 180f / MathF.PI, 55, 40);
+        View.Orbit(entrance.X, entrance.Z, View.Camera.Yaw * 180f / MathF.PI, 55, 40);
     }
 
     /// <summary>An object of a dungeon to place, in the dungeon's own frame.</summary>

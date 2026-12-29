@@ -27,6 +27,20 @@ public sealed class PrefsBindingTests : PrefsFolder
     }
 
     [AvaloniaFact]
+    public void ASwitchChangedForAWhileIsNotRemembered()
+    {
+        var p = Prefs.Load(File1);
+        bool lasting = true;
+        var box = new CheckBox { IsChecked = false };
+        p.Bind(box, "a", () => lasting);
+        box.IsChecked = true;
+        Assert.True(p.Get("a", false));
+        lasting = false;
+        box.IsChecked = false;
+        Assert.True(p.Get("a", false));
+    }
+
+    [AvaloniaFact]
     public void AListIsRememberedByItsTextNotItsPlace()
     {
         var p = Prefs.Load(File1);

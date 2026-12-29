@@ -105,6 +105,34 @@ public class BundleModelsGameTests
     }
 
     [Fact]
+    public void WhatStopsAWalkerIsReadFromTheGame()
+    {
+        using var game = new TestGame();
+        var b = game.Bundle("models");
+        b.Prefab("vwe_test_wall", r => r.Box((0, 1, 0), (4, 2, 1)));
+        // A location's own rocks, without its chest, saved as an object of its own.
+        b.Prefab("vwe_test_camp", r =>
+        {
+            r.Mono("Location", new Fields { ["m_exteriorRadius"] = 10.0 });
+            r.Child("rocks", c => c.Box((0, 0, 0), (1, 1, 1)));
+            r.Child("chest", c =>
+            {
+                c.Mono("ZNetView", new Fields { ["m_persistent"] = true });
+                c.Box((0, 0, 0), (1, 1, 1));
+            });
+        });
+        game.Save();
+        var models = new ModelStore(BundleModels.For(game.Bundles())!);
+        var wall = models.LoadSolids("vwe_test_wall")!;
+        Assert.Equal(36, wall.Corners.Length);
+        Assert.Equal(2f, wall.Corners.Max(c => c.Y));
+        Assert.Equal(36, models.LoadSolids("vwe_test_camp")!.Corners.Length);
+        Assert.Null(models.LoadSolids("vwe_test_nothing"));
+        // Read once.
+        Assert.Same(wall, models.LoadSolids("vwe_test_wall"));
+    }
+
+    [Fact]
     public void AHeldModelIsWhatAStandDrawsOfAnItem()
     {
         using var game = Game(out _, out _, out _);

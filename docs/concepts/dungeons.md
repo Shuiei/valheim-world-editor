@@ -25,7 +25,7 @@ the rooms from that list, whatever it holds, without checking it against its own
 works in every player's game with no mod: the editor only changes the list.
 
 **Until a player has been near, the list is empty.** The game lays a dungeon out the first time someone comes, so the
-editor has no rooms to show or edit before that. Visit it in game, then open the area again. Fuling villages and
+editor has no rooms to show or edit before that, and [Inspect](../dungeons.md#inspect) says so. Visit it in game, then open the area again. Fuling villages and
 Meadows farms are laid out the same way, on the ground. When you [generate zones](../map.md#generate-zones), the editor
 leaves these to the game.
 

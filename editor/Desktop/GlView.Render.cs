@@ -74,7 +74,8 @@ public sealed partial class GlView
         }
         BeginPicture(fb, low, rw, rh);
         var (view, eye) = CameraView();
-        var proj = Perspective(60 * MathF.PI / 180, pw / (float)ph, 0.5f, 6000);
+        var (near, far) = Depths();
+        var proj = Perspective(60 * MathF.PI / 180, pw / (float)ph, near, far);
         // Half a tool line's width per metre from the eye: about 1.25 screen pixels, and never under
         // 0.9 pixel of the 3D view's own resolution (thinner lines break up when it is scaled up).
         _linePx = 2 * MathF.Tan(30 * MathF.PI / 180) * MathF.Max(1.25f / Math.Max(1, ph), 0.9f / Math.Max(1, rh));

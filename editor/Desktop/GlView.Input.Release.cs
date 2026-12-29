@@ -23,6 +23,10 @@ public sealed partial class GlView
         EndDrawing(at, size);
         EndPress(at, size, mods, click);
         BuildClick(at, size, mods, click);
+        if (click)
+        {
+            ClickEntrance(at, size, mods);
+        }
         _pressAt = null;
         _dragFrom = null;
         _pickSwallow = false;

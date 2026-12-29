@@ -7,7 +7,7 @@ public sealed partial class GlView
 {
     /// <summary>
     /// Moves the camera by the keys held (WASD or arrows; Space and C up and down when flying; Shift faster when
-    /// walking or flying) for <paramref name="dt"/> seconds (at most 0.1). True when it moved.
+    /// walking or flying; Space jumps when walking in a dungeon) for <paramref name="dt"/> seconds (at most 0.1). True when it moved.
     /// </summary>
     internal bool MoveWithKeys(float dt)
     {
@@ -19,6 +19,10 @@ public sealed partial class GlView
 #pragma warning restore S1244
             {
                 d.Y = up;
+            }
+            if (WalksInside && dt > 0)
+            {
+                return WalkInside(d, up > 0, fast, Math.Min(dt, 0.1f));
             }
             if (d == Vector3.Zero || dt <= 0)
             {

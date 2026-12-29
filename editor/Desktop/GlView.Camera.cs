@@ -50,15 +50,19 @@ public sealed partial class GlView
                     _eye = EyeMode.Walk;
                     _eyePos = _target;
                     _pitch = 0.05f;
+                    if (Scene is { } inside && _target.Y > InteriorHeight)
+                    {
+                        StartInside(inside);
+                    }
                     KeepOverGround();
                     break;
                 case EyeMode.Walk:
                     _eye = EyeMode.Fly;
                     break;
                 default:
-                    // Back around the point ahead, on the ground.
+                    // Back around the point ahead, on the ground; in a dungeon, around the place itself.
                     _eye = EyeMode.Orbit;
-                    var ahead = _eyePos + new Vector3(-MathF.Sin(_yaw), 0, -MathF.Cos(_yaw)) * 20;
+                    var ahead = _eyePos + new Vector3(-MathF.Sin(_yaw), 0, -MathF.Cos(_yaw)) * (_eyePos.Y > InteriorHeight ? 0 : 20);
                     _target = ahead;
                     FollowGround();
                     _pitch = 0.9f;
@@ -78,7 +82,8 @@ public sealed partial class GlView
     internal const float InteriorHeight = 3000f;
 
     /// <summary>
-    /// Walking: the eyes 1.8 m over the ground (or the water). Not in a dungeon (the ground is far below).
+    /// Walking: the eyes 1.8 m over the ground (or the water). Not in a dungeon (the ground is far below), whose
+    /// floors are walked on instead (<see cref="WalkInside"/>).
     /// Flying is free, under the ground too: a mod's tunnels and cellars are inside it.
     /// </summary>
     private void KeepOverGround()

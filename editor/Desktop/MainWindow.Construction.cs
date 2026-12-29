@@ -94,7 +94,7 @@ public sealed partial class MainWindow
         KeepBuildingBarInView(tools);
         ViewPanelCard = ViewPanel();
         LayOutRightPanels();
-        _editorPage = new Grid { Children = { View, surface, PlayerLabels, tools, BuildPanel.Card, LocationNote, ViewPanelCard, History.Card, Inspector.Card, HelpCard, Materials.Card, TopBar(), StatusBar() } };
+        _editorPage = new Grid { Children = { View, surface, PlayerLabels, tools, BuildPanel.Card, LocationNote, ViewPanelCard, History.Card, Inspector.Card, HelpCard, Materials.Card, DungeonInfo.Card, EntranceCard.Card, TopBar(), StatusBar() } };
         KeepRightPanelsAboveDock();
         _busy.Child = _busyText;
         _pages.Content = _editorPage;

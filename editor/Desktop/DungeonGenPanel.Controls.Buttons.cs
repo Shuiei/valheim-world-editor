@@ -30,7 +30,7 @@ public sealed partial class DungeonGenPanel
     /// <summary>The sliders' labels, with their values.</summary>
     private readonly TextBlock _monstersText = new() { FontSize = 12 }, _lootText = new() { FontSize = 12 }, _decayText = new() { FontSize = 12 }, _loopsText = new() { FontSize = 12 };
     /// <summary>The plan of the level shown.</summary>
-    private readonly Canvas _plan = new() { Width = 258, Height = 190, Background = Ui.Bg, ClipToBounds = true };
+    private readonly DungeonPlanView _plan = new(258, 190);
     /// <summary>One button per level, shown when there are several.</summary>
     private readonly StackPanel _levelButtons = new() { Orientation = Orientation.Horizontal, Spacing = 4 };
     /// <summary>The rows shown only for a dungeon of building pieces.</summary>

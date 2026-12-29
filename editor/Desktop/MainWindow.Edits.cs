@@ -35,6 +35,7 @@ public sealed partial class MainWindow
         }
         LastPlaced = null;
         Session = session;
+        LeaveInside();
         // The Dungeon tool's rooms and dungeons: the game's, or as this world's Expand World Data files make them.
         Editing.Dungeons.UseMod(session.Scene.Terrain?.Rules.Dungeons);
         session.Brush = Tools.Brush;
@@ -87,6 +88,7 @@ public sealed partial class MainWindow
         History.Refresh();
         // The dungeon last placed may have been undone or redone.
         FollowPlaced();
+        _ = FollowInside();
         RefreshToolAfterChange();
     }
 

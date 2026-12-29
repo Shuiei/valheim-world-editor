@@ -10,14 +10,20 @@ public static partial class Driver
 {
     /// <summary>The 'key' command (see the class summary).</summary>
     /// <param name="call">The command as given.</param>
-    private static Task<string> CmdKey(Call call)
+    private static async Task<string> CmdKey(Call call)
     {
         MainWindow w = call.W;
         string[] args = call.Args;
         var key = Enum.Parse<Avalonia.Input.Key>(args[0], ignoreCase: true);
-        w.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = key, KeyModifiers = Mods(args.Skip(1)), Source = w });
-        w.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyUpEvent, Key = key, KeyModifiers = Mods(args.Skip(1)), Source = w });
-        return Task.FromResult(State(w));
+        int held = args.Select(a => int.TryParse(a, out int ms) ? ms : 0).Max();
+        var mods = Mods(args.Skip(1));
+        w.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = key, KeyModifiers = mods, Source = w });
+        if (held > 0)
+        {
+            await Task.Delay(held);
+        }
+        w.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyUpEvent, Key = key, KeyModifiers = mods, Source = w });
+        return State(w);
     }
 
     /// <summary>The 'click' command (see the class summary).</summary>

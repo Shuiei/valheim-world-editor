@@ -34,6 +34,7 @@ public sealed partial class MainWindow
                 if (followed.Any && open.TakeGameChanges(followed))
                 {
                     SayFromGame(followed);
+                    _ = FollowInside();
                 }
             }
             // Changes of the editor's undone where the game changed the ground meanwhile: the game's now.

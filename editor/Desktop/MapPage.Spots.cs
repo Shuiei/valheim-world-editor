@@ -18,6 +18,7 @@ public sealed partial class MapPage
         string biome = _session != null ? ZoneFilter.BiomeName(_session.Terrain.BiomeAt(zx * 64f, zz * 64f), _session.Terrain.Rules.Biomes).Shown : "";
         PickTitle.Text = Lang.T("map.label.zone", zx, zz, biome);
         _pickBox.IsVisible = true;
+        ShowDungeon();
         ShowChosen();
     }
 

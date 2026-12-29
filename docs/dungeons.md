@@ -1,7 +1,10 @@
 # Dungeon
 
-Generate whole dungeons and put them in your world behind an entrance, edit the game's own dungeons room by room, and
-build inside them.
+Look inside the dungeons of your world, generate whole dungeons and put them in your world behind an entrance, edit the
+game's own dungeons room by room, and build inside them.
+
+To look at a dungeon you need no tool: see [Look inside a dungeon](#look-inside-a-dungeon). The rest of this page is
+about the **Dungeon** tool.
 
 **Where:** tool rail, **CREATE** section · **Key:** none · **Works in:** saved worlds, live; the generator also in the
 Workshop (**Library** → **Generate dungeon…**)
@@ -12,6 +15,75 @@ blue squares mark where rooms meet. **Delete room (Del)** is greyed until a room
 
 A Valheim dungeon is a location on the ground (a mound, a cave mouth) whose door leads to rooms kept 5000 m above it.
 See [How the game keeps dungeons](concepts/dungeons.md#how-the-game-keeps-dungeons).
+
+## Look inside a dungeon
+
+Any dungeon of the world can be looked into from its entrance: the game's own, and those you placed. Looking changes
+nothing in the world.
+
+![A burial chamber's entrance clicked in the 3D editor, with Go to the dungeon and Inspect beside the pointer](images/look-inside-entrance.jpg)
+*A burial chamber's entrance clicked in the 3D editor.*
+
+**In the 3D editor:** with the **View** or the **Select** tool, click the entrance. Choose **Go to the dungeon** or
+**Inspect** beside the pointer. **Ruins & structures** must be on in the
+[View panel](editor-basics.md#view-panel): the entrances are drawn with them.
+
+**On the map:** switch on **Show ruins (spoilers)**, then click the zone of an entrance. The box about the zone names the
+dungeon, with the same two buttons; the area opens first. While **Show ruins** is off, the box says the same line for
+every zone, so that it gives no dungeon away.
+
+### Go to the dungeon
+
+The view goes up to the dungeon's rooms, their roofs cut away 2 m over the floor. The **Cut** slider in the status bar
+shows more or less of the walls. The kinds of objects that are in the dungeon are switched on while you are there, and
+off again when you leave.
+
+**Go to the entrance**, in the panel below, takes the view back down. **Map** (top bar) goes back to the map, where you
+left it.
+
+### Inspect
+
+![The panel about a burial chamber beside its rooms seen from above](images/look-inside-panel.jpg)
+*30 rooms on 2 levels. The plan shows level 1. The game fills the chests of a new dungeon when a player first comes near.*
+
+The panel shows:
+
+- **The layout from above**, one level at a time: rooms, doors, the way in, and a dot for each thing inside. Click a
+  level to see it in the plan and in the view. A dungeon that is one cave (a troll cave) has no rooms to draw: its plan
+  shows only the dots.
+- **Chests**, with what each holds. *Empty* is a chest somebody emptied. A chest the game has not filled yet says so.
+- **Loot on the ground**, with counts: what is left to pick up. Where the game picks one of several items, the item it
+  picked.
+- **What can be mined**, with counts: the muddy scrap piles of a Sunken Crypt. It counts the piles, not the iron.
+- **Creature spawners**, with the creatures they make.
+
+Click a line, or a dot of the plan, to take the view to that object and select it. Click a line again for the next one of
+the same kind.
+
+A dungeon nobody has been near has no rooms yet, and the panel says so. The game makes them when a player first comes
+near. On the map, such a dungeon has no buttons.
+
+### Walk in it
+
+![Walking in the first room of a burial chamber, the roofs shown](images/look-inside-walk.jpg)
+*Walking in from the entrance.*
+
+Press `F` in the dungeon to walk as a player would. You start where a player arrives; if you moved the view since you
+went to the dungeon, you start on the floor under its middle.
+
+| Key or mouse | What it does |
+|---|---|
+| `W` `A` `S` `D` or the arrow keys | Walk (4 m/s). |
+| `Shift` | Run (7 m/s). |
+| `Space` | Jump, about 1 m high. |
+| Right drag | Look around. |
+| `F` | Fly, through the walls too. `F` again: back to the usual view, cut as before. |
+
+Walls, rocks, chests and other objects stop you, and the roofs are shown. What a player can open, break or mine lets you
+through: doors, gates, mud piles, ice. They stay as they are in the world. You cannot fall out of the dungeon.
+
+The sealed tower of the Plains stands on the ground, not in the sky. The panel and the cut work as in the others, but `F`
+there walks on the ground around it, as everywhere outside.
 
 ## Use it
 
@@ -232,6 +304,8 @@ Pieces hold in the sky only on what the game never checks for support: make the 
 (`blackmarble_floor_large`) and stand everything else on them.
 
 ## Shortcuts
+
+These are the Dungeon tool's. The keys for walking in a dungeon are under [Walk in it](#walk-in-it).
 
 | Key or mouse | What it does |
 |---|---|

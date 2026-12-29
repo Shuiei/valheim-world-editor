@@ -108,6 +108,7 @@ public sealed partial class Scenes
             // Dungeons (dungeons.md).
             ("dungeon", Dungeon),
             ("dungeon-frost", DungeonFrost),
+            ("look-inside", LookInside),
             // The Workshop and blueprints (workshop.md).
             ("blueprints", Blueprints),
             ("workshop", Workshop),

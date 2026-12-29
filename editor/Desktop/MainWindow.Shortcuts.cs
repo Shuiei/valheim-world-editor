@@ -71,7 +71,7 @@ public sealed partial class MainWindow
             : Lang.T("view.selected.many", things.Count, string.Join(", ", things.GroupBy(ThingName).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Key} ×{g.Count()}")));
         View.EyeChanged += e => _eye.Text = e switch
         {
-            GlView.EyeMode.Walk => Lang.T("view.eye.walk"),
+            GlView.EyeMode.Walk => Lang.T(View.InDungeon.Inside ? "view.eye.inside" : "view.eye.walk"),
             GlView.EyeMode.Fly => Lang.T("view.eye.fly"),
             _ => "",
         };

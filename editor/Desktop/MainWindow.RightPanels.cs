@@ -15,9 +15,9 @@ public sealed partial class MainWindow
 
     /// <summary>
     /// The right-hand panel chosen last (remembered between runs; null: none): what comes back when the Inspector, which
-    /// takes its place for a while, closes. In the Workshop, its Materials panel when it was left open.
+    /// takes its place for a while, closes. A dungeon being inspected comes back first. In the Workshop, its Materials panel when it was left open.
     /// </summary>
-    internal Control? ChosenRight() => _kept != null ? (Prefs.Get("workshop.materials", true) ? Materials.Card : null)
+    internal Control? ChosenRight() => DungeonInfo.Site != null ? DungeonInfo.Card : _kept != null ? (Prefs.Get("workshop.materials", true) ? Materials.Card : null)
         : Prefs.Get("panel.right", "view") switch { "help" => HelpCard, "history" => History.Card, "none" => null, _ => ViewPanelCard };
 
     /// <summary>
@@ -32,6 +32,7 @@ public sealed partial class MainWindow
         }
         ViewPanelCard.IsVisible = panel == ViewPanelCard;
         HelpCard.IsVisible = panel == HelpCard;
+        DungeonInfo.Card.IsVisible = panel == DungeonInfo.Card;
         Materials.Card.IsVisible = panel == Materials.Card;
         // Shown again (its button, the Inspector closing, the Workshop opening): what was built meanwhile is counted.
         if (Materials.Card.IsVisible)
@@ -143,7 +144,7 @@ public sealed partial class MainWindow
         void Fit()
         {
             double bottom = BuildPanel.Card.IsVisible ? BuildPanel.Card.Margin.Bottom + BuildPanel.Card.Bounds.Height + Ui.Gap : 58;
-            foreach (var right in new[] { ViewPanelCard, History.Card, Inspector.Card, HelpCard, Materials.Card, Tools.Rail.Parent as Control }.OfType<Control>())
+            foreach (var right in new[] { ViewPanelCard, History.Card, Inspector.Card, HelpCard, Materials.Card, DungeonInfo.Card, Tools.Rail.Parent as Control }.OfType<Control>())
             {
                 right.Margin = new Thickness(right.Margin.Left, right.Margin.Top, right.Margin.Right, bottom);
             }
