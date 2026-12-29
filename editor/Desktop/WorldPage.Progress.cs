@@ -23,6 +23,8 @@ public sealed partial class WorldPage
 
     /// <summary>The keys' rows.</summary>
     private readonly StackPanel _keys = new() { Spacing = 2 };
+    /// <summary>The box and button that add one.</summary>
+    private readonly Grid _add = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
 
     /// <summary>Builds the card.</summary>
     private Border BuildProgress()
@@ -32,7 +34,7 @@ public sealed partial class WorldPage
         bosses.Children.AddRange(Bosses.Select(b => b.Box));
         KeyBox.ItemsSource = _options.ProgressKeys.Concat(_options.SettingKeys).Where(k => k != WorldChoices.PresetKey).Order(StringComparer.Ordinal).ToList();
         AddKey.Margin = new Thickness(6, 0, 0, 0);
-        var add = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { KeyBox, Ui.Col(AddKey, 1) } };
+        _add.Children.AddRange([KeyBox, Ui.Col(AddKey, 1)]);
         return Card(new StackPanel
         {
             Spacing = 6,
@@ -44,7 +46,7 @@ public sealed partial class WorldPage
                 Ui.Heading(Lang.T("worldPage.head.keys")),
                 Ui.Hint(Lang.T("worldPage.hint.keys")),
                 _keys,
-                add,
+                _add,
             },
         });
     }
@@ -107,7 +109,7 @@ public sealed partial class WorldPage
         {
             _keys.Children.Add(Ui.Hint(Lang.T("worldPage.hint.noKeys")));
         }
-        KeyBox.IsEnabled = AddKey.IsEnabled = editable;
+        _add.IsVisible = editable;
     }
 
     /// <summary>A key's row: the key as the world has it, what it is, and its Remove button.</summary>
