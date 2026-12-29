@@ -10,8 +10,15 @@ namespace TerrainEditor.Desktop;
 /// <summary>The World modifiers card: the presets, modifiers and switches of the game's own dialog, by its own names.</summary>
 public sealed partial class WorldPage
 {
-    /// <summary>The presets' buttons.</summary>
+    /// <summary>The presets' buttons, without the one that sets nothing (<see cref="ResetButton"/>).</summary>
     internal IReadOnlyList<(WorldOptions.Choice Preset, Button Button)> Presets { get; private set; } = [];
+    /// <summary>Puts every modifier and switch back to normal: the game's preset that sets nothing. Hidden when it has none.</summary>
+    internal Button ResetButton { get; } = new Button { Content = Lang.T("worldPage.label.reset"), FontSize = 12 }.Tip("worldPage.reset");
+    /// <summary>What the world is on: a preset, the normal settings, or a mix of its own.</summary>
+    internal TextBlock PresetLine { get; } = Line(12.5, Ui.Text);
+
+    /// <summary>The game's preset that sets nothing; null when it has none.</summary>
+    private WorldOptions.Choice? Normal => _options.Presets.FirstOrDefault(p => p.Keys.Count == 0);
     /// <summary>The modifiers' lists, with the line under each.</summary>
     internal IReadOnlyList<(WorldOptions.Modifier Modifier, ComboBox Box, TextBlock Tip)> Modifiers { get; private set; } = [];
     /// <summary>The switches.</summary>
@@ -20,7 +27,7 @@ public sealed partial class WorldPage
     /// <summary>Builds the card.</summary>
     private Border BuildModifiers()
     {
-        Presets = [.. _options.Presets.Select(p => (p, PresetButton(p)))];
+        Presets = [.. _options.Presets.Where(p => p != Normal).Select(p => (p, PresetButton(p)))];
         Modifiers = [.. _options.Modifiers.Select(ModifierRow)];
         Switches = [.. _options.Switches.Select(s => (s, SwitchBox(s)))];
         var presets = new WrapPanel { ItemSpacing = 6, LineSpacing = 6 };
@@ -35,8 +42,23 @@ public sealed partial class WorldPage
         }
         var switches = new StackPanel();
         switches.Children.AddRange(Switches.Select(s => s.Box));
-        return Card(new StackPanel { Spacing = 8, Children = { Head(Lang.T("worldPage.head.modifiers")), Ui.Hint(Lang.T("worldPage.hint.modifiers")), presets, rows, switches } });
+        ResetButton.IsVisible = Normal != null;
+        ResetButton.Click += (_, _) =>
+        {
+            if (Normal is { } normal)
+            {
+                Choose(normal);
+            }
+        };
+        var title = Head(Lang.T("worldPage.head.modifiers"));
+        title.VerticalAlignment = VerticalAlignment.Center;
+        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { title, Ui.Col(ResetButton, 1) } };
+        return Card(new StackPanel { Spacing = 8, Children = { head, Ui.Hint(Lang.T("worldPage.hint.modifiers")), PresetLine, presets, rows, switches } });
     }
+
+    /// <summary>Puts every modifier and switch as a preset has them.</summary>
+    private void Choose(WorldOptions.Choice preset) =>
+        Change((save, edit) => WorldChoices.ChoosePreset(save, edit, _options, preset), Said.Of("worldPage.undo.preset", preset.Name.Said(preset.Id)));
 
     /// <summary>What the game says of one of its own texts, on hover.</summary>
     private static void GameTip(Control c, WorldOptions.GameText tip)
@@ -52,7 +74,7 @@ public sealed partial class WorldPage
     {
         var button = new Button { Content = preset.Name.Said(preset.Id).Shown, FontSize = 12 }.Tip("worldPage.preset");
         GameTip(button, preset.Tip);
-        button.Click += (_, _) => Change((save, edit) => WorldChoices.ChoosePreset(save, edit, _options, preset), Said.Of("worldPage.undo.preset", preset.Name.Said(preset.Id)));
+        button.Click += (_, _) => Choose(preset);
         return button;
     }
 
@@ -100,6 +122,9 @@ public sealed partial class WorldPage
             button.Classes.Set("on", p == preset);
             button.IsEnabled = editable;
         }
+        // Nothing to put back when all is normal.
+        ResetButton.IsEnabled = editable && (preset == null || preset != Normal);
+        PresetLine.Text = preset == null ? Lang.T("worldPage.preset.mixed") : preset == Normal ? Lang.T("worldPage.preset.normal") : Lang.T("worldPage.preset.is", preset.Name.Said(preset.Id).Shown);
         foreach (var (modifier, box, tip) in Modifiers)
         {
             var chosen = WorldChoices.Chosen(modifier, keys);

@@ -53,13 +53,14 @@ Keys you do not touch are saved as they were, in the same order.
 ## World modifiers
 
 The same presets, modifiers and switches as in the game's own menu, under the game's own names. Hover one to read what
-the game says about it.
+the game says about it. The card opens on what the world is set to now.
 
 | Setting | What it does |
 |---|---|
-| Presets (**Easy**, **Hard**, **Hammer Mode**…) | Sets every modifier and switch below at once. The preset the world matches is highlighted. |
+| Presets (**Easy**, **Hard**, **Hammer Mode**…) | Sets every modifier and switch below at once. The preset the world is on is highlighted, and named in the line above. A world with a mix of its own has none highlighted. |
 | **Combat**, **Death penalty**, **Resource Rate**, **Raid Rate**, **Portals** | One choice each. **Set by hand** means that the world has values none of the choices has, written under the list. Choosing one replaces them. |
 | Switches (**No Build Cost**, **No Map**…) | On or off. |
+| **Reset** | Every modifier and switch back to normal. Greyed out when they all are. |
 
 ![Preset Hardcore highlighted: Combat Very Hard, Death penalty Hardcore, Raid Rate More, No Map checked; left, two other global keys](images/world-settings-preset.jpg)
 *The preset **Hardcore** set the lists and **No Map** in one click. On the left, two keys added by hand, each with what

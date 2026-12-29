@@ -87,11 +87,55 @@ public sealed class WorldPageTests
         // The key's own Remove.
         Click(p.Keys.Single(k => k.Name == "mod_key").Remove!);
         Assert.Equal(["defeated_eikthyr"], world.Settings!.Loaded);
-        // A preset sets the others: the page follows.
-        Click(p.Presets.Single(x => x.Preset.Id == "default").Button);
+        // Reset puts the others back to normal: the page follows.
+        Click(p.ResetButton);
         Assert.Empty(world.Settings!.Starting);
         Assert.False(p.Switches.Single(s => s.Switch.Key == "nomap").Box.IsChecked);
         Assert.Equal("default", combat.Choices[box.SelectedIndex].Id);
+    }
+
+    // As the game writes them: a preset's keys, those of a modifier alone, and a preset only remembered by name.
+    [AvaloniaFact]
+    public async Task ThePageOpensOnWhatTheWorldIsSetTo()
+    {
+        var (r, p) = await Opened();
+        using var run = r;
+        Assert.Equal(Lang.En("worldPage.preset.normal"), p.PresetLine.Text);
+        Assert.False(p.ResetButton.IsEnabled);
+        Assert.All(p.Modifiers, m => Assert.Equal("default", Chosen(m)), throwIfEmpty: true);
+        Assert.DoesNotContain(p.Presets, x => x.Button.Classes.Contains("on"));
+        Assert.DoesNotContain(p.Presets, x => x.Preset.Id == "default");
+
+        p = await With(r, [.. WorldOptions.Current.Presets.Single(x => x.Id == "hardcore").Keys]);
+        Assert.Equal("hardcore", Assert.Single(p.Presets, x => x.Button.Classes.Contains("on")).Preset.Id);
+        Assert.Equal("This world is on the preset Hardcore.", p.PresetLine.Text);
+        Assert.Equal(("veryhard", "hardcore", "default"), (Combat("combat"), Combat("deathpenalty"), Combat("resources")));
+        Assert.True(p.ResetButton.IsEnabled);
+
+        p = await With(r, ["playerdamage 85", "enemydamage 150", "enemyspeedsize 110", "enemyleveluprate 120"]);
+        Assert.Equal(("hard", "default"), (Combat("combat"), Combat("raids")));
+        Assert.DoesNotContain(p.Presets, x => x.Button.Classes.Contains("on"));
+        Assert.Equal(Lang.En("worldPage.preset.mixed"), p.PresetLine.Text);
+
+        p = await With(r, ["preset hammer"]);
+        Assert.Equal("hammer", Assert.Single(p.Presets, x => x.Button.Classes.Contains("on")).Preset.Id);
+        Assert.Equal("none", Combat("raids"));
+        Assert.True(p.Switches.Single(s => s.Switch.Key == "nobuildcost").Box.IsChecked);
+
+        string Combat(string id) => Chosen(p.Modifiers.Single(m => m.Modifier.Id == id));
+    }
+
+    /// <summary>The setting a modifier's list shows.</summary>
+    private static string Chosen((WorldOptions.Modifier Modifier, ComboBox Box, TextBlock Tip) m) => m.Modifier.Choices[m.Box.SelectedIndex].Id;
+
+    /// <summary>The page of the run's world, opened again with these keys in its world file.</summary>
+    private static async Task<WorldPage> With(WorldWindowRun r, string[] keys)
+    {
+        string file = Path.Combine(r.Dir, $"_main.{WorldSave.Load(r.Dir).SaveNumber}.fwl2");
+        await File.WriteAllBytesAsync(file, WorldFile.WithKeys(await File.ReadAllBytesAsync(file), keys));
+        await r.W.OpenWorld(() => Task.Run(() => WorldSession.Open(r.Dir)), "Opening…");
+        Click(r.W.MapPage!.SettingsButton);
+        return r.W.WorldPage!;
     }
 
     [AvaloniaFact]
@@ -213,6 +257,7 @@ public sealed class WorldPageTests
         Assert.All(p.Bosses, b => Assert.False(b.Box.IsEnabled), throwIfEmpty: true);
         Assert.All(p.Modifiers, m => Assert.False(m.Box.IsEnabled), throwIfEmpty: true);
         Assert.All(p.Presets, x => Assert.False(x.Button.IsEnabled), throwIfEmpty: true);
+        Assert.False(p.ResetButton.IsEnabled);
         Assert.False(((Grid)p.AddKey.Parent!).IsVisible);
         Assert.False(Ctrl(r.W, Key.Z));
         Click(p.BackButton);
