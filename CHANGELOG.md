@@ -5,6 +5,26 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.151.0 — unreleased
+
+### Added
+- **Add-ons can draw with the game's own materials.** A shape an add-on draws can name a material of the game's, wood,
+  stone or iron for example, and say where its texture goes and how it is shaded. The editor takes the material from
+  your installed Valheim and draws the shape as it draws the game's pieces. The shape's colour then tints the texture
+  instead of replacing it, so painted wood still looks like wood. An add-on can bring a picture of its own too. The
+  same goes for the previews of the Place and Paste tools, and of add-ons' own tools. Add-ons made before need no
+  change, and look plain until their authors use it. How to: [docs/modding.md](docs/modding.md#shapes-that-look-like-the-games).
+  (Part of #795)
+
+### Fixed
+- **What add-ons draw no longer shows inside out.** Shapes seen from one side only, such as the trains and tracks of
+  the Railroads add-on, showed their inner faces: sleepers looked like open boxes, and a boiler hid its bands. They now
+  show their outside, lit from the right side. An add-on that turned its triangles the other way to make up for this
+  has to turn them back.
+
+### Changed
+- Areas with many shapes drawn by add-ons, a long railway for example, are made ready in about half the time.
+
 ## v1.150.0 — unreleased
 
 ### Changed

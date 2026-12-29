@@ -8,6 +8,9 @@ public sealed partial class ModelStore
     private sealed partial class Files
     {
         /// <inheritdoc/>
+        public string? MaterialNamed(string name) => _materials[name] is JsonObject ? name : null;
+
+        /// <inheritdoc/>
         public MaterialData Material(string id)
         {
             var m = _materials[id] as JsonObject;

@@ -67,6 +67,9 @@ public sealed partial class GlView
         _shapeBatches.Clear();
         _shapesDirty = true;
         _shapesGeneration = -1;
+        // The previews' too (their buffers are deleted already: only forgotten).
+        _ghostShapes.Clear();
+        _modRichMade = null;
         _meshGl.Clear();
         _pickMeshes.Clear();
         _bothWays.Clear();
@@ -79,6 +82,7 @@ public sealed partial class GlView
             // came back without its textures: trees as white leaf cards).
             _claimed.Clear();
         }
+        _shapeLooks.Forget();
         _gizmoGl.Clear();
         _overlayGl.Clear();
         _look = null;

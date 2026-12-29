@@ -102,14 +102,37 @@ public sealed class ExampleVehiclesExtensionTests : IDisposable
         Assert.Equal(new Vector4(1, 0, 0, 1), shape.Color);
         Assert.True(shape.BothSides);
         Assert.False(shape.WorldSpace);
+        // The game's sailcloth, dyed; undyed as the game has it, in the cloth's colour without the game.
+        Assert.Equal((Sails.Sailcloth, 4), (shape.Material, shape.Uvs!.Length));
+        Assert.Equal(shape.Color, shape.PlainColor);
+        var undyed = Assert.Single(ModExtensions.ShapesOf(prefab, View(Keys.Sail, default, default, Sail(3, Vector3.Zero, Vector3.UnitY, Vector3.UnitX)), ModExtensions.NoWorld));
+        Assert.Equal((Vector4.One, 3), (undyed.Color, undyed.Uvs!.Length));
+        Assert.NotEqual(Vector4.One, undyed.PlainColor);
         Assert.Equal(3, Assert.Single(ModExtensions.ShapesOf(prefab, View(Keys.Sail, default, default, Sail(3, Vector3.Zero, Vector3.UnitY, Vector3.UnitX)), ModExtensions.NoWorld)).Triangles.Length);
         // A sail missing a corner, or not woven yet, draws nothing.
         Assert.Empty(ModExtensions.ShapesOf(prefab, View(Keys.Sail, default, default, Sail(4, Vector3.Zero, Vector3.UnitY)), ModExtensions.NoWorld));
         Assert.Empty(ModExtensions.ShapesOf(prefab, View(Keys.Sail, default, default), ModExtensions.NoWorld));
     }
 
+    // An editor from before shapes had materials: the shape in its plain colour, none of the members it lacks set.
+    [Theory]
+    [InlineData("1.150.2", false)]
+    [InlineData("not a version", false)]
+    [InlineData("1.151.0", true)]
+    public void AShapeIsPlainInAnEditorWithoutMaterials(string editor, bool dressed)
+    {
+        var plain = new Vector4(0.1f, 0.2f, 0.3f, 1);
+
+        var shape = new GameMaterials(editor).Draw([Vector3.Zero, Vector3.UnitY, Vector3.UnitX], [0, 1, 2], "wood", [default, default, default], Vector4.One, plain);
+
+        Assert.Equal(dressed ? Vector4.One : plain, shape.Color);
+        Assert.Equal(dressed ? "wood" : null, shape.Material);
+        Assert.Equal(dressed, shape.Uvs != null);
+        Assert.Equal(dressed ? plain : null, shape.PlainColor);
+    }
+
     /// <summary>A world of the posts given, by id.</summary>
-    private sealed class Posts(Dictionary<int, IObjectView> posts) : IWorldView
+    private sealed class PostWorld(Dictionary<int, IObjectView> posts) : IWorldView
     {
         public bool TryFind(string idKey, int id, out IObjectView obj)
         {
@@ -125,15 +148,35 @@ public sealed class ExampleVehiclesExtensionTests : IDisposable
     {
         var a = View(Keys.Post, new Vector3(10, 30, 10), new Vector3(0, 90, 0), z => z.IntList.Add((StableHash.Of(Keys.Target), PostB)));
         var b = View(Keys.Post, new Vector3(20, 30, 10), Vector3.Zero, z => z.IntList.Add((StableHash.Of(Keys.Id), PostB)), scale: 2);
-        var world = new Posts(new() { [PostB] = b });
+        var world = new PostWorld(new() { [PostB] = b });
 
-        var cable = Assert.Single(ModExtensions.ShapesOf(StableHash.Of(Keys.Post), a, world));
+        var cable = Assert.Single(ModExtensions.ShapesOf(StableHash.Of(Keys.Post), a, world), s => s.WorldSpace);
 
         Assert.True(cable.WorldSpace);
+        // The game's rope along it, once a metre.
+        Assert.Equal(Cables.Rope, cable.Material);
+        Assert.Equal(Vector3.Distance(new Vector3(10, 32, 10), new Vector3(20, 34, 10)), cable.Uvs![2].X, 0.01f);
         Assert.Equal(4, cable.Vertices.Length);
         Assert.All(cable.Vertices.Take(2), v => Assert.True(Vector3.Distance(v, new Vector3(10, 32, 10)) < 0.05f, v.ToString()), throwIfEmpty: true);
         Assert.All(cable.Vertices.Skip(2), v => Assert.True(Vector3.Distance(v, new Vector3(20, 34, 10)) < 0.05f, v.ToString()), throwIfEmpty: true);
-        Assert.Empty(ModExtensions.ShapesOf(StableHash.Of(Keys.Post), a, ModExtensions.NoWorld));
+        Assert.DoesNotContain(ModExtensions.ShapesOf(StableHash.Of(Keys.Post), a, ModExtensions.NoWorld), s => s.WorldSpace);
+    }
+
+    // Seen from outside from every side: each face's triangles wound clockwise there, as Unity's are (the side the
+    // corners' cross product points to, in Unity's left-handed space).
+    [Fact]
+    public void APostIsAWoodenBoxFacingOutwards()
+    {
+        var post = Assert.Single(ModExtensions.ShapesOf(StableHash.Of(Keys.Post), View(Keys.Post, default, default), ModExtensions.NoWorld));
+
+        Assert.Equal((Posts.Wood, Vector4.One, false), (post.Material, post.Color, post.BothSides));
+        Assert.Equal(post.Vertices.Length, post.Uvs!.Length);
+        var middle = new Vector3(0, 1.05f, 0);
+        Assert.All(post.Triangles.Chunk(3), t =>
+        {
+            Vector3 a = post.Vertices[t[0]], b = post.Vertices[t[1]], c = post.Vertices[t[2]];
+            Assert.True(Vector3.Dot(Vector3.Cross(b - a, c - a), a - middle) > 0, $"the triangle at {a} faces inwards");
+        }, throwIfEmpty: true);
     }
 
     [Fact]

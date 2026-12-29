@@ -171,4 +171,30 @@ public class BundleModelsGameTests
         empty.Save();
         Assert.Null(BundleModels.For(empty.Bundles()));
     }
+
+    // Many of the game's materials share a name: always the same one, the first with a texture whatever order the
+    // bundles were read in; without any, the first.
+    [Fact]
+    public void OfSeveralMaterialsSoNamedTheFirstWithATextureIsTaken()
+    {
+        using var game = new TestGame();
+        var b = game.Bundle("b_second");
+        var a = game.Bundle("a_first");
+        var c = game.Bundle("c_third");
+        static long Textured(TestBundle bundle, string name) =>
+            TestAssets.Material(bundle, name, textures: [("_MainTex", Fields.Ref(TestAssets.Texture(bundle, "t", 1, 1, Rgba32, 1, [1, 2, 3, 255])), (1, 1), (0, 0))]);
+        Textured(c, "bark");
+        long bark = Textured(b, "bark");
+        TestAssets.Material(a, "bark");
+        TestAssets.Material(b, "bare");
+        long bare = TestAssets.Material(a, "bare");
+        a.Prefab("vwe_test_tree");
+        game.Save();
+        using var bundles = game.Bundles();
+        var models = new ModelStore(new BundleModels(bundles, () => null));
+
+        Assert.Equal($"b_second:{bark}", models.MaterialNamed("bark"));
+        Assert.Equal($"a_first:{bare}", models.MaterialNamed("bare"));
+        Assert.Null(models.MaterialNamed("Bark"));
+    }
 }
