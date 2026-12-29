@@ -232,7 +232,7 @@ public sealed class NewWorldPageModGroundTests
     {
         using var r = new Run(Heightmap.Biome.Meadows, Few());
         await r.Look("abc");
-        r.P.SeedBox.Text = null;
+        OnUi(() => r.P.SeedBox.Text = null);
         Assert.True(r.P.Generate.IsEnabled);
         OnUi(() => r.P.SeedBox.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter }));
         Assert.Equal(Lang.T("newWorld.error.seedLength"), Texts(r.P.Info));
