@@ -1,4 +1,6 @@
 using TerrainEditor.App;
+using TerrainEditor.Save;
+using TerrainEditor.Terrain;
 using Xunit;
 
 namespace WorldEditor.Tests;
@@ -51,5 +53,36 @@ public sealed class ModManifestsPieceTests : IDisposable
         // Not a piece, but the prefab's other notes stay.
         Assert.Equal("Kept", ModManifests.PrefabOf("pm_noname")?.Group);
         Assert.Null(ModManifests.PrefabOf("pm_noname")?.Piece);
+    }
+
+    [Fact]
+    public void ThePrefabsAManifestNamesAreKnownByTheirHashBeforeTheModsAreRead()
+    {
+        int wall = StableHash.Of("pm_wall"), old = StableHash.Of("pm_old");
+        Assert.Null(PrefabCatalog.DisplayName(wall));
+        string mod = Path.Combine(_dir, "BepInEx", "plugins", "Author-Pieces");
+        Directory.CreateDirectory(mod);
+        File.WriteAllText(Path.Combine(mod, ModManifests.FileName), """
+            { "version": 1, "prefabs": {
+                "pm_wall": { "piece": { "name": "Wall" } },
+                "pm_old": { "hidden": true },
+                "woodwall": { "front": 90 } } }
+            """);
+
+        ModManifests.Refresh(new AppSettings { BepInExFolders = [Path.Combine(_dir, "BepInEx")] });
+
+        Assert.Equal("pm_wall", PrefabCatalog.DisplayName(wall));
+        Assert.Equal("pm_old", PrefabCatalog.DisplayName(old));
+        Assert.Equal("Wall (pm_wall)", ModPrefabs.TitleOf("pm_wall"));
+        Assert.Equal("pm_old", ModPrefabs.TitleOf("pm_old"));
+        Assert.True(ModPrefabs.IsModded("pm_wall"));
+        Assert.Equal("Author-Pieces", ModPrefabs.ModOf("pm_old"));
+        // One of the game's own that a manifest says something of stays the game's.
+        Assert.False(ModPrefabs.IsModded("woodwall"));
+        Assert.Null(ModPrefabs.ModOf("woodwall"));
+        // The manifests gone, so are their names.
+        ModManifests.Forget();
+        Assert.Null(PrefabCatalog.DisplayName(wall));
+        Assert.False(ModPrefabs.IsModded("pm_wall"));
     }
 }

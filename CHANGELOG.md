@@ -5,6 +5,14 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.153.1 — unreleased
+
+### Fixed
+- **Objects of mods with an add-on have their name everywhere.** In a world, a Railroads locomotive was "Prefab
+  -1679219606" in the Inspector, and a number in the map's search and object counts, until the Workshop had been opened.
+  It is now "Locomotive (bf_locomotive)", from the mod Railroads, as soon as the world is open. The same goes for the
+  prefabs any mod names in its `worldeditor.json`.
+
 ## v1.153.0 — unreleased
 
 ### Added
