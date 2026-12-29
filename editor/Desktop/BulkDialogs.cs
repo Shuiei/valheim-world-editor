@@ -41,12 +41,12 @@ internal static class BulkDialogs
         var to = new TextBox().Tip("bulk.to");
         var remove = new CheckBox { Content = Lang.T("bulk.label.remove"), FontSize = 12 }.Tip("bulk.remove");
         var everywhere = new CheckBox { Content = Lang.T("bulk.label.everywhere"), FontSize = 12 }.Tip("bulk.everywhere");
-        bool removing() => remove.IsChecked == true;
+        bool Removing() => remove.IsChecked == true;
         which.SelectionChanged += (_, _) => to.Text = which.SelectedIndex >= 0 ? values[which.SelectedIndex].Value ?? "" : "";
         which.SelectedIndex = 0;
         remove.IsCheckedChanged += (_, _) =>
         {
-            to.IsEnabled = everywhere.IsEnabled = !removing();
+            to.IsEnabled = everywhere.IsEnabled = !Removing();
         };
         await Show(owner, Lang.T("bulk.ask.value.title"), Lang.T("bulk.ask.value.text"),
             [
@@ -55,8 +55,8 @@ internal static class BulkDialogs
                 remove,
                 everywhere,
             ], which,
-            () => which.SelectedIndex >= 0 && (removing() || Save.ZdoData.Valid(values[which.SelectedIndex].Section, to.Text ?? "")),
-            () => result = new BulkEdits.ValueChange(values[which.SelectedIndex].Section, values[which.SelectedIndex].Key, removing() ? null : to.Text ?? "", !removing() && everywhere.IsChecked == true),
+            () => which.SelectedIndex >= 0 && (Removing() || Save.ZdoData.Valid(values[which.SelectedIndex].Section, to.Text ?? "")),
+            () => result = new BulkEdits.ValueChange(values[which.SelectedIndex].Section, values[which.SelectedIndex].Key, Removing() ? null : to.Text ?? "", !Removing() && everywhere.IsChecked == true),
             check =>
             {
                 which.SelectionChanged += (_, _) => check();

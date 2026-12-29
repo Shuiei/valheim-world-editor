@@ -73,6 +73,9 @@ public sealed partial class FakeBridge : IDisposable
     /// <summary>The next objects call is done, but its answer is cut off on the way (as a dropped tunnel would).</summary>
     public bool LoseNextAnswer { get; set; }
 
+    /// <summary>How many objects calls it does before it fails them (500); null: it does them all.</summary>
+    public int? FailAfterObjectCalls { get; set; }
+
     /// <summary>The objects calls' answers by their call id: one sent again is answered with them, not done twice.</summary>
     private readonly Dictionary<string, string> _answers = [];
 

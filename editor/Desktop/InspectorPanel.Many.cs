@@ -33,6 +33,9 @@ public sealed partial class InspectorPanel
     /// <summary>Asks for the player the pieces are to be built by (id, and name when known); null: cancelled. The window sets it.</summary>
     internal Func<Task<(long Id, string? Name)?>> AskBuilder { get; set; } = () => Task.FromResult<(long, string?)?>(null);
 
+    /// <summary>Where the documentation speaks of what is shown: one object, or several.</summary>
+    internal HelpTarget Topic => Many != null ? HelpTopics.InspectorMany : HelpTopics.Inspector;
+
     /// <summary>Wires the shortcuts.</summary>
     private void WireMany()
     {

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using TerrainEditor.App;
 
 namespace TerrainEditor.Desktop;
@@ -95,7 +96,7 @@ public sealed partial class MapPage
         BulkTakeButton.Tip("map.bulkTake").Click += async (_, _) => await BulkTake();
         BulkStackButton.Tip("map.bulkStack").Click += async (_, _) => await BulkStack();
         BulkTextButton.Tip("map.bulkText").Click += async (_, _) => await BulkText();
-        _bulk.Children.Add(AllHitsBox);
+        _bulk.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { AllHitsBox, Ui.Col(Ui.HelpButton(() => HelpTopics.BulkEdits), 1) } });
         _bulk.Children.Add(new WrapPanel
         {
             ItemSpacing = 4,
@@ -103,7 +104,15 @@ public sealed partial class MapPage
             Children = { BulkTakeButton, BulkStackButton, BulkTextButton, BulkDeleteButton, BulkReplaceButton, BulkValueButton },
         });
         BulkInfo.IsVisible = false;
-        BulkInfo.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) { BulkInfo.IsVisible = !string.IsNullOrEmpty(BulkInfo.Text); } };
+        BulkInfo.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == TextBlock.TextProperty)
+            {
+                BulkInfo.IsVisible = !string.IsNullOrEmpty(BulkInfo.Text);
+                // Under the list: out of sight in a low window, once laid out it is scrolled to.
+                Dispatcher.UIThread.Post(BulkInfo.BringIntoView, DispatcherPriority.Background);
+            }
+        };
         return new StackPanel { Spacing = 6, Children = { _bulk, BulkInfo } };
     }
 

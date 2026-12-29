@@ -164,7 +164,7 @@ public class MapPageTests
         // A sign with a text, saved into the world first (the test world has none).
         var world = WorldSave.Load(r.Dir);
         var (id, prefab, position, rotation, scale) = world.Objects.First(o => o.Prefab == StableHash.Of("Beech1"));
-        var sign = new ZdoData { Prefab = StableHash.Of("sign"), Position = position + new System.Numerics.Vector3(2, 0, 2) };
+        var sign = new ZdoData { Prefab = StableHash.Of("sign"), Position = position + new Vector3(2, 0, 2) };
         sign.Set("strings", StableHash.Of("text"), "Welcome home");
         Assert.True(WorldWriter.Save(world, [], added: [new NewObject(-1, sign.Prefab, sign.Position, default, 0, Fresh: false, Raw: sign.Serialize())]).Saved);
         await r.Open();

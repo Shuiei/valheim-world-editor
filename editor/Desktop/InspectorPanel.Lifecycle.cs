@@ -65,7 +65,7 @@ public sealed partial class InspectorPanel
                     Spacing = 6,
                     Children =
                     {
-                        new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { Ui.Titled(_title, () => HelpTopics.Inspector), Ui.Col(close, 1) } },
+                        new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { Ui.Titled(_title, () => Topic), Ui.Col(close, 1) } },
                         _where,
                         ManyBox,
                         ItemsBox,
