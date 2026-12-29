@@ -114,7 +114,7 @@ public sealed partial class MapPage : IDisposable
         // The spot picked, and its edits up close.
         _pickBox = new StackPanel { Spacing = 6, IsVisible = false, Children = { PickTitle, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { EditButton, SizeBox } }, BuildGenerateSpot() } };
         _editedSection = BuildEdited();
-        var side = BuildSide(worlds, search, zones);
+        var side = BuildSide(worlds, search, zones, BuildDensity());
         var surface = new Border { Background = Brushes.Transparent };
         Map.Attach(surface);
         var cursor = new Border { Background = PanelBg, BorderBrush = Line, BorderThickness = new Thickness(1), CornerRadius = Ui.CardRadius, Padding = Ui.Pad, Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Child = Cursor };

@@ -33,7 +33,6 @@ public static class ZoneStats
     }
 
     /// <summary><see cref="Compute"/>'s work, with the world's lock held.</summary>
-    /// <summary><see cref="Compute"/>'s work, with the world's lock held.</summary>
     private static int[] ComputeIn(WorldSave world, EditStore edits, Func<int, int, int> biomeOf)
     {
         if (world.Zones == null)
@@ -48,7 +47,7 @@ public static class ZoneStats
         var generated = world.Zones.Generated.Select(g => ((int)g.X, (int)g.Z)).ToHashSet();
         List<(int X, int Z)> zones = [.. generated.Union(objects.Keys).Union(edited)
             // Only zones in the world: an empty server also generates zones around a far-away point.
-            .Where(g => Math.Abs(g.Item1) <= maxZone && Math.Abs(g.Item2) <= maxZone && MathF.Sqrt(g.Item1 * g.Item1 + g.Item2 * g.Item2) * 64f <= edge + 64f)
+            .Where(g => Inside(g.Item1, g.Item2, edge))
             .OrderBy(g => g.Item2).ThenBy(g => g.Item1)];
         int[] biomes = new int[zones.Count];
         Parallel.For(0, zones.Count, i => biomes[i] = biomeOf(zones[i].X, zones[i].Z));
@@ -68,4 +67,10 @@ public static class ZoneStats
         }
         return result;
     }
+
+    /// <summary>Whether a zone is in the world: its middle no more than a zone past the edge.</summary>
+    /// <param name="x">The zone's x.</param>
+    /// <param name="z">The zone's z.</param>
+    /// <param name="edge">The world's radius, in metres.</param>
+    internal static bool Inside(int x, int z, float edge) => Math.Sqrt((double)x * x + (double)z * z) * 64 <= edge + 64;
 }

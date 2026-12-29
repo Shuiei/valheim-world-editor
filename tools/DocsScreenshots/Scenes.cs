@@ -125,6 +125,7 @@ public sealed partial class Scenes
             ("map", Map),
             ("map-bookmarks", MapBookmarks),
             ("map-bulk", MapBulk),
+            ("map-density", MapDensity),
             ("map-reset", MapReset),
             ("generate", Generate),
             ("new-world-zones", NewWorldZones),
