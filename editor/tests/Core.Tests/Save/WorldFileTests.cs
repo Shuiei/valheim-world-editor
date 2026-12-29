@@ -4,8 +4,8 @@ using Xunit;
 namespace WorldEditor.Tests;
 
 /// <summary>
-/// The world file written again with other keys: everything else in it stays byte for byte, a world generation mod's
-/// header and what follows the package included; a damaged file and an older game's are refused.
+/// The world file written again with other keys: everything else in it stays byte for byte (a world generation mod's
+/// header: WorldGeneratorsTests); a damaged file and an older game's are refused.
 /// </summary>
 public sealed class WorldFileTests : IDisposable
 {
@@ -34,23 +34,6 @@ public sealed class WorldFileTests : IDisposable
         WorldFileHead.Write(_path, WorldVersion.Latest, ["eventrate 0", "é_mod", "nomap"]);
 
         Assert.Equal(Bytes, WorldFile.WithKeys(before, ["eventrate 0", "é_mod", "nomap"]));
-    }
-
-    [Fact]
-    public void AModsHeaderAndWhatFollowsThePackageStay()
-    {
-        WorldFileHead.WriteWorldhalla(_path, "made.up", [1, 2, 3], own: [9, 8]);
-        byte[] file = [.. Bytes, 7, 7, 7];
-
-        byte[] with = WorldFile.WithKeys(file, ["nomap"]);
-
-        var (was, now) = (WorldFile.Split(file), WorldFile.Split(with));
-        Assert.Equal(["nomap"], now.Keys);
-        Assert.Equal(was.Before, now.Before);
-        Assert.Equal(was.After, now.After);
-        Assert.Equal([7, 7, 7], now.Rest);
-        // Taken away again: the very file.
-        Assert.Equal(file, WorldFile.WithKeys(with, []));
     }
 
     [Fact]

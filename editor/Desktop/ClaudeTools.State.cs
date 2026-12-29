@@ -10,7 +10,7 @@ public sealed partial class ClaudeTools
     {
         if (_w.World is { } w && w.Pending.Any)
         {
-            return $"The open world has changes not {(w.IsLive ? "applied" : "saved")} ({w.Pending.Zones} zone(s), {w.Pending.Added} added, {w.Pending.Deleted} deleted, {w.Pending.Settings} world setting(s)): ask the user to {(w.IsLive ? "apply" : "save")} or discard them first.";
+            return $"The open world has changes not {(w.IsLive ? "applied" : "saved")} ({w.Pending.Zones} zone(s), {w.Pending.Added} added, {w.Pending.Deleted} deleted{(w.Pending.Settings > 0 ? $", {w.Pending.Settings} world setting(s)" : "")}): ask the user to {(w.IsLive ? "apply" : "save")} or discard them first.";
         }
         if (_w.WorkshopDirty)
         {
