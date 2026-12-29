@@ -35,7 +35,7 @@ internal sealed partial class DungeonInfoPanel
     }
 
     /// <summary>What a chest holds, in words.</summary>
-    private static string Holds(DungeonContents.Found chest) => chest.Problem is { } why ? Lang.T("inside.chest.unreadable", why)
+    private static string Holds(DungeonContents.Found chest) => chest.Problem is { } why ? Lang.T("inspect.error.contents", why)
         : chest.Items is not { } items ? Lang.T("inside.chest.notFilled")
         : items.Count == 0 ? Lang.T("inside.chest.empty") : string.Join(", ", items.Select(i => Lang.T("inside.line.many", i.Name, i.Count)));
 

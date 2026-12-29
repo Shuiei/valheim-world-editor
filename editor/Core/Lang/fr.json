@@ -1564,7 +1564,6 @@
   "inside.line.many": "{0} × {1}",
   "inside.chest.notFilled": "Le jeu ne l'a pas encore rempli : il le fait quand un joueur s'approche.",
   "inside.chest.empty": "Vide",
-  "inside.chest.unreadable": "Son contenu n'a pas pu être lu : {0}",
   "inside.msg.none": "Il n'y a pas de donjon ici.",
   "inside.msg.unreadable": "Le donjon n'a pas pu être lu : {0}",
   "start.tip.openWorkshop": "L'ouvrir dans l'Atelier",

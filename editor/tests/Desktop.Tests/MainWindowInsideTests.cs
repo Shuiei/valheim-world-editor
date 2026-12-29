@@ -38,6 +38,8 @@ public class MainWindowInsideTests
     public async Task GoingToADungeonCutsItsRoofsAndLeavingPutsTheViewBack()
     {
         var (w, _, at) = Open();
+        // Off by default: switched on and off again, the user's choice is remembered.
+        w.KindBoxes[ObjectKind.Pickables].IsChecked = true;
         w.KindBoxes[ObjectKind.Pickables].IsChecked = false;
         w.KindBoxes[ObjectKind.SpawnPoints].IsChecked = false;
         var before = Shown(w);
@@ -140,6 +142,8 @@ public class MainWindowInsideTests
         var s = TestScenes.Flat();
         var at = new Vector3(0, 30, 0);
         var w = TestWindows.Editing(s);
+        // What opening the area asked for is done first: it reads the objects too.
+        Dispatcher.UIThread.RunJobs();
         // A location whose data is cut short.
         s.Edits.AddObjects([new NewObject(-900, WorldSave.LocationProxyPrefab, at, Vector3.Zero, 0, null, false, [1, 2, 3])]);
         await w.LookInside(at, inspect: true);

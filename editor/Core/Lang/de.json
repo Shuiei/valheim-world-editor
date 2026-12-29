@@ -1564,7 +1564,6 @@
   "inside.line.many": "{0} × {1}",
   "inside.chest.notFilled": "Das Spiel hat sie noch nicht gefüllt: Es tut das, wenn ein Spieler in die Nähe kommt.",
   "inside.chest.empty": "Leer",
-  "inside.chest.unreadable": "Der Inhalt konnte nicht gelesen werden: {0}",
   "inside.msg.none": "Hier ist kein Dungeon.",
   "inside.msg.unreadable": "Der Dungeon konnte nicht gelesen werden: {0}",
   "start.tip.openWorkshop": "Bauplan in der Werkstatt öffnen",

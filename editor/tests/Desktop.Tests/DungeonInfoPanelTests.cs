@@ -70,7 +70,7 @@ public class DungeonInfoPanelTests
         DungeonContents.Found Chest(IReadOnlyList<DungeonContents.Held>? items, string? problem) => new(DungeonContents.Group.Chest, 0, "TreasureChest_forestcrypt", at) { Items = items, Problem = problem };
         panel.Show(site with { Found = [Chest([], null), Chest(null, "too short")] });
         Assert.Contains("TreasureChest_forestcrypt | Empty", Words(panel));
-        Assert.Contains("TreasureChest_forestcrypt | Its contents could not be read: too short", Words(panel));
+        Assert.Contains("TreasureChest_forestcrypt | The contents cannot be read: too short", Words(panel));
     }
 
     [AvaloniaFact]

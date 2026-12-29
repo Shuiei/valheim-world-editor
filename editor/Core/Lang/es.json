@@ -1564,7 +1564,6 @@
   "inside.line.many": "{0} × {1}",
   "inside.chest.notFilled": "El juego aún no lo ha llenado: lo hace cuando un jugador se acerca.",
   "inside.chest.empty": "Vacío",
-  "inside.chest.unreadable": "No se pudo leer su contenido: {0}",
   "inside.msg.none": "Aquí no hay ninguna mazmorra.",
   "inside.msg.unreadable": "No se pudo leer la mazmorra: {0}",
   "start.tip.openWorkshop": "Abrirlo en el Taller",

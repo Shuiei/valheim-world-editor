@@ -1564,7 +1564,6 @@
   "inside.line.many": "{0} × {1}",
   "inside.chest.notFilled": "The game has not filled it yet: it does when a player comes near.",
   "inside.chest.empty": "Empty",
-  "inside.chest.unreadable": "Its contents could not be read: {0}",
   "inside.msg.none": "There is no dungeon here.",
   "inside.msg.unreadable": "The dungeon could not be read: {0}",
   "start.tip.openWorkshop": "Open it in the Workshop",

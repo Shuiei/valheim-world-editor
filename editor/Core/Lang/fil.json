@@ -1564,7 +1564,6 @@
   "inside.line.many": "{0} × {1}",
   "inside.chest.notFilled": "Hindi pa ito nalalagyan ng laro: ginagawa ito kapag may lumapit na manlalaro.",
   "inside.chest.empty": "Walang laman",
-  "inside.chest.unreadable": "Hindi mabasa ang laman nito: {0}",
   "inside.msg.none": "Walang dungeon dito.",
   "inside.msg.unreadable": "Hindi mabasa ang dungeon: {0}",
   "start.tip.openWorkshop": "Buksan ito sa Gawaan",

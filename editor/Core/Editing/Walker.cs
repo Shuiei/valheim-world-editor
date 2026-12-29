@@ -84,6 +84,8 @@ public static class Walker
     /// <summary>How many spots a walker comes to from a place without falling, counted up to <see cref="Roomy"/>.</summary>
     private static int Reach(WalkSolids solids, State from, HashSet<(int, int, int)> been)
     {
+        // A little longer than a spot is wide: rounded down, a step of just that could end in the spot it left.
+        const float Stride = 0.6f;
         var next = new Queue<State>([from]);
         been.Add(Spot(from.Feet));
         int n = 0;
@@ -92,7 +94,7 @@ public static class Walker
             n++;
             foreach (var way in new[] { Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ })
             {
-                var to = Step(solids, s, way * 0.5f, 0);
+                var to = Step(solids, s, way * Stride, 0);
                 if (to.Grounded && been.Add(Spot(to.Feet)))
                 {
                     next.Enqueue(to);

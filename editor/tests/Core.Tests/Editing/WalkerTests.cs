@@ -141,6 +141,18 @@ public class WalkerTests
         Assert.Null(Walker.Place(Room(), new Vector3(100, 1, 100)));
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 1)]
+    [InlineData(0.5f, -2.5f)]
+    [InlineData(-1.25f, 3.1f)]
+    public void InARoomWithSpaceItIsPutDownRightThere(float x, float z)
+    {
+        // As high up as the game's dungeons, where a place is only kept to half a millimetre; and off to one side of it.
+        var solids = new WalkSolids(Floor(-6, -4, 6, 16, top: 5029));
+        Assert.Equal(new Vector3(x, 5029, z), Walker.Place(solids, new Vector3(x, 5029.1f, z))?.Feet);
+    }
+
     [Fact]
     public void ItIsNotPutDownShutInBetweenWalls()
     {
