@@ -33,4 +33,10 @@ public class MainWindowPendingListTests
     {
         Assert.Equal($"z, {Lang.T("save.count.added", 3)}", MainWindow.PendingList("z", 0, 3, 0));
     }
+
+    [Fact]
+    public void WorldSettingsComeLast()
+    {
+        Assert.Equal($"{Lang.T("save.count.resets", 1)}, {Lang.T("save.count.settings", 2)}", MainWindow.PendingList("", 0, 0, 1, 2));
+    }
 }

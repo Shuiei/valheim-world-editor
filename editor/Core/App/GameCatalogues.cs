@@ -13,7 +13,7 @@ public static partial class GameCatalogues
     /// once and given to each kind's reader, in the order of their file names: the order entries come in,
     /// and which one wins when a name is found twice.
     /// </summary>
-    public static readonly string[] AtStart = ["terrain-modifiers", "prefabs", "pieces", "piece-support", "piece-place", "piece-cost", "dungeon-rooms", "wake-draws"];
+    public static readonly string[] AtStart = ["terrain-modifiers", "prefabs", "pieces", "piece-support", "piece-place", "piece-cost", "dungeon-rooms", "wake-draws", "world-options"];
 
     /// <summary>
     /// The kinds named (of AtStart), as their JSON. Throws ArgumentException for a kind not in <c>AtStart</c>.
@@ -24,12 +24,15 @@ public static partial class GameCatalogues
     /// <returns>Each kind's JSON, by kind.</returns>
     public static Dictionary<string, string> ReadAtStart(GameBundles bundles, IReadOnlyList<string> kinds, Action<int, int>? progress = null)
     {
-        var scans = kinds.Select(k => (Kind: k, Scan: NewScan(k, () => Localization.English(bundles.Folder)))).ToList();
+        var scans = kinds.Select(k => (Kind: k, Scan: k == "world-options" ? new OptionsScan(bundles.Folder) : NewScan(k, () => Localization.English(bundles.Folder)))).ToList();
         Pass(bundles, [.. scans.Select(s => s.Scan)], progress);
         return scans.ToDictionary(s => s.Kind, s => s.Scan.Json());
     }
 
-    /// <summary>A kind's reader. Throws ArgumentException for a kind not in <c>AtStart</c>.</summary>
+    /// <summary>
+    /// A kind's reader, of those a mod's bundles have too (not "world-options": the game's own dialog and texts). Throws
+    /// ArgumentException for another.
+    /// </summary>
     /// <param name="kind">The kind, of <c>AtStart</c>.</param>
     /// <param name="english">The English texts the costs are named from (read only for "piece-cost").</param>
     /// <param name="loose">Mods' bundles: root prefabs with snap points and no Piece count as pieces (PieceScan.Loose).</param>

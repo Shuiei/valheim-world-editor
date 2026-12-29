@@ -17,7 +17,16 @@ Yes. The history is kept with the world after each save or apply, even after you
 keep it too; what a reset made again is past its reach (see
 [What a step cannot take back](../concepts/saving-and-history.md#what-a-step-cannot-take-back)).
 
+Changes made on the [World settings](../world-settings.md) page have their own undo there, which works after a save
+too, until you leave the world.
+
 For damage found later, [Restore one area from a backup](../guides/restore-from-backup.md).
+
+## Can I change the world modifiers, or mark a boss as defeated or not?
+
+Yes, in a saved world, without a mod: on the world map, press **World settings**. The page also adds and removes other
+global keys, and moves the world's day on. The day never goes back, and each player's character keeps its own memory of
+the bosses. See [World settings](../world-settings.md).
 
 ## Can I delete or change all objects of one kind?
 

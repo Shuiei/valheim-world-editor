@@ -30,6 +30,10 @@ public sealed partial class TerrainService
     /// <summary>What a world generation mod changed about this world (the game's own values by default).</summary>
     public WorldRules Rules => Generator.Rules;
 
+    /// <summary>Other vegetation rules for the world (its global keys changed, which a mod's rules may follow).</summary>
+    /// <param name="vegetation">The rules.</param>
+    public void UseVegetation(IReadOnlyList<VegetationRule> vegetation) => Generator.UseVegetation(vegetation);
+
     /// <summary>
     /// The runtime modifiers laid over generated terrain, with BaseZone's heights and BaseMask's paint by zone built
     /// with them (on first use). Swapped whole by UseModifiers, so a zone a build with the old modifiers finishes goes

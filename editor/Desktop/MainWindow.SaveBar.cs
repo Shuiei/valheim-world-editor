@@ -30,8 +30,7 @@ public sealed partial class MainWindow
             return;
         }
         PendingText.Text = s.PendingText;
-        var (z, d, a, r) = s.Pending;
-        bool dirty = z + d + a + r > 0;
+        bool dirty = s.Pending.Any;
         SaveButton.IsEnabled = dirty;
         SaveButton.Content = s.IsLive ? Lang.T("save.label.apply") : Lang.T("save.label.save");
         SaveButton.Tip(s.IsLive ? "top.apply" : "top.save");

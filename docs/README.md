@@ -56,6 +56,7 @@ from a task below. In the editor, `F1` or the small **?** at the top of a panel 
   History, the View panel and Cut.
 - [The world map](map.md): find a place, open it in 3D, search the whole world and change what is found, generate zones
   nobody has visited.
+- [World settings](world-settings.md): bosses defeated, world modifiers, global keys and the day.
 - [Sculpt and paint](terrain.md): the ground brushes, stamps and No limit.
 - [Landform](landform.md): a whole landform in one click, from a formula of your own (hills, craters, plateaus,
   moats), the mountain generator (peaks, ridges and volcanoes past the game's limit) or a picture.

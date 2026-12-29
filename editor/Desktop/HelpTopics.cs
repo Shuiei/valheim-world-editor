@@ -12,6 +12,9 @@ public static class HelpTopics
     /// <summary>The world map.</summary>
     public static HelpTarget Map { get; } = new("map.md");
 
+    /// <summary>The World page: the world's bosses, modifiers and day.</summary>
+    public static HelpTarget WorldSettings { get; } = new("world-settings.md");
+
     /// <summary>The map's changes to every search result ticked.</summary>
     public static HelpTarget BulkEdits { get; } = new("map.md", "change-many-results-at-once");
 
@@ -95,6 +98,6 @@ public static class HelpTopics
 
     /// <summary>Every place above, each tool's included (HelpTopicsTests).</summary>
     public static IEnumerable<HelpTarget> All =>
-        [StartPage, Map, BulkEdits, Generate, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, InspectorMany, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings, Recovery, Backups,
+        [StartPage, Map, BulkEdits, Generate, WorldSettings, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, InspectorMany, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings, Recovery, Backups,
             .. Enum.GetValues<ToolMode>().Select(m => Tool(m)), .. Enum.GetValues<BrushTool>().Select(b => Tool(ToolMode.Brush, b))];
 }

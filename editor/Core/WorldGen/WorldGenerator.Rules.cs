@@ -9,7 +9,11 @@ public sealed partial class WorldGenerator
     /// <summary>
     /// What a world generation mod changed about this world (the game's own values by default).
     /// </summary>
-    public WorldRules Rules { get; }
+    public WorldRules Rules { get; private set; }
+
+    /// <summary>Other vegetation rules, which the ground and the biomes do not follow.</summary>
+    /// <param name="vegetation">The rules.</param>
+    internal void UseVegetation(IReadOnlyList<VegetationRule> vegetation) => Rules = Rules with { Vegetation = vegetation };
 
     /// <summary>
     /// The rules' values where the generator's formulas use them.

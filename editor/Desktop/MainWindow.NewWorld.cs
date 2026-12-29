@@ -7,13 +7,14 @@ public sealed partial class MainWindow
 {
     /// <summary>
     /// What is waiting, as a list for people: the zones of ground as the caller says them, then the objects deleted,
-    /// added and the zones reset; empty when nothing is.
+    /// added, the zones reset and the world's settings; empty when nothing is.
     /// </summary>
     /// <param name="zones">The zones of ground changed, as text; empty when none.</param>
     /// <param name="deleted">Objects deleted.</param>
     /// <param name="added">Objects added.</param>
     /// <param name="resets">Zones marked for reset.</param>
-    internal static string PendingList(string zones, int deleted, int added, int resets)
+    /// <param name="settings">World settings changed.</param>
+    internal static string PendingList(string zones, int deleted, int added, int resets, int settings = 0)
     {
         return string.Join(", ", new[]
         {
@@ -21,6 +22,7 @@ public sealed partial class MainWindow
             deleted > 0 ? Lang.T("save.count.deleted", deleted) : "",
             added > 0 ? Lang.T("save.count.added", added) : "",
             resets > 0 ? Lang.T("save.count.resets", resets) : "",
+            settings > 0 ? Lang.T("save.count.settings", settings) : "",
         }.Where(x => x != ""));
     }
 

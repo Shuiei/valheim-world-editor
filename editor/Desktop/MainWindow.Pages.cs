@@ -112,6 +112,7 @@ public sealed partial class MainWindow
             MapPage.SaveRequested += async () => await SaveWorld();
             MapPage.GenerateRequested += async zones => await GenerateZones(zones);
             MapPage.DiscardRequested += async () => await DiscardWorld();
+            MapPage.SettingsRequested += ShowWorldPage;
             MapPage.ReloadRequested += async () => await ReloadWorld();
             MapPage.Confirm = text => Dialogs.Ask(this, "Valheim World Editor", text, Lang.T("common.yes"));
             MapPage.Tell = text => Dialogs.Tell(this, "Valheim World Editor", text);

@@ -135,6 +135,8 @@ public sealed partial class Scenes
             ("start-setup", StartSetup),
             ("start-server-error", StartServerError),
             ("save-confirm", SaveConfirm),
+            // The World settings page (world-settings.md).
+            ("world-settings", WorldSettings),
             // Live mode (live-mode.md), with $DOCS_LIVE.
             ("live", Live),
             ("new-world", NewWorld),

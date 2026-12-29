@@ -28,6 +28,8 @@ public sealed partial class MainWindow
         {
             Busy(Lang.T("generate.msg.looking"));
             await GameLocations.UseGameRules(GameLook.Bundles);
+            // What grows may follow the bosses, as the World page has them now.
+            await w.FollowKeys();
             problem = (await Task.Run(w.GenerateProblem))?.Shown;
             plan = problem == null ? await Task.Run(() => w.PlanZones(asked)) : null;
             if (plan is { Zones.Count: > 0 and <= ZoneMaker.MaxZones })
@@ -92,6 +94,8 @@ public sealed partial class MainWindow
             }
             Busy(Lang.T("generate.msg.looking"));
             await GameLocations.UseGameRules(GameLook.Bundles);
+            // What grows may follow the bosses, as the World page has them now.
+            await w.FollowKeys();
             if (await Task.Run(w.GenerateProblem) != null)
             {
                 return null;

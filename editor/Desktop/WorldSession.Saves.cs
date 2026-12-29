@@ -15,6 +15,7 @@ public sealed partial class WorldSession
     internal Said ReadBackSave(WorldWriter.Result result)
     {
         Said unread = Said.Empty;
+        var (settingsWere, settingsSaved) = (SettingsRead, Edits.Settings);
         // Written: whatever happens reading it back, what went in is not pending any more (it would be written
         // twice). Not read back, the session starts over from the world as it was and says to open it again.
         try
@@ -46,6 +47,7 @@ public sealed partial class WorldSession
         _nextId = -1;
         ForgetHistory();
         ForgetSaves();
+        CarrySettings(unread == Said.Empty ? settingsWere : null, settingsSaved);
         if (unread != Said.Empty)
         {
             // The session's own save is not one the game made since.

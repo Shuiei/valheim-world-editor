@@ -55,6 +55,21 @@ public sealed class WorldSessionBackupTests : IDisposable
         Assert.Equal(2, Backups.Find(_run.Dir).Count);
     }
 
+    // World settings are something to save as well: with nothing else waiting, the world is copied too.
+    [Fact]
+    public void ASaveOfWorldSettingsAloneCopiesTheWorld()
+    {
+        using var world = WorldSession.Open(_run.Dir);
+        Assert.True(world.ChangeSettings(SettingsEdit.None.With(new KeyEdit("nomap", "nomap", Setting: true)), Said.Raw("nomap")));
+
+        var o = world.Save();
+
+        Assert.True(o.Done, o.Message);
+        var copy = Assert.Single(Backups.Find(_run.Dir));
+        Assert.DoesNotContain("nomap", WorldSave.Load(copy.Path).StartingGlobalKeys);
+        Assert.Contains("nomap", WorldSave.Load(_run.Dir).StartingGlobalKeys);
+    }
+
     // Generating zones writes into the world too: with no change waiting, it is copied first all the same.
     [Fact]
     public void GeneratingZonesAloneCopiesTheWorld()

@@ -13,6 +13,7 @@ public sealed partial class MapPage
     private void WireButtons(Button worlds)
     {
         worlds.Click += (_, _) => BackToWorlds?.Invoke();
+        SettingsButton.Click += (_, _) => SettingsRequested?.Invoke();
         SaveButton.Click += (_, _) => SaveRequested?.Invoke();
         DiscardButton.Click += (_, _) => DiscardRequested?.Invoke();
         ReloadButton.Click += (_, _) => ReloadRequested?.Invoke();

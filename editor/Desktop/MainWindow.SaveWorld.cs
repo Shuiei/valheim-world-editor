@@ -33,7 +33,7 @@ public sealed partial class MainWindow
             {
                 Busy(null);
             }
-            MapPage?.Show(w);
+            ShowAgain(w);
             await Tell(message);
             return;
         }
@@ -93,7 +93,7 @@ public sealed partial class MainWindow
         {
             await OfferReplay(w, game, null);
         }
-        MapPage?.Show(w);
+        ShowAgain(w);
         if (newer == null && !told)
         {
             await Tell(msg);

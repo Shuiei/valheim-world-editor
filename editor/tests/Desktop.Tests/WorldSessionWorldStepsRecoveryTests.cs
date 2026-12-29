@@ -26,7 +26,7 @@ public sealed class WorldSessionWorldStepsRecoveryTests
     {
         using var r = new RecoveryRun();
         List<string?> before;
-        (int, int, int, int) pending;
+        PendingChanges pending;
         using (var world = WorldSession.Open(r.Dir))
         {
             before = Healths(world);

@@ -5,6 +5,19 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.142.0 — unreleased
+
+### Added
+- **World settings.** A page opened from the world map: mark each boss as defeated or not, choose the game's own
+  presets, world modifiers and switches, add and remove other global keys, and move the world's day and hour on. The
+  page opens on what the world is set to now, and **Reset** puts the modifiers back to normal. The names are the
+  game's, in your language. The changes wait with the others, can be undone (after a save too), and need no mod in the
+  game or on the server. A mod's keys are kept as they are. In a running game the page only shows the settings.
+
+### Changed
+- What is waiting to be saved now counts world settings too.
+- World settings not saved yet are brought back after a crash too, and a save of them alone makes the world's backup first.
+
 ## v1.141.0 — unreleased
 
 ### Added

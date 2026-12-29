@@ -22,8 +22,7 @@ public sealed partial class MainWindow
             return;
         }
         View.SelectTool.Commit();
-        var (z, d, a, r) = s.Pending;
-        if (z + d + a + r == 0)
+        if (!s.Pending.Any)
         {
             await Tell(Lang.T("save.msg.noChanges"));
             return;

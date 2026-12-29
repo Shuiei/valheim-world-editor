@@ -24,6 +24,9 @@ internal static partial class RecoveryFile
         /// <summary>Keeps a live world as it is until its objects are read (<see cref="WorldSave.Hold"/>).</summary>
         private readonly IDisposable _held = World.Hold();
 
+        /// <summary>The world's settings changed; null: none are.</summary>
+        public KeptSettings? Settings { get; init; }
+
         /// <summary>Lets the world go (again: only the first time counts).</summary>
         public void Dispose() => _held.Dispose();
 

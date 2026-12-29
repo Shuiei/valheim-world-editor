@@ -13,7 +13,7 @@ public static partial class Driver
         var s = w.Session;
         var fields = new Dictionary<string, object?>
         {
-            ["page"] = w.MapShown ? "map" : s != null ? "editor" : "start",
+            ["page"] = w.MapShown ? "map" : w.WorldPageShown ? "world" : s != null ? "editor" : "start",
             ["objects"] = s?.Scene.Things.Count(t => !t.Gone) ?? 0,
             ["pending"] = w.World?.Pending.Zones ?? 0,
             ["frames"] = w.MapShown ? w.MapPage!.Map.FramesDrawn : w.View.FramesDrawn,
@@ -24,6 +24,7 @@ public static partial class Driver
             // The same message in English whatever the language shown (what Claude reads), for scripts that wait for it.
             ["messageEn"] = w.LastMessageEn,
             ["added"] = w.World?.Pending.Added ?? 0,
+            ["settings"] = w.World?.Pending.Settings ?? 0,
             ["yaw"] = w.View.Camera.Yaw,
             ["distance"] = w.View.Camera.Distance,
             ["targetX"] = w.View.Camera.Target.X,

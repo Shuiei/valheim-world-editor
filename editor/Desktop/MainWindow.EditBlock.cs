@@ -32,6 +32,7 @@ public sealed partial class MainWindow
         try
         {
             await BeforeLoad();
+            await world.FollowKeys();
             var scene = await Task.Run(() => WorldScene.LoadBlock(world, x0, z0, zonesX, zonesZ));
             if (!await ShowEditor(scene, () => navigation == _navigation))
             {

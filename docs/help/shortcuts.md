@@ -4,7 +4,7 @@ Every key and mouse action of the editor, grouped by what you are doing. The **?
 shows the main ones while you work.
 
 The keys work in the 3D editor only: not while you type in a box, and not on the start page or the world map
-(`F1` excepted: it works everywhere). On a
+(`F1` excepted: it works everywhere; the [World settings](../world-settings.md) page has its own undo, redo and save). On a
 Mac, press `Cmd` wherever this page says `Ctrl` (`Cmd+Z` undoes, `Cmd`+click adds to a selection) and `Option` for
 `Alt`.
 

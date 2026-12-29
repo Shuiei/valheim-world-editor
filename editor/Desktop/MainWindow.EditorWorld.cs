@@ -52,7 +52,7 @@ public sealed partial class MainWindow
         {
             Settings.AutoApply = AutoApplyBox.IsChecked == true;
             SaveSettings(Settings);
-            if (Settings.AutoApply && Session is { IsLive: true } s && s.Pending is not (0, 0, 0, 0))
+            if (Settings.AutoApply && Session is { IsLive: true } s && s.Pending.Any)
             {
                 await ApplyNow();
             }

@@ -21,7 +21,7 @@ public sealed partial class WorldSession
     private Outcome? BackUp(ZoneMaker.Plan? generate, out string? made)
     {
         made = null;
-        if (_backedUp || WithoutBackup || SaveBackups.Kept <= 0 || (generate == null && Pending is (0, 0, 0, 0)))
+        if (_backedUp || WithoutBackup || SaveBackups.Kept <= 0 || (generate == null && !Pending.Any))
         {
             return null;
         }

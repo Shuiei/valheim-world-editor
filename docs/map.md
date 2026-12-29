@@ -38,6 +38,7 @@ page: with changes pending it asks first, and **Leave anyway** loses them.
 
 | Setting | What it does |
 |---|---|
+| **World settings** | Opens the [World settings](world-settings.md) page: bosses defeated, world modifiers, global keys and the day. |
 | **Reload from the game** | Live only: reads the whole world again from the running game. The line above lists the players online ("Live world · 2 player(s) online: Ragnar, Freya"). |
 | **Save to world…** / **Apply live** | Writes every pending change into the world files (live: sends it to the running game). The line above says what is waiting, for example "Not saved yet: 3 zones of ground, 12 deleted, 40 added, 25 zone reset(s)." |
 | **Discard** | Throws away every change not saved or applied yet, after asking. |
@@ -258,6 +259,7 @@ it, ready for **Edit in 3D**.
 - [Find an object, a chest's item or a sign](guides/find-things.md)
 - [Change many objects at once](guides/change-many-objects.md)
 - [Generate zones again](guides/reset-zones.md)
+- [World settings](world-settings.md)
 - [Back up a world before editing](guides/back-up-a-world.md)
 - [Areas and zones](concepts/areas-and-zones.md)
 - [Editor basics](editor-basics.md), [Live mode](live-mode.md)

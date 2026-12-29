@@ -1,5 +1,6 @@
 using System.Numerics;
 using Avalonia.Headless.XUnit;
+using TerrainEditor.App;
 using TerrainEditor.Editing;
 using TerrainEditor.Save;
 using WorldEditor.Tests;
@@ -15,7 +16,7 @@ namespace TerrainEditor.Desktop.Tests;
 public sealed class MainWindowGenerateTests
 {
     /// <summary>A zone of the test world in no chunk file.</summary>
-    private static (int X, int Z) Uncovered(WorldSave w)
+    internal static (int X, int Z) Uncovered(WorldSave w)
     {
         var find = ChunkMath.Finder(w.Chunks, w.GridWidth);
         return Enumerable.Range(20, 40).Select(x => (x, 20)).First(z => find(z.x, 20) == null);
@@ -54,6 +55,39 @@ public sealed class MainWindowGenerateTests
         await r.W.GenerateZones([(6, 6)]);
         Assert.StartsWith("No zone to generate there (1 generated already).", r.Told[^1]);
         Assert.Equal(now.SaveNumber, WorldSave.Load(r.Dir).SaveNumber);
+    }
+
+    // The bosses, the modifiers and the day go into the same save as the zones, and are taken back without them.
+    [AvaloniaFact]
+    public async Task WorldSettingsWaitingAreSavedWithTheZones()
+    {
+        using var r = Run();
+        await r.Open();
+        var w = r.W.World!;
+        double time = w.SettingsRead!.Time + 1800;
+        var edit = SettingsEdit.None.With(new KeyEdit("nomap", "nomap", Setting: true)).With(new KeyEdit("defeated_eikthyr", "defeated_eikthyr", Setting: false)).At(time);
+        Assert.True(w.ChangeSettings(edit, Said.Raw("three")));
+        Assert.Equal(new PendingChanges(0, 0, 0, 0, 3), w.Pending);
+        r.Answers.Enqueue(true);
+
+        await r.W.GenerateZones([(6, 6)]);
+
+        Assert.Contains("3 world setting(s)", Assert.Single(r.Asked));
+        Assert.Contains("1 generated zone(s)", Assert.Single(r.Told));
+        Assert.False(w.Pending.Any);
+        var saved = WorldSave.Load(r.Dir);
+        Assert.True(IsGenerated(saved, 6, 6));
+        Assert.Contains("nomap", saved.StartingGlobalKeys);
+        Assert.Contains("defeated_eikthyr", saved.Zones!.GlobalKeys);
+        Assert.Equal(time, saved.Zones.NetTime);
+
+        Assert.NotNull(w.UndoSettings());
+        var o = w.Save();
+        Assert.True(o.Done, o.Message);
+        saved = WorldSave.Load(r.Dir);
+        Assert.True(IsGenerated(saved, 6, 6));
+        Assert.DoesNotContain("nomap", saved.StartingGlobalKeys);
+        Assert.DoesNotContain("defeated_eikthyr", saved.Zones!.GlobalKeys);
     }
 
     [AvaloniaFact]

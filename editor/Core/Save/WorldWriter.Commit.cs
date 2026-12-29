@@ -10,7 +10,7 @@ public static partial class WorldWriter
     /// failure the new files are removed and the refusal is returned; nothing old is touched.
     /// </summary>
     /// <returns>The refusal, or null when the save is written and checked (the plan then holds its files and read-back).</returns>
-    internal static Result? Commit(WorldSave world, Planned plan, IReadOnlyList<ZoneReset> resets, IReadOnlyList<EventEdit>? events = null)
+    internal static Result? Commit(WorldSave world, Planned plan, IReadOnlyList<ZoneReset> resets, IReadOnlyList<EventEdit>? events = null, SettingsEdit? settings = null)
     {
         string dir = world.Directory;
         plan.NewNumber = Math.Max(world.SaveNumber, LatestNumber(dir)) + 1;
@@ -38,9 +38,18 @@ public static partial class WorldWriter
             plan.NewFiles.AddRange([main + ".chunks", main + ".db2", main + ".fwl2", main + ".ok"]);
             WriteIndex(main + ".chunks", world.SaveVersion, [.. world.Chunks.Concat(plan.Fresh).Select(c => plan.Updated.TryGetValue(c, out var u) ? (c.Chunk, c.Size, u.Version, u.Count) : (c.Chunk, c.Size, c.Version, c.IndexCount))]);
             int? eventsLeft = null;
-            if (resets.Count > 0 || events is { Count: > 0 } || plan.Made != null)
+            string from = Path.Combine(dir, $"_main.{world.SaveNumber}");
+            var kept = settings is { IsEmpty: false } ? WriteSettings(from, main, settings, plan) : null;
+            if (resets.Count > 0 || events is { Count: > 0 } || kept != null || plan.Made != null)
             {
-                var db = ZoneDb.Load(Path.Combine(dir, $"_main.{world.SaveNumber}.db2"));
+                var db = ZoneDb.Load(from + ".db2");
+                if (kept != null)
+                {
+                    // Before the events, which start at the world's time.
+                    db.NetTime = kept.Settings.Time;
+                    db.GlobalKeys.Clear();
+                    db.GlobalKeys.AddRange(kept.Settings.Loaded);
+                }
                 foreach (ZoneReset r in resets)
                 {
                     db.ResetZone(r.X, r.Z);
@@ -59,9 +68,12 @@ public static partial class WorldWriter
             }
             else
             {
-                CopyDurable(Path.Combine(dir, $"_main.{world.SaveNumber}.db2"), main + ".db2");
+                CopyDurable(from + ".db2", main + ".db2");
             }
-            CopyDurable(Path.Combine(dir, $"_main.{world.SaveNumber}.fwl2"), main + ".fwl2");
+            if (kept == null)
+            {
+                CopyDurable(from + ".fwl2", main + ".fwl2");
+            }
             // The new files' names on disk too (Linux, macOS), before the marker that vouches for them.
             DirectorySync.Flush(dir);
             // 4. Commit marker, written last like the game does; its name on disk before anything old goes.
@@ -78,6 +90,7 @@ public static partial class WorldWriter
             {
                 problem ??= CheckMade(plan.Read, world, zones, resets.Select(r => (r.X, r.Z)).ToHashSet());
             }
+            problem ??= kept == null ? null : CheckSettings(plan.Read, main, kept);
             if (problem != null)
             {
                 RemoveAll(plan.NewFiles);

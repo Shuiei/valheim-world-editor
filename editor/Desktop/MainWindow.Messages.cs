@@ -12,7 +12,7 @@ public sealed partial class MainWindow
     /// </summary>
     internal async Task LeaveWorld()
     {
-        if (World is { } w && w.Pending is not (0, 0, 0, 0)
+        if (World is { } w && w.Pending.Any
             && !await Ask(Lang.T("save.ask.leave.title"), w.IsLive ? Lang.T("save.ask.leaveLive.text", Describe(w.Pending)) : Lang.T("save.ask.leave.text", Describe(w.Pending)), Lang.T("common.leaveAnyway"), Lang.T("common.stay")))
         {
             return;

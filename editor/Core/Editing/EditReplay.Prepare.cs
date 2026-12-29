@@ -30,6 +30,12 @@ public sealed partial class EditReplay
         r.PlanObjects(edits.Deleted, edits.Added, edits.Gone, saved);
         r._resets.AddRange(edits.Resets);
         r._events.AddRange(edits.Events);
+        if ((saved.SettingsRead ?? WorldSettings.Of(old, live: false)) is { } was && WorldSettings.Of(newer, live: false) is { } now)
+        {
+            var settings = edits.Settings.Onto(was, now, saved.Settings, waiting: true);
+            // The clock only goes on (WorldChoices.SetTime): the game's is past the one asked for.
+            r._settings = settings.Time < now.Time ? settings.At(null) : settings;
+        }
         return r;
     }
 

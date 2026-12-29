@@ -244,6 +244,8 @@ Every other key works as offline: see [Shortcuts](help/shortcuts.md).
 
 - The plugin works only in a game that **hosts** the world (a server, single player or the host). In a game that
   joined someone else's server it refuses to change anything.
+- **[World settings](world-settings.md)** (bosses defeated, world modifiers, the day) can only be looked at. To change
+  them, close the game or stop the server and open the saved world.
 - **Zone resets** happen at once where a player is near, otherwise the next time someone comes. They cannot be
   undone once applied.
 - Objects placed live are made by the server; players see them like objects someone just built or planted.

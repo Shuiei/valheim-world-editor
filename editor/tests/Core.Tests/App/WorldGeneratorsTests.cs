@@ -11,7 +11,7 @@ namespace WorldEditor.Tests;
 /// refused), its ground laid out in place of the game's; what it refuses said in its
 /// words; a fault turning its extension off and said as the add-on failing; the world list marking its worlds, and
 /// refusing those of a generator none draws; new worlds made with it; the rules' few words naming it; the world's Expand
-/// World settings as it is told them. Runs alone (the extensions in use are shared).
+/// World settings as it is told them; its header kept when a world's starting keys change. Runs alone (the extensions in use are shared).
 /// </summary>
 [Collection("DataDir")]
 public sealed class WorldGeneratorsTests : AppSettingsTestBase, IDisposable
@@ -108,6 +108,25 @@ public sealed class WorldGeneratorsTests : AppSettingsTestBase, IDisposable
         var info = Assert.Single(Worlds.Find(new AppSettings { WorldFolders = { w.Dir } }));
         Assert.Null(info.Generator);
         Assert.Equal((false, Lang.T("worldgen.unknown", "made.up.generator")), (info.Usable, info.Problem));
+    }
+
+    [Fact]
+    public void ItsHeaderAndWhatFollowsThePackageStayWhenTheKeysChange()
+    {
+        ModExtensions.UseForTests(("Flatland", new FlatlandGenerator { Id = "worldhalla:test.flatland" }));
+        string path = Path.Combine(Data, "_main.1.fwl2");
+        WorldFileHead.WriteWorldhalla(path, "test.flatland", BitConverter.GetBytes(50f), own: BitConverter.GetBytes(0));
+        byte[] file = [.. File.ReadAllBytes(path), 7, 7, 7];
+
+        byte[] with = WorldFile.WithKeys(file, ["nomap"]);
+
+        var (was, now) = (WorldFile.Split(file), WorldFile.Split(with));
+        Assert.Equal(["nomap"], now.Keys);
+        Assert.Equal(was.Before, now.Before);
+        Assert.Equal(was.After, now.After);
+        Assert.Equal([7, 7, 7], now.Rest);
+        // Taken away again: the very file.
+        Assert.Equal(file, WorldFile.WithKeys(with, []));
     }
 
     [Fact]

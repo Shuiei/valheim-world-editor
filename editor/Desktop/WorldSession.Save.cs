@@ -72,13 +72,13 @@ public sealed partial class WorldSession
         WorldWriter.Result result;
         try
         {
-            // Saved already and objects differ from that save (placed then undone, deleted then put back): written even
+            // Saved already and objects or settings differ from that save (placed then undone, deleted then put back): written even
             // when nothing differs from the save opened, which the last one then no longer matches.
-            var (_, del, add, _) = Pending;
-            bool rewrite = _lastSave != null && del + add > 0;
+            var pending = Pending;
+            bool rewrite = _lastSave != null && pending.Deleted + pending.Added + pending.Settings > 0;
             // On the ground as it goes into the files, the discs of No limit ground included.
             made = generate == null ? null : ZoneMaker.Make(World, Terrain, Edits, generate);
-            result = WorldWriter.Save(World, changed, Edits.Deleted, Edits.Added, Edits.Resets, new WorldWriter.Options(KeepBase: !reread, Drop: _lastSave, Latest: known, Rewrite: rewrite, Made: made), Edits.Events);
+            result = WorldWriter.Save(World, changed, Edits.Deleted, Edits.Added, Edits.Resets, new WorldWriter.Options(KeepBase: !reread, Drop: _lastSave, Latest: known, Rewrite: rewrite, Made: made), Edits.Events, Edits.Settings);
         }
         catch
         {
@@ -141,6 +141,7 @@ public sealed partial class WorldSession
             _savedDeleted = [.. Edits.Deleted];
             _savedAdded = [.. Edits.Added];
             _savedEvents = [.. Edits.Events];
+            _savedSettings = Edits.Settings;
             MarkHistoryApplied();
             KeepHistory();
         }

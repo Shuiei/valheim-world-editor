@@ -14,7 +14,7 @@ public sealed partial class MainWindow
     /// <param name="e">The closing, cancelled to ask.</param>
     private async Task OnClosingAsync(WindowClosingEventArgs e)
     {
-        var pending = World?.Pending ?? Session?.Pending ?? (0, 0, 0, 0);
+        var pending = World?.Pending ?? Session?.Pending ?? default;
         if (InWorkshop && !_closeAnyway)
         {
             if (WorkshopDirty)
@@ -28,7 +28,7 @@ public sealed partial class MainWindow
             }
             return;
         }
-        if (_closeAnyway || pending is (0, 0, 0, 0))
+        if (_closeAnyway || !pending.Any)
         {
             Tunnel.Close();
             return;

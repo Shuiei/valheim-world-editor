@@ -40,6 +40,7 @@ public sealed partial class MapPage
                     {
                         new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { Ui.BrandTitle(16, VerticalAlignment.Center), Col(worlds, 1) } },
                         Meta,
+                        SettingsButton,
                         _liveBox,
                         _changesBox,
                         H2(Lang.T("top.label.map")),

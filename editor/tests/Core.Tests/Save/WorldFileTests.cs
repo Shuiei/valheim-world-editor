@@ -1,0 +1,56 @@
+using TerrainEditor.Save;
+using Xunit;
+
+namespace WorldEditor.Tests;
+
+/// <summary>
+/// The world file written again with other keys: everything else in it stays byte for byte (a world generation mod's
+/// header: WorldGeneratorsTests); a damaged file and an older game's are refused.
+/// </summary>
+public sealed class WorldFileTests : IDisposable
+{
+    /// <summary>The file under test, in a folder of its own.</summary>
+    private readonly string _path = Path.Combine(Directory.CreateTempSubdirectory("vwe-worldfile-").FullName, "_main.1.fwl2");
+
+    /// <summary>Deletes the folder.</summary>
+    public void Dispose() => Directory.Delete(Path.GetDirectoryName(_path)!, recursive: true);
+
+    /// <summary>The bytes of the file.</summary>
+    private byte[] Bytes => File.ReadAllBytes(_path);
+
+    [Fact]
+    public void TheSameKeysGiveTheSameFile()
+    {
+        WorldFileHead.Write(_path, WorldVersion.Latest, ["playerdamage 85", "Mod_World 12.5", "nomap"]);
+
+        Assert.Equal(Bytes, WorldFile.WithKeys(Bytes, ["playerdamage 85", "Mod_World 12.5", "nomap"]));
+    }
+
+    [Fact]
+    public void OtherKeysGiveTheFileTheGameWouldWrite()
+    {
+        WorldFileHead.Write(_path, WorldVersion.Latest, ["playerdamage 85", "nomap"]);
+        byte[] before = Bytes;
+        WorldFileHead.Write(_path, WorldVersion.Latest, ["eventrate 0", "é_mod", "nomap"]);
+
+        Assert.Equal(Bytes, WorldFile.WithKeys(before, ["eventrate 0", "é_mod", "nomap"]));
+    }
+
+    [Fact]
+    public void AnOlderGamesFileWithoutKeysIsRefused()
+    {
+        WorldFileHead.Write(_path, 31, []);
+
+        Assert.Throws<InvalidDataException>(() => WorldFile.WithKeys(Bytes, ["nomap"]));
+    }
+
+    [Fact]
+    public void ADamagedFileIsRefused()
+    {
+        WorldFileHead.Write(_path, WorldVersion.Latest, ["nomap"]);
+
+        // Cut in the middle of its package.
+        Assert.ThrowsAny<Exception>(() => WorldFile.Split(Bytes[..20]));
+        Assert.ThrowsAny<Exception>(() => WorldFile.Split([]));
+    }
+}
