@@ -14,10 +14,14 @@ internal sealed partial class MaskJudge
     private readonly float? _heightMin;
     /// <summary>Highest ground height that passes, in metres; null for no limit.</summary>
     private readonly float? _heightMax;
+    /// <summary>The height limits' soft edge, in metres; 0 for a hard edge.</summary>
+    private readonly float _heightSoft;
     /// <summary>Smallest slope that passes, in degrees; null for no limit.</summary>
     private readonly float? _slopeMin;
     /// <summary>Largest slope that passes, in degrees; null for no limit.</summary>
     private readonly float? _slopeMax;
+    /// <summary>The slope limits' soft edge, in degrees; 0 for a hard edge.</summary>
+    private readonly float _slopeSoft;
     /// <summary>The rule on painted ground.</summary>
     private readonly Mask.PaintRule _paint;
     /// <summary>The ground's width in points.</summary>
@@ -41,8 +45,10 @@ internal sealed partial class MaskJudge
         _pointBiomes = biomes;
         _heightMin = mask.HeightMin;
         _heightMax = mask.HeightMax;
+        _heightSoft = mask.HeightSoft;
         _slopeMin = mask.SlopeMin;
         _slopeMax = mask.SlopeMax;
+        _slopeSoft = mask.SlopeSoft;
         _paint = mask.Paint;
         _w = g.W;
         _h = g.H;

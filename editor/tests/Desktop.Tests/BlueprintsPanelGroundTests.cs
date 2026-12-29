@@ -6,7 +6,7 @@ namespace TerrainEditor.Desktop.Tests;
 
 /// <summary>
 /// Whether a copy holds ground: a height other than the "none" marker (-32768) in its list of heights. A copy with
-/// ground gets the sentence that its ground is not kept; one without gets nothing.
+/// ground gets a sentence saying what became of it (kept, left out, impossible to keep); one without gets nothing.
 /// </summary>
 public class BlueprintsPanelGroundTests
 {
@@ -32,17 +32,34 @@ public class BlueprintsPanelGroundTests
         Assert.False(BlueprintsPanel.HasGround(clip));
     }
 
+    /// <summary>A copy of one point with ground, whose lists match its size.</summary>
+    private static JsonObject OnePoint() => new() { ["w"] = 1, ["h"] = 1, ["rel"] = new JsonArray(120), ["wt"] = new JsonArray(255), ["pnt"] = new JsonArray(-255, -255, -255, -255) };
+
     [Fact]
-    public void ACopyWithGroundSaysItsGroundIsNotKept()
+    public void WhatIsSaidOfTheGroundFollowsTheChoice()
     {
-        var clip = new JsonObject { ["rel"] = new JsonArray(0) };
-        Assert.Equal(Said.Of("blueprints.msg.groundNotKept"), BlueprintsPanel.GroundNotKept(clip));
+        var details = new Homestead.Details("Hut", "", []);
+        Assert.Equal(Said.Of("blueprints.msg.groundKept"), BlueprintsPanel.GroundSaid(OnePoint(), details with { Ground = new(true) }));
+        Assert.Equal(Said.Of("blueprints.msg.groundLeftOut"), BlueprintsPanel.GroundSaid(OnePoint(), details with { Ground = new(false) }));
+        Assert.Equal(Said.Of("blueprints.msg.groundLeftOut"), BlueprintsPanel.GroundSaid(OnePoint(), details));
     }
 
     [Fact]
-    public void ACopyWithoutGroundSaysNothing()
+    public void AGroundABlueprintCannotHoldIsSaidNotToBeKept()
+    {
+        // 20 km up: further from the anchor than a blueprint's ground goes.
+        var clip = OnePoint();
+        clip["rel"] = new JsonArray(2_000_000);
+        Assert.Equal(Said.Of("blueprints.msg.groundNotKept"), BlueprintsPanel.GroundSaid(clip, new("Hut", "", []) { Ground = new(true) }));
+    }
+
+    [Fact]
+    public void ACopyWithoutGroundSaysNothingAndAsksNothing()
     {
         var clip = new JsonObject { ["rel"] = new JsonArray(-32768) };
-        Assert.Equal(Said.Empty, BlueprintsPanel.GroundNotKept(clip));
+        var details = new Homestead.Details("Hut", "", []);
+        Assert.Equal(Said.Empty, BlueprintsPanel.GroundSaid(clip, details with { Ground = new(true) }));
+        Assert.Null(BlueprintsPanel.WithGround(details, clip).Ground);
+        Assert.Equal(new Homestead.GroundChoice(true), BlueprintsPanel.WithGround(details, OnePoint()).Ground);
     }
 }

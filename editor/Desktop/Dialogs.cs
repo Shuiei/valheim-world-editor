@@ -223,8 +223,8 @@ public static class Dialogs
     }
 
     /// <summary>
-    /// A blueprint's name, description and tags (comma separated), with what it costs to build; null
-    /// when cancelled. Line breaks in the description become spaces.
+    /// A blueprint's name, description and tags (comma separated), whether its ground goes with it (when there is
+    /// some), with what it costs to build; null when cancelled. Line breaks in the description become spaces.
     /// </summary>
     /// <param name="owner">The window it is modal to.</param>
     /// <param name="start">The details to start from.</param>
@@ -237,12 +237,14 @@ public static class Dialogs
         var description = new TextBox { Text = start.Description, AcceptsReturn = false, TextWrapping = TextWrapping.Wrap, MinHeight = 54, PlaceholderText = Lang.T("dialog.hint.description") }.Tip("dialog.blueprintDescription");
         var tags = new TextBox { Text = string.Join(", ", start.Tags), PlaceholderText = Lang.T("dialog.hint.tags") }.Tip("dialog.blueprintTags");
         var dungeon = new CheckBox { Content = Lang.T("dialog.label.dungeon"), IsChecked = start.Dungeon, FontSize = 12 }.Tip("dialog.blueprintDungeon");
+        var ground = new CheckBox { Content = Lang.T("dialog.label.ground"), IsChecked = start.Ground?.Keep, IsVisible = start.Ground != null, FontSize = 12 }.Tip("dialog.blueprintGround");
+        var moved = new TextBlock { Text = Lang.T("dialog.groundMoved"), IsVisible = start.Ground is { Moved: true }, FontSize = 12, Foreground = Brushes.Orange, TextWrapping = TextWrapping.Wrap };
         var ok = new Button { Content = Lang.T("common.save"), IsDefault = true };
         ToolTip.SetTip(ok, Lang.T("dialog.keepDetails"));
         ok.Click += (_, _) =>
         {
-            result = new Homestead.Details(name.Text ?? "", (description.Text ?? "").Replace('\n', ' ').Replace('\r', ' '), Homestead.Details.ParseTags(tags.Text))
-                .WithDungeon(dungeon.IsChecked == true);
+            var written = new Homestead.Details(name.Text ?? "", (description.Text ?? "").Replace('\n', ' ').Replace('\r', ' '), Homestead.Details.ParseTags(tags.Text));
+            result = written.WithDungeon(dungeon.IsChecked == true) with { Ground = start.Ground == null ? null : start.Ground with { Keep = ground.IsChecked == true } };
             dialog.Close();
         };
         var row = OkCancel(dialog, ok);
@@ -257,7 +259,7 @@ public static class Dialogs
                 Label(Lang.T("dialog.label.name")), name,
                 Label(Lang.T("dialog.label.description")), description,
                 Label(Lang.T("dialog.label.tags")), tags,
-                dungeon,
+                dungeon, ground, moved,
                 new TextBlock { Text = Lang.T("dialog.label.cost", cost), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) },
                 row,
             },

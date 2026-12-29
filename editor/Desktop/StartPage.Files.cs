@@ -78,6 +78,7 @@ public sealed partial class StartPage
                 Field(Lang.T("start.label.passphrase"), FPhrase),
                 Field(Lang.T("start.label.worldFolder"), FFolder),
                 new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { FSave, Ui.Col(find, 1) } },
+                NoStoreNotes[1],
                 FilesError,
                 FoundWorlds,
                 Hint(Lang.T("start.hint.stopServer")),
@@ -92,6 +93,7 @@ public sealed partial class StartPage
     /// </summary>
     internal async Task FindRemoteWorlds()
     {
+        await _filling;
         if (string.IsNullOrWhiteSpace(FHost.Text))
         {
             FilesError.Text = Lang.T("start.error.host");
@@ -197,13 +199,15 @@ public sealed partial class StartPage
             SshPort = request.Port,
             User = user,
             Password = request.SavePassword ? request.Password : null,
+            // Saved before and not read now (a key file logged in without it): it stays.
+            PasswordKept = request.SavePassword && request.Password == null,
             KeyFile = request.KeyPath,
             HostKey = identity,
             WorldFolder = folder,
         };
         // From here on the folder is kept out of the log like the rest.
         Log.Private(folder);
-        ServerConfig.Remember(server);
+        await Remember(server, error);
         var remote = new RemoteWorld($"{user}@{host}:{request.Port}", folder, () => ConnectFiles(request, identity)) { Server = server.Name };
         var found = await Task.Run(remote.Look);
         bool goOn = found is { NotUploaded: true, Changed: false } && await Choose(Lang.T("remote.ask.goOn.text"), Lang.T("remote.ask.goOn.yes"), Lang.T("remote.ask.goOn.no"));
@@ -220,14 +224,21 @@ public sealed partial class StartPage
 
     /// <summary>Opens a saved server's world, with what is not saved given.</summary>
     /// <param name="s">The saved server.</param>
-    /// <param name="password">Its password.</param>
+    /// <param name="password">The password typed for it, if any.</param>
     /// <param name="passphrase">Its key file's passphrase, if it has one.</param>
     /// <param name="error">The line for progress and errors.</param>
     private Task OpenSaved(ServerConfig.Server s, string? password, string? passphrase, TextBlock error)
     {
-        var request = new Tunnel.Request(s.Host, s.SshPort, s.User, password, s.KeyFile, string.IsNullOrEmpty(passphrase) ? null : passphrase, null, null, s.Password != null, s.Name);
-        return OnServer(error, Lang.T("start.msg.connectingTo", s.Name), async () =>
+        string connecting = Lang.T("start.msg.connectingTo", s.Name);
+        return OnServer(error, connecting, async () =>
         {
+            // It has no token to read.
+            if (await ReadLogin(s, password, null, error) is not var (savedPassword, _))
+            {
+                return;
+            }
+            error.Text = connecting;
+            var request = new Tunnel.Request(s.Host, s.SshPort, s.User, savedPassword, s.KeyFile, string.IsNullOrEmpty(passphrase) ? null : passphrase, null, null, s.HasPassword, s.Name);
             // The host key first: remembered with the server, or shown now for the first time.
             string? identity = s.HostKey ?? await Task.Run(() => { using var files = ConnectFiles(request, null); return files.Identity; });
             await OpenRemote(request, s.WorldFolder!, identity, error);
@@ -237,29 +248,22 @@ public sealed partial class StartPage
     /// <summary>A saved server reached by files only: Open (asking for what is not saved), edit and forget.</summary>
     private Border FilesRow(ServerConfig.Server s)
     {
-        var pass = s.Password == null && s.KeyFile == null ? new TextBox { PlaceholderText = Lang.T("start.label.password"), PasswordChar = '•', Width = 180 }.Tip("start.savedPassword") : null;
+        var pass = AsksPassword(s) ? new TextBox { PlaceholderText = Lang.T("start.label.password"), PasswordChar = '•', Width = 180 }.Tip("start.savedPassword") : null;
         var phrase = s.KeyFile != null ? new TextBox { PlaceholderText = Lang.T("start.hint.savedPassphrase"), PasswordChar = '•', Width = 180 }.Tip("start.savedPassphrase") : null;
         var go = new Button { Content = Lang.T("common.open") }.Classed("primary").Tip("start.openRemote");
-        go.Click += async (_, _) => await OpenSaved(s, pass?.Text ?? s.Password, phrase?.Text, _savedError);
+        go.Click += async (_, _) => await OpenSaved(s, pass?.Text, phrase?.Text, _savedError);
         var edit = new Button { Content = Lang.T("start.label.edit"), Foreground = Muted }.Classed("ghost").Tip("start.savedEdit");
         edit.Click += (_, _) =>
         {
             FilesForm.IsExpanded = true;
             // All of the form is this server's: nothing typed for another one is sent here.
             (FName.Text, FHost.Text, FPort.Value, FUser.Text, FKey.Text, FFolder.Text) = (s.Name, s.Host, s.SshPort, s.User, s.KeyFile, s.WorldFolder);
-            (FPass.Text, FPhrase.Text, FSave.IsChecked) = (s.Password, null, s.Password != null);
+            (FPass.Text, FPhrase.Text, FSave.IsChecked) = (null, null, s.HasPassword);
             FoundWorlds.Children.Clear();
-            FilesError.Text = "";
+            _filling = FillSecrets(s, FilesError, "", FHost, FUser, FPass, null);
         };
         var forget = new Button { Content = Lang.T("start.label.forget"), Foreground = Muted }.Classed("ghost").Tip("start.savedForget");
-        forget.Click += async (_, _) =>
-        {
-            if (await Confirm(Lang.T("start.ask.forget.text", s.Name)))
-            {
-                ServerConfig.Forget(s.Id);
-                FillServers();
-            }
-        };
+        forget.Click += async (_, _) => await ForgetServer(s);
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         row.Children.Add(new StackPanel
         {

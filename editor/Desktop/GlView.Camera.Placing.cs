@@ -79,12 +79,21 @@ public sealed partial class GlView
     /// </summary>
     internal void ResetCamera()
     {
+        lock (_camLock)
+        {
+            (_yaw, _pitch, _distance) = (StartYaw, StartPitch, StartDistance);
+        }
+        StopWalking();
+    }
+
+    /// <summary>Walk and Fly ended: the camera turns around its target again, wherever that is.</summary>
+    private void StopWalking()
+    {
         bool eyeChanged;
         lock (_camLock)
         {
             eyeChanged = _eye != EyeMode.Orbit;
             _eye = EyeMode.Orbit;
-            (_yaw, _pitch, _distance) = (StartYaw, StartPitch, StartDistance);
         }
         if (eyeChanged)
         {

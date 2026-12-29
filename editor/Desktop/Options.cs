@@ -1,3 +1,4 @@
+using TerrainEditor.App;
 
 namespace TerrainEditor.Desktop;
 
@@ -11,6 +12,9 @@ namespace TerrainEditor.Desktop;
 ///   --driver                                           driven by another program (see Driver)
 ///   --window &lt;width&gt;x&lt;height&gt;                          the window's size (the documentation's pictures)
 ///   --data &lt;folder&gt;                                    settings and memory kept there (tests)
+///   --secret-store &lt;system|memory|none&gt;            where passwords and tokens are kept: the system's password store
+///                                                      (the default), nowhere once the editor ends, or not at all
+///                                                      (the default with --driver: the user's store is left alone)
 ///   --gamedata &lt;folder&gt;                                the game's data from the tests' copies (editor/tests/fixtures):
 ///                                                      where there is no Valheim (CI), so that worlds open
 ///   --mcp-stdio                                        no window: relays Claude's MCP messages on stdin/stdout to
@@ -38,6 +42,20 @@ public static class Options
     /// visual tests). The game's look is still read from the usual place.
     /// </summary>
     public static string? Data { get; private set; }
+
+    /// <summary>--secret-store: which store was asked for; null: the usual.</summary>
+    private static string? _secretStore;
+
+    /// <summary>
+    /// Where this editor keeps passwords and tokens: the system's password store, unless it is driven (tests, the
+    /// documentation's pictures), which never reaches the user's own by accident, or told otherwise.
+    /// </summary>
+    internal static ISecretStore? SecretStore() => (_secretStore ?? (Driver ? "none" : "system")) switch
+    {
+        "system" => SecretStores.ForThisComputer(),
+        "memory" => new MemorySecretStore(),
+        _ => null,
+    };
 
     /// <summary>&lt;world folder&gt;: its map, as if picked on the start page.</summary>
     public static string? Folder { get; private set; }
@@ -68,7 +86,7 @@ public static class Options
     public static void Parse(string[] args)
     {
         // Each start from nothing (the tests parse several lines in one process).
-        Folder = LiveUrl = World = Data = null;
+        Folder = LiveUrl = World = Data = _secretStore = null;
         Direct = Driver = false;
         ZoneX = ZoneZ = 0;
         Size = 5;
@@ -86,7 +104,7 @@ public static class Options
                 case "--driver":
                     Driver = true;
                     // Driven by the tests or the documentation: never the computer's own game outside the home.
-                    TerrainEditor.App.GameLook.SearchOutsideHome = false;
+                    GameLook.SearchOutsideHome = false;
                     break;
                 case "--data":
                     Data = Path.GetFullPath(Value(args, ref i));
@@ -99,13 +117,20 @@ public static class Options
                         // Said like any other option that cannot be used, before the editor starts.
                         throw new ArgumentException($"--data {Data} cannot be used: {ex.Message}", ex);
                     }
-                    TerrainEditor.App.AppSettings.PathOverride = Path.Combine(Data, "settings.json");
-                    TerrainEditor.App.ServerConfig.PathOverride = Path.Combine(Data, "servers.cfg");
+                    AppSettings.PathOverride = Path.Combine(Data, "settings.json");
+                    ServerConfig.PathOverride = Path.Combine(Data, "servers.cfg");
                     PlaceMemory.PathOverride = Path.Combine(Data, "place.json");
                     Stamps.PathOverride = Path.Combine(Data, "stamps.json");
-                    TerrainEditor.App.AppSettings.DataDirOverride = Data;
+                    AppSettings.DataDirOverride = Data;
                     // The tests' editor: "My game" never finds the player's own profiles.
-                    TerrainEditor.App.LocalGame.SearchDefaultPlaces = false;
+                    LocalGame.SearchDefaultPlaces = false;
+                    break;
+                case "--secret-store":
+                    _secretStore = Value(args, ref i);
+                    if (_secretStore is not ("system" or "memory" or "none"))
+                    {
+                        throw new ArgumentException($"--secret-store is system, memory or none, not {_secretStore}.");
+                    }
                     break;
                 case "--gamedata":
                 {
@@ -113,7 +138,7 @@ public static class Options
                     string folder = Path.GetFullPath(Value(args, ref i));
                     try
                     {
-                        TerrainEditor.App.GameData.UseCopies(folder);
+                        GameData.UseCopies(folder);
                     }
                     catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
                     {

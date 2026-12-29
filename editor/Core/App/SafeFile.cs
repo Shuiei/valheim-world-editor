@@ -3,7 +3,7 @@ namespace TerrainEditor.App;
 /// <summary>
 /// Writing a file the app keeps (settings, servers): to a temporary file next to it, then moved over
 /// it, so a crash or a power cut halfway leaves the old file whole, never a cut one. With a Unix mode,
-/// the file has it from the start (no moment where others can read a saved password).
+/// the file has it from the start (no moment where others can read what it holds).
 /// </summary>
 public static class SafeFile
 {

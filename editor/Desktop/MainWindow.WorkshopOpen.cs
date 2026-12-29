@@ -16,13 +16,15 @@ public partial class MainWindow
         }
         string? name = null, text = null;
         Homestead.Details? details = null;
+        BlueprintFormats.Parsed? parsed = null;
         if (path != null)
         {
             if (await ReadForWorkshop(path) is not { } read)
             {
                 return;
             }
-            (name, text, details) = read;
+            (text, parsed, details) = read;
+            name = parsed.Name;
         }
         // Left only once the blueprint could be read.
         if (World != null)
@@ -39,6 +41,7 @@ public partial class MainWindow
         _workshopName = name;
         _workshopLift = 0;
         _workshopTerrain = [];
+        _workshopGround = parsed != null ? Workshop.HeldGround.Of(parsed) : null;
         WorkshopDetails = details;
         // Only Homestead's own folder is saved back to without asking (however its path is written: a separator at the
         // end, a link, Windows' letter case), and then by the path the editor saves under.
@@ -51,7 +54,7 @@ public partial class MainWindow
             var (placed, unknown, lift, terrain, stood) = Workshop.Open(scene.Session!, path, text);
             _workshopLift = lift;
             _workshopTerrain = terrain;
-            msg = Said.Of("workshop.msg.opened", name, placed) + UnknownLeftOut(unknown) + CreatureStand.Note(stood) + Said.Of("workshop.msg.changeIt");
+            msg = Said.Of("workshop.msg.opened", name, placed) + GroundHeld(parsed) + UnknownLeftOut(unknown) + CreatureStand.Note(stood) + Said.Of("workshop.msg.changeIt");
         }
         _workshopSaved = scene.Session!.Edits.Version;
         ShowPlotTools();
@@ -59,6 +62,11 @@ public partial class MainWindow
         KeepPlotAgainstCrash(scene.Session);
         RecoveryOffered = OfferPlotRecovery(scene.Session);
     }
+
+    /// <summary>What is said of the ground of a blueprint just opened: held until it is saved, or that it cannot be read.</summary>
+    /// <param name="parsed">The blueprint, as read.</param>
+    private static Said GroundHeld(BlueprintFormats.Parsed? parsed) => parsed?.Ground != null ? Said.Of("workshop.msg.groundHeld")
+        : parsed?.GroundProblem is { } problem ? Said.Of("blueprints.msg.groundUnreadable", problem) : Said.Empty;
 
     /// <summary>The window's bars and panels for the plot just shown.</summary>
     private void ShowPlotTools()

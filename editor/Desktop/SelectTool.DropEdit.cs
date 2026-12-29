@@ -4,7 +4,7 @@ namespace TerrainEditor.Desktop;
 
 public sealed partial class SelectTool
 {
-    /// <summary>Deletes the selection (Del), as one undo step.</summary>
+    /// <summary>Deletes the selection (Del), with symmetry its mirror pieces too, as one undo step.</summary>
     public void Delete()
     {
         Commit();
@@ -15,9 +15,10 @@ public sealed partial class SelectTool
         }
         // A linked group's part never goes alone: the whole group does.
         var (sel, _, groups, noun) = session.WithLinked(_view.Selected);
-        session.Delete(sel);
+        var mirrors = _view.Symmetry.StandingMirrors(sel);
+        session.Delete([.. sel, .. mirrors.Select(m => m.Piece.Index)]);
         _view.Select([]);
-        Message?.Invoke(Said.Of("select.msg.deleted", sel.Count, WholeGroups(groups, noun, deleted: true)), false);
+        Message?.Invoke(Said.Of("select.msg.deleted", sel.Count, WholeGroups(groups, noun, deleted: true)) + MirroredToo(mirrors.Count), false);
     }
 
     /// <summary>

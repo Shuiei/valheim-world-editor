@@ -20,7 +20,7 @@ public class AppDataServersTests
 
     private static readonly string[] Expected1 = ["Main", "Spaced"];
     [Fact]
-    public void TheServerListIsReadLeniently()
+    public async Task TheServerListIsReadLeniently()
     {
         string file = Path.Combine(Path.GetTempPath(), "vwe-servers-" + Guid.NewGuid().ToString("N")[..8] + ".cfg");
         string? old = ServerConfig.PathOverride;
@@ -34,8 +34,8 @@ public class AppDataServersTests
             Assert.Equal((22, 5182, null, "~/.ssh/k"), (list[0].SshPort, list[0].BridgePort, list[0].Password, list[0].KeyFile));
             Assert.Equal((2222, 5190, "t", "SHA256:x", "/srv/v"), (list[1].SshPort, list[1].BridgePort, list[1].Token, list[1].HostKey, list[1].GameFolder));
             // A server remembered without a name is named after its address; ] in a name cannot end the section.
-            ServerConfig.Remember(new ServerConfig.Server { Host = "198.51.100.7", User = "admin" });
-            ServerConfig.Remember(new ServerConfig.Server { Name = "Odd] name", Host = "198.51.100.8", User = "admin" });
+            await ServerConfig.Remember(new ServerConfig.Server { Host = "198.51.100.7", User = "admin" });
+            await ServerConfig.Remember(new ServerConfig.Server { Name = "Odd] name", Host = "198.51.100.8", User = "admin" });
             var again = ServerConfig.Load();
             Assert.Equal("Odd) name", again[0].Name);
             Assert.Equal("198.51.100.7", again[1].Name);

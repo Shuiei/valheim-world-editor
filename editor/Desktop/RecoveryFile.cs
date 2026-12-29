@@ -21,7 +21,7 @@ internal static partial class RecoveryFile
     private const int Magic = 0x52455756;
 
     /// <summary>The layout's version; a file of a newer one is left as it is.</summary>
-    internal const int Version = 2;
+    internal const int Version = 3;
 
     /// <summary>The last four bytes of the contents: a file cut short does not have them.</summary>
     private const int End = 0x444E4556;
@@ -65,7 +65,11 @@ internal static partial class RecoveryFile
     /// <param name="File">The file it is saved back to; null: none.</param>
     /// <param name="Ruin">It is a ruin (no builder).</param>
     /// <param name="Terrain">The ground it stood on in game, per metre.</param>
-    internal sealed record Plot(string? Name, Homestead.Details? Details, float Lift, string? File, bool Ruin, Dictionary<(int, int), float> Terrain);
+    internal sealed record Plot(string? Name, Homestead.Details? Details, float Lift, string? File, bool Ruin, Dictionary<(int, int), float> Terrain)
+    {
+        /// <summary>The ground that blueprint keeps; null: none.</summary>
+        public Workshop.HeldGround? Ground { get; init; }
+    }
 
     /// <summary>Writes a file's contents.</summary>
     /// <param name="s">What it holds; its hold on the world is let go once the objects are read.</param>
@@ -120,7 +124,7 @@ internal static partial class RecoveryFile
 
     /// <summary>What a file says of itself.</summary>
     /// <param name="i">The file's contents, at their start.</param>
-    /// <param name="version">Its layout's version: before 2 it has no world settings.</param>
+    /// <param name="version">Its layout's version: before 2 it has no world settings, before 3 no ground of a blueprint.</param>
     private static Header ReadHeader(BinaryReader i, out int version)
     {
         if (i.ReadInt32() != Magic)

@@ -16,7 +16,7 @@ namespace TerrainEditor.Desktop;
 ///    stroke &lt;tool&gt; &lt;x&gt; &lt;z&gt; &lt;steps&gt;  a brush stroke at world x, z (tool: raise, lower, smooth...)
 ///    picture &lt;file.png&gt;             a picture of the view shown (3D or map), once it is drawn
 ///    shot &lt;file.png&gt;                a picture of the whole window, panels and view (documentation)
-///    look &lt;game|seethrough&gt; &lt;on|off&gt;, look res &lt;sharp|balanced|fast&gt;
+///    look &lt;game|seethrough&gt; &lt;on|off&gt;, look res &lt;sharp|balanced|fast&gt;, look hour &lt;0..24&gt;
 ///                                   the View panel's Look switches
 ///    camera &lt;x&gt; &lt;z&gt; &lt;yaw°&gt; &lt;pitch°&gt; &lt;distance&gt; [y]  the 3D view's camera on world x, z (at height y:
 ///                                               inside a dungeon)
@@ -29,7 +29,8 @@ namespace TerrainEditor.Desktop;
 ///    set &lt;label&gt;|&lt;value&gt;            the slider, text box(es: a,b) or list beside the label so worded
 ///    where &lt;label&gt;                  {"x", "y"}: the middle, in the window, of the slider, box or list beside the label
 ///    clipped                        the one-line texts shown that are wider than their room (a translation too long)
-///    panel &lt;view|history|help|none&gt; the right-hand panel shown
+///    panel &lt;view|history|bookmarks|help|none&gt;
+///                                   the right-hand panel shown
 ///    message [text]                 the status bar's message (none: cleared)
 ///    note close                     the note on the locations near the area closed (as its × does)
 ///    wait &lt;ms&gt;                      a pause (a brush stroke works frame by frame while held)

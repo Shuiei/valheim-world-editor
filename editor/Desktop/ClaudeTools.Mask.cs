@@ -15,6 +15,10 @@ public sealed partial class ClaudeTools
         [Description("Highest ground height that changes, metres (optional).")]
         public float? HeightMax { get; set; }
 
+        /// <summary>The height limits' soft edge, metres.</summary>
+        [Description("Soft edge of the height limits, metres (optional, default 0: hard): this far inside a limit the change fades to nothing, so it leaves no step there.")]
+        public float HeightSoft { get; set; }
+
         /// <summary>Smallest slope that passes, degrees.</summary>
         [Description("Smallest slope that changes, degrees (optional; e.g. 30: only steep ground).")]
         public float? SlopeMin { get; set; }
@@ -22,6 +26,10 @@ public sealed partial class ClaudeTools
         /// <summary>Largest slope that passes, degrees.</summary>
         [Description("Largest slope that changes, degrees (optional; e.g. 15: only gentle ground).")]
         public float? SlopeMax { get; set; }
+
+        /// <summary>The slope limits' soft edge, degrees.</summary>
+        [Description("Soft edge of the slope limits, degrees (optional, default 0: hard): this far inside a limit the change fades to nothing.")]
+        public float SlopeSoft { get; set; }
 
         /// <summary>The biomes that pass; none: all.</summary>
         [Description("Only in these biomes (optional): Meadows, Black Forest, Swamp, Mountain, Plains, Mistlands, Ashlands, Deep North, Ocean.")]
@@ -39,7 +47,16 @@ public sealed partial class ClaudeTools
         {
             return (null, null);
         }
-        var mask = new Mask { On = true, HeightMin = spec.HeightMin, HeightMax = spec.HeightMax, SlopeMin = spec.SlopeMin, SlopeMax = spec.SlopeMax };
+        var mask = new Mask
+        {
+            On = true,
+            HeightMin = spec.HeightMin,
+            HeightMax = spec.HeightMax,
+            HeightSoft = spec.HeightSoft,
+            SlopeMin = spec.SlopeMin,
+            SlopeMax = spec.SlopeMax,
+            SlopeSoft = spec.SlopeSoft,
+        };
         if (BiomesIn(mask, spec.Biomes) is string badBiome)
         {
             return (null, badBiome);

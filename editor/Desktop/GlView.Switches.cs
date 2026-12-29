@@ -16,6 +16,7 @@ public sealed partial class GlView
         _shown[(int)k] = on;
         // Which markers are drawn changes, not which things are spawn points or nests: _spawns is kept.
         _marksDirty = true;
+        _lampsStale = true;
         Wake();
     }
     /// <summary>Whether the water is drawn.</summary>
@@ -51,6 +52,15 @@ public sealed partial class GlView
     public bool SeeThroughBuildings { get => _seeThrough; set { _seeThrough = value; Wake(); } }
     /// <summary>Backs <c>SeeThroughBuildings</c>.</summary>
     private volatile bool _seeThrough;
+    /// <summary>
+    /// The hour of the day the view is lit at, 0 to 24 (12: midday, as it starts): the view's alone, the world's time does
+    /// not change.
+    /// </summary>
+    public float Hour { get => _hour; set { _hour = Math.Clamp(value, 0, 24); Wake(); } }
+    /// <summary>Backs <c>Hour</c>.</summary>
+    private volatile float _hour = DayLight.NoonHour;
+    /// <summary>The light of the frame being drawn.</summary>
+    private DayLight _light = DayLight.Day;
     /// <summary>How many pixels the 3D view draws: the screen's, one per point, or three quarters of that.</summary>
     public enum Resolution
     {

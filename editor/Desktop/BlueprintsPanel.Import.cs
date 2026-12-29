@@ -24,7 +24,7 @@ public sealed partial class BlueprintsPanel
             return null;
         }
         var parsed = BlueprintFormats.Parse(Path.GetFileName(path), text);
-        if (parsed.Pieces.Count == 0 && parsed.Terrain.Count == 0)
+        if (parsed.Pieces.Count == 0 && parsed.Terrain.Count == 0 && parsed.Ground == null)
         {
             Message?.Invoke(Said.Of("blueprints.msg.noPieces"));
             return null;
@@ -44,13 +44,21 @@ public sealed partial class BlueprintsPanel
             return null;
         }
         string name = Homestead.FreeName(string.IsNullOrWhiteSpace(parsed.Name) ? Lang.T("blueprints.importedName") : parsed.Name, HomesteadExists);
-        if (!TryWrite(() => WriteHomestead(clip, new Homestead.Details(name, parsed.Description ?? "", Homestead.Details.ParseTags(TagsOf(text))), null)))
+        var details = new Homestead.Details(name, parsed.Description ?? "", Homestead.Details.ParseTags(TagsOf(text)));
+        // The editor's own ground is kept; PlanBuild's terrain marks, which the copy has as ground too, are not.
+        var ground = GroundUnreadable(parsed);
+        if (parsed.Ground != null)
+        {
+            details = WithGround(details, clip);
+            ground = GroundSaid(clip, details);
+        }
+        if (!TryWrite(() => WriteHomestead(clip, details, null)))
         {
             return null;
         }
         Refresh();
         int count = (clip["objects"] as JsonArray)?.Count ?? 0;
-        Message?.Invoke(ImportedSaid(name, count, parsed.Terrain.Count > 0, unknown, parsed.SkippedLines));
+        Message?.Invoke(ImportedSaid(name, count, parsed.Terrain.Count > 0, unknown, parsed.SkippedLines, ground));
         return name;
     }
 }

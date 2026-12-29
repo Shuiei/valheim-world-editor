@@ -86,7 +86,13 @@ foreach (string name in names)
     // The overview: tall enough for the whole tool rail; a new world: for the whole world under the map's switches.
     using (var e = new Editor(app, height: name switch { "overview" => 1240, "new-world" or "new-world-riverheim" => 1100, _ => 900 }, gameWorld: start ? "Docs" : null, worlds: linked ? [$"{dir}/Docs", $"{dir}/Fjordheim"] : null,
         homestead: homestead, recent: start ? [$"{dir}/Fjordheim", $"{dir}/Docs"] : null,
-        extra: name == "live" ? ["--live", live![0], "--token", live[1]] : null,
+        extra: name switch
+        {
+            "live" => ["--live", live![0], "--token", live[1]],
+            // No password store: the form says so; and Claude's token is in the settings file, where the scene reads it.
+            "start-server-no-store" or "claude-history" => ["--secret-store", "none"],
+            _ => null,
+        },
         valheim: name != "start-missing", appInHome: settings, riverheim: withRiverheim ? riverheim : null))
     {
         try

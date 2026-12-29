@@ -26,17 +26,18 @@ public static partial class BlueprintFormats
     }
 
     /// <summary>
-    /// The piece line (from 0) an editor data line marks as the editor's alone ("#EditorData:n;editor;only;1"); null
-    /// for any other line. <see cref="ReadDataLine"/> leaves such a line out, as its field is no object field.
+    /// The piece line (from 0) an editor data line marks, as the editor's alone ("#EditorData:n;editor;only;1") unless
+    /// another mark is asked for; null for any other line. <see cref="ReadDataLine"/> leaves such a line out, as its field is no object field.
     /// </summary>
     /// <param name="line">The whole line, trimmed.</param>
-    internal static int? MarkedLine(string line)
+    /// <param name="mark">The mark looked for.</param>
+    internal static int? MarkedLine(string line, string mark = OnlyMark)
     {
-        if (!line.StartsWith(DataHeader, StringComparison.Ordinal) || !line.EndsWith(";" + OnlyMark, StringComparison.Ordinal))
+        if (!line.StartsWith(DataHeader, StringComparison.Ordinal) || !line.EndsWith(";" + mark, StringComparison.Ordinal))
         {
             return null;
         }
-        string number = line[DataHeader.Length..^(OnlyMark.Length + 1)];
+        string number = line[DataHeader.Length..^(mark.Length + 1)];
         return int.TryParse(number, NumberStyles.Integer, CultureInfo.InvariantCulture, out int at) && at >= 0 ? at : null;
     }
 

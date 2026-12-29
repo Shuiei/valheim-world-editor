@@ -31,6 +31,7 @@ public sealed partial class MainWindow
             };
             StartPage.Confirm = text => Dialogs.Ask(this, "Valheim World Editor", text, Lang.T("common.yes"));
             StartPage.Choose = (text, first, second) => Ask("Valheim World Editor", text, first, second);
+            StartPage.Tell = text => Dialogs.Tell(this, "Valheim World Editor", text);
             StartPage.ShowProgress = ShowProgress;
             StartPage.PickFolder = title => Pickers.Folder(StorageProvider, title);
             StartPage.PickFile = title => Pickers.File(StorageProvider, title);
@@ -119,6 +120,8 @@ public sealed partial class MainWindow
             MapPage.ReloadRequested += async () => await ReloadWorld();
             MapPage.Confirm = text => Dialogs.Ask(this, "Valheim World Editor", text, Lang.T("common.yes"));
             MapPage.Tell = text => Dialogs.Tell(this, "Valheim World Editor", text);
+            Prefs.Bind(MapPage.BookmarksBox, "map.bookmarks");
+            WireBookmarkDialogs(MapPage.BookmarkRows);
             MapPage.AllowEarlier = step => AllowEarlier(World, [step]);
             MapPage.AskKind = kinds => BulkDialogs.AskKind(this, kinds);
             MapPage.AskValue = values => BulkDialogs.AskValue(this, values);

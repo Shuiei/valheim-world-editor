@@ -84,6 +84,10 @@ public class FuzzPropertiesTests
     public bool AnyTextIsReadOrRefusedAsAHomesteadBlueprint(NonNull<string> text) =>
         ReadsOrRefuses(() => Homestead.Read("x.blueprint", text.Get.Split('\n')));
 
+    [Property(MaxTest = 300, Timeout = TimeLimit)]
+    public bool AnyPointsAreReadOrRefusedAsABlueprintsGround(PositiveInt w, PositiveInt h, byte[] data) =>
+        ReadsOrRefuses(() => BlueprintGround.Read(BlueprintGround.LineOf(w.Get, h.Get, data)));
+
     [Property(MaxTest = 100, Timeout = TimeLimit)]
     public bool ACutChunkFileIsReadOrRefused(NonNegativeInt cut) =>
         ReadsOrRefuses(() => WorldSave.ReadChunk(new MemoryStream(Cut(World("00_00__0_2.chunk"), cut))));

@@ -15,9 +15,11 @@ Put a building from your blueprint library (made in the Workshop, saved from a w
 5. Turn it with `R` (a quarter turn) or `,` `.` (by **Turn by** on the building bar); press `X` to mirror it.
 6. Optional: to sink it into a slope, lower it with `PgDn` (or `Ctrl` + wheel). **Clear the site** in the Paste panel (on at
    first) digs out the ground in its way and takes away trees and rocks.
-7. Click where it should stand. Click again elsewhere for more copies.
-8. Press `Esc` to stop pasting.
-9. Click **Save to world** (or **Apply live**).
+7. Optional: a blueprint marked `ground` in the list brings [the ground it stood on](../workshop.md#the-ground-under-a-building),
+   a cellar or a terrace. Untick **Ground shape and paint** to paste the building alone.
+8. Click where it should stand. Click again elsewhere for more copies.
+9. Press `Esc` to stop pasting.
+10. Click **Save to world** (or **Apply live**).
 
 The pasted pieces hold what the blueprint holds: chest contents, sign texts, creatures. Their builder is the player
 chosen in **Built by** on [the building bar](../build.md#the-building-bar), shown while you paste; a ruin's pieces

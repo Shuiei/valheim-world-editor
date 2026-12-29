@@ -56,6 +56,25 @@ public class FuzzRoundTripPropertiesTests
         return InventoryData.Read(written).Write().AsSpan().SequenceEqual(written);
     }
 
+    [Property(MaxTest = 300, Timeout = FuzzPropertiesTests.TimeLimit)]
+    public bool ABlueprintsGroundReadsBackAsWritten(PositiveInt width, short[] heights, byte[] values)
+    {
+        int w = width.Get % 40 + 1, h = heights.Length / w + 1;
+        int V(int i) => values.Length > 0 ? values[i % values.Length] : 255;
+        var ground = new BlueprintGround
+        {
+            W = w,
+            H = h,
+            // The first point has ground, whatever was made up.
+            Rel = [.. Enumerable.Range(0, w * h).Select(i => i == 0 ? 0 : i <= heights.Length ? heights[i - 1] : BlueprintGround.None)],
+            Wt = [.. Enumerable.Range(0, w * h).Select(V)],
+            Pnt = [.. Enumerable.Range(0, w * h * 4).Select(i => V(i + 1) < 128 ? -255 : V(i + 2))],
+        };
+        var back = BlueprintGround.Read(ground.Line());
+        return back.W == w && back.H == h && back.Rel.AsSpan().SequenceEqual(ground.Rel) && back.Wt.AsSpan().SequenceEqual(ground.Wt)
+            && back.Pnt.AsSpan().SequenceEqual(ground.Pnt);
+    }
+
     // The save keeps rotations as Euler angles and the editor as quaternions: a rotation comes back as the
     // same rotation (to float precision), hashes and positions exactly.
     [Property(MaxTest = 300, Timeout = FuzzPropertiesTests.TimeLimit)]

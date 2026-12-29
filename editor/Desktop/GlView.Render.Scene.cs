@@ -20,6 +20,8 @@ public sealed partial class GlView
     {
         // The game's look, unless switched off in View.
         var look = _gameLookOn ? _look : null;
+        look?.Light = _light;
+        ChooseLamps(eye);
         DrawGround(vp, eye, time, look);
         var u = SetObjectUniforms(s, vp, eye);
         bool seeThrough = _seeThrough;
@@ -117,6 +119,8 @@ public sealed partial class GlView
         _gl.DepthMask(false);
         _gl.UseProgram(_waterProg);
         _gl.UniformMatrix4(_u.At(_waterProg, "uViewProj"), 1, false, (float*)&vp);
+        var shine = _light.PlainShine;
+        _gl.Uniform3(_u.At(_waterProg, "uShine"), shine.X, shine.Y, shine.Z);
         _gl.BindVertexArray(_waterVao);
         _gl.DrawElements(PrimitiveType.Triangles, 6, DrawElementsType.UnsignedInt, (void*)0);
         _gl.DepthMask(true);
@@ -141,6 +145,7 @@ public sealed partial class GlView
         DrawPath(s, vp);
         DrawArea(s, vp);
         DrawPlace(s, vp);
+        DrawSymmetry(s, vp);
         DrawDungeon(s, vp);
         DrawModPreview(vp);
         // Over everything, the water too.
@@ -154,10 +159,13 @@ public sealed partial class GlView
     /// <summary>The plain ground program (the game's look off), its faces culled, with the view and the sun.</summary>
     private unsafe void UsePlainTerrain(Matrix4x4 vp)
     {
-        var sun = GameLookGl.SunDirView;
+        Vector3 sun = _light.SunDirView, sunColor = _light.PlainSun, ambient = _light.PlainAmbient;
         _gl.Enable(EnableCap.CullFace);
         _gl.UseProgram(_terrainProg);
         _gl.UniformMatrix4(_u.At(_terrainProg, "uViewProj"), 1, false, (float*)&vp);
         _gl.Uniform3(_u.At(_terrainProg, "uSun"), sun.X, sun.Y, sun.Z);
+        _gl.Uniform3(_u.At(_terrainProg, "uSunColor"), sunColor.X, sunColor.Y, sunColor.Z);
+        _gl.Uniform3(_u.At(_terrainProg, "uAmbient"), ambient.X, ambient.Y, ambient.Z);
+        SetLamps(_terrainProg, null);
     }
 }

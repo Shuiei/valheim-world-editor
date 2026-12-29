@@ -167,7 +167,7 @@ public class LiveSetupFlowTests
             await start.ConnectNew();
             Assert.StartsWith("Enter the plugin's token", start.ServerError.Text);
 
-            ServerConfig.Remember(new ServerConfig.Server { Name = "Test server", Host = "203.0.113.10", User = "valheim", Token = "t" });
+            await ServerConfig.Remember(new ServerConfig.Server { Name = "Test server", Host = "203.0.113.10", User = "valheim", Token = "t" });
             start.FillServers();
             Assert.False(start.ServerForm.IsExpanded);
             Assert.Contains("Test server", Texts(start.SavedServers));
