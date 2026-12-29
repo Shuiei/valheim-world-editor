@@ -54,7 +54,7 @@ message in English):
 | `world <folder>` / `area <zx> <zz> <size>` / `map` | Open a world (its map), an area in the 3D editor, back to the map. |
 | `camera <x> <z> <yaw°> <pitch°> <distance>` | The 3D camera on world x, z. |
 | `mouse <down\|move\|up> <x> <z> [button] [mods]`, `wheel`, `key <name> [mods]` | Real pointer and key events at world positions. |
-| `click <text>` / `choose <text>` | The visible button or switch with that label (a piece's tile in the Build dock by its prefab name too) / the entry so named in a visible drop-down or list box (also in dialogs). |
+| `click <text>` / `choose <text>` | The visible button or switch with that label (a piece's tile in the Build dock by its prefab name too, a fold by its header) / the entry so named in a visible drop-down or list box (also in dialogs). |
 | `stroke`, `mapview`, `search`, `hit`, `zones`, `look` | A brush stroke, the map's place, its search (and a result picked) and zone filter, the View look switches. |
 | `set <label>\|<value>`, `type <hint>\|<text>`, `panel`, `message [text]` | A slider, box or list beside a label; a text box by its placeholder; the right-hand panel shown; the status bar's message (none: cleared). |
 | `where <label>` | Where the slider, box or list beside a label is: its middle in the window (`x`, `y`), wherever the language shown puts it. |
@@ -98,7 +98,10 @@ the loopback up). `new-world-riverheim` needs Riverheim: `$RIVERHEIM_BEPINEX`, a
 Riverheim installed (its `core`, and `Riverheim.dll` under `plugins`), and `$RIVERHEIM_ADDON`, the Riverheim add-on's
 folder unpacked from its release zip; without them the scene is skipped. `live` needs `$DOCS_LIVE`, the bridge address
 and the token (`"http://127.0.0.1:5182 <token>"`) of a local server running the Docs world with the plugin (never a
-live one: the scene applies a hut to it); without it the scene is skipped. `$HOMESTEAD_DLL` (Homestead.dll from its Thunderstore package) puts Homestead in the
+live one: the scene applies a hut to it); without it the scene is skipped. `rented-server` needs `$DOCS_SFTP`, the
+address, port, user and password (`"127.0.0.1 20722 player secret"`) of an SFTP server on this computer (a container
+with OpenSSH, never a host's) whose login folder holds `worlds_local/Docs` and `worlds_local/Fjordheim`, Docs saved
+last; without it the scene is skipped. `$HOMESTEAD_DLL` (Homestead.dll from its Thunderstore package) puts Homestead in the
 stand-in game, so the start page and the Blueprints panel show it installed. The drawn diagrams (`Scenes.Diagrams.cs`)
 are made without the app. Pages say where a picture is still to be taken with a `<!-- picture: … -->` comment
 ([writing the documentation](dev/writing-docs.md#pictures)).

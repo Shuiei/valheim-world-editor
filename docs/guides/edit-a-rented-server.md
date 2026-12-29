@@ -32,17 +32,30 @@ world, and uploads it when you save:
 2. In the editor: **A dedicated server** → **A rented server, by its files only (SFTP)**. Copy **Server address**,
    **SFTP port**, **User** and **Password** from the panel's SFTP page. Leave **World's folder on the server** empty:
    the editor looks for the worlds. Tick **Save password** to open it again in one click.
+
+   ![The form for a rented server filled in: name, server address, SFTP port 2022, user and password, the world's folder left empty](../images/rented-server-form.jpg)
+   *The login is what the host's panel shows; the world's folder stays empty. The **?** opens this page.*
+
 3. Press **Find the worlds**. The only world opens; if there are several, press **Open** on yours.
+
+   ![Two worlds listed under the form for a rented server, each with its folder on the server, when it was saved, and Open](../images/rented-server-worlds.jpg)
+   *Each world with its folder on the server and when it was last saved, the newest first.*
+
 4. Make your changes and press **Save to world**. The question names the server the save goes to. The editor writes and
    checks the save on your computer, looks at the server's world again, uploads what changed, reads it back, and only
    then makes it the server's save.
+
+   ![The question before a save to a rented server: what will be saved, the server's name, the world's folder there, a reminder to stop the server](../images/rented-server-save.jpg)
+   *The question names the server and the folder the save goes to. Nothing is saved or uploaded until you click **Save**.*
+
 5. When the status bar says "Uploaded to … and checked", start the server.
 
 The server is then in the list of saved servers, and on **Home** when its password or key file is saved.
 
 **If the connection drops** while you save, the server still has a complete save, the old one or the new one, and your
-work is saved on your computer: the top bar says "Not uploaded yet". Press **Save to world**
-again to upload it. If you leave before that, the editor offers to go on with that save when you open the world again.
+work is saved on your computer: the top bar says "Not uploaded yet". Press **Save to world** again to upload it. If you
+leave before that, the editor asks when you open the world again: **Go on with my save**, or **Open the server's
+world** (your save is then put among the backups).
 
 **If the server saved its world meanwhile** (it was not stopped), nothing is uploaded. Stop it, then choose **Bring my
 changes over**: the editor downloads the newer save and makes your changes again on it (see

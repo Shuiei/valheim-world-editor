@@ -7,7 +7,8 @@ it.
 
 1. Close Valheim, or stop the server that uses the world: a running game writes over the files the editor saves.
 2. For a dedicated server's world, copy its folder, `<savedir>/worlds_local/<World>`, from the server to this
-   computer.
+   computer. With SFTP access, the editor downloads and uploads it for you: see
+   [Edit a rented or panel-hosted server](edit-a-rented-server.md).
 3. On the start page, click **A saved world**.
 4. Under **Another world folder**, click **Browse…** and choose the world's folder, or paste its path in the box.
 5. Click **Open**. The world opens on its [map](../map.md).

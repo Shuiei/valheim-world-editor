@@ -155,8 +155,8 @@ into ground discs included. A few things are past its reach:
 ## Backups
 
 The editor makes no backup folder of its own, but for a rented server's world, whose downloads it keeps (see
-[Edit a rented or panel-hosted server](../guides/edit-a-rented-server.md#a-rented-game-server)): it never touches the old save until the new one has read back
-correctly, and the save you opened from stays until you leave the world. That protects you from a save going wrong,
+[Edit a rented or panel-hosted server](../guides/edit-a-rented-server.md#a-rented-game-server)): it never touches the
+old save until the new one has read back correctly, and the save you opened from stays until you leave the world. That protects you from a save going wrong,
 not from an edit you regret after leaving. For that, keep your own copy of any world you care about (see
 [Back up a world before editing](../guides/back-up-a-world.md)).
 

@@ -10,7 +10,8 @@ rest of the world.
 1. Open the world and find the place on the [map](../map.md). Press **Edit in 3D**.
 2. Press `B` ([Region](../area.md)), choose **Polygon** and click round the damaged place, a little wider than it.
 3. Choose **Recover**, then **Back to a backup** in **Action**.
-4. In **Backup**, choose a date before the damage ("Game · date"). For a server backup or another copy, choose
+4. In **Backup**, choose a date before the damage ("Game · date", or for a rented server's world "Editor · date": the
+   downloads the editor keeps). For a server backup or another copy, choose
    **Another folder…** and pick it (live, this is the only way). The line under it says which save it is.
 5. Choose the kind chips to bring back. For a building, turn on **Your buildings**.
 6. Leave **Ground (height and paint)** and **Objects of the kinds chosen above** ticked, or untick the one you do not

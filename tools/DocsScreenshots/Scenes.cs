@@ -130,6 +130,8 @@ public sealed partial class Scenes
             ("start-setup", StartSetup),
             ("start-server-error", StartServerError),
             ("save-confirm", SaveConfirm),
+            // A rented server's world over SFTP (guides/edit-a-rented-server.md), with $DOCS_SFTP.
+            ("rented-server", RentedServer),
             // Live mode (live-mode.md), with $DOCS_LIVE.
             ("live", Live),
             ("new-world", NewWorld),

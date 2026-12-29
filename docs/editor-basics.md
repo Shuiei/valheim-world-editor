@@ -34,7 +34,7 @@ map (**Worlds**) or from the Workshop (**Start**).
 |---|---|
 | **Home** | Where you left off. When Valheim runs with the WorldEditorBridge plugin, a card says "Valheim is running with the world …" and how many players are connected, with **Edit live**. Under **Recent**: the saved worlds and blueprints you opened or saved last (blueprints with their pictures), newest first, and the saved servers that connect in one click (password saved, or a key file). |
 | **My game** | Your own game, live: what is missing (BepInEx, the plugin, a first start), or the world it runs with and **Edit live**. *running* shows beside it while the game runs; the editor checks every few seconds. See [live mode](live-mode.md). |
-| **A dedicated server** | The saved servers (**Connect**, **edit**, **forget**) and the form to connect to another one. See [live mode](live-mode.md). |
+| **A dedicated server** | The saved servers (**Connect**, **edit**, **forget**) and the form to connect to another one, see [live mode](live-mode.md). For a server from a game host, **A rented server, by its files only (SFTP)**: see [Edit a rented or panel-hosted server](guides/edit-a-rented-server.md). |
 | **A saved world** | The worlds on this computer, to open with the game closed. The list follows the world folders added or removed every few seconds; **Refresh** looks at once. Hover a world to see its folder. **Another world folder** opens any folder with `_main.<n>.chunks` files. See [Open a world that is not in the list](guides/open-a-world.md). |
 | **The Workshop** | **Open the Workshop**, whether Homestead is installed, and every blueprint, newest first: click one to open it. See [the Workshop](workshop.md). |
 | **A new world** | **Make a new world**: a seed's world before it exists, and a search for one that suits you. See [a new world](new-world.md). |
@@ -177,6 +177,10 @@ what could not be, with the reason:
   data there. Visit it in game first.
 - new ground in a world that has **no terrain object to copy yet**: nobody ever dug or levelled the ground in game.
   Edit the ground once anywhere in game first.
+
+The world of a [rented server](guides/edit-a-rented-server.md#a-rented-game-server) is saved the same way, then
+uploaded: the question names the server, and "Not uploaded yet" in the top bar means the last save is on this computer
+only. Save again to upload it.
 
 After a save the area and History stay as they were. To take a saved change back, undo it (or **Remove** it in
 History) and save again: the save takes it out of the world. When nothing is left of what you saved, the message says
