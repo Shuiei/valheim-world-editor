@@ -72,7 +72,7 @@ public class RegrowSurroundTests
         PrivateMember.Set(zone, "Mask", mask);
         var rule = Checked(1, better);
         rule.surroundCheckDistance = 4f;
-        object pass = PrivateMember.New(PrivateMember.Nested(typeof(Regrow), "Pass"), new TerrainService(w.Load(), null), RegrowFixtures.FlatGround(), new List<VegetationRule>(), null);
+        object pass = PrivateMember.New(PrivateMember.Nested(typeof(Regrow), "Pass"), new TerrainService(w.Load(), null), RegrowFixtures.FlatGround(), new List<VegetationRule>(), null, null);
         bool Check(float px) => PrivateMember.Call<bool>(typeof(Regrow), "PassesSurround", null, pass, rule, zone, px, 0f);
         for (float px = -8f; px <= 8f; px += 2f)
         {
@@ -90,7 +90,7 @@ public class RegrowSurroundTests
         var rule = Checked(1, 0.5f);
         rule.surroundCheckLayers = layers;
         rule.surroundCheckDistance = distance;
-        object pass = PrivateMember.New(PrivateMember.Nested(typeof(Regrow), "Pass"), new TerrainService(w.Load(), null), RegrowFixtures.FlatGround(), new List<VegetationRule>(), null);
+        object pass = PrivateMember.New(PrivateMember.Nested(typeof(Regrow), "Pass"), new TerrainService(w.Load(), null), RegrowFixtures.FlatGround(), new List<VegetationRule>(), null, null);
         // Even the first spot, which would only set the bar.
         Assert.True(PrivateMember.Call<bool>(typeof(Regrow), "PassesSurround", null, pass, rule, RegrowFixtures.FlatZone(), 0f, 0f));
     }

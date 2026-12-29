@@ -16,6 +16,9 @@ public static partial class Regrow
         /// <summary>The side of a cell of the index, metres.</summary>
         private const float Cell = 8f;
 
+        /// <summary>An object of a smaller scale than this has no size, and blocks nothing.</summary>
+        private const float NoSize = 1e-6f;
+
         /// <summary>The colliders reaching into each cell.</summary>
         private readonly Dictionary<(int X, int Z), List<Standing>> _cells = [];
 
@@ -26,6 +29,10 @@ public static partial class Regrow
         /// <param name="scale">Its scale (what it grows by; a building piece's is 1).</param>
         public void Add(string prefab, Vector3 at, Quaternion rotation, float scale = 1f)
         {
+            if (MathF.Abs(scale) < NoSize)
+            {
+                return;
+            }
             foreach (var shape in Solids.Of(prefab))
             {
                 var standing = new Standing(shape, at, rotation, scale);
@@ -77,7 +84,7 @@ public static partial class Regrow
         /// <summary>Its largest x and z in the world.</summary>
         public Vector2 Max { get; }
 
-        /// <summary>A collider of an object standing at a place.</summary>
+        /// <summary>A collider of an object standing at a place, of a scale other than 0.</summary>
         public Standing(Hammer.Shape shape, Vector3 at, Quaternion rotation, float scale)
         {
             (_shape, _at, _back, _scale) = (shape, at, Quaternion.Inverse(rotation), scale);
@@ -94,7 +101,7 @@ public static partial class Regrow
 
         /// <summary>Whether the ray straight down through a point (x, z) meets it.</summary>
         public bool Covers(Vector2 p) =>
-            p.X >= Min.X && p.Y >= Min.Y && p.X <= Max.X && p.Y <= Max.Y && _scale != 0f
+            p.X >= Min.X && p.Y >= Min.Y && p.X <= Max.X && p.Y <= Max.Y
             && Hammer.RayShape(Vector3.Transform(new Vector3(p.X, _top, p.Y) - _at, _back) / _scale, Vector3.Transform(-Vector3.UnitY, _back), _shape) != null;
     }
 }

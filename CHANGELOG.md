@@ -23,6 +23,8 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 ### Changed
 - **Regrow nature follows the game more closely where things stand close together.** What already grew in a zone keeps
   off what comes after it by its real shape, as in the game.
+- **Places built along a slope face down it, as in the game**, in the worlds the editor makes: ruined towers and the like
+  were turned across it.
 
 ## v1.138.0 — 2026-12-27
 
