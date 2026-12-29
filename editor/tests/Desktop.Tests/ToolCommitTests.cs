@@ -1,5 +1,6 @@
 using System.Numerics;
 using TerrainEditor.App;
+using TerrainEditor.Editing;
 using TerrainEditor.Save;
 using TerrainEditor.Terrain;
 using ValheimWorldEditor.Sdk;
@@ -106,8 +107,8 @@ public sealed class ToolCommitTests
     public void AStepsEventsAreUndoneRedoneAndTakenOut()
     {
         var s = TestScenes.Flat(1);
-        var start = new TerrainEditor.Editing.EventEdit(s.Edits.NewEventId(), false, 1, new Vector3(4, 30, 4), 100f, 0);
-        var stop = new TerrainEditor.Editing.EventEdit(7, true, 0, default, 50f, 0);
+        var start = new EventEdit(s.Edits.NewEventId(), false, 1, new Vector3(4, 30, 4), 100f, 0);
+        var stop = new EventEdit(7, true, 0, default, 50f, 0);
 
         s.Commit("Events", null, [], [], events: [(start, false, true), (stop, false, true)]);
         Assert.Equal([start, stop], s.Edits.Events);
