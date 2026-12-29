@@ -16,6 +16,7 @@ SDK.
 | `editor/Core/` | `ValheimWorldEditor.Core`, what is not about the window: |
 | `editor/Core/App/` | Settings (`AppSettings`), the log (`Log`), the game's files (`GameLook`, `GameBundles`, `GameLookData`, `GameShader`, `GameTextures`), Regrow, search, blueprint formats, servers and SSH (`ServerConfig`, `Tunnel`), the local game (`LocalGame`), characters, zone statistics, folders (`Places`). |
 | `editor/Core/Save/` | Save reader (`WorldSave`, `ValheimReader`), writer (`WorldWriter`), new worlds (`WorldCreator`), object building (`ZdoBuilder`: copies and blank objects), the `.db2` zone list, and live mode (`LiveBridge`, `LiveSync`). |
+| `editor/Core/Remote/` | A rented server's world over SFTP: its working copy, the download, the upload (`RemoteWorld`), and what is asked of the server's files (`IRemoteFiles`, `SftpFiles`). |
 | `editor/Core/Editing/` | Pending changes: terrain per zone, deleted and added objects, zone resets (`EditStore`); heights of a block of zones (`HeightGrid`). |
 | `editor/Core/WorldGen/` | Valheim's world generator (bit-exact base terrain), map data, location flattening; no game data (what the editor needs of the game, the terrain modifiers, prefabs, build pieces, pieces' support and placement, object data names, piece costs, vegetation rules and dungeon rooms, is read from the player's Valheim: `editor/Core/App/GameData.cs`). |
 | `editor/plugin/WorldEditorBridge/` | The BepInEx plugin for live mode (.NET Framework 4.7.2). |

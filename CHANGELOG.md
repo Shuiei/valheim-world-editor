@@ -5,6 +5,18 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.143.0 — unreleased
+
+### Added
+- **Open and save the world of a rented server over SFTP.** Start page → A dedicated server → **A rented server, by its
+  files only (SFTP)**: with the address, port, user and password (or key) your host's panel shows, the editor finds the
+  worlds, downloads yours and opens it as a saved world. **Save to world** uploads only what changed, reads it back, and
+  makes it the server's save last: a connection lost at any point leaves a complete save there, the old or the new one.
+  A save that could not be uploaded stays on your computer, and the next save uploads it. A world the server saved
+  meanwhile is never written over: **Bring my changes over** puts your changes onto it. Each download is kept as a
+  backup, listed in **Back to a backup**. The server must be stopped while you edit; nothing to install on it, in the
+  game or for the players. (#772)
+
 ## v1.138.0 — 2026-12-27
 
 ### Added

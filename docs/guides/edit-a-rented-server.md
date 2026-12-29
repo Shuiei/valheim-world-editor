@@ -9,7 +9,7 @@ manager. The editor reaches the plugin through SSH, on the server's own `127.0.0
 the host whether the plan includes SSH access. Two kinds of servers do not fit that:
 
 - **A game server rented from a host** (you get a web panel and a file manager or FTP/SFTP, but no SSH access to the
-  machine): the editor cannot reach the plugin there. Edit the world's files instead: see
+  machine): the editor cannot reach the plugin there. The editor downloads and uploads the world's files instead: see
   [A rented game server](#a-rented-game-server).
 - **A game panel on your own machine** (Pterodactyl, Pelican, or any server running in a Docker container): live
   editing works, through a tunnel you open yourself. See [A server in a container](#a-server-in-a-container).
@@ -19,21 +19,50 @@ only a game server), follow [Edit a dedicated server while people play](edit-a-s
 
 ## A rented game server
 
-**You need:** the host's panel or file access (its file manager, FTP or SFTP) and the right to stop and start the
-server.
+**You need:** the SFTP access of your host's panel (address, port, user and password, or a key), and the right to stop
+and start the server. Nothing to install: no mod on the server, none in your game, none for the players. The world stays
+a normal Valheim world.
 
 Live mode is not possible: the plugin only answers on the machine itself, and the host gives no way in. A panel's
-SFTP login (often on port 2022) only hands out files: the editor's SSH cannot open a tunnel through it. Edit the saved world instead:
+SFTP login (often on port 2022) only hands out files. The editor uses it to download the world, opens it as a saved
+world, and uploads it when you save:
 
-1. In the host's panel, **stop** the server. A running server saves over the files you put back.
-2. With the panel's file manager or an SFTP program (FileZilla, WinSCP), download the world's folder,
+1. In the host's panel, **stop** the server, and leave it stopped until your last save. What players do in between is
+   not in the world you edit, and a running server does not see what you upload.
+2. In the editor: **A dedicated server** → **A rented server, by its files only (SFTP)**. Copy **Server address**,
+   **SFTP port**, **User** and **Password** from the panel's SFTP page. Leave **World's folder on the server** empty:
+   the editor looks for the worlds. Tick **Save password** to open it again in one click.
+3. Press **Find the worlds**. The only world opens; if there are several, press **Open** on yours.
+4. Make your changes and press **Save to world**. The question names the server the save goes to. The editor writes and
+   checks the save on your computer, looks at the server's world again, uploads what changed, reads it back, and only
+   then makes it the server's save.
+5. When the status bar says "Uploaded to … and checked", start the server.
+
+The server is then in the list of saved servers, and on **Home** when its password or key file is saved.
+
+**If the connection drops** while you save, the server still has a complete save, the old one or the new one, and your
+work is saved on your computer: the top bar says "Not uploaded yet". Press **Save to world**
+again to upload it. If you leave before that, the editor offers to go on with that save when you open the world again.
+
+**If the server saved its world meanwhile** (it was not stopped), nothing is uploaded. Stop it, then choose **Bring my
+changes over**: the editor downloads the newer save and makes your changes again on it (see
+[The game saved since you opened it](../concepts/saving-and-history.md#the-game-saved-since-you-opened-it)).
+
+**Your backups.** Each save you download is kept untouched on your computer, the last five of each world, in
+`server-worlds` in the [editor's data folder](../concepts/safety.md#what-the-editor-writes). **Region** → **Back to a
+backup** lists them, to put a part of the world back.
+
+### With FTP only, or by hand
+
+The editor does not speak plain FTP (it sends passwords unencrypted). With a host that has no SFTP:
+
+1. **Stop** the server in the panel.
+2. With the panel's file manager or an FTP program (FileZilla, WinSCP), download the world's folder,
    `worlds_local/<World>` in the server's save folder. Keep a copy of it untouched: it is your backup.
 3. In the editor, open that folder: **A saved world** → **Another world folder** → **Browse…** (see
    [Open a world that is not in the list](open-a-world.md)).
 4. Make your changes and press **Save to world**.
 5. Upload the folder back to the same place, replacing the files there, then start the server.
-
-The server must stay stopped from step 1 to step 5: what players do in between is lost when you upload.
 
 ## A server in a container
 
@@ -101,7 +130,10 @@ If the editor shows a message instead, see [A server will not connect](../help/t
 
 ## Undo it
 
-- **A rented game server:** stop the server and upload the copy you kept in step 2.
+- **A rented game server:** with the world still open, undo the steps (`Ctrl+Z`), then **Save to world** again. Later:
+  stop the server, open its world, and put the area back from a backup (**Region** → **Back to a backup**). To put the
+  whole world back, empty the world's folder on the server and upload the files of the backup's folder with the panel's
+  file manager.
 - **A server in a container:** `Ctrl+Z`, then **Apply live** again. To close the plugin again, set `BindAddress =
   127.0.0.1` and restart the server.
 
