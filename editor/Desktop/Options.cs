@@ -104,7 +104,7 @@ public static class Options
                 case "--driver":
                     Driver = true;
                     // Driven by the tests or the documentation: never the computer's own game outside the home.
-                    TerrainEditor.App.GameLook.SearchOutsideHome = false;
+                    GameLook.SearchOutsideHome = false;
                     break;
                 case "--data":
                     Data = Path.GetFullPath(Value(args, ref i));
@@ -117,13 +117,13 @@ public static class Options
                         // Said like any other option that cannot be used, before the editor starts.
                         throw new ArgumentException($"--data {Data} cannot be used: {ex.Message}", ex);
                     }
-                    TerrainEditor.App.AppSettings.PathOverride = Path.Combine(Data, "settings.json");
-                    TerrainEditor.App.ServerConfig.PathOverride = Path.Combine(Data, "servers.cfg");
+                    AppSettings.PathOverride = Path.Combine(Data, "settings.json");
+                    ServerConfig.PathOverride = Path.Combine(Data, "servers.cfg");
                     PlaceMemory.PathOverride = Path.Combine(Data, "place.json");
                     Stamps.PathOverride = Path.Combine(Data, "stamps.json");
-                    TerrainEditor.App.AppSettings.DataDirOverride = Data;
+                    AppSettings.DataDirOverride = Data;
                     // The tests' editor: "My game" never finds the player's own profiles.
-                    TerrainEditor.App.LocalGame.SearchDefaultPlaces = false;
+                    LocalGame.SearchDefaultPlaces = false;
                     break;
                 case "--secret-store":
                     _secretStore = Value(args, ref i);
@@ -138,7 +138,7 @@ public static class Options
                     string folder = Path.GetFullPath(Value(args, ref i));
                     try
                     {
-                        TerrainEditor.App.GameData.UseCopies(folder);
+                        GameData.UseCopies(folder);
                     }
                     catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
                     {
