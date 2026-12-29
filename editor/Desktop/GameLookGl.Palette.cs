@@ -3,7 +3,8 @@ using System.Numerics;
 namespace TerrainEditor.Desktop;
 
 /// <summary>
-/// The game's look colours at midday in the default Clear weather, as linear colours for the shaders.
+/// The game's look colours at midday in the default Clear weather, as linear colours for the shaders (the other hours:
+/// DayLight).
 /// </summary>
 public sealed partial class GameLookGl
 {
@@ -16,7 +17,7 @@ public sealed partial class GameLookGl
     /// <summary>
     /// An sRGB colour as linear.
     /// </summary>
-    private static Vector3 Srgb(float r, float g, float b) => new(Lin(r), Lin(g), Lin(b));
+    internal static Vector3 Srgb(float r, float g, float b) => new(Lin(r), Lin(g), Lin(b));
     /// <summary>
     /// The direction towards the sun, in Unity's world space.
     /// </summary>
@@ -55,7 +56,7 @@ public sealed partial class GameLookGl
     /// </summary>
     public static readonly Vector3 SkyHorizon = Srgb(0.55f, 0.72f, 0.84f);
     /// <summary>
-    /// The sun in view space (z mirrored), for the objects' simpler lighting.
+    /// The light drawn in (the view sets it each frame, for the hour chosen).
     /// </summary>
-    public static Vector3 SunDirView => new(SunDir.X, SunDir.Y, -SunDir.Z);
+    internal DayLight Light { get; set; } = DayLight.Day;
 }

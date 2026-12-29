@@ -41,6 +41,7 @@ public sealed partial class Scenes
             ("history", History),
             ("help", Help),
             ("walk", Walk),
+            ("time-of-day", TimeOfDay),
             // Ground tools (terrain.md).
             ("sculpt", Sculpt),
             ("brush-shapes", BrushShapes),

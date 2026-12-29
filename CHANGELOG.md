@@ -5,6 +5,16 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.148.0 — unreleased
+
+### Added
+- **Time of day in the View panel.** A slider and three choices, **Day**, **Dusk** and **Night**: the sun or the moon, the
+  sky, the fog and the shade follow the hour, on the ground, the water and every object. From dusk to dawn, fires,
+  torches and lamps light what is around them, with the colour and reach they have in the game. Only the view changes,
+  never the world's time. Works in worlds, in dungeons and in the Workshop, and is remembered. The view starts in the
+  same daylight as before. (#778)
+- The Workshop has the **View** panel, with **Game look**, **3D resolution** and **Time of day**.
+
 ## v1.147.0 — unreleased
 
 ### Added

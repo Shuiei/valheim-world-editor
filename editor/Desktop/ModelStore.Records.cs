@@ -18,7 +18,13 @@ public sealed partial class ModelStore
     /// <param name="Name">The model name it was asked by.</param>
     /// <param name="Parts">Its parts, never empty when loaded through the store.</param>
     /// <param name="RootScale">The prefab root's scale; used when a placed object has no scale of its own.</param>
-    public sealed record Model(string Name, List<Part> Parts, Vector3 RootScale);
+    public sealed record Model(string Name, List<Part> Parts, Vector3 RootScale)
+    {
+        /// <summary>
+        /// The lights it shines with at night, in the view's space, relative to the root as the parts are.
+        /// </summary>
+        internal IReadOnlyList<Lamps.Lamp> Lamps { get; init; } = [];
+    }
     /// <summary>
     /// A mesh's vertices and triangles.
     /// </summary>

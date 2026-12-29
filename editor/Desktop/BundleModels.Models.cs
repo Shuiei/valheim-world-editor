@@ -37,7 +37,7 @@ internal sealed partial class BundleModels
     private static ModelStore.Model ViewModel(string name, GameBundles.Model m, string from = "")
     {
         var parts = m.Parts.Select(p => new ModelStore.Part(from + p.Mesh.Key, p.Sub, p.Material is { } mat ? from + mat.Key : "", ViewMatrix(p.Matrix))).ToList();
-        return new ModelStore.Model(name, parts, new Vector3(m.RootScale[0], m.RootScale[1], m.RootScale[2]));
+        return new ModelStore.Model(name, parts, new Vector3(m.RootScale[0], m.RootScale[1], m.RootScale[2])) { Lamps = [.. m.Lights.Select(Lamps.Of)] };
     }
 
     /// <summary>

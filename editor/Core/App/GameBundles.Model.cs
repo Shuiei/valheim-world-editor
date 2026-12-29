@@ -41,7 +41,8 @@ public sealed partial class GameBundles
 
     /// <summary>
     /// Reads the model of a prefab's root: marks worn, broken and lower-detail parts (and for rooms their networked
-    /// objects and random parts) to be skipped, then walks the active objects placing each renderer's submeshes.
+    /// objects and random parts) to be skipped, then walks the active objects placing each renderer's submeshes, and
+    /// finds its lights.
     /// </summary>
     private Model ReadModel(string name, Where root, bool room)
     {
@@ -52,12 +53,13 @@ public sealed partial class GameBundles
             walk.RoomSkips(root.PathId, true);
         }
         walk.Walk(root.PathId, Matrix.Identity(), true);
+        walk.WalkLights(root.PathId, Matrix.Identity(), true);
         float[] rootScale = [1, 1, 1];
         if (Read(root.Bundle, root.PathId) is { } rgo && Components(root.Bundle, rgo).FirstOrDefault(c => c.Type == (int)AssetClassID.Transform).F is { } rt)
         {
             var s = rt["m_LocalScale"];
             rootScale = [s["x"].AsFloat, s["y"].AsFloat, s["z"].AsFloat];
         }
-        return new Model(name, walk.Parts, rootScale);
+        return new Model(name, walk.Parts, rootScale) { Lights = walk.Lights };
     }
 }

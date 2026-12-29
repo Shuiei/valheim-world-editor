@@ -16,7 +16,7 @@ namespace TerrainEditor.Desktop;
 ///    stroke &lt;tool&gt; &lt;x&gt; &lt;z&gt; &lt;steps&gt;  a brush stroke at world x, z (tool: raise, lower, smooth...)
 ///    picture &lt;file.png&gt;             a picture of the view shown (3D or map), once it is drawn
 ///    shot &lt;file.png&gt;                a picture of the whole window, panels and view (documentation)
-///    look &lt;game|seethrough&gt; &lt;on|off&gt;, look res &lt;sharp|balanced|fast&gt;
+///    look &lt;game|seethrough&gt; &lt;on|off&gt;, look res &lt;sharp|balanced|fast&gt;, look hour &lt;0..24&gt;
 ///                                   the View panel's Look switches
 ///    camera &lt;x&gt; &lt;z&gt; &lt;yaw°&gt; &lt;pitch°&gt; &lt;distance&gt; [y]  the 3D view's camera on world x, z (at height y:
 ///                                               inside a dungeon)
