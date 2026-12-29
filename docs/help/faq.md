@@ -28,6 +28,11 @@ Yes, in a saved world, without a mod: on the world map, press **World settings**
 global keys, and moves the world's day on. The day never goes back, and each player's character keeps its own memory of
 the bosses. See [World settings](../world-settings.md).
 
+## Is my work lost if the editor crashes?
+
+No. Open the world (or the Workshop) again and choose **Bring it back**: at most the last few seconds are missing. See
+[After a crash](../concepts/saving-and-history.md#after-a-crash).
+
 ## Do the players on my server need anything?
 
 No. Only the game or server that hosts the world needs BepInEx and the plugin, and only for live editing. Players

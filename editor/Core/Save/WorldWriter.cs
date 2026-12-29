@@ -26,7 +26,8 @@ namespace TerrainEditor.Save;
 /// saves, which are made from it too), and the files of Drop (an earlier save of the same session) with them
 /// </description></item>
 /// </list>
-/// No backup folder: nothing is removed before the new save has read back right.
+/// The writer makes no backup folder: nothing is removed before the new save has read back right (the copy made before a
+/// session's first save is the session's, App.SaveBackups).
 /// </summary>
 public static partial class WorldWriter
 {

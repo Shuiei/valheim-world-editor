@@ -118,6 +118,7 @@ public sealed partial class WorldSession
         LiveSync.Reset();
         _digests.Clear();
         ForgetHistory();
+        Settled?.Invoke();
         TakeBackHistory(carried, [], done: true, later: true);
     }
 
@@ -148,6 +149,7 @@ public sealed partial class WorldSession
         Area = null;
         // The world is as it was last saved: so is the history kept then.
         _nextId = -1;
+        Settled?.Invoke();
         RestoreHistory();
     }
 }

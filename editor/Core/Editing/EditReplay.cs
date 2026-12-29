@@ -41,6 +41,23 @@ public sealed partial class EditReplay
 
         /// <summary>The world's settings changed as of its last save.</summary>
         public SettingsEdit Settings { get; init; } = SettingsEdit.None;
+
+        /// <summary>
+        /// The settings of the save read, when the world given for it holds a part of it only (work recovered after a
+        /// crash); null: that world's.
+        /// </summary>
+        public WorldSettings? SettingsRead { get; init; }
+
+        /// <summary>
+        /// Zones known to have the ground the editor left there, whatever their data looks like (No limit ground is in
+        /// the files as ground discs): no clash. Empty unless the caller can tell (work recovered after a crash).
+        /// </summary>
+        public IReadOnlySet<(int X, int Z)> AsLeft { get; init; } = new HashSet<(int X, int Z)>();
+
+        /// <summary>
+        /// Objects of the save read whose data the caller knows could not be read (ids there): taken as maybe changed.
+        /// </summary>
+        public IReadOnlySet<int> Unread { get; init; } = new HashSet<int>();
     }
 
     /// <summary>Something the game changed too, of what the editor changed.</summary>

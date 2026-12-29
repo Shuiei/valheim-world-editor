@@ -78,6 +78,7 @@ public static partial class SettingsDialog
                         Hint(Lang.T("settings.addOnsHint")),
                         _addOns,
                         BuildHistory(),
+                        BuildBackups(),
                         drawing,
                         _error,
                         new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), Children = { cancel, save } },

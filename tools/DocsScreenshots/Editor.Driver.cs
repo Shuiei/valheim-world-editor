@@ -44,11 +44,14 @@ public sealed partial class Editor
     }
 
     /// <summary>The app's next answer line (starting "@@ "); other output is skipped.</summary>
-    private string Answer()
+    private string Answer() => Answer(_p);
+
+    /// <summary>The next answer line of this process.</summary>
+    private static string Answer(Process p)
     {
         while (true)
         {
-            string line = _p.StandardOutput.ReadLine() ?? throw new InvalidOperationException("the editor stopped");
+            string line = p.StandardOutput.ReadLine() ?? throw new InvalidOperationException("the editor stopped");
             if (line.StartsWith("@@ ", StringComparison.Ordinal))
             {
                 return line;

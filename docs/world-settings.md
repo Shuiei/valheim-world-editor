@@ -103,10 +103,13 @@ Moving on is like leaving the world alone for that long. When somebody comes nea
 - **Undo works after a save too.** Undo the change on this page, then save again. The page's undo is its own: the
   changes are not in an area's [History](concepts/saving-and-history.md#history), and the list is empty again when you
   open the world anew.
+- **After a crash** the changes not saved yet are offered again, with those made in the 3D editor: see
+  [After a crash](concepts/saving-and-history.md#after-a-crash).
 - **Discard** drops every change not saved yet, those made in the 3D editor included, after asking.
 - **The settings are back as they were in game?** See
   [World settings go back in game](help/troubleshooting.md#world-settings-go-back-in-game).
-- **Before a big step in time,** [make a copy of the world](guides/back-up-a-world.md): once players have been in the
+- **Before a big step in time,** [make a copy of the world](guides/back-up-a-world.md) of your own, beside the one the
+  editor makes before your first save: once players have been in the
   world, what grew or burnt cannot be put back.
 - **Live,** the page shows the running game's settings and changes nothing.
 - **Worlds of Expand World Data:** what **Regrow nature** plants follows the bosses as you have them on this page.

@@ -41,6 +41,19 @@ public sealed partial class EditStore
         }
     }
 
+    /// <summary>Events a history brought from elsewhere starts or can start again: their ids are given to no other.</summary>
+    /// <param name="edits">The events, asked for or not.</param>
+    public void KeepEventIds(IEnumerable<EventEdit> edits)
+    {
+        lock (_lock)
+        {
+            foreach (EventEdit e in edits)
+            {
+                _nextEventId = Math.Min(_nextEventId, e.Id - 1);
+            }
+        }
+    }
+
     /// <summary>Asks for an event to be started or stopped, or drops that.</summary>
     /// <param name="edit">The start or the stop.</param>
     /// <param name="on">Whether it is asked for.</param>

@@ -5,8 +5,8 @@ namespace TerrainEditor.Desktop;
 public sealed partial class MainWindow
 {
     /// <summary>
-    /// Like the web editor's Save: asks first, writes (the old save kept until the new one reads back; no backup
-    /// folder), then says what was done. Live, it applies instead; in the Workshop it saves the blueprint.
+    /// Like the web editor's Save: asks first, writes (the old save kept until the new one reads back; the
+    /// world's folder copied beside it before the session's first save), then says what was done. Live, it applies instead; in the Workshop it saves the blueprint.
     /// </summary>
     internal async Task Save()
     {
@@ -44,7 +44,7 @@ public sealed partial class MainWindow
         int? newer = null;
         try
         {
-            var o = await Task.Run(s.SaveOutcome);
+            var o = await SaveAsking(s.Scene.Owner, s.SaveOutcome);
             var res = o.Saved!;
             string msg = o.Message;
             if (res.Skipped.Count > 0)
@@ -55,7 +55,7 @@ public sealed partial class MainWindow
             // The log stays English.
             Options.Say("Save: " + o.Report.English);
             newer = res.Saved ? null : s.Scene.Owner?.GameSaveSince();
-            if (newer == null)
+            if (newer == null && !o.NoBackup)
             {
                 await Tell(msg);
             }
@@ -79,5 +79,29 @@ public sealed partial class MainWindow
         // (and the Save button comes back).
         View.RefreshNewMarkers();
         UpdateSaveBar();
+    }
+
+    /// <summary>
+    /// Saves off the window's thread, behind the veil. When the world's folder cannot be copied before the session's
+    /// first save (a full disk), nothing was written: says why and asks whether to save without a backup.
+    /// </summary>
+    /// <param name="w">The world.</param>
+    /// <param name="save">Saves it.</param>
+    /// <returns>What was done; <see cref="WorldSession.Outcome.NoBackup"/>: nothing, and the user was told.</returns>
+    private async Task<WorldSession.Outcome> SaveAsking(WorldSession? w, Func<WorldSession.Outcome> save)
+    {
+        var o = await Task.Run(save);
+        if (!o.NoBackup || w == null)
+        {
+            return o;
+        }
+        Busy(null);
+        if (!await Ask(Lang.T("save.backup.title"), o.Message + "\n\n" + Lang.T("save.backup.ask"), Lang.T("save.backup.without"), Lang.T("save.backup.stop")))
+        {
+            return o;
+        }
+        w.WithoutBackup = true;
+        Busy(Lang.T("save.msg.saving"));
+        return await Task.Run(save);
     }
 }

@@ -52,8 +52,10 @@ public sealed partial class WorldSession
         ForgetSaves();
         // The settings waiting came along; the steps before them were made on the world as it was before the game changed it.
         ForgetSettings();
+        // Not what the backup of this session holds: the next save makes another.
+        _backedUp = false;
         Area = null;
-        var (history, steps, dropped) = Refit(kept, plan, r);
+        var (history, steps, dropped) = Refit(kept, plan, r, c => c with { Earlier = true });
         History = history;
         Restored = history == null ? null : new HistoryFile.Restored(history, steps, true, DateTime.Now) { Replayed = true };
         EarlierAllowed = false;

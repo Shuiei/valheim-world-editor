@@ -23,6 +23,9 @@ public sealed partial class EditSession
     /// </param>
     public sealed record Kept(List<Change> Undo, List<Change> Redo, int Ox, int Oz, int W, int X0, int Z0, Dictionary<Change, int[]> Ids, Dictionary<Change, Frame>? Frames = null)
     {
+        /// <summary>No history.</summary>
+        internal static Kept None => new([], [], 0, 0, 1, 0, 0, []);
+
         /// <summary>The frame a change's points and zones are in: its own when it has one, else the kept one.</summary>
         public Frame FrameOf(Change c) => Frames != null && Frames.TryGetValue(c, out var f) ? f : new Frame(Ox, Oz, W, X0, Z0);
 

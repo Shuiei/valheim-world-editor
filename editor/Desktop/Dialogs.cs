@@ -42,6 +42,41 @@ public static class Dialogs
     }
 
     /// <summary>
+    /// Work kept against a crash: brought back (Enter), thrown away, or left for another time (Esc, or the dialog
+    /// closed).
+    /// </summary>
+    /// <param name="owner">The window it is modal to.</param>
+    /// <param name="title">The dialog's title.</param>
+    /// <param name="text">What was kept.</param>
+    internal static async Task<RecoveryAnswer> AskRecovery(Window owner, string title, string text)
+    {
+        var result = RecoveryAnswer.NotNow;
+        var dialog = Modal(title, 560);
+        var back = new Button { Content = Lang.T("recovery.bringBack"), IsDefault = true }.Tip("recovery.bringBack");
+        back.Click += (_, _) => { result = RecoveryAnswer.BringBack; dialog.Close(); };
+        var away = new Button { Content = Lang.T("recovery.throwAway") }.Tip("recovery.throwAway");
+        away.Click += (_, _) => { result = RecoveryAnswer.ThrowAway; dialog.Close(); };
+        var later = new Button { Content = Lang.T("recovery.notNow"), IsCancel = true }.Tip("recovery.notNow");
+        later.Click += (_, _) => dialog.Close();
+        dialog.KeyDown += (_, e) =>
+        {
+            if (e.Key == Avalonia.Input.Key.F1)
+            {
+                HelpWindow.Open(HelpTopics.Recovery);
+                e.Handled = true;
+            }
+        };
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(18),
+            Spacing = 16,
+            Children = { new SelectableTextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 13 }, ButtonRow(Ui.HelpButton(() => HelpTopics.Recovery), back, away, later) },
+        };
+        await dialog.ShowDialog(owner);
+        return result;
+    }
+
+    /// <summary>
     /// A script Claude wrote, shown before it runs: what it is, its code (read-only, scrolled when long), Run it or
     /// Refuse. Refuse takes Enter and Esc, so a key pressed by habit runs nothing. True when Run it is chosen.
     /// </summary>

@@ -21,11 +21,16 @@ public sealed partial class EditReplay
         {
             r._savedAdds.TryAdd(n.Id, n);
         }
+        foreach (int id in saved.Unread)
+        {
+            r._oldData[id] = null;
+            r._unread.Add(id);
+        }
         r.PlanZones(edits, saved);
         r.PlanObjects(edits.Deleted, edits.Added, edits.Gone, saved);
         r._resets.AddRange(edits.Resets);
         r._events.AddRange(edits.Events);
-        if (WorldSettings.Of(old, live: false) is { } was && WorldSettings.Of(newer, live: false) is { } now)
+        if ((saved.SettingsRead ?? WorldSettings.Of(old, live: false)) is { } was && WorldSettings.Of(newer, live: false) is { } now)
         {
             var settings = edits.Settings.Onto(was, now, saved.Settings, waiting: true);
             // The clock only goes on (WorldChoices.SetTime): the game's is past the one asked for.
@@ -48,7 +53,7 @@ public sealed partial class EditReplay
             var was = Ground(read, key);
             var now = Ground(game, key);
             var last = saved.Zones.Contains(key) ? edits.BaselineOf(key.ZoneX, key.ZoneZ) ?? new ZoneEdit(key.ZoneX, key.ZoneZ) : was;
-            if (now.SameGround(was) || now.SameGround(last))
+            if (now.SameGround(was) || now.SameGround(last) || saved.AsLeft.Contains(key))
             {
                 _zones.Add(mine);
             }

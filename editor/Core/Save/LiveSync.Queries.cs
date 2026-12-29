@@ -21,6 +21,18 @@ public sealed partial class LiveSync
         }
     }
 
+    /// <summary>A copy of the world's objects the game no longer has because the editor removed them (applied).</summary>
+    public HashSet<int> Destroyed
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return [.. _destroyed];
+            }
+        }
+    }
+
     /// <summary>
     /// The game removed an object the editor made (a player picked or destroyed it): no longer the editor's to remove
     /// or to count.
