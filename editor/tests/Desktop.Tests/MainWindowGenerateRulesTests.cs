@@ -25,10 +25,10 @@ public sealed class MainWindowGenerateRulesTests : IDisposable
     {
         public void Register(IExtensionRegistry registry) => registry.AddWorldRules(this);
 
-        public Task<WorldRules?> ForWorld(WorldRulesRequest world) => Task.FromResult<WorldRules?>(new WorldRules
-        {
-            Vegetation = [new VegetationRule { prefab = world.LoadedGlobalKeys?.Contains("defeated_eikthyr") == true ? "Oak1" : "Beech1" }],
-        });
+        public static WorldRules Rules(bool beaten) => new() { DataInstalled = true, Vegetation = [new VegetationRule { prefab = beaten ? "Oak1" : "Beech1" }] };
+
+        public Task<WorldRules?> ForWorld(WorldRulesRequest world) =>
+            Task.FromResult<WorldRules?>(Rules(world.LoadedGlobalKeys?.Contains("defeated_eikthyr") == true));
 
         public Task<WorldRules?> ForNewWorld() => Task.FromResult<WorldRules?>(null);
     }
@@ -38,11 +38,14 @@ public sealed class MainWindowGenerateRulesTests : IDisposable
     [InlineData(true)]
     public async Task WhatGrowsFollowsTheBossesNotSavedYet(bool offered)
     {
-        ModExtensions.UseForTests(("AfterBoss", new AfterBoss()));
         Fixtures.UseLocations();
         using var r = new WorldWindowRun();
         await r.Open();
         var w = r.W.World!;
+        // Opening a world reads the player's own extensions again: the mod comes after, with the rules it gave then.
+        ModExtensions.UseForTests(("AfterBoss", new AfterBoss()));
+        w.World.Rules = AfterBoss.Rules(beaten: false);
+        w.Terrain.UseVegetation(w.World.Rules.Vegetation!);
         string Grows() => Assert.Single(w.Terrain.Rules.Vegetation!).prefab;
         Assert.Equal("Beech1", Grows());
         Assert.True(w.ChangeSettings(SettingsEdit.None.With(new KeyEdit("defeated_eikthyr", "defeated_eikthyr", Setting: false)), Said.Raw("boss")));

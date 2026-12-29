@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
+using TerrainEditor.App;
 
 namespace TerrainEditor.Desktop.Tests;
 
@@ -10,10 +11,13 @@ namespace TerrainEditor.Desktop.Tests;
 internal static class SettingsDialogRun
 {
     /// <summary>
-    /// A temporary folder for the folders the Settings window is given; deleted when disposed.
+    /// A temporary folder for the folders the Settings window is given; deleted when disposed. How many copies of a world
+    /// are kept, which saving the settings sets for the whole editor, is then put back as it was: the next tests make none.
     /// </summary>
     internal sealed class Temp : IDisposable
     {
+        private readonly int _backups = SaveBackups.Kept;
+
         public string Root { get; } = Path.Combine(Path.GetTempPath(), "vwe-settings-ui-" + Guid.NewGuid().ToString("N")[..8]);
 
         /// <summary>
@@ -39,6 +43,7 @@ internal static class SettingsDialogRun
         /// <inheritdoc/>
         public void Dispose()
         {
+            SaveBackups.Kept = _backups;
             if (Directory.Exists(Root))
             {
                 Directory.Delete(Root, true);
