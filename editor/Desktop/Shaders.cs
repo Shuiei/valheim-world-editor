@@ -20,12 +20,12 @@ public static class Shaders
 		""";
 
     /// <summary>
-    /// The plain terrain's fragment shader: vertex colour lit by the sun with a fixed ambient; nothing where a mod's
+    /// The plain terrain's fragment shader: vertex colour lit by the sun or the moon and the ambient light; nothing where a mod's
     /// extension cuts the ground (GroundCuts) or its layers stand in for a ground cell (SceneLayers).
     /// </summary>
     public const string TerrainFs = """
 		in vec3 vNor; in vec3 vCol; in float vY; in float vCut; in vec2 vView;
-		uniform vec3 uSun;
+		uniform vec3 uSun, uSunColor, uAmbient;
 		uniform float uHolesOn;
 		uniform sampler2D uHoles;
 		uniform vec4 uHoleGrid;
@@ -36,7 +36,7 @@ public static class Shaders
 				ivec2 c = ivec2(floor(vec2(vView.x + uHoleGrid.x, -vView.y + uHoleGrid.y)));
 				if (c.x >= 0 && c.y >= 0 && float(c.x) < uHoleGrid.z && float(c.y) < uHoleGrid.w && texelFetch(uHoles, c, 0).r > 0.0) discard;
 			}
-			float l = 0.35 + 0.8 * max(dot(normalize(vNor), uSun), 0.0);
+			vec3 l = uAmbient + uSunColor * max(dot(normalize(vNor), uSun), 0.0);
 			frag = vec4(pow(vCol * l, vec3(1.0 / 2.2)), 1.0);
 		}
 		""";
@@ -64,7 +64,7 @@ public static class Shaders
 		""";
 
     /// <summary>
-    /// The objects' fragment shader. Lit like the game look's day (sun, flat ambient, fog), in view space (the
+    /// The objects' fragment shader. Lit like the game look (sun or moon, flat ambient, fog), in view space (the
     /// sun's z mirrored); also draws see-through materials (glass) by their alpha, the Place tool's ghosts, see-through
     /// buildings, the view's cut and the support check's tint; or one flat colour (uFlat, its alpha not zero), the
     /// selection's outline mask (GlView.Outline).
@@ -188,10 +188,11 @@ public static class Shaders
 		void main() { gl_Position = uViewProj * vec4(aPos, 1.0); }
 		""";
 
-    /// <summary>The water plane's fragment shader: one fixed see-through blue.</summary>
+    /// <summary>The water plane's fragment shader: one see-through blue, as bright as the hour.</summary>
     public const string WaterFs = """
+		uniform vec3 uShine;
 		out vec4 frag;
-		void main() { frag = vec4(0.16, 0.36, 0.52, 0.72); }
+		void main() { frag = vec4(vec3(0.16, 0.36, 0.52) * uShine, 0.72); }
 		""";
 
     /// <summary>A colour's channels (0..1, as shown) as the linear values the ground shader takes.</summary>

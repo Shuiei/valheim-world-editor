@@ -17,16 +17,16 @@ public sealed partial class GlView
     /// <returns>The material uniforms, to draw the batches with.</returns>
     private unsafe MaterialUniforms SetObjectUniforms(WorldScene s, Matrix4x4 vp, Vector3 eye)
     {
-        var sun = GameLookGl.SunDirView;
+        var sun = _light.SunDirView;
         _gl.UseProgram(_objectProg);
         _gl.UniformMatrix4(_u.At(_objectProg, "uViewProj"), 1, false, (float*)&vp);
         _gl.Uniform3(_u.At(_objectProg, "uSun"), sun.X, sun.Y, sun.Z);
         void V3(string n, Vector3 v) => _gl.Uniform3(_u.At(_objectProg, n), v.X, v.Y, v.Z);
-        V3("uSunColor", GameLookGl.SunColor);
-        V3("uAmbient", GameLookGl.Ambient);
-        V3("uFogColor", GameLookGl.FogColor);
-        V3("uSunFogColor", GameLookGl.SunFogColor);
-        _gl.Uniform1(_u.At(_objectProg, "uFogDensity"), GameLookGl.FogDensity);
+        V3("uSunColor", _light.SunColor);
+        V3("uAmbient", _light.Ambient);
+        V3("uFogColor", _light.FogColor);
+        V3("uSunFogColor", _light.SunFogColor);
+        _gl.Uniform1(_u.At(_objectProg, "uFogDensity"), _light.FogDensity);
         _gl.Uniform1(_u.At(_objectProg, "uFogStart"), GameLookGl.FogStart);
         V3("uEye", eye);
         var u = MaterialUniforms.Of(_u, _objectProg);

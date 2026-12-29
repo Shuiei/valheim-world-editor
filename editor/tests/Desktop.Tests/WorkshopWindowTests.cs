@@ -90,7 +90,11 @@ public class WorkshopWindowTests
         Assert.True(w.BuildPanel.Card.IsVisible);
         Assert.False(w.PlacePanel.Card.IsVisible);
         Assert.False(w.MaskPanel.Card.IsVisible);
-        Assert.False(w.ViewButton.IsVisible);
+        // The View panel keeps the look and the time of day, without what only worlds have.
+        Assert.True(w.ViewButton.IsVisible);
+        w.ShowRight(w.ViewPanelCard);
+        Assert.True(w.GameLookBox.IsEffectivelyVisible && w.HourSlider.IsEffectivelyVisible);
+        Assert.False(w.SeeThroughBox.IsEffectivelyVisible || w.WaterBox.IsEffectivelyVisible || w.SlopeBox.IsEffectivelyVisible);
         Assert.False(w.View.IsOverlayShown(Overlays.Layer.Borders));
         // A building piece, one at a time, facing the turn.
         Assert.Equal(Expected3, w.PlaceTool.Chosen);
@@ -123,7 +127,8 @@ public class WorkshopWindowTests
         Assert.True(w.PlaceTool.RandomYaw && w.PlaceTool.SnapTo && !w.PlaceTool.Building);
         Assert.Equal(0, w.PlaceTool.GridStep);
         Assert.Null(w.PlaceInput.TurnStep);
-        Assert.True(w.ViewButton.IsVisible);
+        w.ShowRight(w.ViewPanelCard);
+        Assert.True(w.SeeThroughBox.IsEffectivelyVisible && w.WaterBox.IsEffectivelyVisible && w.SlopeBox.IsEffectivelyVisible);
         Assert.True(w.View.IsOverlayShown(Overlays.Layer.Borders));
     }
 }

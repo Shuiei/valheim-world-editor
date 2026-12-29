@@ -72,8 +72,9 @@ public sealed partial class GlView
             rw = pw;
             rh = ph;
         }
-        BeginPicture(fb, low, rw, rh);
         var (view, eye) = CameraView();
+        _light = DayLight.At(_hour, dungeon: eye.Y > InteriorHeight);
+        BeginPicture(fb, low, rw, rh);
         var proj = Perspective(60 * MathF.PI / 180, pw / (float)ph, 0.5f, 6000);
         // Half a tool line's width per metre from the eye: about 1.25 screen pixels, and never under
         // 0.9 pixel of the 3D view's own resolution (thinner lines break up when it is scaled up).

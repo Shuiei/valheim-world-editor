@@ -160,10 +160,11 @@ public sealed partial class GameLookGl
 		""";
 
     /// <summary>
-    /// The sky's fragment shader: the gradient, moving clouds on a flat layer, the sun and the fog at the horizon.
+    /// The sky's fragment shader: the gradient, moving clouds on a flat layer, the sun or the moon and the fog at
+    /// the horizon.
     /// </summary>
     private const string SkyFs = """
-		uniform vec3 uTop, uHorizon, uSunDir, uSunColor;
+		uniform vec3 uTop, uHorizon, uSunDir, uSunColor, uShine;
 		uniform vec4 _Time;
 		in vec3 vDir;
 		out vec4 fragColor;
@@ -182,7 +183,7 @@ public sealed partial class GameLookGl
 		  if (d.y > 0.01) {
 		    vec2 uv = du.xz / (d.y + 0.08) * 1.6 + vec2(_Time.y * 0.004, _Time.y * 0.002);
 		    float c = smoothstep(0.5, 0.78, fbm(uv));
-		    col = mix(col, vec3(0.92, 0.93, 0.95) * (0.75 + 0.25 * up), c * smoothstep(0.01, 0.2, d.y) * 0.85);
+		    col = mix(col, vec3(0.92, 0.93, 0.95) * uShine * (0.75 + 0.25 * up), c * smoothstep(0.01, 0.2, d.y) * 0.85);
 		  }
 		  float s = max(dot(du, uSunDir), 0.0);
 		  col += uSunColor * (pow(s, 1800.0) * 6.0 + pow(s, 12.0) * 0.12);
@@ -212,7 +213,7 @@ public sealed partial class GameLookGl
 		uniform vec4 uRegion;
 		uniform float uWater;
 		uniform vec3 uTop, uHorizon, uSunDir, uSunColor, _WorldSpaceCameraPos;
-		uniform vec3 uShallow, uDeep, uSurface;
+		uniform vec3 uShallow, uDeep, uSurface, uShine;
 		uniform vec4 uShore;
 		uniform vec4 _Time;
 		in vec3 vWorld;
@@ -234,7 +235,7 @@ public sealed partial class GameLookGl
 		  float viewDepth = depth / max(v.y, 0.15);
 		  vec3 body = mix(uShallow, uDeep, 1.0 - exp(-viewDepth * 0.16));
 		  body = mix(body, uShore.rgb, uShore.a * (1.0 - smoothstep(0.0, 2.5, viewDepth)));
-		  body *= 0.55 + 0.45 * max(dot(n, uSunDir), 0.0);
+		  body *= (0.55 + 0.45 * max(dot(n, uSunDir), 0.0)) * uShine;
 		  vec3 r = reflect(-v, n); r.y = abs(r.y);
 		  vec3 skyCol = mix(uHorizon, uTop, pow(max(r.y, 0.0), 0.55)) * uSurface;
 		  float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
@@ -243,7 +244,7 @@ public sealed partial class GameLookGl
 		  col += uSunColor * (pow(max(dot(n, h), 0.0), 2000.0) * 1.5 + pow(max(dot(n, h), 0.0), 120.0) * 0.08);
 		  // Foam where the water meets the shore.
 		  float foam = (1.0 - smoothstep(0.0, 0.35, depth)) * (0.6 + 0.4 * sin(_Time.y * 1.3 + dot(p, vec2(0.6, 0.8)) * 1.7));
-		  col = mix(col, vec3(0.8, 0.85, 0.85), foam * (inside ? 0.3 : 0.0));
+		  col = mix(col, vec3(0.8, 0.85, 0.85) * uShine, foam * (inside ? 0.3 : 0.0));
 		  float alpha = inside ? smoothstep(0.0, 0.35, depth) : 1.0;
 		  fragColor = vec4(toSRGB(applyFogDir(col, dist, -v, uSunDir)), alpha);
 		}
