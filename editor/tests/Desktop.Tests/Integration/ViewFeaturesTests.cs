@@ -145,7 +145,7 @@ public class ViewFeaturesTests
         Assert.Equal("06:15", w.HourText.Text);
         foreach (var (button, hour, shown) in new[] { (w.NightButton, 0f, "00:00"), (w.DuskButton, 17.5f, "17:30"), (w.DayButton, 12f, "12:00") })
         {
-            button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Equal(hour, w.View.Hour);
             Assert.Equal(shown, w.HourText.Text);
         }
