@@ -32,6 +32,10 @@ public sealed partial class MapPage
             Cursor.Text = "";
             Spot = null;
             Target = null;
+            Goal = null;
+            Place = null;
+            GoBox.Text = "";
+            SayGo("");
             Map.Chosen = null;
             _pickBox.IsVisible = false;
             _hits = [];
@@ -76,7 +80,8 @@ public sealed partial class MapPage
         FillEdited();
         _players.Stop();
         Map.Players = [];
-        PlaceLabels();
+        // Read again: the 3D view may have kept or deleted some since. Places the labels too.
+        BookmarkRows.Refresh();
         if (session.IsLive)
         {
             _ = PollPlayers();
@@ -102,7 +107,7 @@ public sealed partial class MapPage
         _hovered = null;
         _session = null;
         Map.Players = [];
-        PlaceLabels();
+        BookmarkRows.Refresh();
     }
 
     /// <summary>

@@ -45,6 +45,7 @@ public sealed partial class MapView : OpenGlControlBase, IDisposable
         DrawIcons(w, h, mpp);
         _gl.UseProgram(_fillProg);
         DrawPortals();
+        DrawBookmarks();
         DrawPins();
         _gl.Disable(EnableCap.Blend);
         _gl.BindVertexArray(0);

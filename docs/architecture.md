@@ -151,7 +151,7 @@ against a crash too (`MainWindow.WorkshopRecovery.cs`), under the key `RecoveryF
 
 | Area | Types | Notes |
 |---|---|---|
-| Start and pages | `Program`, `Options`, `App` (`editor/Desktop/Program.cs`), `MainWindow` (+ `.Editor`, `.Workshop`, `.Dungeon` partials), `StartPage`, `MapPage` (+ `.Zones` partial), `NewWorldPage`, `SettingsDialog` | `MainWindow` holds the pages and the 3D editor: top bar, tool rail (`ToolPanel`, `ToolMode`), the right-hand panels, keys. |
+| Start and pages | `Program`, `Options`, `App` (`editor/Desktop/Program.cs`), `MainWindow` (+ `.Editor`, `.Workshop`, `.Dungeon` partials), `StartPage`, `MapPage` (+ `.Zones`, `.GoTo` and `.Bookmarks` partials; `BookmarkList` is the list the map and the 3D editor share), `NewWorldPage`, `SettingsDialog` | `MainWindow` holds the pages and the 3D editor: top bar, tool rail (`ToolPanel`, `ToolMode`), the right-hand panels, keys. |
 | Help | `HelpWindow` (+ `.Side`), `HelpView` (+ `.Text`, `.Table`), `HelpDocs` (+ `.Languages`), `HelpContents`, `HelpSearch`, `HelpText` | The documentation in the app: `docs/` (pages and pictures; not the release notes, the developers' pages or the pointer pages, see [writing-docs.md](dev/writing-docs.md)) is carried in the program as `Docs/...` resources and read with Markdig as GitHub reads it (tables, alerts, heading ids). `HelpContents` takes the contents from `docs/README.md`'s lists; `HelpView` draws a page with the app's controls; links to anything not carried open on GitHub. Translations are folders `docs/<code>/` (with their own `README.md` and `images/`, see [translating.md](translating.md#translating-the-documentation)), carried the same way: places stay English pages (`HelpTarget`, the contents, `HelpTopics`), and `HelpDocs.ShownFile` gives the file shown for one in the editor's language; links and pictures are read from that file, English heading ids lead to a translation with the same headings (`HelpDocs.AnchorAliases`), and one whose source mark is not its English page's is shown with a note (`HelpDocs.IsOutdated`). `HelpDocsTests` checks every link and picture of every page, translations' included. |
 | 3D view | `GlView` (one partial file per concern: `.Camera`, `.Input`, `.Tools`, `.Render`, `.Terrain`, `.Models`, `.Objects`, `.Cells`, `.Shapes`, `.Picking`, `.Overlays`, and `.Overlays.<tool>` for each tool's marks), `GlObjects`, `Shaders`, `GameLookGl` (with `WaterTint`, its water colours), `ModelStore`, `BundleModels`, `LocationParts`, `StandItems`, `SceneReads`, `Picking`, `Overlays`, `Gizmo` | OpenGL 3.3 or ES 3.0; objects drawn instanced. The view mirrors z (Unity is left-handed): see the comment at the top of `WorldScene`. |
 | Open world | `WorldSession`, `WorldScene`, `EditSession`, `Ground`, `HistoryFile` | One `WorldSession` per open world, one `WorldScene` + `EditSession` per open area. |
@@ -169,7 +169,7 @@ against a crash too (`MainWindow.WorkshopRecovery.cs`), under the key `RecoveryF
 | Game data | `GameLook`, `GameBundles`, `GameData`, `GameCatalogues*`, `GameLocations`, `GameTextures`, `Crunch`, `GameShader`, `TerrainShader` (`editor/Core/App/`) | Below. |
 | Live | `LiveBridge`, `LiveSync` (`editor/Core/Save/`), `Tunnel`, `ServerConfig`, `LocalGame` (`editor/Core/App/`) | Below. |
 | Claude, scripts | `ClaudeServer`, `ClaudeTools`, `ClaudeBuilder`, `ClaudeGuide`, `ClaudeRelay`, `ScriptHost`, `ScriptApi.csx` (`editor/Desktop/`) | Below. |
-| Remembered | `AppSettings` (`settings.json`), `ServerConfig` (`servers.cfg`), `Prefs` (`prefs.json`), `PlaceMemory`, `Stamps`, `SavedSelections`, `Places`, `RecoveryFile` (`recovery/`), `SaveBackups` (`backups.json`: the copies it made) | All in the data folder (`AppSettings.UserDataDir`), pointed elsewhere by `--data` and by the tests. |
+| Remembered | `AppSettings` (`settings.json`), `ServerConfig` (`servers.cfg`), `Prefs` (`prefs.json`), `PlaceMemory`, `Stamps`, `SavedSelections` and `Bookmarks` (one list per world name, read and written by `PerWorldFile`), `Places`, `RecoveryFile` (`recovery/`), `SaveBackups` (`backups.json`: the copies it made) | All in the data folder (`AppSettings.UserDataDir`), pointed elsewhere by `--data` and by the tests. |
 
 ### Threads
 
@@ -673,7 +673,7 @@ reference rewritten (`ObjectLinks.Remap`): two groups under one id would share t
 them in a refactor loses users' data or breaks a client:
 
 - `AppSettings` properties (`settings.json`, `System.Text.Json` by property name), `PlaceMemory`'s,
-  the records in `Stamps` and `SavedSelections`, and the keys `Prefs` binds (`prefs.json`).
+  the records in `Stamps`, `SavedSelections` and `Bookmarks`, and the keys `Prefs` binds (`prefs.json`).
 - The keys in `servers.cfg` (`ServerConfig`) and the plugin's settings (`Http`/`BindAddress`, `Port`,
   `Token`; its GUID `Tie.WorldEditorBridge` names the file).
 - The game-data JSON (`game-<kind>.json` and `editor/tests/fixtures/<kind>.json`, written by
