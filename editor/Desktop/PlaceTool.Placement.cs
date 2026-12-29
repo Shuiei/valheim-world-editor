@@ -38,7 +38,7 @@ public sealed partial class PlaceTool
     /// <param name="s">The scene.</param>
     /// <param name="g">The grid point.</param>
     /// <returns>The share of the objects kept there, 0 to 1.</returns>
-    private float ClumpShare(WorldScene s, Vector2 g)
+    internal float ClumpShare(WorldScene s, Vector2 g)
     {
         float c = Clump / 100;
         if (c <= 0)

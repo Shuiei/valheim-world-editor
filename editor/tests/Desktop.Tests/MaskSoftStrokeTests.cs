@@ -177,9 +177,9 @@ public class MaskSoftStrokeTests
     {
         var s = Ramp();
         var copy = s.Ground.Copy();
-        copy.SetHeight(500, 33);
+        copy.SetHeight(500, 40);
         Assert.Equal(0, s.Ground.Mod[500]);
-        Assert.Equal(33, copy.HeightOf(500), 3);
+        Assert.Equal(40, copy.HeightOf(500), 3);
         Assert.Equal(s.Ground.HeightOf(501), copy.HeightOf(501));
         // A frame off the ground changes nothing.
         var stroke = new Stroke { Tool = BrushTool.Raise, Start = s.Ground.Snapshot(), Full = copy };
