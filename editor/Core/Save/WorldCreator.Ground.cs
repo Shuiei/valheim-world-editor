@@ -80,7 +80,9 @@ public static partial class WorldCreator
     private static void Paint(ZoneEdit edit, Vector3 surface, PaintArea paint)
     {
         float reach = paint.Radius + paint.Border;
+#pragma warning disable S1244 // Exactly 0 is the game's value for no paint.
         if (reach == 0f)
+#pragma warning restore S1244
         {
             return;
         }
