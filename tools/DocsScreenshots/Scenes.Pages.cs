@@ -146,6 +146,17 @@ public sealed partial class Scenes
     /// <param name="size">The area's width in zones.</param>
     private static void OpenSaved(Editor e, int size = 1)
     {
+        OpenCard(e);
+        e.Send($"area {ZoneX} {ZoneZ} {size}");
+        e.CloseLocationNote();
+        e.Send("click Water");
+        e.Send("click Limit marks");
+        e.Send("click View");
+    }
+
+    /// <summary>The Docs world opened from its card on the start page (linked in Valheim's own folder), its map shown.</summary>
+    private static void OpenCard(Editor e)
+    {
         e.Send("click A saved world");
         e.Send("wait 1500");
         e.Send("click Docs");
@@ -153,11 +164,6 @@ public sealed partial class Scenes
         while (e.Send("wait 500").GetProperty("page").GetString() != "map" && watch.Elapsed < TimeSpan.FromMinutes(1))
         {
         }
-        e.Send($"area {ZoneX} {ZoneZ} {size}");
-        e.CloseLocationNote();
-        e.Send("click Water");
-        e.Send("click Limit marks");
-        e.Send("click View");
     }
 
     /// <summary>

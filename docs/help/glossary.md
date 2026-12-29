@@ -78,6 +78,9 @@ faster. See [View panel](../editor-basics.md#view-panel).
 **Generated zone.** A zone the game has already made, because a player came near it. Only generated zones have data
 the editor can save into. See [Zones](../concepts/areas-and-zones.md#zones).
 
+**Global key.** A mark the game or a mod leaves in a world: a boss defeated, a world modifier, a rate. See
+[World settings](../world-settings.md#other-global-keys).
+
 **Ground disc.** An invisible location the editor writes to hold ground past the game's 8 m limit. See
 [No limit](../concepts/ground-limits.md#no-limit).
 
@@ -179,6 +182,9 @@ See [How it connects](../concepts/live-editing.md#how-it-connects).
 
 **World folder.** The folder that holds one world: `_main.<n>.chunks`, `.db2`, `.fwl2`, `.ok` and the `.chunk` files.
 Single-player worlds are in `worlds_local`. See [Open a world that is not in the list](../guides/open-a-world.md).
+
+**World modifier.** One of the game's own settings of a world (combat, death penalty, portals…), chosen in the game's
+menu or on the editor's page. See [World settings](../world-settings.md#world-modifiers).
 
 **Zone.** A 64 × 64 m square of the world, the unit the game loads and saves. See
 [Zones](../concepts/areas-and-zones.md#zones).

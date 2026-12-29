@@ -44,6 +44,7 @@ greyed-out steps, and `Ctrl+Z` brings back a removed change. **Discard** is not 
   back, tagged **earlier session**. If the world changed since, the editor asks before undoing one. See
   [History](../concepts/saving-and-history.md#history).
 - A step made in another area waits until you open an area that holds it: the panel says how many.
+- Changes made on the [World settings](../world-settings.md) page are undone on that page, with its arrows or `Ctrl+Z`.
 - To go back further than the editor's History, use a copy of the world: see
   [Back up a world before editing](back-up-a-world.md) or [Restore one area from a backup](restore-from-backup.md).
 

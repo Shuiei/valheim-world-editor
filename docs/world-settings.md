@@ -6,7 +6,9 @@ without a mod: a normal game or server reads what you set.
 **Where:** the [world map](map.md), **World settings** in the side panel · **Key:** none · **Works in:** saved worlds
 (live: to look at only)
 
-<!-- picture: world-settings.jpg: the World settings page of the Docs world, two bosses checked, Combat on Hard, the day at 12, "Not saved yet: 4 world setting(s)." in the bar -->
+![The World settings page: Eikthyr and The Elder checked, Day 12 at 8:00, Combat on Hard, 4 world settings waiting in the bar](images/world-settings.jpg)
+*Two bosses marked as defeated, the clock moved on to day 12, **Combat** on **Hard**: four changes, counted at the top
+until you save them.*
 
 > [!WARNING]
 > **Close the game or stop the server before you save.** A running game writes over the world files when it saves, and
@@ -18,6 +20,9 @@ without a mod: a normal game or server reads what you set.
 2. Change what you want: check a boss, choose a modifier, set a day. Each change waits, like any
    [pending change](concepts/saving-and-history.md#pending-changes), and the bar at the top counts it.
 3. At the top, press **Save to world…**: changes made in the 3D editor are saved with it.
+
+![The question before saving: Write 10 world setting(s) into the world files?, the world's folder, three reminders, Save and Cancel](images/world-settings-save.jpg)
+*The last question before anything is written: how much changes, and in which folder.*
 
 **Map** goes back to the map. The changes stay pending until you save or discard them.
 
@@ -55,6 +60,10 @@ the game says about it.
 | Presets (**Easy**, **Hard**, **Hammer Mode**…) | Sets every modifier and switch below at once. The preset the world matches is highlighted. |
 | **Combat**, **Death penalty**, **Resource Rate**, **Raid Rate**, **Portals** | One choice each. **Set by hand** means that the world has values none of the choices has, written under the list. Choosing one replaces them. |
 | Switches (**No Build Cost**, **No Map**…) | On or off. |
+
+![Preset Hardcore highlighted: Combat Very Hard, Death penalty Hardcore, Raid Rate More, No Map checked; left, two other global keys](images/world-settings-preset.jpg)
+*The preset **Hardcore** set the lists and **No Map** in one click. On the left, two keys added by hand, each with what
+it stands for.*
 
 > [!IMPORTANT]
 > A dedicated server started with `-preset`, `-modifier`, `-resetmodifiers` or `-setkey` sets the modifiers again each
@@ -94,6 +103,8 @@ Moving on is like leaving the world alone for that long. When somebody comes nea
   changes are not in an area's [History](concepts/saving-and-history.md#history), and the list is empty again when you
   open the world anew.
 - **Discard** drops every change not saved yet, those made in the 3D editor included, after asking.
+- **The settings are back as they were in game?** See
+  [World settings go back in game](help/troubleshooting.md#world-settings-go-back-in-game).
 - **Before a big step in time,** [make a copy of the world](guides/back-up-a-world.md): once players have been in the
   world, what grew or burnt cannot be put back.
 - **Live,** the page shows the running game's settings and changes nothing.
