@@ -29,7 +29,7 @@ public sealed partial class MainWindow
             if (ObjectData.Bytes(world, s.Edits, t.Id) is { } bytes && Builders.Claimed(bytes, TerrainEditor.Save.WorldSave.Builder) is { } z)
             {
                 remove.Add(i);
-                adds.Add((new NewObject(0, z.Prefab, z.Position, z.Rotation, 0, null, false, z.Serialize()), true));
+                adds.Add((BulkEdits.Changed(s.Edits, s.Scene.Owner?.InGame, t.Id, z), true));
             }
         }
         if (adds.Count == 0)

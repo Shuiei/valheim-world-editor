@@ -9,7 +9,7 @@ namespace TerrainEditor.Desktop;
 /// <summary>
 /// A mod's tool's edit (ToolEdit) made one step of an area's history: its added objects made with the data the tool
 /// sets, its changed ones replaced by a copy with the tool's changes (same prefab, place and turn, its source the object
-/// the game has: <see cref="SourceOf"/>), its removed ones taken away; things for objects the scene shows, hidden objects for mods' data holders.
+/// the game has: <see cref="LiveSync.SourceOf"/>), its removed ones taken away; things for objects the scene shows, hidden objects for mods' data holders.
 /// </summary>
 internal static class ToolCommit
 {
@@ -64,7 +64,7 @@ internal static class ToolCommit
             var size = ScaleOf(z);
             change(copy);
             // A size the tool set, or one that differs by axis, is kept as the data has it; else the object's own.
-            AddNew(plan, new NewObject(0, z.Prefab, view.Position, copy.Rotation, ScaleOf(z) is { } set && (!Same(set, size) || !Same(set, new System.Numerics.Vector3(set.X))) ? 0 : view.Scale, SourceOf(s, view.Id!.Value), Fresh: false, Raw: z.Serialize(), Remakes: view.Id));
+            AddNew(plan, new NewObject(0, z.Prefab, view.Position, copy.Rotation, ScaleOf(z) is { } set && (!Same(set, size) || !Same(set, new System.Numerics.Vector3(set.X))) ? 0 : view.Scale, (s.Scene.Owner?.LiveSync ?? new LiveSync()).SourceOf(s.Edits, view.Id!.Value), Fresh: false, Raw: z.Serialize(), Remakes: view.Id));
         }
         foreach (var obj in edit.Removed)
         {
@@ -116,17 +116,6 @@ internal static class ToolCommit
             }
         }
     }
-
-    /// <summary>
-    /// What a changed object's copy comes from, so that applied live it changes the game's object in place: the object
-    /// itself when it is the world's own or one of the editor's the game already has; for one the editor added that the
-    /// game does not have yet (the copy an earlier change made, not applied), what that came from, as a moved copy's
-    /// source is (the copy itself when it came from nothing: one the tool made).
-    /// </summary>
-    /// <param name="s">The area's session.</param>
-    /// <param name="id">The changed object's id.</param>
-    internal static int SourceOf(EditSession s, int id) =>
-        id >= 0 || s.Scene.Owner?.LiveSync.IsLive(id) == true || s.Edits.FindAdded(id)?.SourceId is not int source ? id : source;
 
     /// <summary>
     /// The size an object's data gives it on each axis (the game's "scale" vector), which a tool may set (a mod's data

@@ -27,6 +27,13 @@ public sealed partial class EditSession
         public Frame FrameOf(Change c) => Frames != null && Frames.TryGetValue(c, out var f) ? f : new Frame(Ox, Oz, W, X0, Z0);
 
         /// <summary>
+        /// The ids of every object a change took away or brought: its things' and those it has by id
+        /// (<see cref="Change.Hidden"/>).
+        /// </summary>
+        /// <param name="c">A change of this history.</param>
+        public int[] ObjectsOf(Change c) => [.. Ids[c], .. c.Hidden.Select(h => h.Id)];
+
+        /// <summary>
         /// The history as the world holds it once the changes not saved or applied are dropped (the world read again:
         /// live Reload or Discard), as <see cref="UndoUnapplied"/> leaves an area's: the steps not applied at its end
         /// go, undone steps the world still has (applied, then undone) are done again, and nothing is left to redo.

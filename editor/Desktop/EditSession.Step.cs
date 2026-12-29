@@ -19,6 +19,7 @@ public sealed partial class EditSession
     {
         Interlocked.Increment(ref _generation);
         Change c;
+        List<int> also;
         lock (_lock)
         {
             if (_stroke != null || from.Count == 0)
@@ -48,14 +49,14 @@ public sealed partial class EditSession
             }
             Send(c.Zones);
             SetGone(c.Things.Select(t => (t.Index, after ? t.After : t.Before)));
-            SetHiddenGone(c.Hidden.Select(t => (t.Id, after ? t.After : t.Before)));
+            also = SetHiddenGone(c.Hidden.Select(t => (t.Id, after ? t.After : t.Before)));
             SetResets(c.Resets, after);
             SetEvents(c.Events, after);
             c.RevertOf?.Removed = after;
         }
-        if (c.Things.Length > 0)
+        if (c.Things.Length + also.Count > 0)
         {
-            Notify(c.Things.Select(t => t.Index));
+            Notify(c.Things.Select(t => t.Index).Concat(also));
         }
         if (tell)
         {
@@ -65,14 +66,31 @@ public sealed partial class EditSession
     }
 
     /// <summary>
-    /// Whether a step after <paramref name="c"/> that is still in (not taken out) took the thing away: moved or deleted
-    /// it. A thing gone without a step (removed in the game, TakeGameChanges) does not count. Under the lock.
+    /// The objects the steps made after <paramref name="c"/> that are still in (not taken out) took away: moved, changed
+    /// or deleted them, as things of this area or by their id (<see cref="Change.Hidden"/>), here or in a step kept
+    /// aside. An object gone without a step (removed in the game, TakeGameChanges) is not among them. Under the lock.
     /// </summary>
     /// <param name="c">The change about to be taken out.</param>
-    /// <param name="index">A thing it added, an index into the scene's things.</param>
-    private bool TakenLater(Change c, int index)
+    /// <returns>Their ids.</returns>
+    private HashSet<int> TakenAfter(Change c)
     {
-        int at = _undo.IndexOf(c);
-        return at >= 0 && _undo.Skip(at + 1).Any(l => !l.Removed && l.Things.Any(t => t.Index == index && t.After));
+        // The steps made here since the last import get their order first, in their own.
+        foreach (var u in _undo)
+        {
+            OrderOf(u);
+        }
+        long order = OrderOf(c);
+        var taken = new HashSet<int>();
+        foreach (var l in _undo.Where(l => !l.Removed && OrderOf(l) > order))
+        {
+            taken.UnionWith(l.Things.Where(t => t.After).Select(t => Scene.Things[t.Index].Id));
+            taken.UnionWith(l.Hidden.Where(h => h.After).Select(h => h.Id));
+        }
+        foreach (var (l, _, ids) in _shelvedUndo.Where(s => !s.Change.Removed && OrderOf(s.Change) > order))
+        {
+            taken.UnionWith(ids.Where((_, n) => l.Things[n].After));
+            taken.UnionWith(l.Hidden.Where(h => h.After).Select(h => h.Id));
+        }
+        return taken;
     }
 }

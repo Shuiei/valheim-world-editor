@@ -47,7 +47,7 @@ public sealed partial class EditSession
     /// The label of a new step: "Claude: " in front while Claude is setting a control (ClaudeTools.Acting) and the
     /// label lacks it, so a step made by a control Claude pressed is named like every other step of Claude's.
     /// </summary>
-    private static string Labelled(string label) =>
+    internal static string Labelled(string label) =>
         ClaudeTools.Acting.Value && !label.StartsWith("Claude:", StringComparison.Ordinal) ? "Claude: " + label : label;
 
     /// <summary>
