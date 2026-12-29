@@ -52,6 +52,31 @@ public class ModelFileTests
         Assert.Empty(model.Axles);
     }
 
+    // Railroads 0.6.4 on: places and measures by name, after the rest.
+    [Fact]
+    public void ItsNamedPlacesAreRead()
+    {
+        byte[] bytes = ModelBytes.Write([("wood", Square, [0, 1, 2])], axles: [Vector3.UnitY],
+            places: [("big_axle", new Vector3(0, 1, -2)), ("bell0", Vector3.UnitX), ("bell1", Vector3.UnitZ), ("bell3", Vector3.One)]);
+
+        var model = ModelFile.Read(bytes);
+
+        Assert.Equal([Vector3.UnitY], model.Axles);
+        Assert.Equal(4, model.Places.Count);
+        Assert.Equal(new Vector3(0, 1, -2), model.Places["big_axle"]);
+        // A row ends where its numbers do.
+        Assert.Equal([Vector3.UnitX, Vector3.UnitZ], model.Row("bell"));
+        Assert.Empty(model.Row("torch"));
+        Assert.Contains("early", Assert.Throws<InvalidDataException>(() => ModelFile.Read(bytes[..^1])).Message, StringComparison.Ordinal);
+        Assert.Contains("past its end", Assert.Throws<InvalidDataException>(() => ModelFile.Read([.. bytes, 0])).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AModelOfTheOlderFormNamesNoPlace()
+    {
+        Assert.Empty(ModelFile.Read(ModelBytes.Write([("wood", Square, [0, 1, 2])])).Places);
+    }
+
     [Fact]
     public void WhatIsNoModelFileIsRefused()
     {
@@ -59,7 +84,7 @@ public class ModelFileTests
         byte[] otherVersion = [.. good];
         otherVersion[3] = (byte)'4';
 
-        Assert.Contains("BFM5", Assert.Throws<InvalidDataException>(() => ModelFile.Read(otherVersion)).Message, StringComparison.Ordinal);
+        Assert.Contains("BFM5 or BFM6", Assert.Throws<InvalidDataException>(() => ModelFile.Read(otherVersion)).Message, StringComparison.Ordinal);
         Assert.Contains("early", Assert.Throws<InvalidDataException>(() => ModelFile.Read(good[..^5])).Message, StringComparison.Ordinal);
         Assert.Contains("past its end", Assert.Throws<InvalidDataException>(() => ModelFile.Read([.. good, 0])).Message, StringComparison.Ordinal);
         Assert.Throws<InvalidDataException>(() => ModelFile.Read([]));
