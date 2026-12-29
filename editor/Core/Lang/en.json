@@ -1618,7 +1618,7 @@
   "worldPage.preset.is": "This world is on the preset {0}.",
   "worldPage.preset.mixed": "This world has its own mix: no preset is the same.",
   "worldPage.msg.undone": "Undone: {0}",
-  "worldPage.msg.redone": "Redone: {0}",
+  "worldPage.msg.redone": "Done again: {0}",
   "worldPage.undo.beaten": "{0} defeated",
   "worldPage.undo.notBeaten": "{0} not defeated",
   "worldPage.undo.addKey": "key {0} added",

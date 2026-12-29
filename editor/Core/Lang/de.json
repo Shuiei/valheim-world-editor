@@ -1617,7 +1617,7 @@
   "worldPage.preset.normal": "Diese Welt läuft mit den normalen Einstellungen.",
   "worldPage.preset.is": "Diese Welt läuft mit der Vorgabe {0}.",
   "worldPage.preset.mixed": "Diese Welt hat ihre eigene Mischung: Keine Vorgabe ist gleich.",
-  "worldPage.msg.undone": "Rückgängig: {0}",
+  "worldPage.msg.undone": "Rückgängig gemacht: {0}",
   "worldPage.msg.redone": "Wiederholt: {0}",
   "worldPage.undo.beaten": "{0} besiegt",
   "worldPage.undo.notBeaten": "{0} nicht besiegt",
