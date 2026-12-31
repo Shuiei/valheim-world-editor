@@ -5,6 +5,27 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.156.0 — unreleased
+
+### Added
+- **ValheimRAFT's hulls, anchors, cannons and other pieces have their models** without a running game. The mod names them
+  otherwise in a world than in its files, so 155 of its pieces were grey boxes. The start of a rope ladder is drawn too.
+  Needs the ValheimRAFT add-on 0.4.0. (#795)
+- **For mod authors**: a `worldeditor.json` can say which model a prefab is drawn with (`"model"`), and an extension's
+  shape can name a texture in the game's or the mods' files (`Shape.Texture`, in the SDK). See
+  [Mod support](docs/modding.md#shapes-that-look-like-the-games). (#795)
+
+### Changed
+- **What mods draw themselves is clicked and outlined by its shape.** ValheimRAFT's sails, for example, were clicked in a
+  2 m box in their middle whatever their size, and outlined by it. Now you click a sail anywhere on its cloth, and a rope to
+  select its anchor; a box selection takes them when they are seen in it. (#795)
+
+### Fixed
+- **Hiding objects (Ctrl + H) hides what mods draw of them too.** A hidden sail or rope stayed in the view.
+
+### Mods
+- ValheimRAFT 6's own sail logos, the skull and the stag, are drawn. (#795)
+
 ## v1.155.0 — unreleased
 
 ### Added
