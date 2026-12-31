@@ -5,6 +5,13 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.154.2 — unreleased
+
+### Fixed
+- **Glass and see-through buildings show with the sea behind them.** The water was drawn over them: crystal walls above the
+  sea could not be seen at all, and with **See-through buildings** on, docks and ships disappeared too. They now show, and
+  what is under the water still has the water over it, also when you look up from below.
+
 ## v1.154.1 — unreleased
 
 ### Fixed

@@ -43,45 +43,55 @@ public sealed partial class GlView
         return u;
     }
 
-    /// <summary>
-    /// Draws the batches the shown kinds have: the opaque ones first; the see-through buildings after, blended over
-    /// everything and not hiding what is behind them (when the see-through view is on).
-    /// </summary>
+    /// <summary>Draws the opaque batches of the kinds shown, without the buildings when they are seen through.</summary>
     /// <param name="u">The material uniforms.</param>
     /// <param name="seeThrough">Whether the see-through view is on.</param>
-    /// <returns>The instances drawn by the batches.</returns>
-    private int DrawObjectBatches(MaterialUniforms u, bool seeThrough)
+    /// <returns>The instances drawn.</returns>
+    private int DrawOpaque(MaterialUniforms u, bool seeThrough)
     {
-        int uSee = _u.At(_objectProg, "uSeeThrough");
-        int drawn = 0;
         _drawCalls = 0;
-        // Opaque first; see-through buildings after, blended over everything and not hiding
-        // what is behind them; see-through materials (glass) last (DrawGlass).
-        foreach (bool pass in seeThrough ? new[] { false, true } : [false])
+        int drawn = 0;
+        foreach (var b in _batches)
         {
-            if (pass)
+            if (_shown[(int)b.Kind] && !b.Material.Transparent && !b.Material.HidesWater && !(seeThrough && b.Kind == ObjectKind.Buildings))
             {
-                GlBlend.Over(_gl);
-                _gl.DepthMask(false);
-                _gl.Uniform1(uSee, 1f);
-            }
-            foreach (var b in _batches)
-            {
-                if (b.Material.HidesWater || !_shown[(int)b.Kind] || seeThrough && (b.Kind == ObjectKind.Buildings) != pass || !pass && b.Material.Transparent)
-                {
-                    continue;
-                }
                 UseMaterial(b, u);
                 _gl.BindVertexArray(b.Vao);
                 drawn += DrawCells(b);
             }
-            if (pass)
+        }
+        return drawn;
+    }
+
+    /// <summary>
+    /// Draws the buildings seen through (View), glass and all: faint, blended over what is drawn and not hiding what is
+    /// behind them.
+    /// </summary>
+    /// <param name="u">The material uniforms.</param>
+    /// <returns>The instances drawn.</returns>
+    private int DrawSeeThroughBuildings(MaterialUniforms u)
+    {
+        if (!_shown[(int)ObjectKind.Buildings])
+        {
+            return 0;
+        }
+        int uSee = _u.At(_objectProg, "uSeeThrough");
+        GlBlend.Over(_gl);
+        _gl.DepthMask(false);
+        _gl.Uniform1(uSee, 1f);
+        int drawn = 0;
+        foreach (var b in _batches)
+        {
+            if (b.Kind == ObjectKind.Buildings && !b.Material.HidesWater)
             {
-                _gl.Uniform1(uSee, 0f);
-                _gl.DepthMask(true);
-                _gl.Disable(EnableCap.Blend);
+                UseMaterial(b, u);
+                _gl.BindVertexArray(b.Vao);
+                drawn += DrawCells(b);
             }
         }
+        _gl.Uniform1(uSee, 0f);
+        _gl.DepthMask(true);
+        _gl.Disable(EnableCap.Blend);
         return drawn;
     }
 }
