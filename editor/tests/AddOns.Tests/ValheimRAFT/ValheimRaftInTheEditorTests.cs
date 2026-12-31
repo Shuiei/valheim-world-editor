@@ -228,4 +228,17 @@ public sealed class ValheimRaftInTheEditorTests : IDisposable
         Assert.Equal(3, shape.Vertices.Length);
         Assert.True(shape.BothSides);
     }
+
+    [Fact]
+    public void AKindOfSailHasABoxOfItsOwn()
+    {
+        // The editor asks for a sail with none of its data: given a shape, it stands no box in for each sail.
+        int sail = StableHash.Of("MBSail");
+        var shape = Assert.Single(ModExtensions.ShapesOf(sail, new ObjectView("MBSail", Vector3.Zero, Vector3.Zero, new ZdoData { Prefab = sail }), ModExtensions.NoWorld));
+
+        Assert.False(shape.WorldSpace);
+        var size = shape.Vertices.Aggregate(Vector3.Max) - shape.Vertices.Aggregate(Vector3.Min);
+        // Deep enough to be clicked from any side.
+        Assert.Equal(new Vector3(2), size);
+    }
 }

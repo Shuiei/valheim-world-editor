@@ -50,12 +50,43 @@ public sealed class SailClothTests
     }
 
     [Fact]
-    public void ASailNotMadeYetOrDamagedDrawsNothing()
+    public void ADamagedSailDrawsNothing()
     {
-        Assert.Empty(new SailCloth().ShapesOf(Sail(null), new FakeWorld()));
+        Assert.Empty(new SailCloth().ShapesOf(Sail(0), new FakeWorld()));
+        Assert.Empty(new SailCloth().ShapesOf(Sail(null, Four[..1]), new FakeWorld()));
         Assert.Empty(new SailCloth().ShapesOf(Sail(4, Four[..2]), new FakeWorld()));
         Assert.Empty(new SailCloth().ShapesOf(Sail(5, [.. Four, Vector3.One]), new FakeWorld()));
         Assert.Empty(new SailCloth().ShapesOf(Sail(3, Vector3.Zero, new Vector3(float.NaN, 0, 0), Vector3.One), new FakeWorld()));
+    }
+
+    [Fact]
+    public void ASailThatKeepsNothingIsAPlainClothAboutItsPlace()
+    {
+        // What the editor asks to know the kind's size: with a shape it draws no stand-in box, and picks by its box.
+        var cloth = Assert.Single(new SailCloth().ShapesOf(Sail(null), new FakeWorld()));
+
+        Assert.False(cloth.WorldSpace);
+        Assert.True(cloth.BothSides);
+        Assert.Equal(new Vector3(-1), cloth.Vertices.Aggregate(Vector3.Min));
+        Assert.Equal(new Vector3(1), cloth.Vertices.Aggregate(Vector3.Max));
+    }
+
+    [Theory]
+    [InlineData(Keys.SailPicture)]
+    [InlineData(Keys.SailMaterial)]
+    public void ASailThatKeepsSomethingButNoCornersDrawsNothing(string key)
+    {
+        var sail = Sail(null);
+        sail.Ints[key] = 1;
+        Assert.Empty(new SailCloth().ShapesOf(sail, new FakeWorld()));
+    }
+
+    [Fact]
+    public void ADyedSailWithoutCornersDrawsNothing()
+    {
+        var sail = Sail(null);
+        sail.Bytes[Keys.SailColour] = [255, 0, 0, 255];
+        Assert.Empty(new SailCloth().ShapesOf(sail, new FakeWorld()));
     }
 
     [Fact]

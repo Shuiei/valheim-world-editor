@@ -83,6 +83,15 @@ public sealed class MaterialShapesTests : IDisposable
         Assert.Equal(1, cloth.PlainColor!.Value.W);
     }
 
+    [Fact]
+    public void ASailThatKeepsNothingHasTheModsClothOnce()
+    {
+        var cloth = Assert.Single(Drawn(new FakeObject(Keys.Sail)));
+
+        Assert.Equal("SailMat", cloth.Material);
+        Assert.Equal(4, cloth.Uvs!.Distinct().Count());
+    }
+
     [Theory]
     [InlineData("sail_diffuse", 0, "sail")]
     [InlineData("sail_hide", 0, "sail_brown")]

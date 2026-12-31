@@ -22,6 +22,14 @@ internal sealed class SailCloth(Looks? looks = null) : IShapeProvider, IDataDeco
     /// </summary>
     private const float PatternAbove = 0.004f, LogoAbove = 0.008f;
 
+    /// <summary>
+    /// The cloth of a sail that keeps nothing: a plain one, 2 m by 2 and a bit more, since the mod has none before a player
+    /// ties its corners. The editor asks for it to know how big the kind is: it then draws no stand-in box, and a click or
+    /// an outline goes by this cloth's box, so it stands upright but slantwise about the sail's middle, where the mod puts
+    /// a sail's place: its box has depth whichever way the sail in the world faces.
+    /// </summary>
+    private static readonly Vector3[] Plain = [new(1, 1, 1), new(1, -1, 1), new(-1, -1, -1), new(-1, 1, -1)];
+
     /// <summary>The largest scale or offset of a picture taken for one.</summary>
     private const float Largest = 10000;
 
@@ -31,13 +39,14 @@ internal sealed class SailCloth(Looks? looks = null) : IShapeProvider, IDataDeco
     /// <inheritdoc/>
     public IEnumerable<Shape> ShapesOf(IObjectView obj, IWorldView world)
     {
-        if (Corners(obj) is not { } corners)
+        bool bare = IsBare(obj);
+        if ((bare ? Plain : Corners(obj)) is not { } corners)
         {
             yield break;
         }
         if (looks is { Materials: true })
         {
-            foreach (var layer in Dressed(obj, corners, looks))
+            foreach (var layer in Dressed(obj, corners, looks, bare))
             {
                 yield return layer;
             }
@@ -51,7 +60,7 @@ internal sealed class SailCloth(Looks? looks = null) : IShapeProvider, IDataDeco
     /// The sail in its pictures: its cloth, then the pattern and the logo painted on a cloth of its own. The mod mixes the
     /// three into one colour a pixel, by how white the pattern is and how solid the logo; so do these, one over the other.
     /// </summary>
-    private static IEnumerable<Shape> Dressed(IObjectView obj, Vector3[] corners, Looks looks)
+    private static IEnumerable<Shape> Dressed(IObjectView obj, Vector3[] corners, Looks looks, bool bare)
     {
         var weave = new SailWeave(corners);
         var ship = SailPictures.Of(Int(obj, Keys.SailMaterial));
@@ -60,7 +69,8 @@ internal sealed class SailCloth(Looks? looks = null) : IShapeProvider, IDataDeco
         var picture = ship ?? SailPictures.Named(name);
         // The colour tints a cloth of the sail's own only, and is never see-through; the game's sails stay as they are.
         var tint = ship == null && ColourAt(obj, Keys.SailColour) is { } colour ? colour with { W = 1 } : Vector4.One;
-        Vector2 scale = Pair(obj, Keys.SailScale), offset = Pair(obj, Keys.SailOffset);
+        // One that keeps nothing has its picture once over it; one that keeps no scale, a scale of 0, as in the mod.
+        Vector2 scale = bare ? Vector2.One : Pair(obj, Keys.SailScale), offset = Pair(obj, Keys.SailOffset);
 
         var cloth = file == null
             ? weave.Layer(uv => picture.Undo((uv * scale) + offset), picture.Edge).ToShape(new Finish(picture.Material, tint, ColourOf(obj)))
@@ -112,6 +122,11 @@ internal sealed class SailCloth(Looks? looks = null) : IShapeProvider, IDataDeco
 
     /// <summary>A colour a sail keeps; null when it keeps none that can be read.</summary>
     private static Vector4? ColourAt(IObjectView obj, string key) => obj.TryGetBytes(key, out byte[] bytes) ? Colour(bytes) : null;
+
+    /// <summary>Whether a sail keeps nothing of what makes one: no corners nor their count, no picture, cloth nor colour.</summary>
+    private static bool IsBare(IObjectView obj) =>
+        !obj.TryGetInt(Keys.SailCorners, out _) && !Enumerable.Range(1, 4).Any(i => obj.TryGetVector3(Keys.SailCornerKey(i), out _))
+        && !obj.TryGetInt(Keys.SailPicture, out _) && !obj.TryGetInt(Keys.SailMaterial, out _) && !obj.TryGetBytes(Keys.SailColour, out _);
 
     /// <summary>
     /// The sail's corners, in its frame; null when it has none to weave (not made yet, or a corner missing or not a
