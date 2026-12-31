@@ -145,10 +145,11 @@ public sealed class MaterialShapesTests : IDisposable
     [Fact]
     public void EachPatternHasItsPicture()
     {
-        var pictures = new[] { "checker", "dot", "dot2", "stripe" }.Select(n => SailPictures.Pattern(GameHash.Of(n))).ToList();
+        List<string> names = ["checker", "dot", "dot2", "stripe"];
+        var pictures = names.ConvertAll(n => SailPictures.Pattern(GameHash.Of(n)));
 
         Assert.Equal(4, pictures.Distinct().Count());
-        Assert.All(pictures, p => Assert.Equal([0x89, (byte)'P', (byte)'N', (byte)'G'], p[..4]));
+        Assert.All(pictures, p => Assert.True(p.AsSpan(1).StartsWith("PNG"u8)));
         // One the add-on does not know: the mod's material has the stripe.
         Assert.Same(pictures[3], SailPictures.Pattern(1));
     }

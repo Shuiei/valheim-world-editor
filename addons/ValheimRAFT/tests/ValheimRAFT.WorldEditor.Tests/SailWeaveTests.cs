@@ -37,9 +37,14 @@ public sealed class SailWeaveTests
 
         Assert.True(mesh.Triangles.Count > 6);
         Assert.All(corners, c => Assert.Contains(mesh.Corners, m => Vector3.Distance(m, c) < 1e-4f));
-        // The middle of the picture is the middle of the four corners.
-        int middle = mesh.Uvs.FindIndex(u => Math.Abs(u.X - 0.5f) < 0.11f && Math.Abs(u.Y - 0.5f) < 0.11f);
-        Assert.True(Vector3.Distance(mesh.Corners[middle], corners.Aggregate((a, b) => a + b) / 4) < 1.2f);
+        // Each place of the picture lies between the sides as far along each.
+        for (int i = 0; i < mesh.Corners.Count; i++)
+        {
+            var uv = mesh.Uvs[i];
+            var right = Vector3.Lerp(corners[0], corners[1], uv.X);
+            var left = Vector3.Lerp(corners[3], corners[2], uv.X);
+            Assert.True(Vector3.Distance(Vector3.Lerp(right, left, uv.Y), mesh.Corners[i]) < 1e-4f);
+        }
         Assert.All(mesh.Normals, n => Assert.Equal(1, n.Length(), 3));
     }
 
@@ -95,7 +100,8 @@ public sealed class SailWeaveTests
 
         Assert.Equal(16, Area(mesh), 3);
         Assert.All(mesh.Uvs, u => Assert.True(u.X is > 0 and < 1 && u.Y is > 0 and < 1), throwIfEmpty: true);
-        // No triangle goes over an edge of the picture: its middle is as far on it as its corners say.
-        Assert.True(mesh.Triangles.Count > 6);
+        // Cut along the picture's edges: nine pieces of the cloth, its middle one the picture.
+        Assert.Contains(mesh.Corners, c => Vector3.Distance(c, new Vector3(-1, -1, 0)) < 1e-4f);
+        Assert.Contains(mesh.Corners, c => Vector3.Distance(c, new Vector3(-3, -3, 0)) < 1e-4f);
     }
 }

@@ -96,7 +96,11 @@ public sealed class LooksTests : IDisposable
     [Fact]
     public void AFolderThatCannotBeListedIsTold()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "a folder's rights are set another way on Windows");
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("a folder's rights are set another way on Windows");
+            return;
+        }
         string folder = Path.GetDirectoryName(_mod.Put(Looks.Sails, "waves.png", [1]))!;
         var mode = File.GetUnixFileMode(folder);
         File.SetUnixFileMode(folder, UnixFileMode.None);
