@@ -35,7 +35,7 @@ public sealed class MaterialShapesTests : IDisposable
     private static void Paint(FakeObject sail, string key, Vector4 c) =>
         sail.Bytes[key] = [.. new[] { c.X, c.Y, c.Z, c.W }.SelectMany(BitConverter.GetBytes)];
 
-    private List<Shape> Drawn(FakeObject sail) => [.. new SailCloth(_mod.Looks()).ShapesOf(sail, new FakeWorld())];
+    private List<Shape> Drawn(FakeObject sail, string editor = "1.151.0") => [.. new SailCloth(_mod.Looks(editor: editor)).ShapesOf(sail, new FakeWorld())];
 
     [Fact]
     public void ARopeIsRoundInTheMaterialOfTheRaftsRope()
@@ -163,8 +163,31 @@ public sealed class MaterialShapesTests : IDisposable
         Assert.Same(pictures[3], SailPictures.Pattern(1));
     }
 
+    // ValheimRAFT 6 keeps its two logos in its bundle, no more as files; one the add-on does not know is the skull.
+    [Theory]
+    [InlineData("pirate_skull", "pirate_skull_uncompressed")]
+    [InlineData("stag", "stag")]
+    [InlineData("bear", "pirate_skull_uncompressed")]
+    public void ALogoIsTheModsOwnTextureInAnEditorThatReadsTexturesByName(string logo, string texture)
+    {
+        var sail = Sail();
+        Paint(sail, Keys.LogoColour, new Vector4(0, 0, 0, 1));
+        sail.Ints[Keys.Logo] = GameHash.Of(logo);
+
+        var painted = Drawn(sail, "1.156.0")[1];
+
+        Assert.Equal((texture, null), (painted.Texture, painted.Picture));
+        Assert.Equal(new Vector4(0, 0, 0, 1), painted.Color);
+        // Without the texture, the cloth shows.
+        Assert.Equal(0, painted.PlainColor!.Value.W);
+        Assert.Single(Drawn(sail, "1.155.0"));
+        // The player's own file of that name comes first.
+        _mod.Put(Looks.Logos, logo + ".png", [3]);
+        Assert.Equal([3], Drawn(sail, "1.156.0")[1].Picture!.File);
+    }
+
     [Fact]
-    public void ALogoIsPaintedFromItsFileOnly()
+    public void ALogoIsPaintedFromItsFileOnlyInAnOlderEditor()
     {
         var sail = Sail();
         Paint(sail, Keys.LogoColour, new Vector4(0, 0, 0, 1));

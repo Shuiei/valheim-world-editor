@@ -58,6 +58,8 @@ public sealed class ExtensionVisualTests(ExtensionEditorProcess editor) : Visual
         // pit's cut cleared from the ground first and marked anew.
         int before = editor.Send("state").GetProperty("objects").GetInt32();
         Assert.Equal(1, editor.Send("inspect example_sail").GetProperty("selected").GetInt32());
+        // (Outlined by what the extension draws of it.)
+        Picture("sail-outlined");
         editor.Send("key Delete");
         Assert.Equal(before - 1, editor.Send("wait 100").GetProperty("objects").GetInt32());
         Picture("shapes-fewer");

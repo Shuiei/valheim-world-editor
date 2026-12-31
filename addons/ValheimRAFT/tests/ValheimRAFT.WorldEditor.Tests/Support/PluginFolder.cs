@@ -18,8 +18,10 @@ internal sealed class PluginFolder : IDisposable
     }
 
     /// <summary>What the add-on finds with a Valheim and an editor that draws materials.</summary>
-    public Looks Looks(Action<string>? log = null) =>
-        new(new FakeHost { Plugin = Plugin, GameManagedFolder = _folder }, "1.151.0", log ?? (_ => { })) { LookAgain = TimeSpan.Zero };
+    /// <param name="log">Where what cannot be read is told.</param>
+    /// <param name="editor">The editor's version.</param>
+    public Looks Looks(Action<string>? log = null, string editor = "1.151.0") =>
+        new(new FakeHost { Plugin = Plugin, GameManagedFolder = _folder }, editor, log ?? (_ => { })) { LookAgain = TimeSpan.Zero };
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 }

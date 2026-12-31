@@ -167,7 +167,7 @@ public sealed partial class GlView
         GatherShapes(s);
         lock (_groups)
         {
-            return _groups.Values.ToDictionary(g => g.Key.Prefab, g => Placed(s, g).Instances.Count);
+            return _groups.Values.GroupBy(g => g.Key.Prefab).ToDictionary(same => same.Key, same => same.Sum(g => Placed(s, g).Instances.Count));
         }
     }
 }

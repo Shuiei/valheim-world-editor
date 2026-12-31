@@ -73,12 +73,13 @@ public sealed class ModExtensionsShapesTests : IDisposable
     }
 
     /// <summary>A whole triangle with these normals, texture places, material, picture and colours.</summary>
-    private static Shape Dressed(Vector3[]? normals = null, Vector2[]? uvs = null, string? material = null, byte[]? picture = null, Vector4? color = null, Vector4? plain = null) =>
+    private static Shape Dressed(Vector3[]? normals = null, Vector2[]? uvs = null, string? material = null, byte[]? picture = null, Vector4? color = null, Vector4? plain = null, string? texture = null) =>
         new(Corners(), [0, 1, 2], color ?? Vector4.One)
         {
             Normals = normals,
             Uvs = uvs,
             Material = material,
+            Texture = texture,
             Picture = picture == null ? null : new ShapePicture(picture),
             PlainColor = plain,
         };
@@ -86,7 +87,7 @@ public sealed class ModExtensionsShapesTests : IDisposable
     [Fact]
     public void AShapeWithNormalsTexturePlacesAndAMaterialIsDrawn()
     {
-        var shape = Dressed([default, Vector3.UnitY, Vector3.UnitY], [default, new(-3, 0), new(0, 7)], new string('m', 256), [1], new Vector4(1.35f, 0, 0, 1), Vector4.Zero);
+        var shape = Dressed([default, Vector3.UnitY, Vector3.UnitY], [default, new(-3, 0), new(0, 7)], new string('m', 256), [1], new Vector4(1.35f, 0, 0, 1), Vector4.Zero, new string('t', 256));
         ModExtensions.UseForTests(("Sails", new Sails([shape])));
 
         Assert.Same(shape, Assert.Single(Drawn()));
@@ -103,6 +104,7 @@ public sealed class ModExtensionsShapesTests : IDisposable
             Dressed(uvs: [default, new(float.NaN, 0), default]),
             Dressed(uvs: [default, default, new(0, float.PositiveInfinity)]),
             Dressed(material: new string('m', 257)),
+            Dressed(texture: new string('t', 257)),
             Dressed(picture: []),
             Dressed(picture: new byte[(16 << 20) + 1]),
             new Shape(Corners(), [0, 1, 2], Vector4.One) { Picture = new ShapePicture(null!) },
