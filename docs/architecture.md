@@ -267,8 +267,8 @@ no data tables. Everything is read at run time from the player's install:
   shaders) gives way to the game's. A mod prefab the game never reported is drawn as its bundle holds it
   (`BundleModels.Models.cs`): placeholder meshes, materials and textures give way to the game's in the same way
   (`BundleModels.Stands`, `Real`; its own stays when the game has none so named), Unity's built-in meshes
-  (`GameBundles.BuiltInMesh`) are the same made ones, and effects (particle and distortion shaders) on them are left
-  out. `MainWindow.ScanModPieces` reads the installed mods (`GameData.ScanMods`, `mod-scan.json`) once a session in the
+  (`GameBundles.BuiltInMesh`) are the same made ones, and effects (particle and distortion shaders) and
+  decals on them are left out (the game fades those by the depth behind them, which `GlView` does not read). `MainWindow.ScanModPieces` reads the installed mods (`GameData.ScanMods`, `mod-scan.json`) once a session in the
   background when the first world or the Workshop opens; `GlView.NamesChanged` then reads the models of the prefabs
   that had no name, and the panels name them. Compressed meshes are unpacked (`GameBundles.ReadCompressedMesh`);
   crunched textures (formats 28, 29: one crn file holding every level) are unpacked to DXT1 or DXT5

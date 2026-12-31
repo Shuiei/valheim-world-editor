@@ -35,7 +35,8 @@ internal sealed partial class BundleModels
 
     /// <summary>
     /// Whether a material is laid over what it is on and lets it show through where its texture does (dirt, straw or blood
-    /// on a floor). Unity's old Decal shader is not one: it is a whole surface with a second picture on it.
+    /// on a floor). The game fades it where nothing is close behind it, which the editor cannot: on a plain shape of Unity's,
+    /// which stands out over the edges of what it is on (the blood on the mountain caves' gates), it is left out. Unity's old Decal shader is not one: it is a whole surface with a second picture on it.
     /// </summary>
     internal static bool Decal(GameBundles.Material m) => m.Blends && m.Shader.EndsWith("Decal", StringComparison.Ordinal);
 
