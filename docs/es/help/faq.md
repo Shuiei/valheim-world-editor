@@ -102,7 +102,8 @@ Usa el plugin y los complementos de la misma versión que el editor. Consulta [I
 
 ## ¿Envía algo por internet?
 
-No. Todo ocurre en tu equipo; a un servidor dedicado solo se llega a través del túnel SSH cifrado del propio editor,
+Nada sobre ti ni tus mundos. Al iniciarse, el editor pregunta a GitHub el número de su última versión (se puede desactivar
+en Configuración). Todo lo demás ocurre en tu equipo; a un servidor dedicado solo se llega a través del túnel SSH cifrado del propio editor,
 con un token que escribes tú. Consulta [Nada sale de tu equipo](../concepts/safety.md#nada-sale-de-tu-equipo).
 
 ## ¿Es seguro dejar que Claude o un script cambien mi mundo?

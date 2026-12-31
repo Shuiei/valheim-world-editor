@@ -36,7 +36,7 @@ public static partial class SettingsDialog
             }
             // Set before Apply, which saves them with the folders; taken back when the folders are refused, so a
             // Cancel after that keeps nothing.
-            var before = (_settings.ClaudeConnect, _settings.ClaudeScripts, _settings.ClaudePort, _settings.ClaudeAddress, _settings.ClaudeToken, _settings.ClaudeTokenKept, _settings.ClaudeTokenInFile, _settings.DriverOpenGl, _settings.Language, _settings.HistorySteps, _settings.BackupBeforeSave, _settings.BackupsKept);
+            var before = (_settings.ClaudeConnect, _settings.ClaudeScripts, _settings.ClaudePort, _settings.ClaudeAddress, _settings.ClaudeToken, _settings.ClaudeTokenKept, _settings.ClaudeTokenInFile, _settings.DriverOpenGl, _settings.Language, _settings.HistorySteps, _settings.BackupBeforeSave, _settings.BackupsKept, _settings.CheckVersions);
             var allowedBefore = new Dictionary<string, string>(_settings.Extensions);
             foreach (var (box, x) in _extensionBoxes)
             {
@@ -57,10 +57,11 @@ public static partial class SettingsDialog
             _settings.HistorySteps = historySteps;
             _settings.BackupBeforeSave = _backups.IsChecked == true;
             _settings.BackupsKept = backupsKept;
+            _settings.CheckVersions = _versions.IsChecked == true;
             _settings.Language = _language.SelectedIndex > 0 ? _languages[_language.SelectedIndex - 1].Code : null;
             if (Apply(_settings, _valheim.Text, _readBep(), _readWorlds()) is string problem)
             {
-                (_settings.ClaudeConnect, _settings.ClaudeScripts, _settings.ClaudePort, _settings.ClaudeAddress, _settings.ClaudeToken, _settings.ClaudeTokenKept, _settings.ClaudeTokenInFile, _settings.DriverOpenGl, _settings.Language, _settings.HistorySteps, _settings.BackupBeforeSave, _settings.BackupsKept) = before;
+                (_settings.ClaudeConnect, _settings.ClaudeScripts, _settings.ClaudePort, _settings.ClaudeAddress, _settings.ClaudeToken, _settings.ClaudeTokenKept, _settings.ClaudeTokenInFile, _settings.DriverOpenGl, _settings.Language, _settings.HistorySteps, _settings.BackupBeforeSave, _settings.BackupsKept, _settings.CheckVersions) = before;
                 _settings.Extensions = allowedBefore;
                 _settings.AddOnsOff = offBefore;
                 _error.Text = problem;

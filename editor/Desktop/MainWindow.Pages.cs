@@ -22,8 +22,14 @@ public sealed partial class MainWindow
             StartPage.OpenUrl = Launcher.LaunchUriAsync;
             StartPage.SettingsRequested += async () =>
             {
+                bool looked = Settings.CheckVersions;
                 if (await SettingsDialog.Show(this, Settings))
                 {
+                    if (!looked && Settings.CheckVersions)
+                    {
+                        // Turned on: asked now, not only at the next start.
+                        _ = LookForNewVersion();
+                    }
                     StartPage!.SetMode(StartPage.Mode);
                     // Claude's connection, as the settings now say.
                     await ClaudeServer.Apply(Settings, this);
@@ -42,6 +48,8 @@ public sealed partial class MainWindow
         }
         Title = $"Valheim World Editor {BuildInfo.Version}";
         _pages.Content = StartPage.View;
+        // An answer that came while something else was open.
+        NewVersionTold = TellNewVersion();
     }
 
     /// <summary>The start page made anew (the driver: with what it was given since).</summary>

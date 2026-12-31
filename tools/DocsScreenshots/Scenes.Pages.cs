@@ -805,7 +805,20 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// settings.webp (Settings from Language down to World backups and Save, Claude off: its top and its end side by side)
+    /// new-version.webp: the pop-up once a newer version of the editor is out: a stand-in one, the minor
+    /// version after this one (nothing is asked of GitHub).
+    /// </summary>
+    private void NewVersion(Editor e)
+    {
+        WaitForLook(e);
+        var version = Version.Parse(File.ReadAllText(System.IO.Path.Combine(Editor.Repo, "VERSION")).Trim());
+        e.Send($"newversion {version.Major}.{version.Minor + 1}.0");
+        e.Send("wait 1500");
+        e.Shot(Out("new-version.webp"));
+    }
+
+    /// <summary>
+    /// settings.webp (Settings from Language down to New versions and Save, Claude off: its top and its end side by side)
     /// and settings-claude.webp (Claude switched on and listening, its section beside the end of Settings, the token
     /// and the program's path replaced after the shot). The app runs from the stand-in home (Program.cs), so the
     /// folders it names read "~". Port 5731 must be free: run it with no other editor allowing Claude, or in a

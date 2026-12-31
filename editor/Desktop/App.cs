@@ -34,6 +34,8 @@ public sealed class App : Application
                 e.Handled = true;
                 window.ShowError(e.Exception);
             };
+            // In the background: the start waits for nothing.
+            _ = window.LookForNewVersion();
         }
         base.OnFrameworkInitializationCompleted();
     }

@@ -54,6 +54,9 @@ namespace TerrainEditor.Desktop;
 ///    helpfiles &lt;release&gt; &lt;lang&gt; [ms] the translated Help as a release offers it: its files from the folder
 ///                                   release in place of GitHub (each piece ms late), kept in the folder lang in place
 ///                                   of the one next to the program; the start page is made anew, with its offer
+///    newversion &lt;version&gt; [folder]   the start page made anew, as if GitHub said that version of the editor is the latest;
+///                                   Update now takes its package from the folder
+///    update &lt;folder&gt;                this version's package, from the folder, put in place of this editor's own files
 ///    drawing &lt;file.png&gt;             the Draw a world page with that master map opened as its drawing
 ///    state                          what is shown, the objects, what is pending, frames drawn
 ///    quit
@@ -125,6 +128,8 @@ public static partial class Driver
         ["bounds"] = CmdBounds,
         ["docs"] = CmdDocs,
         ["helpfiles"] = CmdHelpFiles,
+        ["newversion"] = CmdNewVersion,
+        ["update"] = CmdUpdate,
         ["drawing"] = CmdDrawing,
         ["state"] = CmdState,
         ["quit"] = CmdState,

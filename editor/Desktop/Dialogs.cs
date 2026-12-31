@@ -294,7 +294,7 @@ public static class Dialogs
 
     /// <summary>A dialog's buttons in a row on the right.</summary>
     /// <param name="buttons">The buttons, in order.</param>
-    private static StackPanel ButtonRow(params Button[] buttons)
+    internal static StackPanel ButtonRow(params Button[] buttons)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
         row.Children.AddRange(buttons);

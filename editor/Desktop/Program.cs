@@ -10,7 +10,7 @@ namespace TerrainEditor.Desktop;
 public static class Program
 {
     /// <summary>
-    /// Starts the editor, or with <c>--script-host</c>, <c>--mcp-stdio</c>, <c>--export-test-data</c> or
+    /// Starts the editor, or with <c>--script-host</c>, <c>--version</c>, <c>--mcp-stdio</c>, <c>--export-test-data</c> or
     /// <c>--export-locations</c> does only that and ends.
     /// </summary>
     /// <param name="args">The command line (see <see cref="Options"/>).</param>
@@ -23,6 +23,12 @@ public static class Program
         if (args.Contains("--script-host"))
         {
             Environment.Exit(ScriptHost.Serve());
+        }
+        // --version: only said (an update asks the new program before it puts it in place).
+        if (args.Contains("--version"))
+        {
+            Console.WriteLine(BuildInfo.Version);
+            return;
         }
         // --mcp-stdio: only the relay to the running editor for Claude (nothing else on stdout: no log,
         // no window).
@@ -61,6 +67,11 @@ public static class Program
             Environment.ExitCode = 2;
             return;
         }
+        // Started by the update of another: its settings are saved and its log is closed once it has ended.
+        if (Options.After is { } before)
+        {
+            TerrainEditor.App.EditorUpdate.WaitFor(before);
+        }
         // Everything said also goes to ValheimWorldEditor.log in the data folder (a window app has no console on Windows).
         TerrainEditor.App.Log.Start(BuildInfo.Version);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Options.Say($"crash: {TerrainEditor.App.Log.Scrub(e.ExceptionObject.ToString() ?? "")}");
@@ -81,6 +92,8 @@ public static class Program
         Options.Say($"language: {TerrainEditor.App.Lang.Use(settings.Language)}");
         // What a download of the translated Help left behind, the editor closed in the middle of it.
         TerrainEditor.App.TranslatedHelp.Tidy();
+        // The files of the version before an update, in the background: they are large.
+        _ = Task.Run(() => TerrainEditor.App.EditorUpdate.Tidy(AppContext.BaseDirectory));
         // How many steps the history keeps (Settings).
         EditSession.StepLimit = settings.HistorySteps;
         // What is not saved is kept against a crash, and offered when the world is opened again.
@@ -98,7 +111,23 @@ public static class Program
             .StartWithClassicDesktopLifetime(args);
         // History files Apply live queued are written before the process ends (its background threads stop with it).
         HistoryFile.Flush();
+        // Updated: the new version, now that everything of this one is saved and closed.
+        if (StartAgain is { } update)
+        {
+            try
+            {
+                update.StartAgain(args);
+            }
+            catch (IOException ex)
+            {
+                TerrainEditor.App.Log.Caught(ex, "starting the new version (it is in place: start it by hand)");
+                Environment.ExitCode = 1;
+            }
+        }
     }
+
+    /// <summary>The update whose version is started once this editor has ended; null for none.</summary>
+    internal static TerrainEditor.App.EditorUpdate? StartAgain { get; set; }
 
     /// <summary>
     /// SIGTERM or SIGHUP: closes the tunnel, then shuts the app down on the UI thread (instead of the process ending at

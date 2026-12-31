@@ -40,11 +40,13 @@ ihn, mit ihm sein Passwort und sein Token.
 
 ## Nichts verlässt deinen Computer
 
-Der Editor hat kein Konto, kein Tracking und keine Update-Prüfung. Er spricht nur in den folgenden Fällen mit der Außenwelt, jeder
-davon deine Wahl:
+Der Editor hat kein Konto und kein Tracking. Er spricht nur in den folgenden Fällen mit der Außenwelt. Alle außer dem
+ersten geschehen nur, wenn du sie wählst, und den ersten kannst du ausschalten:
 
 | Wann | Was wohin geht |
 |---|---|
+| Der Editor **startet** | Er fragt GitHub über HTTPS nach der Nummer der neuesten Version, um dir zu sagen, wenn eine neuere erschienen ist. Gesendet wird nur der Name „ValheimWorldEditor“; GitHub sieht deine Adresse, wie jede Website. Nichts wird heruntergeladen. Ausschalten kannst du es in den Einstellungen, unter **Neue Versionen**. |
+| Du klickst auf **Jetzt aktualisieren** | Der Editor lädt seine neue Version über HTTPS aus seinen eigenen Veröffentlichungen auf GitHub herunter. Er vergleicht die Datei mit der Größe und der Prüfsumme, die GitHub angibt, und startet das neue Programm einmal zur Probe, bevor es das alte ersetzt. |
 | Du verbindest dich mit einem **dedizierten Server** | Eine SSH-Verbindung, verschlüsselt, nur zu diesem Server, mit dem Konto, das du angibst. Das Plugin wird darüber erreicht, nie über das offene Internet (siehe [Wie die Verbindung funktioniert](live-editing.md#wie-die-verbindung-funktioniert)). |
 | Du bearbeitest **dein eigenes Spiel** live | Nichts verlässt den Computer: Der Editor spricht mit dem Plugin auf `127.0.0.1`. |
 | Du verbindest **Claude** | Die App von Claude auf deinem Computer spricht mit dem Editor auf `127.0.0.1`. Was der Editor antwortet (die Daten des Bereichs, Bilder der 3D-Ansicht), geht an Claude, wie alles, was du Claude gibst. |

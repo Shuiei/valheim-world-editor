@@ -395,8 +395,8 @@ editor finds the usual places by itself: Valheim in every Steam library (Flatpak
 BepInEx in the Valheim folder and in the default r2modman and Thunderstore Mod Manager profiles, and worlds in
 Valheim's own world folders (Proton's too).
 
-![Settings in two halves: Language, the folders and Claude (off) on the left; Add-ons, History, World backups and Save on the right](images/settings.webp)
-*Settings scrolls: its top on the left, its end on the right, down to **World backups** and **Save**.
+![Settings in two halves: Language, the folders and Claude (off) on the left; Add-ons, History, World backups, New versions and Save on the right](images/settings.webp)
+*Settings scrolls: its top on the left, its end on the right, down to **New versions** and **Save**.
 **Drawing** shows only on Windows.*
 
 | Setting | What it does |
@@ -410,7 +410,32 @@ Valheim's own world folders (Proton's too).
 | **Add-ons** | The add-ons unpacked into the `addons` folder next to the editor, whether each is in use, and a switch to turn one off without removing it. An add-on is used while its mod is in the plugins folders above. |
 | **History** | **Steps kept**: how many changes History keeps to undo. Empty or 0: no limit, until History takes 2 GB of memory; the oldest go first. |
 | **World backups** | **Copy the world's folder before its first save**: once each time you open a world, on at first. **Copies kept per world**: 2 at first, up to 99; the oldest go first. Each copy takes as much room as the world. See [Backups](concepts/saving-and-history.md#backups). |
+| **New versions** | **Tell me when a newer version is out**: on at first. See [New versions](#new-versions). |
 | **Drawing** (Windows) | **Draw with the graphics driver's OpenGL**. Off by default: the editor draws through Direct3D, as games do. Taken when the editor starts again. |
+
+### New versions
+
+When a newer version of the editor is out, a pop-up says so as the editor starts:
+
+![The pop-up over the start page: version 1.158.0 is out, Update now, then Download it manually with GitHub and Nexus Mods for the editor, Thunderstore and Hexium for WorldEditorBridge, Skip this version and Not now](images/new-version.webp)
+*The pop-up comes once each time the editor starts, until you update or skip that version.*
+
+- **Update now** downloads the new version from GitHub, puts it in place of the one you have and starts the editor again.
+  Your settings, servers, worlds, blueprints, add-ons and translated help stay.
+- **Download it manually**: **GitHub** and **Nexus Mods** have the editor. GitHub's page also says what changed.
+- **Thunderstore** and **Hexium** have the WorldEditorBridge plugin, for live editing: keep it at the editor's version.
+  **Update now** updates the editor only.
+- **Not now** closes the pop-up until the next start. **Skip this version** says nothing more until the version after it.
+
+If an update fails or you stop it, the editor stays as it was. **Update now** needs to write in the editor's folder: when
+it cannot, the pop-up says so. It is on Windows and Linux only; on a Mac, use the links.
+
+To update by hand, unpack the new version in a new folder and move your `addons` and `lang` folders there, if you have
+them. Your settings, servers and blueprints are kept elsewhere.
+
+The editor asks GitHub for the latest version's number each time it starts, and sends nothing about you or your worlds
+(see [Safety](concepts/safety.md#nothing-leaves-your-computer)). Without internet, nothing is shown. To stop asking, turn
+off **Tell me when a newer version is out** in Settings.
 
 ### The Help in your language
 

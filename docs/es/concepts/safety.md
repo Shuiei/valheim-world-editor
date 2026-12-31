@@ -42,11 +42,13 @@ leer el archivo; aun así, usa una clave SSH siempre que puedas. La frase de con
 
 ## Nada sale de tu equipo
 
-El editor no tiene cuenta, ni seguimiento, ni comprobación de actualizaciones. Solo se comunica con el exterior en los
-casos de abajo, y cada uno de ellos lo eliges tú:
+El editor no tiene cuenta ni seguimiento. Solo se comunica con el exterior en los casos de abajo. Todos menos el primero
+ocurren solo cuando tú los eliges, y el primero se puede desactivar:
 
 | Cuándo | Qué va adónde |
 |---|---|
+| El editor **se inicia** | Pregunta a GitHub, por HTTPS, el número de la última versión, para avisarte cuando sale una más nueva. Solo envía el nombre «ValheimWorldEditor»; GitHub ve tu dirección, como cualquier sitio web. No se descarga nada. Se desactiva en Configuración, en **Nuevas versiones**. |
+| Haces clic en **Actualizar ahora** | El editor descarga su nueva versión de sus propias publicaciones en GitHub, por HTTPS. Comprueba el archivo con el tamaño y la suma que da GitHub, e inicia una vez el programa nuevo para ver que funciona, antes de sustituir el anterior. |
 | Te conectas a un **servidor dedicado** | Una conexión SSH, cifrada, solo a ese servidor, con la cuenta que das. Se llega al plugin a través de ella, nunca por internet abierto (consulta [Cómo se conecta](live-editing.md#cómo-se-conecta)). |
 | Editas en vivo **tu propio juego** | Nada sale del equipo: el editor habla con el plugin en `127.0.0.1`. |
 | Conectas **Claude** | La aplicación de Claude de tu equipo habla con el editor en `127.0.0.1`. Lo que responde el editor (los datos del área, imágenes de la vista 3D) va a Claude, como cualquier cosa que le des a Claude. |

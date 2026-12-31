@@ -103,7 +103,8 @@ Utilisez le plugin et les modules complémentaires de la même version que l'éd
 
 ## Envoie-t-il quoi que ce soit sur Internet ?
 
-Non. Tout se passe sur votre ordinateur ; un serveur dédié n'est joint que par le tunnel SSH chiffré propre à
+Rien sur vous ni sur vos mondes. À son démarrage, l'éditeur demande à GitHub le numéro de sa dernière version (cela se
+désactive dans les Paramètres). Tout le reste se passe sur votre ordinateur ; un serveur dédié n'est joint que par le tunnel SSH chiffré propre à
 l'éditeur, avec un jeton que vous saisissez. Voir [Rien ne quitte votre ordinateur](../concepts/safety.md#rien-ne-quitte-votre-ordinateur).
 
 ## Est-ce sans danger de laisser Claude ou un script modifier mon monde ?

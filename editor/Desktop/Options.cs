@@ -19,6 +19,8 @@ namespace TerrainEditor.Desktop;
 ///                                                      where there is no Valheim (CI), so that worlds open
 ///   --mcp-stdio                                        no window: relays Claude's MCP messages on stdin/stdout to
 ///                                                      the running editor (Claude Desktop; see ClaudeRelay)
+///   --version                                          no window: says the editor's version (an update asks the new one)
+///   --after &lt;process&gt;                                 waits for that process to end first (the editor before an update)
 ///   --script-host                                      no window: runs one script for the editor that started
 ///                                                      this process (see ScriptHost.Serve)
 /// </code>
@@ -64,6 +66,9 @@ public static class Options
     /// <summary>--token: the bridge's token (else WORLD_BRIDGE_TOKEN).</summary>
     public static string? LiveToken { get; private set; }
 
+    /// <summary>--after: the process to wait for before starting (the editor before an update); null: none.</summary>
+    public static int? After { get; private set; }
+
     /// <summary>--window: the window's width (0: the usual).</summary>
     public static int WindowWidth { get; private set; }
     /// <summary>--window: the window's height (0: the usual).</summary>
@@ -88,6 +93,7 @@ public static class Options
         // Each start from nothing (the tests parse several lines in one process).
         Folder = LiveUrl = World = Data = _secretStore = null;
         Direct = Driver = false;
+        After = null;
         ZoneX = ZoneZ = 0;
         Size = 5;
         WindowWidth = WindowHeight = 0;
@@ -163,6 +169,9 @@ public static class Options
                     WindowHeight = Math.Clamp(int.Parse(wh[1]), 480, 4320);
                     break;
                 }
+                case EditorUpdate.AfterOption:
+                    After = int.Parse(Value(args, ref i));
+                    break;
                 case "--live":
                     LiveUrl = Value(args, ref i);
                     break;
