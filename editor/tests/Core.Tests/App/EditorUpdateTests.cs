@@ -202,7 +202,7 @@ public sealed class EditorUpdateTests : IDisposable
         string program = Path.Combine(_editor, EditorUpdate.ProgramName);
         File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), program, overwrite: true);
         // Runs until its input is closed.
-        using var running = Process.Start(new ProcessStartInfo(program) { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true })!;
+        using var running = Process.Start(new ProcessStartInfo(program) { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true })!; // nosemgrep
         try
         {
             Assert.ThrowsAny<Exception>(() => File.Delete(program));
@@ -214,6 +214,22 @@ public sealed class EditorUpdateTests : IDisposable
         {
             running.Kill();
             await running.WaitForExitAsync(CancellationToken.None);
+        }
+        EditorUpdate.Tidy(_editor);
+        Assert.Empty(Directory.GetDirectories(_editor, ".update-*"));
+    }
+
+    // What Windows does while the editor before still ends, or a virus scanner reads its file.
+    [Fact]
+    public async Task OldFilesStillInUseAreDeletedAtTheNextStart()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows keeps a file that is open from being deleted");
+        await From(await Package()).Install("1.1.0", null, TestContext.Current.CancellationToken);
+        string left = Assert.Single(Directory.GetDirectories(_editor, ".update-*"));
+        await using (File.Open(Path.Combine(left, EditorUpdate.Before, EditorUpdate.ProgramName), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            EditorUpdate.Tidy(_editor);
+            Assert.True(File.Exists(Path.Combine(left, EditorUpdate.Done)));
         }
         EditorUpdate.Tidy(_editor);
         Assert.Empty(Directory.GetDirectories(_editor, ".update-*"));

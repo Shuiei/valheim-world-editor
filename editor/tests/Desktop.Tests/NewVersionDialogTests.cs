@@ -115,10 +115,14 @@ public sealed class NewVersionDialogTests : IDisposable
             await w.NewVersionTold;
             Assert.Equal("1.10.0", AppSettings.Load().VersionSkipped);
         });
+        // As a next start would read them: the window saved them, not this test's settings.
+        var saved = AppSettings.Load();
         var check = Latest("1.10.0");
+        check.Settings = saved;
         await check.Look();
         Assert.Null(check.Newer);
         check = Latest("1.10.1");
+        check.Settings = saved;
         await check.Look();
         Assert.Equal("1.10.1", check.Newer);
     }

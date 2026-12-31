@@ -329,20 +329,33 @@ public sealed class EditorUpdate(string folder, AskReleaseFile ask, FetchRelease
         }
     }
 
-    /// <summary>Deletes a folder an update was prepared in; said in the log when it cannot be (<see cref="Tidy"/> tries again).</summary>
+    /// <summary>
+    /// Deletes a folder an update was prepared in, the old version's files first: the file that says the update is done
+    /// goes only after them, so that <see cref="Tidy"/> tries again at the next start when they cannot be deleted (said
+    /// in the log). Windows keeps a program's file a moment after it ended: tried for a few seconds.
+    /// </summary>
     /// <param name="folder">The folder.</param>
     private static void Clear(string folder)
     {
-        try
+        for (int tries = 1; ; tries++)
         {
-            if (Directory.Exists(folder))
+            try
             {
-                Directory.Delete(folder, recursive: true);
+                foreach (string each in new[] { Path.Combine(folder, Before), folder }.Where(Directory.Exists))
+                {
+                    Directory.Delete(each, recursive: true);
+                }
+                return;
             }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log.Caught(ex, "deleting what an update was prepared in");
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (tries == 10)
+                {
+                    Log.Caught(ex, "deleting what an update was prepared in");
+                    return;
+                }
+                Thread.Sleep(300);
+            }
         }
     }
 
