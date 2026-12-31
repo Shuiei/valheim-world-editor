@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace TerrainEditor.App;
@@ -7,6 +8,9 @@ namespace TerrainEditor.App;
 /// </summary>
 public static partial class ModBundles
 {
+    /// <summary>The bundles copied at once: only two, as each is held whole in memory, unpacked too.</summary>
+    private static readonly ParallelOptions AtOnce = new() { MaxDegreeOfParallelism = 2 };
+
     /// <summary>
     /// Copies the bundles into <see cref="Folder"/> (emptied first), unless the stamp says they are there already.
     /// </summary>
@@ -28,13 +32,9 @@ public static partial class ModBundles
             }
             Directory.CreateDirectory(Folder);
         }
-        var failed = new List<string>();
-        foreach (var s in sources)
+        var failed = new ConcurrentBag<string>();
+        Parallel.ForEach(sources.Where(s => !same || retry.Contains(s.Name)), AtOnce, s =>
         {
-            if (same && !retry.Contains(s.Name))
-            {
-                continue;
-            }
             try
             {
                 byte[] bytes = s.Resource == null ? File.ReadAllBytes(s.Path) : FromDll(s.Path, s.Resource) ?? [];
@@ -50,16 +50,17 @@ public static partial class ModBundles
                 Log.Caught(e, $"copying the mod bundle {s.Name} (left out, tried again next time)");
                 failed.Add(s.Name);
             }
-        }
+        });
         SafeFile.WriteAllText(StampFile, stamp);
-        if (failed.Count > 0)
+        if (!failed.IsEmpty)
         {
-            SafeFile.WriteAllText(FailedFile, JsonSerializer.Serialize(failed));
+            SafeFile.WriteAllText(FailedFile, JsonSerializer.Serialize(failed.Order(StringComparer.Ordinal)));
         }
         else if (File.Exists(FailedFile))
         {
             File.Delete(FailedFile);
         }
-        Console.WriteLine($"mod bundles: {sources.Count - failed.Count} copied into {Folder}{(failed.Count > 0 ? $", {failed.Count} not (tried again next time)" : "")}.");
+        int left = failed.Count;
+        Console.WriteLine($"mod bundles: {sources.Count - left} copied into {Folder}{(left > 0 ? $", {left} not (tried again next time)" : "")}.");
     }
 }

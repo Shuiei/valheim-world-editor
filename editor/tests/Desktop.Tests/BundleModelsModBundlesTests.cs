@@ -99,11 +99,12 @@ public sealed class BundleModelsModBundlesTests : IDisposable
     }
 
     [Fact]
-    public void UnitysOwnMeshesAreDrawnButNotAnEffectOnThem()
+    public void UnitysOwnMeshesAreDrawnButNotAnEffectOrADecalOnThem()
     {
         long mist = TestAssets.Shader(_m, "Custom/LitParticles", new Dictionary<int, byte[]>());
         long air = TestAssets.Shader(_m, "Custom/Distortion", new Dictionary<int, byte[]>());
         long glass = TestAssets.Shader(_m, "FX/Glass/Stained BumpDistort", new Dictionary<int, byte[]>());
+        long dirt = TestAssets.Shader(_m, "Custom/Decal", new Dictionary<int, byte[]>(), state: new(Behind: 10));
         long smoke = Mesh("smoke").Add(_m);
         Fields With(string name, long shader) => Fields.Ref(TestAssets.Material(_m, name, Fields.Ref(shader)));
         _m.Prefab("zz_window", r =>
@@ -112,6 +113,7 @@ public sealed class BundleModelsModBundlesTests : IDisposable
             r.Child("pane", c => c.Renderer(Unity(10210), [With("glass", glass)]));
             r.Child("light", c => c.Renderer(Unity(10202), [With("light", mist)]));
             r.Child("dome", c => c.Renderer(Unity(10207), [With("dome", air)]));
+            r.Child("dirt", c => c.Renderer(Unity(10209), [With("dirt", dirt)]));
             // One on a mesh made for it stays.
             r.Child("smoke", c => c.Renderer(Fields.Ref(smoke), [With("smoke", mist)]));
         });

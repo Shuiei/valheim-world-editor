@@ -166,8 +166,9 @@ public class GameLookEditorProcess : EditorProcess
             // The row 60 m east, past the cell edge of an area three zones across (32 m east of the middle).
             added.Add(new NewObject(0, fir, new Vector3(60f, 46f, -29.5f + i), Vector3.Zero, 1f));
         }
-        // A chest (glass) high over the middle, to be seen with nothing but the sea behind it.
-        added.Add(new NewObject(0, StableHash.Of("piece_chest_wood"), new Vector3(0f, GlassHeight, 0f), Vector3.Zero, 1f));
+        // A chest (glass) high over the middle, to be seen with nothing but the sea behind it. It has a builder: without
+        // one it is a ruin's, which the view does not show at first.
+        added.Add(new NewObject(0, StableHash.Of("piece_chest_wood"), new Vector3(0f, GlassHeight, 0f), Vector3.Zero, 1f, Data: [new ObjectField("longs", ObjectField.CreatorKey, "77")]));
         var result = WorldWriter.Save(WorldSave.Load(world), [], added: added);
         if (!result.Saved)
         {
@@ -216,7 +217,8 @@ public class GameLookEditorProcess : EditorProcess
         long bark = TestAssets.Texture(b, "bark", 2, 1, Rgba32, 1, [60, 120, 40, 255, 0, 0, 0, 0]);
         // Unity's Standard shader in its transparent mode: drawn as glass (any other shader in that mode cuts out at half).
         long standard = TestAssets.Shader(b, "Standard", new Dictionary<int, byte[]>());
-        long glass = TestAssets.Material(b, "chest_glass", Fields.Ref(standard), floats: [("_Mode", 3)], colors: [("_Color", 0.6, 0.8, 1.0, 0.5)]);
+        // Orange, so that it stands out before the sea and the sky.
+        long glass = TestAssets.Material(b, "chest_glass", Fields.Ref(standard), floats: [("_Mode", 3)], colors: [("_Color", 1.0, 0.5, 0.1, 0.5)]);
         long cutOut = TestAssets.Material(b, "fir_cutout", textures: [("_MainTex", Fields.Ref(bark), (1, 1), (0, 0))], floats: [("_Mode", 1), ("_Cutoff", 0.4)]);
         // The rock's material is drawn from both sides (_Cull 0), as the game's foliage is.
         long plain = TestAssets.Material(b, "rock_plain", floats: [("_Cull", 0)], colors: [("_Color", 0.5, 0.5, 0.5, 1.0)]);

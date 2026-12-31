@@ -175,8 +175,8 @@ public sealed class GameLookVisualTests(GameLookEditorProcess editor) : VisualPi
     public void GlassShowsBeforeTheSea()
     {
         OpenAreaWithTheGamesLook();
-        // From 8 m, looking 10° down past the glass square (3 m wide) at the sea a kilometre off.
-        editor.Send($"camera 0 0 0 10 8 {GameLookEditorProcess.GlassHeight + 1.5}");
+        // From 8 m before the glass square (3 m wide, seen from its front only), looking 10° down at the sea far behind it.
+        editor.Send($"camera 0 0 180 10 8 {GameLookEditorProcess.GlassHeight + 1.5}");
         try
         {
             AssertGlassInTheMiddle("glass-sea");
@@ -191,14 +191,14 @@ public sealed class GameLookVisualTests(GameLookEditorProcess editor) : VisualPi
         BackToStart(editor);
     }
 
-    /// <summary>The picture's middle differs from the sea beside it at the same height.</summary>
+    /// <summary>The picture's middle has the orange of the glass, which the sea beside it at the same height has not.</summary>
     private void AssertGlassInTheMiddle(string name)
     {
         Picture(name);
         using var bmp = SkiaSharp.SKBitmap.Decode(Path.Combine(Dir, name + ".png"));
         var glass = bmp.GetPixel(bmp.Width / 2, bmp.Height / 2);
         var sea = bmp.GetPixel(bmp.Width / 20, bmp.Height / 2);
-        Assert.True(Math.Abs(glass.Red - sea.Red) + Math.Abs(glass.Green - sea.Green) + Math.Abs(glass.Blue - sea.Blue) > 20, $"{name}: glass {glass}, sea {sea}");
+        Assert.True(glass.Red > sea.Red + 15 && glass.Blue < sea.Blue - 15, $"{name}: glass {glass}, sea {sea}");
     }
 
     // The fir trees in two of the cells of an area three zones across (2160 of one model, more than are drawn at once):

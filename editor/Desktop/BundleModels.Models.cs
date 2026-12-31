@@ -53,8 +53,9 @@ internal sealed partial class BundleModels
     {
         string Id(AssetsTools.NET.Extra.AssetClassID kind, GameBundles.Where at) =>
             GameBundles.BuiltInName(at) is { } own ? Primitive + own : mods == null ? at.Key : Real(mods, kind, at) ?? Mod + at.Key;
-        // A plain shape with an effect on it is left out.
-        bool Seen(GameBundles.Part p) => GameBundles.BuiltInName(p.Mesh) == null || p.Material is not { } mat || !Effect((mods ?? _game).LoadMaterial(mat)?.Shader ?? "");
+        // A plain shape with an effect or a decal on it is left out.
+        bool Seen(GameBundles.Part p) => GameBundles.BuiltInName(p.Mesh) == null || p.Material is not { } at || (mods ?? _game).LoadMaterial(at) is not { } mat
+            || !Effect(mat.Shader) && !Decal(mat);
         var parts = m.Parts.Where(Seen).Select(p => new ModelStore.Part(Id(AssetsTools.NET.Extra.AssetClassID.Mesh, p.Mesh), p.Sub,
             p.Material is { } mat ? Id(AssetsTools.NET.Extra.AssetClassID.Material, mat) : "", ViewMatrix(p.Matrix))).ToList();
         return new ModelStore.Model(name, parts, new Vector3(m.RootScale[0], m.RootScale[1], m.RootScale[2])) { Lamps = [.. m.Lights.Select(Lamps.Of)] };
