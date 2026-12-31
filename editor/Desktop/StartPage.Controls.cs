@@ -41,8 +41,6 @@ public sealed partial class StartPage
     internal GameLookBanner LookBanner { get; }
     /// <summary>The offer of the Help in the editor's language, once, while it is not there.</summary>
     internal HelpLanguageCard HelpOffer { get; }
-    /// <summary>Says that a newer version of the editor is out, and where to get it.</summary>
-    internal NewVersionCard NewVersion { get; }
     /// <summary>The side menu's buttons by page key ("home", "game", "server", "offline", "workshop", "new").</summary>
     internal Dictionary<string, Button> ModeButtons { get; } = [];
 }

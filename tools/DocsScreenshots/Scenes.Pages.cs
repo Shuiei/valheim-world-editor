@@ -805,16 +805,16 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// start-new-version.webp: the start page's card once a newer version of the editor is out: a stand-in one, the minor
+    /// new-version.webp: the pop-up once a newer version of the editor is out: a stand-in one, the minor
     /// version after this one (nothing is asked of GitHub).
     /// </summary>
-    private void StartNewVersion(Editor e)
+    private void NewVersion(Editor e)
     {
         WaitForLook(e);
         var version = Version.Parse(File.ReadAllText(System.IO.Path.Combine(Editor.Repo, "VERSION")).Trim());
         e.Send($"newversion {version.Major}.{version.Minor + 1}.0");
         e.Send("wait 1500");
-        e.Shot(Out("start-new-version.webp"));
+        e.Shot(Out("new-version.webp"));
     }
 
     /// <summary>

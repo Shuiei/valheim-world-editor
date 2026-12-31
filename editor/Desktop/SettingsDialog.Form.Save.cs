@@ -57,7 +57,6 @@ public static partial class SettingsDialog
             _settings.HistorySteps = historySteps;
             _settings.BackupBeforeSave = _backups.IsChecked == true;
             _settings.BackupsKept = backupsKept;
-            bool versionsBefore = _settings.CheckVersions;
             _settings.CheckVersions = _versions.IsChecked == true;
             _settings.Language = _language.SelectedIndex > 0 ? _languages[_language.SelectedIndex - 1].Code : null;
             if (Apply(_settings, _valheim.Text, _readBep(), _readWorlds()) is string problem)
@@ -72,11 +71,6 @@ public static partial class SettingsDialog
             ModExtensions.Refresh(_settings);
             EditSession.StepLimit = historySteps;
             SaveBackups.Kept = _settings.BackupsToKeep;
-            if (_settings.CheckVersions != versionsBefore)
-            {
-                // Turned on: asked now, not only at the next start. Turned off: the start page's card goes.
-                _ = VersionCheck.Shared.Look();
-            }
             Saved = true;
             Dialog.Close();
         }

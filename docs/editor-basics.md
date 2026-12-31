@@ -415,15 +415,15 @@ Valheim's own world folders (Proton's too).
 
 ### New versions
 
-When a newer version of the editor is out, a card on the start page says so, with buttons that open the pages to get it
-from:
+When a newer version of the editor is out, a pop-up says so as the editor starts, with buttons that open the pages to get
+it from:
 
-![The start page with the card on top: version 1.158.0 is out, buttons GitHub and Nexus Mods for the editor, Thunderstore and Hexium for WorldEditorBridge, and Skip this version](images/start-new-version.webp)
-*The card stays until you update or skip that version.*
+![The pop-up over the start page: version 1.158.0 is out, buttons GitHub and Nexus Mods for the editor, Thunderstore and Hexium for WorldEditorBridge, Skip this version and Not now](images/new-version.webp)
+*The pop-up comes once each time the editor starts, until you update or skip that version.*
 
 - **GitHub** and **Nexus Mods** have the editor. GitHub's page also says what changed.
 - **Thunderstore** and **Hexium** have the WorldEditorBridge plugin, for live editing: keep it at the editor's version.
-- **Skip this version** hides the card until the version after it.
+- **Not now** closes it until the next start. **Skip this version** says nothing more until the version after it.
 
 The editor never downloads or installs a new version itself. To update it, unpack the new one in a new folder and move
 your `addons` and `lang` folders there, if you have them. Your settings, servers and blueprints are kept elsewhere.

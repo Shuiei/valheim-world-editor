@@ -33,10 +33,16 @@ public sealed class LatestReleaseTests
     [InlineData("https://github.com/Shuiei/valheim-world-editor/releases/tag/v1.2.3.4")]
     [InlineData("https://github.com/Shuiei/valheim-world-editor/releases/tag/v1.2.3-beta")]
     [InlineData("https://github.com/someone/else/releases/tag/v9.9.9")]
-    [InlineData("http://github.com/Shuiei/valheim-world-editor/releases/tag/v9.9.9")]
     public async Task AnyOtherAnswerNamesNoVersion(string? to)
     {
         using var github = new Leads(to);
+        await Assert.ThrowsAsync<InvalidDataException>(() => Ask(github));
+    }
+
+    [Fact]
+    public async Task AnAddressThatIsNotSecureNamesNoVersion()
+    {
+        using var github = new Leads(new UriBuilder(Uri.UriSchemeHttp, "github.com") { Path = "Shuiei/valheim-world-editor/releases/tag/v9.9.9" }.Uri.AbsoluteUri);
         await Assert.ThrowsAsync<InvalidDataException>(() => Ask(github));
     }
 

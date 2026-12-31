@@ -10,12 +10,15 @@ using static TerrainEditor.Desktop.Tests.SettingsDialogRun;
 namespace TerrainEditor.Desktop.Tests;
 
 /// <summary>
-/// The start page's card that says a newer version of the editor is out: only then, with the pages to get it from, until
-/// that version is skipped or the check is turned off in Settings. Nothing is asked of GitHub here.
+/// The pop-up that says a newer version of the editor is out: only then, once, over the start page, with the pages to get
+/// it from, until that version is skipped or the check is turned off in Settings. Nothing is asked of GitHub here.
 /// </summary>
 [Collection("DataDir")]
-public sealed class NewVersionCardTests : IDisposable
+public sealed class NewVersionDialogTests : IDisposable
 {
+    /// <summary>The sites' buttons, in order.</summary>
+    private static readonly string[] Sites = ["GitHub", "Nexus Mods", "Thunderstore", "Hexium"];
+
     private readonly VersionCheck _app = VersionCheck.Shared;
     private readonly string? _file = AppSettings.PathOverride;
     private readonly string _dir = Directory.CreateTempSubdirectory("vwe-version-").FullName;
@@ -25,7 +28,7 @@ public sealed class NewVersionCardTests : IDisposable
     private int _asked;
 
     /// <summary>The tests' own settings file.</summary>
-    public NewVersionCardTests()
+    public NewVersionDialogTests()
     {
         AppSettings.PathOverride = Path.Combine(_dir, "settings.json");
         _settings = AppSettings.Load();
@@ -57,43 +60,94 @@ public sealed class NewVersionCardTests : IDisposable
         Dispatcher.UIThread.RunJobs();
     }
 
-    [AvaloniaFact]
-    public async Task ANewerVersionIsToldWithThePagesToGetItFrom()
+    /// <summary>A window on its start page, whose pages opened are noted; closed after the test.</summary>
+    private static async Task OnStart(List<string> opened, Func<MainWindow, Task> test, bool opens = true)
     {
-        var check = Latest("1.10.0");
-        var opened = new List<string>();
-        var page = new StartPage(_settings) { OpenUrl = u => { opened.Add(u.AbsoluteUri); return Task.FromResult(true); } };
-        var w = new Window { Width = 1200, Height = 800, Content = page.View };
+        var w = new MainWindow(load: false);
         w.Show();
         try
         {
-            var card = page.NewVersion;
-            Assert.False(card.View.IsVisible);
-            await check.Look();
-            Assert.True(card.View.IsVisible);
-            Assert.Equal(Lang.T("newVersion.msg.editor", "1.10.0", "1.9.0"), card.Message.Text);
-            foreach (var b in new[] { card.GitHubButton, card.NexusButton, card.ThunderstoreButton, card.HexiumButton })
-            {
-                Click(b);
-            }
-            Assert.Equal(["https://github.com/Shuiei/valheim-world-editor/releases/tag/v1.10.0", NewVersionCard.NexusPage.AbsoluteUri,
-                NewVersionCard.ThunderstorePage.AbsoluteUri, NewVersionCard.HexiumPage.AbsoluteUri], opened);
-
-            // Skipped: gone, at the next start too, until the version after it.
-            Click(card.SkipButton);
-            Assert.False(card.View.IsVisible);
-            Assert.Equal("1.10.0", AppSettings.Load().VersionSkipped);
-            check = Latest("1.10.0");
-            await check.Look();
-            Assert.Null(check.Newer);
-            check = Latest("1.10.1");
-            await check.Look();
-            Assert.Equal("1.10.1", check.Newer);
+            w.ShowNewStart();
+            w.StartPage!.OpenUrl = u => { opened.Add(u.AbsoluteUri); return Task.FromResult(opens); };
+            await test(w);
         }
         finally
         {
             w.Close();
         }
+    }
+
+    /// <summary>The dialog's button with these words.</summary>
+    private static Button Named(Window d, string words) => d.GetLogicalDescendants().OfType<Button>().Single(b => b.Content as string == words);
+
+    [AvaloniaFact]
+    public async Task ANewerVersionIsToldWithThePagesToGetItFrom()
+    {
+        Latest("1.10.0");
+        var opened = new List<string>();
+        await OnStart(opened, async w =>
+        {
+            await w.LookForNewVersion();
+            var d = TestWindows.Shown(w);
+            Assert.Contains(Lang.T("newVersion.msg.editor", "1.10.0", "1.9.0"), Texts(d));
+            foreach (string site in Sites)
+            {
+                Click(Named(d, site));
+            }
+            Assert.Equal(["https://github.com/Shuiei/valheim-world-editor/releases/tag/v1.10.0", NewVersionDialog.NexusPage.AbsoluteUri,
+                NewVersionDialog.ThunderstorePage.AbsoluteUri, NewVersionDialog.HexiumPage.AbsoluteUri], opened);
+
+            // Not now: told once a start, and again at the next one.
+            Click(Named(d, "Not now"));
+            await w.NewVersionTold;
+            w.ShowStart();
+            Assert.Empty(w.OwnedWindows);
+            Assert.Null(AppSettings.Load().VersionSkipped);
+        });
+        // Skipped: not told at the next start, until the version after it.
+        await OnStart(opened, async w =>
+        {
+            await w.LookForNewVersion();
+            Click(Named(TestWindows.Shown(w), "Skip this version"));
+            await w.NewVersionTold;
+            Assert.Equal("1.10.0", AppSettings.Load().VersionSkipped);
+        });
+        var check = Latest("1.10.0");
+        await check.Look();
+        Assert.Null(check.Newer);
+        check = Latest("1.10.1");
+        await check.Look();
+        Assert.Equal("1.10.1", check.Newer);
+    }
+
+    [AvaloniaFact]
+    public async Task APageTheSystemDoesNotOpenIsNamed()
+    {
+        Latest("1.10.0");
+        await OnStart([], async w =>
+        {
+            await w.LookForNewVersion();
+            var d = TestWindows.Shown(w);
+            Click(Named(d, "Hexium"));
+            Assert.Contains(Lang.T("start.error.notOpened", NewVersionDialog.HexiumPage), d.GetLogicalDescendants().OfType<SelectableTextBlock>().Where(t => t.IsVisible).Select(t => t.Text));
+            Click(Named(d, "Not now"));
+            await w.NewVersionTold;
+        }, opens: false);
+    }
+
+    [AvaloniaFact]
+    public async Task AnAnswerThatComesElsewhereWaitsForTheStartPage()
+    {
+        Latest("1.10.0");
+        await OnStart([], async w =>
+        {
+            w.ShowNewWorld();
+            await w.LookForNewVersion();
+            Assert.Empty(w.OwnedWindows);
+            w.ShowStart();
+            Click(Named(TestWindows.Shown(w), "Not now"));
+            await w.NewVersionTold;
+        });
     }
 
     [AvaloniaTheory]
@@ -105,7 +159,6 @@ public sealed class NewVersionCardTests : IDisposable
         await check.Look();
         Assert.Equal(1, _asked);
         Assert.Null(check.Newer);
-        Assert.False(new NewVersionCard(_ => Task.FromResult(true)).View.IsVisible);
     }
 
     [AvaloniaFact]
@@ -151,35 +204,32 @@ public sealed class NewVersionCardTests : IDisposable
             Assert.Equal(on, AppSettings.Load().CheckVersions);
             Assert.Equal(on ? "2.0.0" : null, check.Newer);
         }
-        // Asked again as it was turned on.
-        await TestWindows.Until(() => Volatile.Read(ref _asked) == 2);
     }
 
     [AvaloniaFact]
-    public async Task TheCardShowsOnlyCatalogueTexts()
+    public async Task ThePopUpShowsOnlyCatalogueTexts()
     {
         using var pseudo = new PseudoLang();
-        await Latest("1.10.0").Look();
-        var card = new NewVersionCard(_ => Task.FromResult(true));
-        Assert.True(card.View.IsVisible);
-        Assert.Empty(PseudoLang.Untranslated(card.View, ["GitHub", "Nexus Mods", "Thunderstore", "Hexium", "1.10.0", "1.9.0"]));
+        var check = Latest("1.10.0");
+        var owner = Owner();
+        var shown = NewVersionDialog.Show(owner, check, "1.10.0", _ => Task.FromResult(true));
+        var d = TestWindows.Shown(owner);
+        Assert.Empty(PseudoLang.Untranslated(d, [.. Sites, "1.10.0", "1.9.0"]));
+        d.Close();
+        await shown;
     }
 
     [AvaloniaFact]
-    public async Task TheDriverShowsTheCard()
+    public async Task TheDriverShowsThePopUp()
     {
-        var w = new MainWindow(load: false);
-        w.Show();
-        try
+        await OnStart([], async w =>
         {
             await Driver.Run(w, "newversion 9999.0.0");
             Assert.Equal("9999.0.0", VersionCheck.Shared.Newer);
+            TestWindows.Shown(w).Close();
+            await w.NewVersionTold;
             await Assert.ThrowsAsync<ArgumentException>(() => Driver.Run(w, "newversion"));
-        }
-        finally
-        {
-            w.Close();
-        }
+        });
     }
 
     /// <summary>The switch in Settings.</summary>

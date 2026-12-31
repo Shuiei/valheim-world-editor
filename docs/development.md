@@ -64,7 +64,7 @@ message in English):
 | `bounds <prefab>...` | Each prefab's model box in its own frame (its parts' meshes, the root's scale): the feet and sizes the dungeon generator places props by. Needs an area or the Workshop open. |
 | `docs <page[#heading]>`, `docs search <words>`, `docs shot <file.png>`, `docs close` | The Help window at a place of the documentation (`map.md#controls`), its search, a picture of it, closed. |
 | `helpfiles <release> <lang> [ms]` | The translated Help as a release offers it, with nothing asked of GitHub: the `…-help-<language>.zip` files of the folder `release` (each piece `ms` late, to see a download go on), kept in the folder `lang` in place of the one next to the program. The start page is made anew, with its offer, which a driven editor does not make by itself. |
-| `newversion <version>` | The start page made anew, as if GitHub said that version of the editor is the latest: its card shows when it is newer. A driven editor asks GitHub nothing by itself. |
+| `newversion <version>` | The start page made anew, as if GitHub said that version of the editor is the latest: the pop-up shows when it is newer. A driven editor asks GitHub nothing by itself. |
 | `drawing <file.png>` | The Draw a world page with that master map opened as its drawing (its Open… without the file dialog). |
 | `note close` | The note on the locations near the area closed, as its × does. |
 | `bench <seconds>` / `state` / `quit` | Frame rates while the camera turns / the state / quit without asking. |
