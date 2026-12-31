@@ -24,22 +24,26 @@ public sealed class GlViewShapesTests : IDisposable
     /// <summary>The data key of how wide a sail is.</summary>
     private const string Wide = "zz_test_wide";
 
+    /// <summary>Its value for an anchor, which has a rope in place of a cloth.</summary>
+    private const int Rope = -1;
+
     private readonly TempWorld _world = new();
     private readonly BareGlView _b;
 
-    /// <summary>A sail 2 m wide 20 m west of the middle, one 12 m wide at it, one that is not woven yet, and an anchor to the north.</summary>
+    /// <summary>A sail 2 m wide 20 m west of the middle, one 12 m wide at it, one that is not woven yet, and an anchor to the south.</summary>
     private readonly int _small, _large, _bare, _anchor;
 
     public GlViewShapesTests()
     {
-        ModExtensions.UseForTests(("Sails", new Mod()));
         var session = WorldScene.Load(_world.Dir, 0, 0, 1).Session!;
+        // (After the world is opened, which puts the settings' extensions in use.)
+        ModExtensions.UseForTests(("Sails", new Mod()));
         var at = session.Commit("The mod's objects", null, [],
         [
             (Object(Sail, new Vector3(-20, 46, 0), 2), true),
             (Object(Sail, new Vector3(0, 46, 0), 12), true),
-            (Object(Sail, new Vector3(-20, 46, 15), 0), true),
-            (Object(Anchor, new Vector3(0, 46, 20), 0), true),
+            (Object(Sail, new Vector3(-20, 60, 8), 0), true),
+            (Object(Anchor, new Vector3(0, 60, -12), Rope), true),
         ]);
         (_small, _large, _bare, _anchor) = (at[0], at[1], at[2], at[3]);
         _b = new BareGlView(session);
@@ -73,9 +77,9 @@ public sealed class GlViewShapesTests : IDisposable
             {
                 yield break;
             }
-            if (obj.Position.Z > 18)
+            if (wide == Rope)
             {
-                var from = obj.Position with { Y = 60 };
+                var from = obj.Position;
                 yield return new Shape([from, from + new Vector3(15, 0, 0), from + new Vector3(15, 0, 1)], [0, 2, 1], Vector4.One) { WorldSpace = true, BothSides = true };
             }
             else if (wide > 0)
@@ -125,8 +129,8 @@ public sealed class GlViewShapesTests : IDisposable
     {
         await Placed();
 
-        Assert.Equal(_anchor, Clicked(14.5f, -20.5f));
-        Assert.Null(Clicked(14.5f, -24));
+        Assert.Equal(_anchor, Clicked(14.5f, 11.5f));
+        Assert.Null(Clicked(14.5f, 8));
     }
 
     [AvaloniaFact]
@@ -145,7 +149,7 @@ public sealed class GlViewShapesTests : IDisposable
 
         // The sail not woven yet, and the anchor: a rope alone does not show where it is.
         Assert.Equal((1, 1), (boxes[StableHash.Of(Sail)], boxes[StableHash.Of(Anchor)]));
-        Assert.Equal(_bare, _b.V.ObjectAt(_b.At(-20, 48, -15), BareGlView.ViewSize));
+        Assert.Equal(_bare, _b.V.ObjectAt(_b.At(-20, 62, -8), BareGlView.ViewSize));
         // Selected, only what is not drawn yet is boxed: the others wait for their outline.
         _b.V.Select([_small, _large, _bare]);
         Assert.Equal([_bare], (List<int>)PrivateMethods.Call(typeof(GlView), "MakeOutlineParts", _b.V, _b.Scene)!);

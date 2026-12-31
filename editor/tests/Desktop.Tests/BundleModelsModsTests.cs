@@ -46,7 +46,7 @@ public sealed class BundleModelsModsTests : IDisposable
         _gameTallPost = Triangle("post", ((0, 2, 0), (0.2, 2, 0.2))).Add(g);
         TestAssets.Material(g, "stone");
         _barkTexture = TestAssets.Texture(g, "bark_tex", 1, 1, Rgba32, 1, [1, 2, 3, 255]);
-        g.Prefab("game_post", r => r.Renderer(Fields.Ref(_gamePlank), []));
+        g.Prefab("game_post", r => r.Renderer(Fields.Ref(_gamePlank), [Fields.Ref(_wood)]));
         _game.Save();
         // Another mod's bundle, read first: a material of the same name as the fine mod's own.
         var other = _mods.Bundle("a_other");
@@ -61,7 +61,7 @@ public sealed class BundleModelsModsTests : IDisposable
         long mock = TestAssets.Shader(m, "JVLmock_Custom/Piece", new Dictionary<int, byte[]>());
         TestAssets.Material(m, "wood", Fields.Ref(mock));
         _modStone = TestAssets.Material(m, "stone");
-        m.Prefab("fine_anchor", r => r.Renderer(Fields.Ref(_modBeam), []));
+        m.Prefab("fine_anchor", r => r.Renderer(Fields.Ref(_modBeam), [Fields.Ref(_fineWood)]));
         _mods.Save();
         ModCatalogue.Take("""{"prefabs":{"bfp_finewall":{"p":1,"d":0,"t":2}}}""", new HashSet<string>());
     }
