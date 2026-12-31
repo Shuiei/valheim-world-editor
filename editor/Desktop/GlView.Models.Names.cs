@@ -17,6 +17,15 @@ public sealed partial class GlView
         Wake();
     }
 
+    /// <summary>Tests (headless, so nothing is drawn): what the next frame would do of <see cref="NamesChanged"/>.</summary>
+    internal void ReadNames()
+    {
+        if (Scene is { } s)
+        {
+            RenewNamed(s);
+        }
+    }
+
     /// <summary>Makes the groups again whose prefab's name is not the one they were made with (drawing thread).</summary>
     /// <param name="s">The area shown.</param>
     private void RenewNamed(WorldScene s)
