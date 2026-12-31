@@ -1,6 +1,4 @@
-using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.LogicalTree;
 using Xunit;
 
 namespace TerrainEditor.Desktop.Tests;
@@ -21,13 +19,13 @@ public class InspectorPanelNamesTests
         Assert.False(r.I.IsOpen);
         Assert.True(r.I.Open(r.ChestIndex));
         r.I.Added.Add(("strings", "text", "Hello"));
-        var title = r.I.Card.GetLogicalDescendants().OfType<TextBlock>().First(t => t.FontSize == 14);
-        string name = title.Text!;
-        title.Text = "";
+        string name = r.I.Title.Text!;
+        r.I.Title.Text = "";
 
         r.I.NamesChanged();
 
-        Assert.Equal(name, title.Text);
+        Assert.NotEmpty(name);
+        Assert.Equal(name, r.I.Title.Text);
         Assert.Single(r.I.Added);
     }
 }
