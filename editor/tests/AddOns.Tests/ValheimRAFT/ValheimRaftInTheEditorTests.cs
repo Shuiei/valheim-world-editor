@@ -202,7 +202,7 @@ public sealed class ValheimRaftInTheEditorTests : IDisposable
         var copy = ObjectLinks.Remap([root], new HashSet<int> { IdOf(ship.Root) }).Single().Data!;
 
         string? Value(string key) => copy.SingleOrDefault(f => f.Key == StableHash.Of(key))?.Value;
-        Assert.All<string>(["vehicle_dockZdoId_u", "vehicle_dockZdoId_i", "VehicleConvexHullData", "VehicleConvexHullDataVersionHash"], k => Assert.Null(Value(k)));
+        Assert.All(["vehicle_dockZdoId_u", "vehicle_dockZdoId_i", "VehicleConvexHullData", "VehicleConvexHullDataVersionHash"], k => Assert.Null(Value(k)));
         Assert.Equal("1", Value("vehicle_buildMode"));
     }
 
