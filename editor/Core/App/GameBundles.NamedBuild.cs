@@ -51,21 +51,17 @@ public sealed partial class GameBundles
             {
                 b = LoadBundle(_files[bundle]);
                 a = _am.LoadAssetsFileFromBundle(b, 0, false);
-                var reader = a.file.Reader;
                 foreach (var info in a.file.AssetInfos)
                 {
                     if (Array.IndexOf(NamedKinds, (AssetClassID)info.TypeId) < 0)
                     {
                         continue;
                     }
-                    // m_Name is a named object's first field: nothing else read.
-                    reader.Position = info.GetAbsoluteByteOffset(a.file);
-                    int n = reader.ReadInt32();
-                    if (n is <= 0 or > 256)
+                    if (NameOf(a.file, info) is not { } name)
                     {
                         continue;
                     }
-                    string key = $"{info.TypeId}:{System.Text.Encoding.UTF8.GetString(reader.ReadBytes(n))}";
+                    string key = $"{info.TypeId}:{name}";
                     if (!named.TryGetValue(key, out var list))
                     {
                         named[key] = list = [];

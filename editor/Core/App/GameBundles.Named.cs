@@ -1,3 +1,4 @@
+using AssetsTools.NET;
 using AssetsTools.NET.Extra;
 
 namespace TerrainEditor.App;
@@ -30,6 +31,32 @@ public sealed partial class GameBundles
         {
             return EnsureNamed().GetValueOrDefault($"{(int)kind}:{name}") ?? [];
         }
+    }
+
+    /// <summary>
+    /// The name of a mesh, material or texture; null when it is not there. Nothing else of it is read.
+    /// </summary>
+    public string? NameAt(Where at)
+    {
+        lock (_sync)
+        {
+            if (!_files.ContainsKey(at.Bundle))
+            {
+                return null;
+            }
+            var file = Open(at.Bundle).Assets.file;
+            return file.GetAssetInfo(at.PathId) is { } info && Array.IndexOf(NamedKinds, (AssetClassID)info.TypeId) >= 0 ? NameOf(file, info) : null;
+        }
+    }
+
+    /// <summary>The name of an object of <see cref="NamedKinds"/>, null when it has none (or one longer than any).</summary>
+    private static string? NameOf(AssetsFile file, AssetFileInfo info)
+    {
+        // m_Name is a named object's first field: nothing else read.
+        var reader = file.Reader;
+        reader.Position = info.GetAbsoluteByteOffset(file);
+        int n = reader.ReadInt32();
+        return n is <= 0 or > 256 ? null : System.Text.Encoding.UTF8.GetString(reader.ReadBytes(n));
     }
 
     /// <summary>
