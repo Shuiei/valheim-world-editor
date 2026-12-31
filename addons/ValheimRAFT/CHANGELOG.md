@@ -16,6 +16,9 @@ as its own zip and under its own version.
 - **The inspector names** a sail's cloth and the scale, offset and turn of its picture, pattern and logo.
 
 ### Fixed
+- **No grey box at each sail.** Until a running game had told the editor how ValheimRAFT's sail looks, a box stood in at
+  every sail's place, over its cloth. A sail with nothing saved on it, as in the Place and Paste previews, is a plain cloth
+  2 m high.
 - **The colours of ValheimRAFT 6's sails.** The mod saves them in a new form since version 6, which the add-on did not read:
   its sails were all drawn undyed, and the inspector did not say their colours.
 

@@ -61,6 +61,11 @@ What the game's saved data cannot tell:
   stag where the add-on cannot read them. The mod's four patterns are drawn, one of yours (`Assets/Patterns`) as the
   stripe. The mod mixes picture, pattern and logo into one cloth; the editor lays the pattern and the logo a few
   millimetres over it, which looks the same.
+- **Clicking a sail** works on the 2 m about its middle, and its outline is that box, whatever the cloth's size: the editor
+  picks an object it has no model of by one box for its kind. A sail whose corners are damaged shows nothing, but can still
+  be picked there.
+- **Rope anchors and the tops of rope ladders** are grey boxes until a running game has told the editor how they look
+  (WorldEditorBridge): the mod names their models otherwise in its files than in a world.
 - **Colours of ValheimRAFT 5's sails** are drawn as that version shows them; ValheimRAFT 6 shows such a sail white
   until it is painted again.
 - **Ropes** are round here; the game draws them as flat ribbons turned to the player.
