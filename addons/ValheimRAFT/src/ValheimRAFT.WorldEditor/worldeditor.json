@@ -75,7 +75,16 @@
     "m_sailCorner4Hash": { "label": "Sail corner 4", "readOnly": true, "help": "A corner of the sail, in metres, in its frame." },
     "m_mainColor": { "label": "Sail colour", "readOnly": true },
     "m_patternColor": { "label": "Sail pattern colour", "readOnly": true },
-    "m_logoColor": { "label": "Sail logo colour", "readOnly": true }
+    "m_logoColor": { "label": "Sail logo colour", "readOnly": true },
+    "SailMaterialVariant": { "label": "Sail cloth", "readOnly": true, "help": "0 its own, with the colours, pattern and logo below, 1 the longship's sail, 2 the Drakkar's, 3 the raft's hide." },
+    "m_mainScale": { "label": "Sail picture scale", "readOnly": true, "help": "How many times the cloth's picture goes along each side." },
+    "m_mainOffset": { "label": "Sail picture offset", "readOnly": true },
+    "m_patternScale": { "label": "Sail pattern scale", "readOnly": true, "help": "How many times the pattern goes along each side." },
+    "m_patternOffset": { "label": "Sail pattern offset", "readOnly": true },
+    "m_patternRotation": { "label": "Sail pattern turn", "readOnly": true, "help": "1 is a whole turn." },
+    "m_logoScale": { "label": "Sail logo scale", "readOnly": true, "help": "The larger, the smaller the logo." },
+    "m_logoOffset": { "label": "Sail logo offset", "readOnly": true },
+    "m_logoRotation": { "label": "Sail logo turn", "readOnly": true, "help": "1 is a whole turn." }
   },
   "prefabs": {
     "ValheimVehicles_BuildModeToggle": { "hidden": true },

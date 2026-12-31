@@ -16,10 +16,11 @@ public sealed class Extension : IWorldEditorExtension
         var ropes = new RopeList();
         registry.AddDecoder(Keys.Ropes, ropes);
         registry.AddCopyRewriter(ropes, Keys.Ropes);
-        registry.AddShapes(new RopeLines(), Keys.RopeAnchor, Keys.DockAnchor);
-        registry.AddShapes(new RopeLadders(), Keys.RopeLadder);
+        var looks = new Looks(registry.Host, registry.EditorVersion, registry.Log);
+        registry.AddShapes(new RopeLines(looks), Keys.RopeAnchor, Keys.DockAnchor);
+        registry.AddShapes(new RopeLadders(looks), Keys.RopeLadder);
         registry.AddLinkPlacer(new VehiclePlacer(), Keys.Swivel, Keys.LandVehicle);
-        var sails = new SailCloth();
+        var sails = new SailCloth(looks);
         registry.AddShapes(sails, Keys.Sail);
         registry.AddDecoder(Keys.SailColour, sails);
         registry.AddDecoder(Keys.PatternColour, sails);

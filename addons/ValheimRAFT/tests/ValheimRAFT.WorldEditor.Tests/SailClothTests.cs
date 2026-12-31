@@ -83,4 +83,20 @@ public sealed class SailClothTests
         Assert.Null(sail.Describe(new FakeObject(Keys.Sail), [1, 2, 3]));
         Assert.Null(SailCloth.Colour([1, 2, 3, 4, 5]));
     }
+
+    [Fact]
+    public void AColourOfValheimRaft6IsFourNumbers()
+    {
+        // ValheimRAFT 6 keeps a colour's channels as numbers from 0 to 1; what is no number is no colour.
+        Assert.Equal("#FF8000, 50% opaque", new SailCloth().Describe(new FakeObject(Keys.Sail), Numbers(1, 0.5f, 0, 0.5f)));
+        Assert.Equal(new Vector4(1, 0, 0.25f, 1), SailCloth.Colour(Numbers(7, -1, 0.25f, 1)));
+        Assert.Null(SailCloth.Colour(Numbers(1, float.NaN, 0, 1)));
+        Assert.Null(SailCloth.Colour(Numbers(1, float.PositiveInfinity, 0, 1)));
+
+        var red = Sail(4, Four);
+        red.Bytes[Keys.SailColour] = Numbers(1, 0, 0, 1);
+        Assert.Equal(0, Assert.Single(new SailCloth().ShapesOf(red, new FakeWorld())).Color.Y);
+    }
+
+    private static byte[] Numbers(params float[] channels) => [.. channels.SelectMany(BitConverter.GetBytes)];
 }
