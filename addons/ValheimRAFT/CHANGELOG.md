@@ -3,6 +3,22 @@
 Changes to the ValheimRAFT add-on for the Valheim World Editor. Newest first. It goes out with every editor release,
 as its own zip and under its own version.
 
+## v0.4.0 — unreleased
+
+### Changed
+- **Sails, ropes and rope ladders in the mod's materials.** A custom sail has the cloth it was given (the mod's own, the
+  longship's, the Drakkar's or the raft's hide, or a picture of yours in the mod's `Assets/Sails` folder), in its colour,
+  with its pattern painted on it, laid between its corners as the mod lays it. Ropes are round, as thick as the mod's and in
+  the game's rope; a ladder's rungs are its flat wooden planks. All read from your installed Valheim and mod. Needs the
+  editor 1.151.0; in an older one, or without Valheim on the computer, they keep their plain colours.
+- **Sail logos** are drawn when their picture is a file in the mod's `Assets/Logos` folder, as up to ValheimRAFT 5 or for a
+  logo of yours. ValheimRAFT 6 packs its own two logos where the add-on cannot read them: those are left out.
+- **The inspector names** a sail's cloth and the scale, offset and turn of its picture, pattern and logo.
+
+### Fixed
+- **The colours of ValheimRAFT 6's sails.** The mod saves them in a new form since version 6, which the add-on did not read:
+  its sails were all drawn undyed, and the inspector did not say their colours.
+
 ## v0.3.0 — 2026-12-27
 
 ### Added
