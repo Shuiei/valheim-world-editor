@@ -145,6 +145,7 @@ public sealed class TranslatedHelpTests : IDisposable
         Assert.Null(TranslatedHelp.VersionOf("pt-BR"));
         Assert.Equal("1.0.0", TranslatedHelp.VersionOf("de"));
         Assert.False(TranslatedHelp.IsInstalled("../lang/de"));
+        Assert.Null(TranslatedHelp.VersionOf("../lang/de"));
     }
 
     [Fact]

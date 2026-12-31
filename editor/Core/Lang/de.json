@@ -883,6 +883,7 @@
   "helpLang.label.update": "Neue herunterladen ({0} MB)",
   "helpLang.label.keep": "Englische Hilfe behalten",
   "helpLang.label.notNow": "Nicht jetzt",
+  "helpLang.label.stop": "Download stoppen",
   "helpLang.label.remove": "Übersetzte Hilfe entfernen",
   "helpLang.error.folder": "Die übersetzte Hilfe konnte nicht in {0} abgelegt werden ({1}). Die Hilfe bleibt, wie sie war.",
   "helpLang.error.remove": "{0} konnte nicht entfernt werden ({1}).",

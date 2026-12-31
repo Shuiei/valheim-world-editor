@@ -90,7 +90,7 @@ public static partial class TranslatedHelp
     /// <summary>Whether a language's Help is there.</summary>
     /// <param name="code">The language's code.</param>
     public static bool IsInstalled(string code) =>
-        IsCode(code) && (File.Exists(Path.Combine(Folder, code, FirstPage)) || File.Exists(Path.Combine(Folder, code, VersionFile)));
+        FolderOf(code) is { } folder && (File.Exists(Path.Combine(folder, FirstPage)) || File.Exists(Path.Combine(folder, VersionFile)));
 
     /// <summary>
     /// The editor's version a language's Help is of; null when its folder does not say (one put there by hand without the
@@ -99,7 +99,11 @@ public static partial class TranslatedHelp
     /// <param name="code">The language's code.</param>
     public static string? VersionOf(string code)
     {
-        string file = Path.Combine(Folder, code, VersionFile);
+        if (FolderOf(code) is not { } folder)
+        {
+            return null;
+        }
+        string file = Path.Combine(folder, VersionFile);
         try
         {
             return File.Exists(file) && File.ReadAllText(file).Trim() is { Length: > 0 } version ? version : null;
@@ -149,10 +153,13 @@ public static partial class TranslatedHelp
     /// <exception cref="IOException">It could not be removed; the message names the folder.</exception>
     public static void Remove(string code)
     {
-        string folder = Path.Combine(Folder, code);
+        if (FolderOf(code) is not { } folder)
+        {
+            return;
+        }
         try
         {
-            if (IsCode(code) && Directory.Exists(folder))
+            if (Directory.Exists(folder))
             {
                 Directory.Delete(folder, recursive: true);
             }
@@ -206,11 +213,17 @@ public static partial class TranslatedHelp
             {
                 throw new InvalidDataException("Too many files in it");
             }
+            string inside = Path.GetFullPath(to) + Path.DirectorySeparatorChar;
             long left = most;
             foreach (var entry in archive.Entries.Where(e => !e.FullName.EndsWith('/')))
             {
                 cancel.ThrowIfCancellationRequested();
-                string file = Path.Combine([to, .. PartsOf(entry.FullName, code)]);
+                // Its parts are checked one by one; where they lead is checked again, whatever the system makes of them.
+                string file = Path.GetFullPath(Path.Combine([to, .. PartsOf(entry.FullName, code)]));
+                if (!file.StartsWith(inside, StringComparison.Ordinal))
+                {
+                    throw new InvalidDataException("Not a file of the language's folder: " + entry.FullName);
+                }
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
                 left = Copy(entry, file, left);
             }
@@ -315,6 +328,10 @@ public static partial class TranslatedHelp
             Log.Caught(ex, "removing the translated Help's empty folder");
         }
     }
+
+    /// <summary>A language's folder, there or not; null for a name that is no language's code.</summary>
+    /// <param name="code">The language's code.</param>
+    private static string? FolderOf(string code) => IsCode(code) ? Path.Combine(Folder, Path.GetFileName(code)) : null;
 
     /// <summary>Whether a name is a language's code, as the folders are named.</summary>
     /// <param name="name">The name.</param>

@@ -67,8 +67,8 @@ public sealed class HelpLanguageCardTests
                 await TestWait(() => settings.Bar.Value > 0);
                 Assert.Equal(0.25, settings.Bar.Value);
                 Assert.Contains("3 of 12 MB", settings.Message.Text);
-                Assert.Equal(["Cancel"], Buttons(start));
-                Assert.Equal(["Cancel"], Buttons(settings));
+                Assert.Equal(["Stop the download"], Buttons(start));
+                Assert.Equal(["Stop the download"], Buttons(settings));
                 go.SetResult();
                 await TestWait(() => offered.Downloads.Running == null);
                 Assert.Equal([], Buttons(start));

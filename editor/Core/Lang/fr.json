@@ -883,6 +883,7 @@
   "helpLang.label.update": "Télécharger la nouvelle ({0} Mo)",
   "helpLang.label.keep": "Garder l'aide en anglais",
   "helpLang.label.notNow": "Pas maintenant",
+  "helpLang.label.stop": "Arrêter le téléchargement",
   "helpLang.label.remove": "Retirer l'aide traduite",
   "helpLang.error.folder": "L'aide traduite n'a pas pu être mise dans {0} ({1}). L'aide reste comme elle était.",
   "helpLang.error.remove": "{0} n'a pas pu être supprimé ({1}).",

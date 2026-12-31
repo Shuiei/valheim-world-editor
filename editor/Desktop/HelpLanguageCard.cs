@@ -21,7 +21,7 @@ public enum HelpCardPlace
 
 /// <summary>
 /// The card that offers a translated Help: what it is and its size, Download (or Update) and Keep the English help; how
-/// far the download is, with Cancel; why it failed; and once it is there, Remove. The start page, Settings and the Help
+/// far the download is, and a button to stop it; why it failed; and once it is there, Remove. The start page, Settings and the Help
 /// window each show one, all following the same download (HelpDownloads). Hidden when there is nothing to say: English,
 /// a language without a translated Help, a build that downloads nothing.
 /// </summary>
@@ -119,8 +119,8 @@ public sealed class HelpLanguageCard
     /// <summary>Answers no: the English Help, or the one there, stays.</summary>
     internal Button KeepButton { get; } = Row(new Button());
 
-    /// <summary>Stops the download.</summary>
-    internal Button CancelButton { get; } = Row(new Button { Content = Lang.T("common.cancel") });
+    /// <summary>Stops the download; its words say so, as Settings has a Cancel of its own.</summary>
+    internal Button CancelButton { get; } = Row(new Button { Content = Lang.T("helpLang.label.stop") });
 
     /// <summary>Removes the Help downloaded.</summary>
     internal Button RemoveButton { get; } = Row(new Button { Content = Lang.T("helpLang.label.remove") });

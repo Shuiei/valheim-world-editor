@@ -883,6 +883,7 @@
   "helpLang.label.update": "ดาวน์โหลดชุดใหม่ ({0} MB)",
   "helpLang.label.keep": "ใช้วิธีใช้ภาษาอังกฤษต่อไป",
   "helpLang.label.notNow": "ไม่ใช่ตอนนี้",
+  "helpLang.label.stop": "หยุดดาวน์โหลด",
   "helpLang.label.remove": "นำวิธีใช้ที่แปลแล้วออก",
   "helpLang.error.folder": "วางวิธีใช้ที่แปลแล้วใน {0} ไม่ได้ ({1}) วิธีใช้ยังคงเหมือนเดิม",
   "helpLang.error.remove": "นำ {0} ออกไม่ได้ ({1})",

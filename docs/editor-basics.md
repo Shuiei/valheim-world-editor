@@ -423,7 +423,7 @@ and Thai) are a download of about 10 MB each, from the editor's
 *Choose a language in Settings: when it has a translated Help, a card offers it.*
 
 - **Get it**: the first time the editor starts in one of these languages, a card on the start page offers it. The card
-  is also under **Language** in Settings, and under the contents of the Help window. **Cancel** stops the download.
+  is also under **Language** in Settings, and under the contents of the Help window. **Stop the download** stops it.
 - **Say no**: **Keep the English Help**. The start page does not ask again for that language; the card in Settings and
   in the Help window stays.
 - **After an update of the editor**, the Help you downloaded is still shown, page by page, and the card offers the one of

@@ -883,6 +883,7 @@
   "helpLang.label.update": "I-download ang bago ({0} MB)",
   "helpLang.label.keep": "Panatilihin ang tulong na English",
   "helpLang.label.notNow": "Hindi ngayon",
+  "helpLang.label.stop": "Ihinto ang pag-download",
   "helpLang.label.remove": "Tanggalin ang isinaling tulong",
   "helpLang.error.folder": "Hindi mailagay ang isinaling tulong sa {0} ({1}). Nananatili ang tulong gaya ng dati.",
   "helpLang.error.remove": "Hindi matanggal ang {0} ({1}).",

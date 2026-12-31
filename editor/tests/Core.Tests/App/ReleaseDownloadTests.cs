@@ -75,7 +75,7 @@ public sealed class ReleaseDownloadTests : IDisposable
     {
         await Fails(ReleaseFileTrouble.NotThere, new ReleaseAnswers(_ => new ByteArrayContent([])) { Status = HttpStatusCode.NotFound });
         await Fails(ReleaseFileTrouble.Refused, new ReleaseAnswers(_ => new ByteArrayContent([])) { Status = HttpStatusCode.TooManyRequests });
-        await Fails(ReleaseFileTrouble.Refused, new ReleaseAnswers(_ => new ByteArrayContent(Bytes)) { From = new Uri("http://files.example/a.zip") });
+        await Fails(ReleaseFileTrouble.Refused, new ReleaseAnswers(_ => new ByteArrayContent(Bytes)) { From = new UriBuilder(Uri.UriSchemeHttp, "files.example").Uri });
     }
 
     [Fact]
