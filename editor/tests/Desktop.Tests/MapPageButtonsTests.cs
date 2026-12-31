@@ -192,10 +192,12 @@ public class MapPageButtonsTests
                 MinAvgHeight = -1e9f,
                 MaxAvgHeight = 1e9f,
             };
-            read.Rules = new WorldRules { DataInstalled = true, Locations = new LocationRuleSet { AltBiomes = [everywhere] } };
+            // A world a seventh as wide, its biome map a fiftieth of the game's: laid out at once under coverage too, which
+            // slows that work, done on every core, many times.
+            read.Rules = new WorldRules { Radius = 1000f, DataInstalled = true, Locations = new LocationRuleSet { AltBiomes = [everywhere] } };
             var opened = WorldSession.Open(dir);
             var session = new WorldSession { World = read, Edits = opened.Edits, Modifiers = opened.Modifiers, Terrain = new TerrainService(read) };
-            var m = new MapPage();
+            using var m = new MapPage();
             m.Show(session);
             string glade = Lang.T("map.label.altBiomes", "Made-up glade");
 
@@ -204,7 +206,6 @@ public class MapPageButtonsTests
 
             // Kept: the next point has its own at once.
             Assert.Contains(glade, m.HoverAt(-32, -32));
-            m.Dispose();
         }
         finally
         {
