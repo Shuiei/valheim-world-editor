@@ -143,20 +143,20 @@ public sealed partial class GlView
     /// The rooms of the area's dungeons (not objects of the save: entries in their dungeon's data, see
     /// DungeonRooms), drawn like objects; a room shown elsewhere by the Dungeon tool (moving, adding) too.
     /// </summary>
-    private void DrawRooms(WorldScene s)
+    private void DrawRooms(WorldScene s, bool glass)
     {
         var dungeons = DungeonRooms.Shown(s, Wake);
-        DrawSolid(s, dungeons, () => dungeons.SelectMany(d => d.Rooms).Select(r => SolidPlace.At(r.Hash, r.Position, BlueprintFormats.ToEuler(r.Rotation))), _roomsMade);
+        DrawSolid(s, dungeons, () => dungeons.SelectMany(d => d.Rooms).Select(r => SolidPlace.At(r.Hash, r.Position, BlueprintFormats.ToEuler(r.Rotation))), _roomsMade, glass);
     }
 
     /// <summary>
     /// The parts of the area's locations that are not saved objects (see LocationParts), drawn like objects with the
     /// Ruins &amp; structures kind; they cannot be picked.
     /// </summary>
-    private void DrawLocations(WorldScene s)
+    private void DrawLocations(WorldScene s, bool glass)
     {
         var shown = LocationParts.Of(s);
-        DrawSolid(s, shown, () => shown.Select(l => SolidPlace.At(l.Location, l.Position, l.Rotation)), _locationsMade);
+        DrawSolid(s, shown, () => shown.Select(l => SolidPlace.At(l.Location, l.Position, l.Rotation)), _locationsMade, glass);
     }
 
     /// <summary>
@@ -164,7 +164,7 @@ public sealed partial class GlView
     /// its stand's kind (hidden with it); they cannot be picked. Their instances are made again when the stands' data
     /// was read again or the kinds shown changed.
     /// </summary>
-    private void DrawStandItems(WorldScene s)
+    private void DrawStandItems(WorldScene s, bool glass)
     {
         var items = StandItems.Shown(s, Wake);
         int kinds = 0;
@@ -177,7 +177,7 @@ public sealed partial class GlView
             _standsShown = new StandsShown(items, kinds);
         }
         var source = _standsShown;
-        DrawSolid(s, source, () => source.Items.Where(h => (source.Kinds & 1 << (int)h.Kind) != 0).Select(h => new SolidPlace(h.Model, h.Position, h.Rotation, h.Scale, h.Pre)), _standsMade);
+        DrawSolid(s, source, () => source.Items.Where(h => (source.Kinds & 1 << (int)h.Kind) != 0).Select(h => new SolidPlace(h.Model, h.Position, h.Rotation, h.Scale, h.Pre)), _standsMade, glass);
     }
 
     /// <summary>

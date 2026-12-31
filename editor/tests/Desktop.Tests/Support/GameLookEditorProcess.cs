@@ -26,6 +26,9 @@ public class GameLookEditorProcess : EditorProcess
     /// </summary>
     private const int Rgba32 = 4, Rgba8 = 8;
 
+    /// <summary>The height of the glass chest over the middle of the test world, in metres.</summary>
+    public const int GlassHeight = 200;
+
     /// <summary>The kinds the Place tool starts with chosen (written in its memory): the chest, which has a model.</summary>
     private static readonly string[] ChosenKinds = ["piece_chest_wood"];
 
@@ -163,6 +166,8 @@ public class GameLookEditorProcess : EditorProcess
             // The row 60 m east, past the cell edge of an area three zones across (32 m east of the middle).
             added.Add(new NewObject(0, fir, new Vector3(60f, 46f, -29.5f + i), Vector3.Zero, 1f));
         }
+        // A chest (glass) high over the middle, to be seen with nothing but the sea behind it.
+        added.Add(new NewObject(0, StableHash.Of("piece_chest_wood"), new Vector3(0f, GlassHeight, 0f), Vector3.Zero, 1f));
         var result = WorldWriter.Save(WorldSave.Load(world), [], added: added);
         if (!result.Saved)
         {
