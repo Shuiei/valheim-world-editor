@@ -36,7 +36,7 @@ public sealed partial class InspectorPanel
     private void ShowHead(Save.ZdoData z)
     {
         var s = _session();
-        _title.Text = TitleOf(z.Prefab);
+        Title.Text = TitleOf(z.Prefab);
         int id = Index is int ix && s != null && ix < s.Scene.Things.Count ? s.Scene.Things[ix].Id : 0;
         _where.Text = Where(z, id, PrefabCatalog.DisplayName(z.Prefab));
     }
