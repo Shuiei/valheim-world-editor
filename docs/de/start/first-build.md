@@ -1,4 +1,4 @@
-<!-- source: 491b2a7c -->
+<!-- source: 58a256d8 -->
 # Dein erster Bau
 
 In etwa fünfzehn Minuten baust du in der Werkstatt eine kleine Holzhütte, siehst zu, wie die Stabilitätsprüfung sie

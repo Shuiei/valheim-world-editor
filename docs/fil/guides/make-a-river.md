@@ -1,4 +1,4 @@
-<!-- source: d55dc125 -->
+<!-- source: fa88bbd7 -->
 # Humukay ng ilog o lawa
 
 Humukay ng ilog, kanal o lawa na napupuno ng tubig.

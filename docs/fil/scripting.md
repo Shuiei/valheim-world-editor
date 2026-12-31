@@ -1,4 +1,4 @@
-<!-- source: f2b8214d -->
+<!-- source: a10abe62 -->
 # Script
 
 Magsulat ng ilang linya ng C# na humuhubog, nagpipinta at pumupuno sa bukas na area ayon sa patakaran: isang hanay ng

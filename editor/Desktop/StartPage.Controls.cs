@@ -39,6 +39,8 @@ public sealed partial class StartPage
 
     /// <summary>The card about reading the game's look from Valheim (or finding its folder), above every page.</summary>
     internal GameLookBanner LookBanner { get; }
+    /// <summary>The offer of the Help in the editor's language, once, while it is not there.</summary>
+    internal HelpLanguageCard HelpOffer { get; }
     /// <summary>The side menu's buttons by page key ("home", "game", "server", "offline", "workshop", "new").</summary>
     internal Dictionary<string, Button> ModeButtons { get; } = [];
 }

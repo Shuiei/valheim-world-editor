@@ -1,4 +1,4 @@
-<!-- source: e9f26daf -->
+<!-- source: 1d0658fa -->
 # Laisser Claude façonner ou construire
 
 Connectez Claude Code ou Claude Desktop à l'éditeur, puis demandez à Claude, avec des mots simples, de façonner le sol,
@@ -23,7 +23,7 @@ de planter ou de construire.
 8. Gardez le résultat avec **Enregistrer dans le monde**, **Appliquer en direct** ou **Enregistrer le plan**, ou
    annulez-le (ci-dessous).
 
-<!-- picture: claude-code-mcp.jpg: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
+<!-- picture: claude-code-mcp.webp: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
 
 ## Vérifier le résultat
 

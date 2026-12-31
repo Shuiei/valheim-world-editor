@@ -1,4 +1,4 @@
-<!-- source: 551a19e3 -->
+<!-- source: 76b8bb1f -->
 # Objekte
 
 Alles in einer Valheim-Welt, was nicht Boden ist, ist ein **Objekt**: ein Baum, ein Felsen, eine Wand, eine Truhe, eine

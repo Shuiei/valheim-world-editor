@@ -6,11 +6,11 @@ build (walls, floors, fences, furniture) are put down with [Build](build.md), th
 **Where:** tool rail, **EDIT** section · **Key:** `T` · **Works in:** saved worlds, live (the Workshop has
 [Build](build.md) only)
 
-![The Meadows woods preset in Brush mode over open grass](images/plant-brush.jpg)
+![The Meadows woods preset in Brush mode over open grass](images/plant-brush.webp)
 *The see-through trees and bushes standing in the brush circle are exactly what a click places; the panel shows
 the Meadows woods preset and its kinds.*
 
-![The Meadows woods brush on an empty meadow, before and after one click](images/place-brush-before-after.jpg)
+![The Meadows woods brush on an empty meadow, before and after one click](images/place-brush-before-after.webp)
 *Left: the see-through preview in the brush circle. Right: the same spot after one click, the trees and bushes
 standing where the preview showed them.*
 
@@ -76,7 +76,7 @@ has none of yet and your mods' kinds. Creatures, dropped items and ragdolls are 
 hammer and the serving tray: those are in the [Build](build.md) dock. The cultivator's saplings and crops are in both.
 **Done** closes it.
 
-![The Choose kinds card searching "rock"](images/place-chooser.jpg)
+![The Choose kinds card searching "rock"](images/place-chooser.webp)
 *The Choose kinds card searching "rock", with BigRock ticked: the Rocks category counts 1 ticked kind beside its total,
 and BigRock heads the Recent row.*
 
@@ -109,7 +109,7 @@ whole box or polygon, with its cells; `R` turns it a quarter turn.
 
 ### Line
 
-![Place in Line mode: birches along a smooth curve through five points beside a paved path, the Place panel on Line and Points](images/place-line.jpg)
+![Place in Line mode: birches along a smooth curve through five points beside a paved path, the Place panel on Line and Points](images/place-line.webp)
 *Line mode with **Points**: birches every 4 m along a smooth curve through five points, beside a paved path, shown
 before **Place (Enter)**. The pale trees are the preview.*
 
@@ -133,13 +133,13 @@ before **Place (Enter)**. The pale trees are the preview.*
 
 ### Grid
 
-![Carrots and turnips on a turned grid, seen from above](images/plant-grid.jpg)
+![Carrots and turnips on a turned grid, seen from above](images/plant-grid.webp)
 *Carrots and turnips on a grid turned 15°, seen from close above so each cell's crop shows. The orange line in the
 panel warns that crops need cultivated ground.*
 
 ### Polygon
 
-![A polygon drawn point by point](images/plant-zone.jpg)
+![A polygon drawn point by point](images/plant-zone.webp)
 *A polygon drawn point by point, with bushes and young trees previewed at random spots inside.*
 
 The spots are drawn once and kept while the polygon stays the same; **New layout (N)** draws new ones.
@@ -158,7 +158,7 @@ The creature, stars and respawn time are fixed per kind: pick the kind that spaw
 (greydwarf nests, bone piles...) keep spawning around themselves until destroyed; their line says how many and how far
 ("Greydwarf, Greydwarf_Elite · up to 3 around, within 5 m"). See [Spawn points](concepts/objects.md#spawn-points).
 
-![Spawn points by a hut, one selected and open in the Inspector](images/spawn-points.jpg)
+![Spawn points by a hut, one selected and open in the Inspector](images/spawn-points.webp)
 *Close on two boar spawn points and a draugr one by a hut. The selected draugr's Inspector line says what it spawns
 and whether it comes back.*
 

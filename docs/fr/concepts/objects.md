@@ -1,4 +1,4 @@
-<!-- source: 551a19e3 -->
+<!-- source: 76b8bb1f -->
 # Objets
 
 Tout ce qui, dans un monde Valheim, n'est pas du sol est un **objet** : un arbre, un rocher, un mur, un coffre, une

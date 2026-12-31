@@ -5,7 +5,7 @@ replace them, copy and paste it, or put it back as it was: the generated ground,
 
 **Where:** tool rail, **EDIT** section · **Key:** `B` · **Works in:** saved worlds, live
 
-![A box dragged round a dense clump of trees, Objects chosen, the kind chips counting what is inside](images/area.jpg)
+![A box dragged round a dense clump of trees, Objects chosen, the kind chips counting what is inside](images/area.webp)
 *A box dragged round a clump of trees with **Objects** chosen: the kind chips count the trees, rocks, bushes and
 pickables inside. Nothing has changed yet: the button at the bottom selects them.*
 
@@ -46,10 +46,10 @@ The line under the buttons gives the surface and how many shown objects are insi
 object(s) inside"). The selection is drawn only in the Region tool and while pasting; it is kept when you use another
 tool.
 
-![A polygon drawn round part of a wood](images/area-polygon.jpg)
+![A polygon drawn round part of a wood](images/area-polygon.webp)
 *A closed polygon round part of a wood, with **Objects** chosen.*
 
-![The same wood after Select the objects and Delete](images/area-polygon-done.jpg)
+![The same wood after Select the objects and Delete](images/area-polygon-done.webp)
 *After **Select the objects (Enter)**, then `Del` in the Select tool: the trees inside the polygon are gone, the ones
 outside stand.*
 
@@ -81,7 +81,7 @@ Under **Flatten**, **Raise** and **Lower**:
 |---|---|
 | Cut and fill line | How much ground the action would move ("Flatten to 35 m: dig 120 m³, fill 340 m³"), and for Flatten what is out of reach ("(40 m³ out of reach: ±8 m limit)"; with No limit on, only what is past its ±400 m). The second line, "Ground inside: … raised, … dug since generated", compares with the world as generated. Both follow every change, the soft edge and the Mask. |
 
-![Flatten on a box over a hill: the cut and fill line, with ground out of reach of the ±8 m limit](images/area-cut-fill.jpg)
+![Flatten on a box over a hill: the cut and fill line, with ground out of reach of the ±8 m limit](images/area-cut-fill.webp)
 *A box over a hill with **Flatten** at 46 m and **No limit** off: "Flatten to 46 m: dig 0 m³, fill 1.5k m³ (2.2k
 m³ out of reach: ±8 m limit)", and under it the ground already raised inside since the world was generated.*
 
@@ -100,7 +100,7 @@ Machine…), and bring it back.
 
 Use 16 bits when you can: an 8-bit picture has only 256 steps between Lowest and Highest (20 cm steps over 50 m).
 
-![The Heightmap action after importing the exported picture: picture line, Lowest, Highest, Put it into the ground](images/area-heightmap.jpg)
+![The Heightmap action after importing the exported picture: picture line, Lowest, Highest, Put it into the ground](images/area-heightmap.webp)
 *With nothing selected, after **Export**, then **Import…** of the same picture: "Picture 65 × 65 fitted to 65 × 65 m
 (the whole area), with the heights it was exported with", **Lowest** and **Highest** read from it. Nothing changes
 until **Put it into the ground**.*
@@ -153,7 +153,7 @@ box or polygon what the [Restore](terrain.md#restore) brush does under the curso
 
 ### Regrow nature
 
-![A bare box and the same box after Regrow nature, same camera](images/area-regrow.jpg)
+![A bare box and the same box after Regrow nature, same camera](images/area-regrow.webp)
 *Left: a box on bare ground. Right: the same box after **Regrow nature**: the game's own trees and rocks for the
 biome, and the status bar says what grew.*
 
@@ -188,7 +188,7 @@ inside is removed, even when hidden in View, and every unmatched object of the b
 never touched. When nothing differs, the status bar says "Nothing to restore: the selection is as it was in the
 backup."
 
-![A griefed hut restored from the game's backup, before and after](images/area-backup.jpg)
+![A griefed hut restored from the game's backup, before and after](images/area-backup.webp)
 *Left: a polygon round a hut with part of its near wall gone, **Back to a backup** chosen, the **Backup**
 list open on the game's backup and **Your buildings** on. Right: after **Back to the backup (Enter)**, the wall is
 whole again; the line above the button names the backup's save, the status bar counts what came back.*
@@ -216,13 +216,13 @@ selection stays outside of is not reset. The reset happens when you save (offlin
 > item in the zones goes; players' tombstones stay. Tamed animals have no builder, so they go too: move them out
 > first.
 
-![Two zones under a box marked for reset, outlined red](images/area-reset.jpg)
+![Two zones under a box marked for reset, outlined red](images/area-reset.webp)
 *A box over two zones, **Reset zones** with **Keep my buildings** and **Also undo their ground edits** on, after
 **Reset zones… (Enter)**: both zones outlined red, the status bar counting them. Nothing is reset until you save.*
 
 ## Copy and paste
 
-![Pasting a copied wood: the see-through copy follows the cursor, turned, with the Paste panel](images/paste.jpg)
+![Pasting a copied wood: the see-through copy follows the cursor, turned, with the Paste panel](images/paste.webp)
 *A copied wood of a few dozen trees and rocks following the cursor, see-through and turned 30°; the line at the top
 of the Paste panel says what is on the clipboard. A click puts it down.*
 
@@ -254,7 +254,7 @@ without its paint. It pastes the same way.
 
 ### Pasting
 
-![A hut pasted three times upwards: a three-floor stack beside the original](images/paste-stack.jpg)
+![A hut pasted three times upwards: a three-floor stack beside the original](images/paste-stack.webp)
 *One click with **Copies** 3 and **Along** upwards, seen from the ground: beside the original hut, three copies
 stacked into three floors (the outline is the next paste, following the cursor).*
 
@@ -293,7 +293,7 @@ line at the top of the panel says what is on the clipboard: name, size, objects,
 bar says what the paste did: "Pasted with the ground, 54 object(s), 7 tree(s), rock(s) and the like cleared from the
 site."
 
-![A stone hut pasted into the side of a mound with Clear the site, before and after the click](images/paste-clear-site.jpg)
+![A stone hut pasted into the side of a mound with Clear the site, before and after the click](images/paste-clear-site.webp)
 *With **Clear the site** on (**Ground shape and paint** off, **Height** -1.5 m): left, the see-through copy sunk
 into the side of a mound; right, after the click, the ground dug away round its walls.*
 

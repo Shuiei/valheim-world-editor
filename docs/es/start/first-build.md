@@ -1,4 +1,4 @@
-<!-- source: 491b2a7c -->
+<!-- source: 58a256d8 -->
 # Tu primera construcción
 
 En unos quince minutos construyes una pequeña cabaña de madera en el Taller, ves cómo la comprobación de soporte la

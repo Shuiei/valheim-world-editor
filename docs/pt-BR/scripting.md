@@ -1,4 +1,4 @@
-<!-- source: f2b8214d -->
+<!-- source: a10abe62 -->
 # Script
 
 Escreva algumas linhas de C# que moldam, pintam e preenchem a área aberta segundo uma regra: uma cordilheira, uma

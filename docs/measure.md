@@ -6,7 +6,7 @@ colours and height lines, show steepness and height everywhere at once while you
 **Where:** tool rail, **TOOLS** section; the overlays in the View panel · **Key:** `M` · **Works in:** saved worlds,
 live
 
-![A measure across a mound with slope colours on, and the Measure panel's readouts](images/measure.jpg)
+![A measure across a mound with slope colours on, and the Measure panel's readouts](images/measure.webp)
 *A measure from the foot of a mound over its top, with slope colours on. The line follows the ground; the panel shows
 the distance, the heights and the slope.*
 
@@ -45,11 +45,11 @@ In the View panel (`V`), under **GROUND (game look)**:
 Both need **Game look** (the View panel's ground look), stay on while you use other tools, and are remembered. Height
 lines fall on multiples of the step, so sea level (30 m) always has one and the coast line is easy to follow.
 
-![Height lines every 2 m over two mounds and a hollow, the View panel scrolled to its GROUND section](images/height-lines.jpg)
+![Height lines every 2 m over two mounds and a hollow, the View panel scrolled to its GROUND section](images/height-lines.webp)
 *Height lines every 2 m over two mounds and a hollow, zone borders off. The View panel shows **Height lines every**
 2 m under **GROUND (game look)**; every fifth line is darker.*
 
-![A mound with a gentle side and a cliff cut, coloured by slope; the View panel at its GROUND section](images/slope-colours.jpg)
+![A mound with a gentle side and a cliff cut, coloured by slope; the View panel at its GROUND section](images/slope-colours.webp)
 *Slope colours on one mound: green on the flat ground, then yellow-green, yellow and orange up its gentle side, and red
 on the cliff cut into it. The View panel shows **Slope colours** ticked under **GROUND (game look)**.*
 

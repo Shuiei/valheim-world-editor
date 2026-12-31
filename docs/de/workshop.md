@@ -106,7 +106,7 @@ Handwerksstation, bei einem Bauteil ohne Gruppe). Die Bauteile kommen von zwei S
 
 Mods, die ihre Bauteile im Code erzeugen (Railroads), werden über ihr [Add-on](modding.md) aufgeführt, das sie benennt.
 
-<!-- picture: workshop-mod-pieces.jpg, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
+<!-- picture: workshop-mod-pieces.webp, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
 
 | Einstellung | Was sie bewirkt |
 |---|---|

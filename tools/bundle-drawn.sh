@@ -3,7 +3,7 @@
 # the game: ValheimWorldEditor/WorldEditorDrawnWorlds/ (plugins/WorldEditorDrawnWorlds.dll and README.txt, what WorldEditorDrawnWorlds-<number>.zip
 # holds). Run after tools/release.sh and tools/thunderstore.sh, before tools/sign-windows.sh (which signs it there too).
 # WorldEditorDrawnWorlds-<number>.zip stays on the release page as well, for a server.
-# Usage: tools/bundle-drawn.sh <dist>   (needs unzip, zip, tar and gzip)
+# Usage: tools/bundle-drawn.sh <dist>   (needs unzip, zip, tar and xz)
 set -euo pipefail
 dist=$(realpath "${1:?the folder with the packages}")
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -22,12 +22,12 @@ sed -i 's/$/\r/' "$work/windows/ValheimWorldEditor/WorldEditorDrawnWorlds/README
 # grep without -q reads the whole listing, so the lister never stops on a closed pipe (pipefail would take that as no
 # match).
 holds() { grep '^ValheimWorldEditor/WorldEditorDrawnWorlds/' > /dev/null; }
-linux="$dist/ValheimWorldEditor-v$number-linux-x64.tar.gz"
+linux="$dist/ValheimWorldEditor-v$number-linux-x64.tar.xz"
 zips=("$dist/ValheimWorldEditor-v$number-win-x64.zip" "$dist/ValheimWorldEditor-v$number"-macos-*.zip)
 for package in "${zips[@]}" "$linux"; do
   [ -f "$package" ] || { echo "No $package: run tools/release.sh first." >&2; exit 1; }
 done
-gunzip -c "$linux" > "$work/linux.tar"
+xz -dc "$linux" > "$work/linux.tar"
 for package in "${zips[@]}"; do
   if unzip -Z1 "$package" | holds; then echo "$package already holds WorldEditorDrawnWorlds." >&2; exit 1; fi
 done
@@ -38,5 +38,5 @@ for package in "${zips[@]}"; do
   (cd "$work/$kind" && zip -qr "$package" ValheimWorldEditor/WorldEditorDrawnWorlds)
 done
 tar -C "$work/unix" -rf "$work/linux.tar" ValheimWorldEditor/WorldEditorDrawnWorlds
-gzip -c "$work/linux.tar" > "$linux"
+xz -T0 -6 -c "$work/linux.tar" > "$linux"
 echo "WorldEditorDrawnWorlds $number put into the editor's packages."

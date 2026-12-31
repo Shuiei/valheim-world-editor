@@ -106,7 +106,7 @@ una pieza que no la tiene). Las piezas vienen de dos sitios:
 Los mods que crean sus piezas en código (Railroads) se enumeran a través de su [complemento](modding.md), que las
 nombra.
 
-<!-- picture: workshop-mod-pieces.jpg, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
+<!-- picture: workshop-mod-pieces.webp, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
 
 | Ajuste | Qué hace |
 |---|---|

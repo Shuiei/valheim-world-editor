@@ -104,7 +104,7 @@ terreno (Gaea, World Machine…) e traga-a de volta.
 Use 16 bits quando puder: uma imagem de 8 bits tem só 256 degraus entre Mais baixo e Mais alto (degraus de 20 cm em
 50 m).
 
-![A ação Mapa de altura depois de importar a imagem exportada: linha da imagem, Mais baixo, Mais alto, Aplicar ao terreno](../images/area-heightmap.jpg)
+![A ação Mapa de altura depois de importar a imagem exportada: linha da imagem, Mais baixo, Mais alto, Aplicar ao terreno](../images/area-heightmap.webp)
 *Sem nada selecionado, depois de **Exportar** e então **Importar…** da mesma imagem: "Imagem 65 × 65 ajustada a 65 × 65
 m (a área inteira), com as alturas com que foi exportada", **Mais baixo** e **Mais alto** lidos dela. Nada muda até
 **Aplicar ao terreno**.*

@@ -97,7 +97,7 @@ public sealed partial class GlView
 
     /// <summary>
     /// The water, before the previews and the tools' marks so they show over it: the game's water when the look is
-    /// on, else a plain blue plane.
+    /// on, else a plain blue plane. Not inside the ships' hulls.
     /// </summary>
     /// <param name="vp">The camera's view × projection of the frame.</param>
     /// <param name="eye">The eye's position.</param>
@@ -109,6 +109,7 @@ public sealed partial class GlView
         {
             return;
         }
+        DrawWaterMasks();
         if (look != null)
         {
             look.DrawWater(vp, eye, time);

@@ -1,4 +1,4 @@
-<!-- source: e9f26daf -->
+<!-- source: 1d0658fa -->
 # Deixar o Claude moldar ou construir
 
 Conecte o Claude Code ou o Claude Desktop ao editor e depois peça ao Claude, com palavras simples, que molde o terreno,
@@ -23,7 +23,7 @@ computador.
 7. Veja o Claude trabalhar na visão 3D. Cada passo dele aparece em **Histórico** como "Claude: …".
 8. Mantenha o resultado com **Salvar no mundo**, **Aplicar ao vivo** ou **Salvar projeto**, ou desfaça-o (abaixo).
 
-<!-- picture: claude-code-mcp.jpg: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
+<!-- picture: claude-code-mcp.webp: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
 
 ## Verificar se funcionou
 

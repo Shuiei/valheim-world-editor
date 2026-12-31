@@ -105,7 +105,7 @@ Geländewerkzeug (Gaea, World Machine…) und hole es zurück.
 
 Nimm 16 Bit, wenn du kannst: Ein 8-Bit-Bild hat nur 256 Stufen zwischen Tiefster und Höchster (20-cm-Stufen auf 50 m).
 
-![Die Aktion Höhenkarte nach dem Import des exportierten Bilds: Bildzeile, Tiefster, Höchster, In den Boden setzen](../images/area-heightmap.jpg)
+![Die Aktion Höhenkarte nach dem Import des exportierten Bilds: Bildzeile, Tiefster, Höchster, In den Boden setzen](../images/area-heightmap.webp)
 *Ohne Auswahl, nach **Exportieren**, dann **Importieren…** desselben Bilds: „Bild 65 × 65 an 65 × 65 m angepasst (der
 ganze Bereich), mit den Höhen, mit denen es exportiert wurde“, **Tiefster** und **Höchster** daraus gelesen. Nichts
 ändert sich bis **In den Boden setzen**.*

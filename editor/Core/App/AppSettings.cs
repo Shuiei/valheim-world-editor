@@ -52,6 +52,13 @@ public sealed partial class AppSettings
     public string? Language { get; set; }
 
     /// <summary>
+    /// The languages whose translated Help was offered at the start and answered (downloaded or not), by their code,
+    /// each with the editor's version it was answered in: it is not offered at the start again, but for a newer one of
+    /// a Help that is there.
+    /// </summary>
+    public Dictionary<string, string> HelpAnswers { get; set; } = [];
+
+    /// <summary>
     /// Which start-page choice was used last ("game", "server", "offline").
     /// </summary>
     public string? LastMode { get; set; }
@@ -241,6 +248,7 @@ public sealed partial class AppSettings
         WorldFolders = [.. (WorldFolders ?? []).Where(f => f != null)];
         AddOnsOff = [.. (AddOnsOff ?? []).Where(f => f != null)];
         Extensions ??= [];
+        HelpAnswers ??= [];
         Recent = [.. (Recent ?? []).Where(r => r is { Path: not null, Name: not null })];
         return this;
     }

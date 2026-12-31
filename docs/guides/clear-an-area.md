@@ -21,7 +21,7 @@ Remove the trees, rocks and bushes from a place and level it into a flat site to
 11. Optional: in **Action**, choose **Paint**, then **Dirt** or **Paved**, and press **Paint (Enter)**.
 12. Click **Save to world** (or **Apply live**).
 
-![Part of a wood after the objects inside a polygon were selected and deleted: the trees inside are gone, the Select panel open](../images/area-polygon-done.jpg)
+![Part of a wood after the objects inside a polygon were selected and deleted: the trees inside are gone, the Select panel open](../images/area-polygon-done.webp)
 *After **Select the objects (Enter)** and `Del`: the trees inside the polygon are gone, the ones outside stand.*
 
 ## Check it worked

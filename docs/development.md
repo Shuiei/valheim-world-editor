@@ -63,13 +63,14 @@ message in English):
 | `picture <file.png>` / `shot <file.png>` | The view shown (3D or map) once it is drawn / the whole window, panels and view, as Avalonia's compositor draws it (never a capture of the screen). |
 | `bounds <prefab>...` | Each prefab's model box in its own frame (its parts' meshes, the root's scale): the feet and sizes the dungeon generator places props by. Needs an area or the Workshop open. |
 | `docs <page[#heading]>`, `docs search <words>`, `docs shot <file.png>`, `docs close` | The Help window at a place of the documentation (`map.md#controls`), its search, a picture of it, closed. |
+| `helpfiles <release> <lang> [ms]` | The translated Help as a release offers it, with nothing asked of GitHub: the `…-help-<language>.zip` files of the folder `release` (each piece `ms` late, to see a download go on), kept in the folder `lang` in place of the one next to the program. The start page is made anew, with its offer, which a driven editor does not make by itself. |
 | `drawing <file.png>` | The Draw a world page with that master map opened as its drawing (its Open… without the file dialog). |
 | `note close` | The note on the locations near the area closed, as its × does. |
 | `bench <seconds>` / `state` / `quit` | Frame rates while the camera turns / the state / quit without asking. |
 
 `tools/DocsScreenshots/Editor.cs` wraps it for the documentation's pictures: it starts the app with
 a stand-in home folder (none of this computer's characters, worlds or servers show; driven, the app
-looks for Steam only in that home, so for the game's look its settings name this computer's Valheim), sends commands and saves `shot`s as JPEG, the status bar's message cleared first.
+looks for Steam only in that home, so for the game's look its settings name this computer's Valheim), sends commands and saves `shot`s as WebP, the status bar's message cleared first.
 The scenes are in `tools/DocsScreenshots/Scenes*.cs`, split by documentation page (ground tools,
 objects, building and dungeons, the pages around the 3D editor): each scene opens a fresh editor,
 builds only what its pictures show (often a tool's settings side by side) and takes them, in worlds
@@ -114,10 +115,13 @@ to drive instead of the Debug build (the pictures of a release are taken with th
 neutral folder such as `/tmp/ValheimWorldEditor`, since Settings shows its path). The red on ground
 at the ±8 m limit is switched off in every scene (it would hide the edits).
 
-A translation's pictures are the same scenes in its language, into its folder, as WebP and a little more compressed
-(every language's pictures are carried in the app, and the release packages must stay under 200 MB):
-`LANGUAGE=fr DOCS_OUT=docs/fr/images DOCS_FORMAT=webp DOCS_QUALITY=70 dotnet run --project tools/DocsScreenshots --
-<dir>`. `$DOCS_FORMAT=webp` writes each scene's `x.jpg` as `x.webp`; `$DOCS_QUALITY` is the quality, 85 when unset. The scenes name the controls in
+The pictures are WebP, at quality 82 (`$DOCS_QUALITY`). A few JPEGs stay in `docs/images` (`live-applied`,
+`mountain-volcano`, `new-world`, `overview`, `path-road`, `workshop-dungeon`): mod pages published before link to them on
+`main`. Nothing else uses them, and they are not in the program.
+
+A translation's pictures are the same scenes in its language, into its folder, a little more compressed (each language
+is a download): `LANGUAGE=fr DOCS_OUT=docs/fr/images DOCS_QUALITY=70 dotnet run --project tools/DocsScreenshots --
+<dir>`. The scenes name the controls in
 English, which the driver finds in any language. The captions the tool draws itself (a pair's Before and After, the
 names on a shot, the drawn diagrams' words) are written in English too and drawn in the app's language: from
 `tools/DocsScreenshots/Captions/<code>.json` (English to translation), else from the app's catalogue when the caption
@@ -223,7 +227,8 @@ GitHub Actions makes the release once you approve it (`.github/workflows/ci.yml`
      Windows program, `spirv-cross.dll` and every DLL in the plugin's, the SDK's and the add-ons' zips
      (`tools/sign-windows.sh`: Authenticode, with the maintainer's Certum code-signing certificate through
      SimplySign's cloud, timestamped by Certum, one login for all), tags the commit `v<version>` and publishes the GitHub release
-     with the two editor packages the pipeline tested (the Windows one signed), the plugin, the SDK's zip
+     with the two editor packages the pipeline tested (the Windows one signed), the translated Help (a zip per
+     language, see [below](#the-translated-helps-files)), the plugin, the SDK's zip
      and one zip for each add-on (`tools/addons.sh`, `ValheimWorldEditor-addon-<Name>-<its version>.zip`).
      It then starts Sign release (`.github/workflows/sign-release.yml`, Sigstore): each file gets a
      `<file>.sigstore.json` a minute later.
@@ -232,7 +237,7 @@ GitHub Actions makes the release once you approve it (`.github/workflows/ci.yml`
      plugin, and only the plugin, on Thunderstore and Hexium (team `Tie`); on the Nexus Mods page, a
      new version of each of its files (the plugin, the Windows editor as signed for the GitHub
      release, the Linux editor, repacked as
-     a zip: Nexus takes no `.tar.gz`, and WorldEditorDrawnWorlds, a file found by its name
+     a zip: Nexus takes no `.tar.xz`, and WorldEditorDrawnWorlds, a file found by its name
      `WorldEditorDrawnWorlds`, made at its first release), with the notes as the mod's changelog, and every add-on's zip as
      a file of its own (`Valheim World Editor add-on - <Name>`, made at the add-on's first release, a
      new version when the add-on's own version changed, not downloadable by mod managers: it goes in
@@ -264,6 +269,22 @@ By hand, without CI: `tools/release.sh <folder>`, `tools/thunderstore.sh <folder
 six-digit code from the SimplySign app, in the environment),
 then tag `v<version>` and `gh release create` with every file (a file added after publishing is signed by
 running Actions > Sign release by hand, with the tag), then `publish.cs` for each site.
+
+### The translated Help's files
+
+`tools/release.sh` first makes `ValheimWorldEditor-v<version>-help-<language>.zip` for each `docs/<language>/`: that
+folder and a `version.txt`. The same pages give the same zip (fixed dates, order and permissions). It then builds the
+programs with the list of these files, each with its size and SHA-256 (`-p:TranslatedHelpList=<file>`): the editor takes
+no other file. So the packages and the zips of a release go together, and a zip is never replaced on a release. A build
+without the list (`dotnet build`) says it has nothing to download.
+
+`-p:Downloads=false` makes an editor with no download at all: no offer, no button, and the code that downloads
+(`ReleaseDownload`) left out. Language folders put in `lang` by hand still work in it. No package is built so today.
+
+The packages leave out the parts of ASP.NET Core that nothing in the program refers to (`UnusedAspNetCore` in
+`ValheimWorldEditor.Desktop.csproj`; Claude's server needs the rest) and the script compiler's translated messages.
+`tools/smoke-test.sh` asks Claude's server something in the packaged program, so that a part missed shows. Code that
+uses a new part of ASP.NET Core takes its file off that list.
 
 ## Add-ons in this repository
 
@@ -503,13 +524,13 @@ when every test job passed or was skipped (a release pull request's), with Codac
 
 | Job | What it checks |
 |---|---|
-| `code-analysis` | `Desktop` (with `Core` and `Sdk`), both test projects and `WorldEditorBridge.Api` build with every analyzer warning an error (the test jobs build without the analyzers), the repository's XML files are well formed, and the test jobs' scripts (`tools/ci/run-tests.sh`, `list-classes.sh`, `split-classes.sh`, `coverage-reports.sh`) pass their checks against a stand-in `dotnet` (`tools/ci/run-tests.test.sh`). |
+| `code-analysis` | `Desktop` (with `Core` and `Sdk`; once more with `-p:Downloads=false`), both test projects and `WorldEditorBridge.Api` build with every analyzer warning an error (the test jobs build without the analyzers), the repository's XML files are well formed, and the test jobs' scripts (`tools/ci/run-tests.sh`, `list-classes.sh`, `split-classes.sh`, `coverage-reports.sh`) pass their checks against a stand-in `dotnet` (`tools/ci/run-tests.test.sh`). |
 | `formatting` | `tools/format-check.sh`: the editor's and the SDK's projects and every add-on's are formatted as `.editorconfig` says (`dotnet format whitespace` and `style`), on two runners. A pull request checks only the projects with a changed file (all of them when `.editorconfig`, `Directory.Build.props` or `global.json` changed); main checks all of them. |
 | `core-tests` | `editor/tests/Core.Tests`, with OpenSSH's server and `dbus-daemon` installed (`VWE_NEED_SSHD=1`, `VWE_NEED_DBUS=1`), on three runners (the world generator's tests run several times slower under coverage). |
 | `app-tests` | `editor/tests/Desktop.Tests` on eight runners, the visual tests included: they draw on a virtual screen (Xvfb, Mesa's software OpenGL), so CI checks the shapes they draw but not the game's look (CI has no Valheim: its editor draws plain colours). Both test jobs run through `.github/workflows/test-classes.yml`: each runner lists the project's classes (`tools/ci/list-classes.sh`), takes its share and runs it as `--filter-class`es (`tools/ci/run-tests.sh`). The shares are made to take about the same time (`tools/ci/split-classes.sh`), by each class's median time on past pull requests (`tools/ci/class-times/`; a class not in there counts as an average one, so a new class needs nothing). When the runners' times have drifted apart, `bash tools/ci/class-times.sh` writes those files again. On main at most four runners of each job work at once, which leaves runners to the pull requests. Every test runs, failing or not, and each runner's results (JUnit) are kept as an artifact. **Re-run failed jobs** runs the failed runners again. A test stuck 5 minutes is dumped and stopped (`editor/tests/testconfig.json`); a crashed or stopped test process shows as one failed test of its class. |
 | `addon-tests` | Every add-on, found by itself under `addons/`: `editor/tests/AddOns.Tests` installs each as a player does and has the editor load it and call its hooks (so a change of the editor or the SDK that breaks an add-on fails here), then each add-on's own tests (`addons/<Name>/tests`), then every add-on's zip as a release makes it (`tools/addons.sh`). Not in Codecov's figure. |
 | `test-results` | On main only: the results (JUnit) of `core-tests`, `app-tests` and `addon-tests`, passed or failed, sent to [Codecov's Test Analytics](https://docs.codecov.com/docs/test-analytics) (each test's time, its failures, the flaky ones). |
-| `packages` | On main only: the release packages build (without the plugin), and `tools/check-package.sh` finds everything they need and no source code, debug files or game files; the Linux one starts and draws the test world (`tools/smoke-test.sh`, under Xvfb), and **windows-smoke** does the same with the Windows one on Windows (`tools/smoke-test.ps1`). |
+| `packages` | On main only: the release packages build (without the plugin), and `tools/check-package.sh` finds everything they need and no source code, debug files or game files, the English Help only, and each translated one beside them as the program expects it; the Linux one starts, draws the test world and answers as Claude's server (`tools/smoke-test.sh`, under Xvfb), and **windows-smoke** does the same with the Windows one on Windows (`tools/smoke-test.ps1`). |
 | `coverage` | On main only, once both test jobs passed: every runner's coverage merged into one report (`tools/MergeCoverage`), sent to Codecov (`codecov.yml`, the repository secret `CODECOV_TOKEN`), and failed under 95%. |
 | `windows-tests` | `editor/tests/Core.Tests` on a Windows machine (the newest .NET 10 SDK, the style analyzers off: the formatting is checked on Linux), for the code paths only Windows takes: the profile folders, file locks, the paths' letter case. Its results are kept as an artifact (JUnit). |
 
@@ -530,7 +551,7 @@ for p in Core.Tests Desktop.Tests; do                                     # with
   dotnet test --project editor/tests/$p --filter-not-trait Category=Visual --coverage --coverage-output-format cobertura \
     --coverage-settings "$PWD/editor/tests/coverage.runsettings" --coverage-output /tmp/coverage/$p/coverage.cobertura.xml
 done
-tools/release.sh /tmp/dist && tools/check-package.sh /tmp/dist/*.tar.gz
+tools/release.sh /tmp/dist && tools/check-package.sh /tmp/dist/*.tar.xz
 ```
 
 **Coverage**: on `main` only, each test container keeps the coverage of every batch of classes it ran, and once `core-tests` and

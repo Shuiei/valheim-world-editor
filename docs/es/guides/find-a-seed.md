@@ -1,4 +1,4 @@
-<!-- source: cccbe33c -->
+<!-- source: 1876e31b -->
 # Buscar una semilla con lo que quieres cerca del inicio
 
 Deja que el editor revise muchas semillas y elige una cuyo inicio tenga cerca los biomas, comerciantes o jefes que

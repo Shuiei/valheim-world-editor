@@ -18,7 +18,7 @@ Connect Claude Code or Claude Desktop to the editor, then ask Claude in plain wo
 7. Watch Claude work in the 3D view. Each of its steps appears in **History** as "Claude: …".
 8. Keep it with **Save to world**, **Apply live** or **Save blueprint**, or take it back (below).
 
-<!-- picture: claude-code-mcp.jpg: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
+<!-- picture: claude-code-mcp.webp: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
 
 ## Check it worked
 

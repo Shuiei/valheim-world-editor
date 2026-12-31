@@ -8,7 +8,7 @@ assim que você a aplica.
 **Tecla:** `Ctrl+S` aplica · **Funciona em:** o seu próprio jogo (um jogador ou o mundo que você hospeda), um servidor
 dedicado
 
-![O editor 3D conectado a um servidor em execução: AO VIVO, Recarregar e Auto na barra superior, uma cabana nova marcada com pontos verdes](../images/live.jpg)
+![O editor 3D conectado a um servidor em execução: AO VIVO, Recarregar e Auto na barra superior, uma cabana nova marcada com pontos verdes](../images/live.webp)
 *Conectado a um servidor em execução: **AO VIVO**, **Recarregar** e **Auto** na barra superior, e uma cabana que o jogo
 ainda não tem ("Não aplicado: 1 zona, 40 adicionado(s)", pontos verdes nas peças novas).*
 
@@ -53,7 +53,7 @@ A barra de status diz então o que foi feito, por exemplo "Aplicado ao jogo em e
 jogo não responder, nada é marcado como aplicado e a próxima aplicação envia tudo de novo. Uma aplicação roda por vez:
 um segundo clique espera e envia só o que ainda estiver pendente.
 
-![A mesma cabana depois de Aplicar ao vivo: Tudo aplicado, sem pontos verdes, e a barra de status com o resultado da aplicação](../images/live-applied.jpg)
+![A mesma cabana depois de Aplicar ao vivo: Tudo aplicado, sem pontos verdes, e a barra de status com o resultado da aplicação](../images/live-applied.webp)
 *Depois de **Aplicar ao vivo**: "Tudo aplicado", os pontos verdes sumiram, e a barra de status diz "Aplicado ao jogo em
 execução: …".*
 
@@ -86,7 +86,7 @@ o que chegou, por exemplo "Do jogo: 2 objeto(s) novo(s), 1 removido(s), o terren
 
 Os detalhes estão em [Acompanhar o jogo](concepts/live-editing.md#acompanhar-o-jogo).
 
-<!-- picture: live-apply-over.jpg: live world, a 3 × 3 area where you raised ground in one zone and a player then dug in the same zone; Apply live pressed: the "Apply over the game's changes" question with its text naming the zone, and the Apply and Not now buttons, over the 3D view -->
+<!-- picture: live-apply-over.webp: live world, a 3 × 3 area where you raised ground in one zone and a player then dug in the same zone; Apply live pressed: the "Apply over the game's changes" question with its text naming the zone, and the Apply and Not now buttons, over the 3D view -->
 
 ## Jogadores
 
@@ -95,7 +95,7 @@ mapa. Eles se movem como os jogadores se movem (a cada 2 segundos em 3D, a cada 
 de **AO VIVO**, escolha um jogador na lista e pressione **Ir**: a câmera vai até ele, e a área se move até ele quando
 ele está fora dela.
 
-<!-- picture: live-players.jpg: live world with two players connected, 3D view at about 60 m showing two blue posts with their names over a base, the top bar's player list beside LIVE with a name chosen and the Go button visible -->
+<!-- picture: live-players.webp: live world with two players connected, 3D view at about 60 m showing two blue posts with their names over a base, the top bar's player list beside LIVE with a name chosen and the Go button visible -->
 
 ## Mover coisas
 

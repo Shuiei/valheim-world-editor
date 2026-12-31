@@ -35,12 +35,12 @@ world, and uploads it when you save:
    system's password store keeps it, never the editor's own files
    (see [Passwords and tokens](../concepts/safety.md#passwords-and-tokens)).
 
-   ![The form for a rented server filled in: name, server address, SFTP port 2022, user and password, the world's folder left empty](../images/rented-server-form.jpg)
+   ![The form for a rented server filled in: name, server address, SFTP port 2022, user and password, the world's folder left empty](../images/rented-server-form.webp)
    *The login is what the host's panel shows; the world's folder stays empty. The **?** opens this page.*
 
 3. Press **Find the worlds**. The only world opens; if there are several, press **Open** on yours.
 
-   ![Two worlds listed under the form for a rented server, each with its folder on the server, when it was saved, and Open](../images/rented-server-worlds.jpg)
+   ![Two worlds listed under the form for a rented server, each with its folder on the server, when it was saved, and Open](../images/rented-server-worlds.webp)
    *Each world with its folder on the server and when it was last saved, the newest first.*
 
 4. Make your changes and press **Save to world**. The question names the server the save goes to. The editor writes and
@@ -48,7 +48,7 @@ world, and uploads it when you save:
    then makes it the server's save. [World settings](../world-settings.md) and
    [zones you generate](../map.md#generate-zones) go up the same way.
 
-   ![The question before a save to a rented server: what will be saved, the server's name, the world's folder there, a reminder to stop the server](../images/rented-server-save.jpg)
+   ![The question before a save to a rented server: what will be saved, the server's name, the world's folder there, a reminder to stop the server](../images/rented-server-save.webp)
    *The question names the server and the folder the save goes to. Nothing is saved or uploaded until you click **Save**.*
 
 5. When the status bar says "Uploaded to … and checked", start the server.

@@ -7,7 +7,7 @@ a partir dele.
 **Onde:** página inicial, **Criar** → **Um mundo novo** → **Desenhar um mundo** · **Tecla:** nenhuma ·
 **Funciona em:** a página inicial (nenhum mundo precisa estar aberto)
 
-<!-- picture: draw-world.jpg: Desenhar um mundo, uma ilha com uma cordilheira, uma Floresta Negra, Planícies, um rio e o ponto inicial -->
+<!-- picture: draw-world.webp: Desenhar um mundo, uma ilha com uma cordilheira, uma Floresta Negra, Planícies, um rio e o ponto inicial -->
 
 Você desenha o mapa mestre: o mundo inteiro visto de cima, com o norte para cima, um pixel equivalendo a cerca de
 10 m. O desenho decide a forma da terra e onde fica cada bioma. Todo o resto continua por conta do jogo: as colinas,
@@ -224,7 +224,7 @@ e a vista Mundo mostra o mundo como o jogo com eles o gera, com uma linha abaixo
 Instale os mesmos mods do Expand World e as mesmas configurações no servidor e no jogo de cada jogador, como o Expand
 World pede.
 
-![A vista Mundo de Desenhar um mundo para um mundo desenhado sob o Expand World Size, raio 20000 e esticamento 2, com a linha abaixo de Mundo](../images/draw-world-expand-world.jpg)
+![A vista Mundo de Desenhar um mundo para um mundo desenhado sob o Expand World Size, raio 20000 e esticamento 2, com a linha abaixo de Mundo](../images/draw-world-expand-world.webp)
 
 *Sob o Expand World Size (raio 20000, esticamento 2), o desenho forma um mundo duas vezes mais largo; a linha abaixo de
 Mundo diz o que o mundo segue.*

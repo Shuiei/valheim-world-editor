@@ -105,7 +105,7 @@ de terrain (Gaea, World Machine…), et réimportez-la.
 Utilisez 16 bits quand vous le pouvez : une image 8 bits n'a que 256 paliers entre Plus bas et Plus haut (des paliers
 de 20 cm sur 50 m).
 
-![L'action Carte des hauteurs après l'import de l'image exportée : ligne de l'image, Plus bas, Plus haut, L'intégrer au sol](../images/area-heightmap.jpg)
+![L'action Carte des hauteurs après l'import de l'image exportée : ligne de l'image, Plus bas, Plus haut, L'intégrer au sol](../images/area-heightmap.webp)
 *Sans rien de sélectionné, après **Exporter**, puis **Importer…** de la même image : « Image 65 × 65 ajustée à 65 × 65
 m (tout le secteur), avec les hauteurs de son export », **Plus bas** et **Plus haut** lus dans l'image. Rien ne change
 avant **L'intégrer au sol**.*

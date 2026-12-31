@@ -12,7 +12,7 @@
 or running, in a 3D window drawn with the game's own terrain, textures and models; shape it, build, and save it back
 or watch it change in game as you work. Free and open source.
 
-![The 3D editor showing a base, with the tool rail, tool panel and View panel](docs/images/overview.jpg)
+![The 3D editor showing a base, with the tool rail, tool panel and View panel](docs/images/overview.webp)
 
 ## Download
 
@@ -79,9 +79,9 @@ Use the plugin and add-ons of the same release as the editor. Step by step: [Ins
 
 | | | |
 |---|---|---|
-| ![A volcano raised with the Landform tool](docs/images/mountain-volcano.jpg) | ![A house in the Workshop, tinted by the support check](docs/images/workshop.jpg) | ![A generated dungeon, cut open](docs/images/dungeon-rooms.jpg) |
+| ![A volcano raised with the Landform tool](docs/images/mountain-volcano.webp) | ![A house in the Workshop, tinted by the support check](docs/images/workshop.webp) | ![A generated dungeon, cut open](docs/images/dungeon-rooms.webp) |
 | A volcano, far past the 8 m limit | The Workshop and its support check | A dungeon of the game's own rooms |
-| ![A seed's world on the New world page](docs/images/new-world.jpg) | ![The editor connected to a running server](docs/images/live.jpg) | ![The world map's search](docs/images/map-search.jpg) |
+| ![A seed's world on the New world page](docs/images/new-world.webp) | ![The editor connected to a running server](docs/images/live.webp) | ![The world map's search](docs/images/map-search.webp) |
 | A seed's world before it exists | Live on a server while people play | Searching the whole world |
 
 ## Mods
@@ -101,7 +101,7 @@ mods installed in your Valheim and mod manager profiles, without a running game
 | [Railroads](addons/Railroads/README.md) | Draws track, stations and trains, and places, pastes and moves them as the game builds them. |
 | [ValheimRAFT](addons/ValheimRAFT/README.md) | Draws ships and land vehicles whole, and moves, copies and deletes each as one. |
 
-![The New world page with Riverheim as the generator, showing a Riverheim seed's world](docs/images/new-world-riverheim.jpg)
+![The New world page with Riverheim as the generator, showing a Riverheim seed's world](docs/images/new-world-riverheim.webp)
 *A new Riverheim world, seen before it exists, with the Riverheim add-on.*
 
 Each add-on reads the mod's own files and the data it keeps in a world: none holds a mod's code. Mod authors can tell

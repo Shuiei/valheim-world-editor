@@ -46,24 +46,9 @@ public static class AddOns
     /// <summary>Stands in for the program's folder (the tests).</summary>
     internal static string? FolderForTests { get; set; }
 
-    /// <summary>The folders add-ons are installed in (<see cref="FoldersFor"/> the program's folder).</summary>
+    /// <summary>The folders add-ons are installed in: beside the program (<see cref="BesideProgram"/>).</summary>
     public static IReadOnlyList<string> Folders =>
-        FolderForTests is { } test ? [Path.Combine(test, FolderName)] : FoldersFor(AppContext.BaseDirectory);
-
-    /// <summary>
-    /// The add-ons' folders for a program in <paramref name="program"/>: addons next to it; on macOS also next to the
-    /// app (the program's own folder, …/ValheimWorldEditor.app/Contents/MacOS, is inside its signed bundle).
-    /// </summary>
-    internal static List<string> FoldersFor(string program)
-    {
-        var dir = new DirectoryInfo(Path.GetFullPath(program));
-        var folders = new List<string> { Path.Combine(dir.FullName, FolderName) };
-        if (dir is { Name: "MacOS", Parent: { Name: "Contents", Parent: { Parent: { } holder } app } } && app.Name.EndsWith(".app", StringComparison.OrdinalIgnoreCase))
-        {
-            folders.Add(Path.Combine(holder.FullName, FolderName));
-        }
-        return folders;
-    }
+        FolderForTests is { } test ? [Path.Combine(test, FolderName)] : BesideProgram.Folders(AppContext.BaseDirectory, FolderName);
 
     /// <summary>
     /// Every add-on's manifest: worldeditor.json right inside a subfolder of an add-ons folder, with that subfolder.

@@ -1,4 +1,4 @@
-<!-- source: 164ad5c4 -->
+<!-- source: 448ba5c6 -->
 # Medir y superposiciones
 
 Haz clic en dos puntos y lee la distancia, la diferencia de altura y la pendiente entre ellos. Dos superposiciones del

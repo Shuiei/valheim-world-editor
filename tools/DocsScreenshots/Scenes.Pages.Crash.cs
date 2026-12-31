@@ -4,10 +4,10 @@ namespace TerrainEditor.DocsScreenshots;
 public sealed partial class Scenes
 {
     /// <summary>
-    /// after-crash-offer.jpg: a copy of the Docs world opened again after the editor was killed with changes waiting: the
-    /// question offering them. after-crash-back.jpg: brought back, the hill, the dirt and the trees pending in the 3D editor with their
-    /// steps in History. backup-made.jpg: the message after the first save, which names the copy of the world's
-    /// folder. backup-list.jpg: the Region tool's Back to a backup, on that copy.
+    /// after-crash-offer.webp: a copy of the Docs world opened again after the editor was killed with changes waiting: the
+    /// question offering them. after-crash-back.webp: brought back, the hill, the dirt and the trees pending in the 3D editor with their
+    /// steps in History. backup-made.webp: the message after the first save, which names the copy of the world's
+    /// folder. backup-list.webp: the Region tool's Back to a backup, on that copy.
     /// </summary>
     private void AfterCrash(Editor e)
     {
@@ -32,7 +32,7 @@ public sealed partial class Scenes
             e.Crash();
             e.Send($"world {copy}");
             e.Send("wait 1500");
-            e.Shot(Out("after-crash-offer.jpg"));
+            e.Shot(Out("after-crash-offer.webp"));
             e.Send("click Bring it back");
             ClickOkWhenShown(e);
             WaitForLook(e);
@@ -42,19 +42,19 @@ public sealed partial class Scenes
             e.Send("click History");
             Camera(e, 0, 0, 200, 40, 62);
             e.Send("wait 1500");
-            e.Shot(Out("after-crash-back.jpg"));
+            e.Shot(Out("after-crash-back.webp"));
             e.Send("click Save to world");
             e.Send("wait 800");
             e.Send("click Save");
             e.Send("wait 4000");
-            e.Shot(Out("backup-made.jpg"));
+            e.Shot(Out("backup-made.webp"));
             e.Send("click OK");
             e.Send("click History");
             AreaAction(e, P(-20, -12), P(18, 16), "Back to a backup", apply: false);
             var made = Directory.GetLastWriteTime(Directory.GetDirectories(root, "Docs_backup_terraineditor-*").Single());
             e.Send(string.Format(System.Globalization.CultureInfo.InvariantCulture, "choose Editor · {0:g}", made));
             e.Send("wait 1500");
-            e.Shot(Out("backup-list.jpg"));
+            e.Shot(Out("backup-list.webp"));
         }
         finally
         {

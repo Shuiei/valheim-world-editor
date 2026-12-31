@@ -15,7 +15,7 @@ it.
 6. Optional: to have the world in the list every time, open **Settings**, click **Add a folder** under **World
    folders**, choose the world's folder (or a folder of worlds) with **Browse…**, then **Save**.
 
-![A saved world: the worlds found, then Another world folder](../images/start-offline.jpg)
+![A saved world: the worlds found, then Another world folder](../images/start-offline.webp)
 *The worlds the editor found by itself, then **Another world folder** with **Browse…** and **Open**.*
 
 ## Check it worked

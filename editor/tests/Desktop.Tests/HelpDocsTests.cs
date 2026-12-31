@@ -1,16 +1,35 @@
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
+using TerrainEditor.App;
 using WorldEditor.Tests;
 using Xunit;
 
 namespace TerrainEditor.Desktop.Tests;
 
 /// <summary>
-/// The documentation carried in the app: every page of docs/ is in it, links lead where GitHub takes them, and no link
-/// or picture of any page leads nowhere (the documentation's link check), the translations' pages included.
+/// The documentation in the app: every English page of docs/ is carried and no translation is, links lead where GitHub
+/// takes them, and no link or picture of any page leads nowhere (the documentation's link check), the translations' pages
+/// included: docs/ is their folder here, as lang/ next to the program is a player's.
 /// </summary>
-public class HelpDocsTests
+[Collection("DataDir")]
+public sealed class HelpDocsTests : IDisposable
 {
+    /// <summary>The translations' folder before (the tests' or none).</summary>
+    private readonly string? _before = TranslatedHelp.FolderOverride;
+
+    public HelpDocsTests()
+    {
+        TranslatedHelp.FolderOverride = Docs;
+        HelpDocs.Refresh();
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        TranslatedHelp.FolderOverride = _before;
+        HelpDocs.Refresh();
+    }
+
     /// <summary>The repository, above editor/tests/fixtures.</summary>
     private static readonly string Repo = Path.GetFullPath(Path.Combine(Fixtures.Root, "..", "..", ".."));
 
@@ -24,7 +43,7 @@ public class HelpDocsTests
         .OfType<string>()
         .Order(StringComparer.Ordinal)];
 
-    /// <summary>Every page carried, English and translated: its English page and the file shown for it (the same for English).</summary>
+    /// <summary>Every page, English and translated: its English page and the file shown for it (the same for English).</summary>
     private static IEnumerable<(string Page, string File)> EveryFile() =>
         [.. HelpDocs.Pages.Select(p => (p, p)), .. HelpDocs.Languages.SelectMany(l => HelpDocs.Translations(l).Select(p => (p, l + "/" + p)))];
 
@@ -65,7 +84,7 @@ public class HelpDocsTests
     {
         // Not carried: the developers' pages, and the pointer pages kept so that links from outside to a tool page that
         // was merged into another still lead somewhere (shape.md and mountain.md, now landform.md). The translations are
-        // not English pages (EveryTranslationIsCarried).
+        // not carried (NoTranslationIsCarried).
         string[] notCarried = ["architecture.md", "development.md", "shape.md", "mountain.md"];
         var onDisk = Directory.EnumerateFiles(Docs, "*.md", SearchOption.AllDirectories)
             .Select(f => Path.GetRelativePath(Docs, f).Replace('\\', '/'))
@@ -78,7 +97,22 @@ public class HelpDocsTests
     }
 
     [Fact]
-    public void EveryTranslationIsCarriedAndTranslatesAnEnglishPage()
+    public void NoTranslationIsCarried()
+    {
+        // The pages and pictures in the program are the English ones: each translation is a download of its own.
+        var carried = typeof(HelpDocs).Assembly.GetManifestResourceNames().Select(n => n.Replace('\\', '/')).Where(n => n.StartsWith("Docs/", StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(LanguagesOnDisk);
+        Assert.DoesNotContain(carried, n => LanguagesOnDisk.Any(l => n.StartsWith($"Docs/{l}/", StringComparison.Ordinal)));
+        // The JPEGs kept in docs/images for pages published elsewhere are not in it either.
+        Assert.All(carried.Where(n => n.StartsWith("Docs/images/", StringComparison.Ordinal)), n => Assert.EndsWith(".webp", n));
+        TranslatedHelp.FolderOverride = Path.Combine(Docs, "nowhere");
+        Assert.True(HelpDocs.Refresh());
+        Assert.False(HelpDocs.Refresh());
+        Assert.Empty(HelpDocs.Languages);
+    }
+
+    [Fact]
+    public void EveryTranslationTranslatesAnEnglishPage()
     {
         Assert.Equal(LanguagesOnDisk, HelpDocs.Languages);
         foreach (string language in HelpDocs.Languages)
@@ -108,9 +142,9 @@ public class HelpDocsTests
     public void APageOrPictureNotCarriedIsNotFound()
     {
         Assert.False(HelpDocs.Has("nowhere.md"));
-        Assert.Null(HelpDocs.Open("images/nowhere.jpg"));
+        Assert.Null(HelpDocs.Open("images/nowhere.webp"));
         Assert.Throws<FileNotFoundException>(() => HelpDocs.Text("nowhere.md"));
-        using var picture = HelpDocs.Open("images/overview.jpg");
+        using var picture = HelpDocs.Open("images/overview.webp");
         Assert.NotNull(picture);
     }
 
@@ -145,8 +179,8 @@ public class HelpDocsTests
     public void AnEmptyLinkLeadsNowhere(string href) => Assert.Null(HelpDocs.Resolve("map.md", href));
 
     [Theory]
-    [InlineData("map.md", "images/map.jpg", "images/map.jpg")]
-    [InlineData("guides/first.md", "../images/map.jpg", "images/map.jpg")]
+    [InlineData("map.md", "images/map.webp", "images/map.webp")]
+    [InlineData("guides/first.md", "../images/map.webp", "images/map.webp")]
     [InlineData("guides/first.md", "./more/x.md", "guides/more/x.md")]
     [InlineData("map.md", "../../x.md", "../../x.md")]
     public void APathIsTakenFromThePagesFolder(string page, string relative, string path) =>
@@ -200,14 +234,14 @@ public class HelpDocsTests
     }
 
     [Fact]
-    public void EveryPictureOfTheDocumentationIsCarriedWithADescription()
+    public void EveryPictureOfTheDocumentationIsThereWithADescription()
     {
         var missing = new List<string>();
         foreach (var (_, file) in EveryFile())
         {
             foreach (var pic in Document(file).Descendants<LinkInline>().Where(l => l.IsImage))
             {
-                // A translation's picture not carried yet is the English one (HelpDocs.Picture).
+                // A translation's picture not made yet is the English one (HelpDocs.Picture).
                 using var s = HelpDocs.Open(HelpDocs.Picture(file, pic.Url ?? ""));
                 if (s == null || HelpText.Of(pic).Length == 0)
                 {

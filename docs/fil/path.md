@@ -1,4 +1,4 @@
-<!-- source: 2d41926b -->
+<!-- source: 7cc0c47e -->
 # Daan
 
 Gumuhit ng linya, saka patagin, gawing rampa, itaas, ibaba, pakinisin, hukayin o pintahan ang lupa sa kahabaan nito:

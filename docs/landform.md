@@ -5,7 +5,7 @@ the game's 8 m, or a picture of your own pressed in.
 
 **Where:** tool rail, **CREATE** section · **Key:** `G` · **Works in:** saved worlds, live
 
-![The Landform panel with the Formula kind, and six of its presets side by side, each named, slope colours on](images/shape.jpg)
+![The Landform panel with the Formula kind, and six of its presets side by side, each named, slope colours on](images/shape.webp)
 *The **Formula** kind. Front row from left: Mound, Cone, Plateau. Back row from left: Crater, Moat (ring ditch),
 Ridged hill, each at the default radius of 16 m and height of 5 m, with **Slope colours** on in View so their slopes
 read. The panel shows the Mound and its formula; on the mound, the white outline is the radius and the orange lines
@@ -69,7 +69,7 @@ A shape worked out point by point. Every preset is a formula shown in the box; c
 | **Height** | Default 5 m. It is `h` in the formula. |
 | **Formula** | How many metres to add to the ground at each point within the radius; a negative number digs. A mistake shows under the box, and nothing can be placed until it is fixed. |
 
-![The Landform panel with an unfinished formula and the error line under the formula box](images/shape-formula-error.jpg)
+![The Landform panel with an unfinished formula and the error line under the formula box](images/shape-formula-error.webp)
 *An unfinished formula: the list switched to **Formula…**, and the line under the box says what is wrong ("the
 formula ends too early").*
 
@@ -109,7 +109,7 @@ A whole mountain made from a seed, added to the ground that is there, so it keep
 into it at its edge. Its outline is never a perfect circle, and **Rough** adds swells, ridges and gullies in
 proportion to its size.
 
-![The Landform panel's Mountain kind and a lone peak's orange preview with its ring; inset, the ring red near the area's edge](images/mountain-preview.jpg)
+![The Landform panel's Mountain kind and a lone peak's orange preview with its ring; inset, the ring red near the area's edge](images/mountain-preview.webp)
 *Lone peak, 80 m high, radius 120 m, before the click: the orange lines show it as high as it will rise and the white
 ring how far it reaches. Inset, top right: with the pointer near the area's edge the ring turns red and no preview
 shows, because it would not fit.*
@@ -125,9 +125,9 @@ shows, because it would not fit.*
 
 | Lone peak | Ridge |
 |---|---|
-| ![A lone peak with the biome's trees grown on its slopes, seen from low down](images/mountain-peak.jpg) | ![A long bare ridge running across the picture](images/mountain-ridge.jpg) |
+| ![A lone peak with the biome's trees grown on its slopes, seen from low down](images/mountain-peak.webp) | ![A long bare ridge running across the picture](images/mountain-ridge.webp) |
 | **Volcano** | **Rolling hills** |
-| ![A bare volcano with its crater at the top](images/mountain-volcano.jpg) | ![Three bare rolling hills side by side](images/mountain-hills.jpg) |
+| ![A bare volcano with its crater at the top](images/mountain-volcano.webp) | ![Three bare rolling hills side by side](images/mountain-hills.webp) |
 
 *Four presets in the middle of a 5 × 5 area cleared and levelled first, so each stands out. The lone peak has the
 biome's trees grown on it; the others are left bare so their shape shows.*
@@ -151,10 +151,10 @@ A mountain must fit whole in the open area, ragged edge included: where the ring
 A greyscale picture pressed into the ground: its white parts go the whole **Height**, grey parts part of it, black
 parts stay as they are. The picture covers a square twice as wide as **Radius**; the outline shows it.
 
-![The three built-in pictures, each put in once on levelled ground](images/landform-pictures.jpg)
+![The three built-in pictures, each put in once on levelled ground](images/landform-pictures.webp)
 *The built-in pictures, 6 m high at a radius of 8 m. From left: Rough hill, Dunes, Rocky ground.*
 
-![The Picture kind before and after one click: the picture's square outline and orange preview, then the hill](images/landform-picture.jpg)
+![The Picture kind before and after one click: the picture's square outline and orange preview, then the hill](images/landform-picture.webp)
 *The **Rough hill**, **Radius** 9 m and **Height** 8 m. Left: its square outline and orange preview on flat ground
 before the click. Right: the whole hill, put in by one click.*
 

@@ -20,7 +20,7 @@ everything not saved yet.
 7. To take back a change you already saved, undo it (or **Remove** it), then **Save to world** again. Live, undo it
    and **Apply live** again (or let **Auto** send it).
 
-![The History panel after five edits, the last one undone](../images/history.jpg)
+![The History panel after five edits, the last one undone](../images/history.webp)
 *History: the last change undone with **Back to here**, greyed out with **Redo to here**.*
 
 > [!WARNING]

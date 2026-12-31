@@ -27,7 +27,7 @@ internal sealed partial class BundleModels
         float alpha = Alpha(col[3], shader, seeThrough);
         var color = new Vector4(ModelStore.Linear(col[0]), ModelStore.Linear(col[1]), ModelStore.Linear(col[2]), alpha);
         var (map, uv) = MainTexture(m, cutoff > 0 || seeThrough);
-        return new ModelStore.MaterialData(color, map, cutoff, doubleSided, uv, seeThrough, Foliage(shader));
+        return new ModelStore.MaterialData(color, map, cutoff, doubleSided, uv, seeThrough, Foliage(shader), HidesWater(shader));
     }
 
     /// <summary>

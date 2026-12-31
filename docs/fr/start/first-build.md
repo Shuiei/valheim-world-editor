@@ -1,4 +1,4 @@
-<!-- source: 491b2a7c -->
+<!-- source: 58a256d8 -->
 # Votre première construction
 
 En une quinzaine de minutes, vous construisez une petite cabane en bois dans l'Atelier, regardez le contrôle de

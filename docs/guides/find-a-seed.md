@@ -21,7 +21,7 @@ then make the world.
 10. Start Valheim and load the world once before you edit it in the editor: the game makes each place as players come
     near it.
 
-![Find a seed: the wish list, then the best seeds found, each as a small map with its seed and score](../images/new-world-find.jpg)
+![Find a seed: the wish list, then the best seeds found, each as a small map with its seed and score](../images/new-world-find.webp)
 *The wishes on the left; the best seeds under **Found seeds**, best first, each with its score.*
 
 ## Check it worked

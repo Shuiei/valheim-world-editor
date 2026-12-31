@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Build the release packages (no source code, no game files) into <dist>, one per system:
-#   ValheimWorldEditor-<version>-linux-x64.tar.gz   the app (one program file, editor/Desktop/), its README and
+#   ValheimWorldEditor-<version>-linux-x64.tar.xz   the app (one program file, editor/Desktop/), its README and
 #   ValheimWorldEditor-<version>-win-x64.zip        the empty addons folder with its own README (on Windows
 #                                                   with its four native DLLs);
 #                                                   it reads the game's look from Valheim itself
 #   ValheimWorldEditor-<version>-macos-arm64-experimental.zip
 #                                                   ValheimWorldEditor.app (Apple silicon) and its README;
 #                                                   signed ad hoc, not yet tried on a Mac
-# Usage: tools/release.sh <dist>   (needs the .NET 10 SDK, tar, zip, and rcodesign for the Mac packages:
+#   ValheimWorldEditor-<version>-help-<language>.zip   the Help in that language (docs/<language>): the packages carry
+#                                                   the English one only, and the editor downloads these
+# Usage: tools/release.sh <dist>   (needs the .NET 10 SDK, tar, xz, zip, and rcodesign for the Mac packages:
 #   apple-codesign, https://github.com/indygreg/apple-platform-rs, on the PATH or in $RCODESIGN; NO_MACOS=1
 #   leaves the Mac packages out)
 # The version is the VERSION file's (the editor's and the plugin's); the packages are named v<version>.
@@ -22,11 +24,33 @@ dotnet=${DOTNET:-dotnet}
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 mkdir -p "$dist"
 
+# The translated Help, a zip per language, made first: the program carries each one's size and SHA-256 (the list), and
+# takes no other file. Unpacked into the folder lang next to the program, a zip gives lang/<language>/, as the download
+# does. The same files give the same zip: one date, order and set of permissions, and the pictures (compressed already)
+# stored as they are.
+help_files() {   # $1 the list to write
+  local list=$1 page code zip
+  mkdir -p "$work/help"
+  : > "$list"
+  for page in "$repo"/docs/*/README.md; do
+    code=$(basename "$(dirname "$page")")
+    zip="$dist/ValheimWorldEditor-$version-help-$code.zip"
+    cp -r "$repo/docs/$code" "$work/help/$code"
+    echo "${version#v}" > "$work/help/$code/version.txt"
+    find "$work/help/$code" -type d -exec chmod 755 {} +
+    find "$work/help/$code" -type f -exec chmod 644 {} +
+    find "$work/help/$code" -exec touch -d '2026-01-01T00:00:00Z' {} +
+    rm -f "$zip"
+    (cd "$work/help" && find "$code" -type f | LC_ALL=C sort | TZ=UTC zip -qX -n .webp "$zip" -@)
+    echo "$code $(wc -c < "$zip") $(sha256sum "$zip" | cut -d' ' -f1)" >> "$list"
+  done
+}
+
 publish() {   # $1 runtime id, $2 output folder, then more dotnet publish options
   local rid=$1 out=$2; shift 2
   # Quiet when it works; when it fails, what dotnet said (its errors and warnings) is shown.
   if ! "$dotnet" publish "$repo/editor/Desktop/ValheimWorldEditor.Desktop.csproj" -c Release -r "$rid" --self-contained \
-    -p:DebugType=none -p:DebugSymbols=false "$@" -o "$out" > "$work/publish-$rid.log" 2>&1; then
+    -p:DebugType=none -p:DebugSymbols=false -p:TranslatedHelpList="$work/help.txt" "$@" -o "$out" > "$work/publish-$rid.log" 2>&1; then
     echo "Publishing for $rid failed:" >&2
     grep -E ": (error|warning) " "$work/publish-$rid.log" | sort -u >&2 || true
     echo "--- the last lines of dotnet publish:" >&2
@@ -61,8 +85,9 @@ package() {   # $1 runtime id, $2 program file name (users start it by double-cl
   if [ "$rid" = win-x64 ]; then find "$dir" -maxdepth 2 -name README.txt -exec sed -i 's/$/\r/' {} \;; fi
 }
 
+help_files "$work/help.txt"
 package linux-x64 ValheimWorldEditor release-readme-linux.txt
-tar -C "$work/linux-x64" -czf "$dist/ValheimWorldEditor-$version-linux-x64.tar.gz" ValheimWorldEditor
+tar -C "$work/linux-x64" -c ValheimWorldEditor | xz -T0 -6 > "$dist/ValheimWorldEditor-$version-linux-x64.tar.xz"
 package win-x64 ValheimWorldEditor.exe release-readme-windows.txt
 (cd "$work/win-x64" && zip -qr "$dist/ValheimWorldEditor-$version-win-x64.zip" ValheimWorldEditor)
 
@@ -73,7 +98,7 @@ package win-x64 ValheimWorldEditor.exe release-readme-windows.txt
 package_mac() {   # $1 runtime id, $2 the package's name for it
   local rid=$1 name=$2
   local app="$work/$rid/ValheimWorldEditor/ValheimWorldEditor.app"
-  publish "$rid" "$app/Contents/MacOS" -p:PublishSingleFile=false -p:SatelliteResourceLanguages=en
+  publish "$rid" "$app/Contents/MacOS" -p:PublishSingleFile=false
   mkdir -p "$app/Contents/Resources"
   sed -e "s/@NUMBER@/${version#v}/g" "$repo/tools/release-macos-Info.plist" > "$app/Contents/Info.plist"
   cp "$repo/editor/Desktop/Assets/icon.icns" "$app/Contents/Resources/"

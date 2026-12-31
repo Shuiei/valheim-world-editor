@@ -105,7 +105,7 @@ herramienta de terrenos (Gaea, World Machine…) y vuelve a traerla.
 Usa 16 bits cuando puedas: una imagen de 8 bits solo tiene 256 escalones entre Más bajo y Más alto (escalones de
 20 cm en 50 m).
 
-![La acción Mapa de alturas tras importar la imagen exportada: línea de la imagen, Más bajo, Más alto, Hundirlo en el suelo](../images/area-heightmap.jpg)
+![La acción Mapa de alturas tras importar la imagen exportada: línea de la imagen, Más bajo, Más alto, Hundirlo en el suelo](../images/area-heightmap.webp)
 *Sin nada seleccionado, después de **Exportar** y luego **Importar…** de la misma imagen: «Imagen de 65 × 65 ajustada
 a 65 × 65 m (toda el área), con las alturas con las que se exportó», y **Más bajo** y **Más alto** leídos de ella. No
 cambia nada hasta **Hundirlo en el suelo**.*

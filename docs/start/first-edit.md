@@ -28,7 +28,7 @@ The copy is your way back: whatever you do next, you can put the world back exac
 3. In the side panel, choose **3 × 3 zones (192 m)** in the size list beside **Edit in 3D**, then click **Edit in
    3D**.
 
-![The world map, a zone picked, with Edit in 3D and the size list](../images/map.jpg)
+![The world map, a zone picked, with Edit in 3D and the size list](../images/map.webp)
 *The map: a click picked a zone (the blue square); **Edit in 3D** opens it with the size chosen beside it.*
 
 **What you should see:** the 3D view of your base and the land around it, the tool rail on the left, and the top
@@ -41,7 +41,7 @@ bar saying "All saved". If the view is far away, scroll the wheel to come closer
 3. On open ground next to your base, hold the left mouse button and move the mouse in small circles for a few
    seconds.
 
-![The Raise brush over a small mound, its panel open](../images/sculpt.jpg)
+![The Raise brush over a small mound, its panel open](../images/sculpt.webp)
 *Raise: the brush's outline on the ground, a mound raised beside it, and the panel with **Size** and **Strength**.*
 
 **What you should see:** the ground rises under the brush, and the top bar says "Unsaved: 1 zone" in amber. Nothing
@@ -53,7 +53,7 @@ is written to the world yet: the change is [pending](../concepts/saving-and-hist
 2. In the **Place** panel, click **Brush**, then choose **Meadows woods** under **Choose a preset**.
 3. Drag the mouse along the foot of your hill.
 
-![The Place brush planting trees, the Meadows woods preset chosen](../images/plant-brush.jpg)
+![The Place brush planting trees, the Meadows woods preset chosen](../images/plant-brush.webp)
 *Place with **Brush** and the **Meadows woods** preset: the brush shows the next trees see-through; the ones planted
 stand around it.*
 
@@ -77,7 +77,7 @@ More: [Undo a step, take back one change, or discard everything](../guides/undo-
 2. Read the question: it says what it writes and the **World folder**. Check that the folder is your world, not the
    copy, then click **Save**.
 
-![The Save into the world question over a raised hill and new trees: what will be written, the World folder, three warnings, Save and Cancel](../images/save-confirm.jpg)
+![The Save into the world question over a raised hill and new trees: what will be written, the World folder, three warnings, Save and Cancel](../images/save-confirm.webp)
 *The question before saving: check the **World folder** line, then click **Save**.*
 
 **What you should see:** the status bar says "Saved 1 zone(s), … new object(s) to save #…", the top bar says "All

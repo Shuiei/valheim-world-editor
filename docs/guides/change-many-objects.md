@@ -18,7 +18,7 @@ sign.
 6. Read the question: how many objects, of which kinds, in how many zones, and which are left as they are. Click **Yes**.
 7. Click **Save to world** (or **Apply live**).
 
-![The question before 1,068 birches in 343 zones are replaced with oaks](../images/map-bulk-summary.jpg)
+![The question before 1,068 birches in 343 zones are replaced with oaks](../images/map-bulk-summary.webp)
 *Every birch of the world is ticked, and the question says what oaks will replace. Nothing has changed yet.*
 
 ## Objects in one place

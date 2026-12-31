@@ -1,4 +1,4 @@
-<!-- source: cccbe33c -->
+<!-- source: 1876e31b -->
 # Einen Seed finden, der nahe am Start hat, was du willst
 
 Lass den Editor viele Seeds durchsuchen und einen auswählen, dessen Start die Biome, Händler oder Bosse in der Nähe hat,

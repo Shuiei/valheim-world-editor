@@ -29,7 +29,7 @@ Put trees, rocks, bushes, crops and spawn points into the world, one at a time o
 
 **Where:** tool rail, EDIT section · **Key:** `T` · **Works in:** saved worlds, live
 
-![What the tool does, in one picture](images/place.jpg)
+![What the tool does, in one picture](images/place.webp)
 *One sentence on what the picture shows.*
 
 ## Use it
@@ -88,7 +88,7 @@ taking the English heading ids (the help buttons' places) until then: keep headi
 - Pictures are taken by `tools/DocsScreenshots` (see [development](../development.md#the-driver---driver)), 1440 × 900,
   so they can be taken again when the app changes. A picture not taken yet is marked in the page with a comment where
   it goes, which neither GitHub nor the Help window shows:
-  `<!-- picture: build-line-slope.jpg: Build, Lay set to Line, a fence of 6 posts laid down a slope -->`
+  `<!-- picture: build-line-slope.webp: Build, Lay set to Line, a fence of 6 posts laid down a slope -->`
 
 ## The page map
 

@@ -10,7 +10,7 @@ beside it, as in [Your first edit](first-edit.md).
 
 1. On the start page, click **The Workshop**, then **Open the Workshop**.
 
-![The Workshop on the start page](../images/start-workshop.jpg)
+![The Workshop on the start page](../images/start-workshop.webp)
 *The start page's **The Workshop**: **Open the Workshop**, whether Homestead is installed, and your blueprints (three
 here; yours is empty the first time).*
 
@@ -38,7 +38,7 @@ support. The top bar counts "4 piece(s) · not saved as a blueprint", and under 
 4. Search `wood door`, click its tile, and put the door in the gap.
 5. Put a second row of walls on top of the first.
 
-![A house in the Workshop, tinted by the support check](../images/workshop.jpg)
+![A house in the Workshop, tinted by the support check](../images/workshop.webp)
 *The support check on a tall house: the stone base light blue, the walls above green, then yellow and orange as their
 support runs out, and an overhang red: it would fall.*
 
@@ -72,7 +72,7 @@ hammer tab, ready to build in game.
 5. Move the mouse over open ground: the hut follows it, see-through. Press `R` to turn it a quarter.
 6. Click to put it down, then press `Esc` to stop pasting.
 
-![The Blueprints panel in a world, with a saved hut](../images/blueprints.jpg)
+![The Blueprints panel in a world, with a saved hut](../images/blueprints.webp)
 *The **Blueprints** panel next to the rail: a saved hut with its picture, cost and its **Paste** button.*
 
 **What you should see:** the hut standing on the ground. With **Clear the site** on in the Paste panel (it is on at

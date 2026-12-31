@@ -66,7 +66,7 @@ janela de ajuda); as pastas em inglês (`guides/`, `help/`, `concepts/`, `start/
   `docs/` que não é traduzido (`../worldeditor.schema.json`). Links para uma página que a pasta ainda não tem continuam
   funcionando no editor (ele mostra a página em inglês), mas não no GitHub até a página ser traduzida.
 - **Imagens.** Uma imagem com palavras é refeita no seu idioma em `docs/fr/images/`, com o mesmo nome, e escrita
-  `images/x.webp`. Uma sem nada a traduzir pode continuar sendo a inglesa: `../images/x.jpg`. Enquanto uma imagem de
+  `images/x.webp`. Uma sem nada a traduzir pode continuar sendo a inglesa: `../images/x.webp`. Enquanto uma imagem de
   `images/` não for adicionada à sua pasta, a janela de ajuda mostra a inglesa de mesmo nome.
 - **Títulos.** Traduza-os; os ids mudam com eles (o GitHub os cria a partir das palavras: `#search-the-world`
   vira `#rechercher-dans-le-monde`), e os links da própria tradução usam os ids traduzidos, como o GitHub exige. Mantenha

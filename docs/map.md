@@ -13,7 +13,7 @@ saved worlds, live
 > when it saves, and your changes, zone resets included, are lost. To change a world while it runs, use
 > [live mode](live-mode.md).
 
-![The world map with a zone picked: the area to open outlined in light blue, Edit in 3D and the size list in the side panel](images/map.jpg)
+![The world map with a zone picked: the area to open outlined in light blue, Edit in 3D and the size list in the side panel](images/map.webp)
 *A zone is picked: the light blue square is the area **Edit in 3D** will open, at the size chosen next to the button.*
 
 The map is drawn as the game draws its own, from the world's data, so it looks like the in-game map with everything
@@ -88,7 +88,7 @@ copied as `812, -260`, in whole metres, ready for the box or for a message to a 
 Keep places under a name and come back to them, from the map or from the 3D view. Only the editor knows them: the world
 is not changed, and other players do not see them.
 
-![The map with three bookmarks, each a small cream ribbon with its name, and their list in the side panel under Go to x, z](images/map-bookmarks.jpg)
+![The map with three bookmarks, each a small cream ribbon with its name, and their list in the side panel under Go to x, z](images/map-bookmarks.webp)
 *Three bookmarks: their marks on the map, and their list in the side panel.*
 
 **On the map:** click a place (or go to one), open **Bookmarks** and press **Keep this place…**. Or right-click the map
@@ -97,7 +97,7 @@ and choose **Keep as a bookmark…**.
 **In the 3D view:** press the ribbon in the top bar, beside **Follow**, then **Keep this view…**. The bookmark also
 keeps the camera: where it looks, its angle and its distance. Walking or flying, it keeps what you see ahead.
 
-![The Bookmarks panel in the 3D editor: Keep this view… and three bookmarks with their coordinates, rename and delete buttons](images/bookmarks.jpg)
+![The Bookmarks panel in the 3D editor: Keep this view… and three bookmarks with their coordinates, rename and delete buttons](images/bookmarks.webp)
 *The same list in the 3D editor. Going to a bookmark brings back the view it was kept with.*
 
 | Control | What it does |
@@ -115,7 +115,7 @@ is damaged, the editor says so and keeps it as `bookmarks.json.bad`.
 
 ## Search the world
 
-![Search the world for Beech1: every beech pinned in orange, one picked with a gold ring, the counts and the list of results](images/map-search.jpg)
+![Search the world for Beech1: every beech pinned in orange, one picked with a gold ring, the counts and the list of results](images/map-search.webp)
 *Each orange pin is one object found. The result picked in the list is larger, with a gold ring, and the map is
 centred on it.*
 
@@ -145,7 +145,7 @@ only when your text starts with `_` too.
 Tick results and change them all in one step, wherever they are in the world. Step by step:
 [Change many objects at once](guides/change-many-objects.md).
 
-![The question before 1,068 birches in 343 zones are replaced with oaks, over the map with every birch pinned](images/map-bulk-summary.jpg)
+![The question before 1,068 birches in 343 zones are replaced with oaks, over the map with every birch pinned](images/map-bulk-summary.webp)
 *Every birch of the world is ticked. Before anything changes, the question says how many objects, of which kinds, in
 how many zones.*
 
@@ -176,7 +176,7 @@ and tick again.
 A change to the ticked results is one step. The button **Undo: …** at the top of the side panel names it and takes it
 back; **Redo: …** does it again. `Ctrl+Z` in any area does the same, and so does [History](editor-basics.md#history).
 
-![The oaks found after the change, and the Undo button that names it at the top of the side panel](images/map-bulk-done.jpg)
+![The oaks found after the change, and the Undo button that names it at the top of the side panel](images/map-bulk-done.webp)
 *The birches are oaks now, not saved yet: **Undo: Replaced 1,068 object(s) with Oak1 across the world** takes it back.*
 
 The map takes back only changes made across the world. A later change in an area to the same objects comes first: open
@@ -186,7 +186,7 @@ that area and undo it there.
 
 Find what makes a place heavy: every zone is coloured by how many objects it holds.
 
-![Zones coloured from dark violet to pale yellow by their objects, with the legend, the picked zone and the heaviest zones](images/map-density.jpg)
+![Zones coloured from dark violet to pale yellow by their objects, with the legend, the picked zone and the heaviest zones](images/map-density.webp)
 *The paler the zone, the more it holds. The side panel gives the numbers of each colour, what the picked zone holds, and
 the heaviest zones. Nearly all the bare squares in the forest are zones not generated yet, with a dungeon, a cave or a
 farm.*
@@ -233,7 +233,7 @@ it also says when the world was read from the game: press **Reload from the game
 Make zones the game has not made yet, with their trees, rocks, ore, ruins and creature spawns, so that you can edit
 places nobody has visited. Saved worlds only: a running game makes its own zones as players move.
 
-![A spot picked beside the generated land, Generate round it… set to 4 zones, and the zones it takes in shaded green on the map](images/map-generate.jpg)
+![A spot picked beside the generated land, Generate round it… set to 4 zones, and the zones it takes in shaded green on the map](images/map-generate.webp)
 *The number next to **Generate round it…** is the radius in zones. The zones it takes in turn green; those generated
 already are left out.*
 
@@ -245,14 +245,14 @@ already are left out.*
 5. Press **Generate**. The zones are written into the world at once, by a save, together with the changes that were
    waiting.
 
-![The question before generating: the number of zones, about how many objects and megabytes, the world's folder, and the zones left to the game with why](images/map-generate-ask.jpg)
+![The question before generating: the number of zones, about how many objects and megabytes, the world's folder, and the zones left to the game with why](images/map-generate-ask.webp)
 *Nothing is written before you press **Generate**. Zones with a dungeon are left to the game, which makes them when a
 player comes near.*
 
 To generate a whole ring or biome instead, open **Reset zones across the world**, choose biomes and **From the centre …
 to … m**, and press **Generate…** there. Only those two choices count, as the others are about what stands in a zone.
 
-![The same spot in 3D before and after: bare ground on the left, forest and rocks on the right](images/generate-before-after.jpg)
+![The same spot in 3D before and after: bare ground on the left, forest and rocks on the right](images/generate-before-after.webp)
 *The same spot before and after **Generate**.*
 
 **What is generated** is what the game would make from the seed: the same places, and nearly all the same trees and
@@ -273,7 +273,7 @@ The game makes these zones as usual when a player comes near.
 
 ## Reset zones across the world
 
-![Reset zones across the world: Meadows zones marked for reset in red, Black Forest zones matching in blue, the count line under the buttons](images/map-reset.jpg)
+![Reset zones across the world: Meadows zones marked for reset in red, Black Forest zones matching in blue, the count line under the buttons](images/map-reset.webp)
 *The Meadows zones were marked for reset (red), then **Black Forest** chosen and **Show matching** pressed (blue). The
 line under the buttons counts both.*
 
@@ -322,7 +322,7 @@ height points (`h`) and paint points (`p`) were changed, the range of the height
 saved)" when some changes are pending ("(not applied)" in a live world). Click a row to zoom in on that zone and pick
 it, ready for **Edit in 3D**.
 
-![The map close in: four edited zones outlined thin yellow and two thicker orange, the Edited zones (6) list with h and p counts, two rows marked (not saved)](images/map-edited-zones.jpg)
+![The map close in: four edited zones outlined thin yellow and two thicker orange, the Edited zones (6) list with h and p counts, two rows marked (not saved)](images/map-edited-zones.webp)
 *Four zones saved (thin yellow) and two edited since (thicker orange): the list marks the pending ones "(not saved)".*
 
 ## Shortcuts
