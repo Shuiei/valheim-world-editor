@@ -11,7 +11,8 @@ namespace TerrainEditor.Desktop.Tests;
 
 /// <summary>
 /// The pop-up that says a newer version of the editor is out: only then, once, over the start page, with the pages to get
-/// it from, until that version is skipped or the check is turned off in Settings. Nothing is asked of GitHub here.
+/// it from, until that version is skipped or the check is turned off in Settings; and Update now, which puts it in place
+/// and starts the editor again. Nothing is asked of GitHub here, and no editor is updated.
 /// </summary>
 [Collection("DataDir")]
 public sealed class NewVersionDialogTests : IDisposable
@@ -38,6 +39,7 @@ public sealed class NewVersionDialogTests : IDisposable
     public void Dispose()
     {
         VersionCheck.Shared = _app;
+        Program.StartAgain = null;
         AppSettings.PathOverride = _file;
         Directory.Delete(_dir, true);
     }
@@ -45,13 +47,14 @@ public sealed class NewVersionDialogTests : IDisposable
     /// <summary>The app's check, of a 1.9.0, answered with this version.</summary>
     /// <param name="latest">The latest release's version.</param>
     /// <param name="quiet">Whether the run is a driven one.</param>
-    private VersionCheck Latest(string latest, bool quiet = false) =>
+    /// <param name="update">What puts it in place; null: this editor cannot.</param>
+    private VersionCheck Latest(string latest, bool quiet = false, EditorUpdate? update = null) =>
         VersionCheck.Shared = new VersionCheck("1.9.0", _ =>
         {
             Interlocked.Increment(ref _asked);
             return Task.FromResult(Version.Parse(latest));
         })
-        { Settings = _settings, Quiet = quiet };
+        { Settings = _settings, Quiet = quiet, Update = update };
 
     /// <summary>Clicks a button, and runs what it starts.</summary>
     private static void Click(Button b)
@@ -150,6 +153,75 @@ public sealed class NewVersionDialogTests : IDisposable
         });
     }
 
+    /// <summary>An update whose download is this one, of a file of 200 MB.</summary>
+    private EditorUpdate Downloads(FetchReleaseFile fetch) => new(_dir, (v, n, _) => Task.FromResult(new ReleaseFile(v, n, 200_000_000, "")), fetch);
+
+    [AvaloniaFact]
+    public async Task WithoutAnUpdateThereAreOnlyLinks()
+    {
+        Latest("1.10.0");
+        await OnStart([], async w =>
+        {
+            await w.LookForNewVersion();
+            var d = TestWindows.Shown(w);
+            Assert.DoesNotContain("Update now", d.GetLogicalDescendants().OfType<Button>().Select(b => b.Content as string));
+            Click(Named(d, "Not now"));
+            await w.NewVersionTold;
+        });
+    }
+
+    [AvaloniaFact]
+    public async Task AnUpdateShowsHowFarItIsAndCanBeStopped()
+    {
+        var there = new TaskCompletionSource();
+        Latest("1.10.0", update: Downloads(async (_, _, progress, cancel) =>
+        {
+            progress!.Report(50_000_000);
+            there.SetResult();
+            await Task.Delay(Timeout.Infinite, cancel);
+        }));
+        await OnStart([], async w =>
+        {
+            await w.LookForNewVersion();
+            var d = TestWindows.Shown(w);
+            Assert.False(Named(d, "Stop the update").IsVisible);
+            Click(Named(d, "Update now"));
+            await there.Task;
+            string says = Lang.T("newVersion.msg.downloading", "1.10.0", 50, 200);
+            await TestWindows.Until(() => Texts(d).Contains(says));
+            Assert.Equal(0.25, d.GetLogicalDescendants().OfType<ProgressBar>().Single().Value);
+            Assert.False(Named(d, "Update now").IsVisible);
+            Assert.False(Named(d, "Not now").IsEnabled);
+
+            Click(Named(d, "Stop the update"));
+            await TestWindows.Until(() => Named(d, "Update now").IsVisible);
+            Assert.False(Named(d, "Stop the update").IsVisible);
+            Assert.Contains(Lang.T("newVersion.msg.update"), Texts(d));
+            Click(Named(d, "Not now"));
+            await w.NewVersionTold;
+            Assert.Null(Program.StartAgain);
+            Assert.True(w.IsVisible);
+        });
+    }
+
+    [AvaloniaFact]
+    public async Task AnUpdateThatFailsSaysWhyAndTheLinksStay()
+    {
+        Latest("1.10.0", update: Downloads((_, _, _, _) => throw new ReleaseFileException(ReleaseFileTrouble.Offline, "no route")));
+        await OnStart([], async w =>
+        {
+            await w.LookForNewVersion();
+            var d = TestWindows.Shown(w);
+            Click(Named(d, "Update now"));
+            string why = Lang.T("newVersion.error.failed", "no route");
+            await TestWindows.Until(() => d.GetLogicalDescendants().OfType<SelectableTextBlock>().Any(t => t.IsVisible && t.Text == why));
+            Assert.All(Sites, s => Assert.True(Named(d, s).IsEnabled));
+            Click(Named(d, "Not now"));
+            await w.NewVersionTold;
+            Assert.Null(Program.StartAgain);
+        });
+    }
+
     [AvaloniaTheory]
     [InlineData("1.9.0")]
     [InlineData("1.8.7")]
@@ -210,7 +282,7 @@ public sealed class NewVersionDialogTests : IDisposable
     public async Task ThePopUpShowsOnlyCatalogueTexts()
     {
         using var pseudo = new PseudoLang();
-        var check = Latest("1.10.0");
+        var check = Latest("1.10.0", update: Downloads((_, _, _, _) => Task.CompletedTask));
         var owner = Owner();
         var shown = NewVersionDialog.Show(owner, check, "1.10.0", _ => Task.FromResult(true));
         var d = TestWindows.Shown(owner);
@@ -229,6 +301,8 @@ public sealed class NewVersionDialogTests : IDisposable
             TestWindows.Shown(w).Close();
             await w.NewVersionTold;
             await Assert.ThrowsAsync<ArgumentException>(() => Driver.Run(w, "newversion"));
+            // No package in the folder: said, and nothing is updated.
+            await Assert.ThrowsAsync<EditorUpdateException>(() => Driver.Run(w, "update " + _dir));
         });
     }
 

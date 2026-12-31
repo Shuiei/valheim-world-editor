@@ -18,6 +18,7 @@
   <ItemGroup Condition="'$(Downloads)' == 'false'">
     <Compile Remove="App/ReleaseDownload.cs" />
     <Compile Remove="App/LatestRelease.cs" />
+    <Compile Remove="App/ReleaseAssets.cs" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ValheimWorldEditor" />

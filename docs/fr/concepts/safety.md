@@ -50,6 +50,7 @@ n'arrivent que si vous le choisissez, et le premier peut être désactivé :
 | Quand | Ce qui va où |
 |---|---|
 | L'éditeur **démarre** | Il demande à GitHub, en HTTPS, le numéro de la dernière version, pour vous prévenir quand une nouvelle est sortie. Il n'envoie que le nom « ValheimWorldEditor » ; GitHub voit votre adresse, comme tout site web. Rien n'est téléchargé. Cela se désactive dans les Paramètres, sous **Nouvelles versions**. |
+| Vous cliquez sur **Mettre à jour** | L'éditeur télécharge sa nouvelle version depuis ses propres publications sur GitHub, en HTTPS. Il compare le fichier à la taille et à la somme de contrôle données par GitHub, et lance une fois le nouveau programme pour vérifier qu'il fonctionne, avant de remplacer l'ancien. |
 | Vous vous connectez à un **serveur dédié** | Une connexion SSH, chiffrée, vers ce serveur seulement, avec le compte que vous donnez. Le plugin est joint à travers elle, jamais par l'internet ouvert (voir [Comment il se connecte](live-editing.md#comment-il-se-connecte)). |
 | Vous modifiez **votre propre jeu** en direct | Rien ne quitte l'ordinateur : l'éditeur parle au plugin sur `127.0.0.1`. |
 | Vous connectez **Claude** | L'application Claude sur votre ordinateur parle à l'éditeur sur `127.0.0.1`. Ce que répond l'éditeur (les données du secteur, des images de la vue 3D) va à Claude, comme tout ce que vous donnez à Claude. |

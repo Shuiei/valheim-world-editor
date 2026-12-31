@@ -415,18 +415,23 @@ Valheim's own world folders (Proton's too).
 
 ### New versions
 
-When a newer version of the editor is out, a pop-up says so as the editor starts, with buttons that open the pages to get
-it from:
+When a newer version of the editor is out, a pop-up says so as the editor starts:
 
-![The pop-up over the start page: version 1.158.0 is out, buttons GitHub and Nexus Mods for the editor, Thunderstore and Hexium for WorldEditorBridge, Skip this version and Not now](images/new-version.webp)
+![The pop-up over the start page: version 1.158.0 is out, Update now, then Download it manually with GitHub and Nexus Mods for the editor, Thunderstore and Hexium for WorldEditorBridge, Skip this version and Not now](images/new-version.webp)
 *The pop-up comes once each time the editor starts, until you update or skip that version.*
 
-- **GitHub** and **Nexus Mods** have the editor. GitHub's page also says what changed.
+- **Update now** downloads the new version from GitHub, puts it in place of the one you have and starts the editor again.
+  Your settings, servers, worlds, blueprints, add-ons and translated help stay.
+- **Download it manually**: **GitHub** and **Nexus Mods** have the editor. GitHub's page also says what changed.
 - **Thunderstore** and **Hexium** have the WorldEditorBridge plugin, for live editing: keep it at the editor's version.
-- **Not now** closes it until the next start. **Skip this version** says nothing more until the version after it.
+  **Update now** updates the editor only.
+- **Not now** closes the pop-up until the next start. **Skip this version** says nothing more until the version after it.
 
-The editor never downloads or installs a new version itself. To update it, unpack the new one in a new folder and move
-your `addons` and `lang` folders there, if you have them. Your settings, servers and blueprints are kept elsewhere.
+If an update fails or you stop it, the editor stays as it was. **Update now** needs to write in the editor's folder: when
+it cannot, the pop-up says so. It is on Windows and Linux only; on a Mac, use the links.
+
+To update by hand, unpack the new version in a new folder and move your `addons` and `lang` folders there, if you have
+them. Your settings, servers and blueprints are kept elsewhere.
 
 The editor asks GitHub for the latest version's number each time it starts, and sends nothing about you or your worlds
 (see [Safety](concepts/safety.md#nothing-leaves-your-computer)). Without internet, nothing is shown. To stop asking, turn

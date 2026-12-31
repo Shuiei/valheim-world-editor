@@ -4,15 +4,19 @@ namespace TerrainEditor.Desktop;
 
 /// <summary>
 /// Whether a newer version of the editor is out, for the whole app: asked of GitHub once at each start, in the background,
-/// and told by a pop-up over the start page (NewVersionDialog). The editor never gets the new version itself. Used on the window's
-/// thread.
+/// and told by a pop-up over the start page (NewVersionDialog), which can also put it in place (EditorUpdate). Used on
+/// the window's thread.
 /// </summary>
 /// <param name="version">The editor's version.</param>
 /// <param name="ask">Asks for the latest release's version; null in a build that asks nothing: nothing is then shown either.</param>
 public sealed class VersionCheck(string version, AskLatestRelease? ask)
 {
     /// <summary>The app's (the tests and the driver put their own).</summary>
-    public static VersionCheck Shared { get; internal set; } = new(BuildInfo.Version, ReleaseFiles.Latest()) { Quiet = Options.Driver };
+    public static VersionCheck Shared { get; internal set; } = new(BuildInfo.Version, ReleaseFiles.Latest())
+    {
+        Quiet = Options.Driver,
+        Update = EditorUpdate.OfThisEditor(ReleaseFiles.Named(), ReleaseFiles.Fetch()),
+    };
 
     /// <summary>The latest release's version, once GitHub said it.</summary>
     private Version? _latest;
@@ -22,6 +26,9 @@ public sealed class VersionCheck(string version, AskLatestRelease? ask)
 
     /// <summary>Whether nothing is asked (a driven run: tests, the documentation's pictures).</summary>
     internal bool Quiet { get; init; }
+
+    /// <summary>What puts the newer version in place; null when this editor cannot update itself: only links then.</summary>
+    internal EditorUpdate? Update { get; init; }
 
     /// <summary>Whether this build asks at all.</summary>
     public bool Enabled => ask != null;

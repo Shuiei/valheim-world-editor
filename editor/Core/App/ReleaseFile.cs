@@ -26,6 +26,13 @@ public delegate Task FetchReleaseFile(ReleaseFile file, string to, IProgress<lon
 /// <param name="cancel">Stops it.</param>
 public delegate Task<Version> AskLatestRelease(CancellationToken cancel);
 
+/// <summary>Asks for what is known of a release's file before it is downloaded (<see cref="ReleaseFiles.Named"/>, or the tests' own).</summary>
+/// <param name="version">The release's version.</param>
+/// <param name="name">The file's name on it.</param>
+/// <param name="cancel">Stops it.</param>
+/// <exception cref="ReleaseFileException">It could not be known, or there is no such file.</exception>
+public delegate Task<ReleaseFile> AskReleaseFile(string version, string name, CancellationToken cancel);
+
 /// <summary>How this build of the editor downloads a release's file, and learns of a newer one.</summary>
 public static class ReleaseFiles
 {
@@ -55,6 +62,17 @@ public static class ReleaseFiles
         null;
 #else
         cancel => LatestRelease.Ask(handler, patience, cancel);
+#endif
+
+    /// <summary>
+    /// What asks GitHub for the size and SHA-256 of a release's file; null in a build made with <c>-p:Downloads=false</c>.
+    /// </summary>
+    /// <param name="handler">What sends the request; the system's when null.</param>
+    public static AskReleaseFile? Named(HttpMessageHandler? handler = null) =>
+#if NO_DOWNLOADS
+        null;
+#else
+        (version, name, cancel) => ReleaseAssets.Ask(handler, version, name, cancel);
 #endif
 }
 

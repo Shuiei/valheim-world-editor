@@ -79,6 +79,15 @@ public sealed class ProgramTests
         }
     }
 
+    // What an update asks the new program before it puts it in place.
+    [Fact]
+    public async Task ItSaysItsVersion()
+    {
+        var (code, output, _) = await Run("--version");
+        Assert.Equal(0, code);
+        Assert.Equal(BuildInfo.Version, output.Trim());
+    }
+
     [Fact]
     public async Task AnExportNotToldWhereToWriteSaysSo()
     {

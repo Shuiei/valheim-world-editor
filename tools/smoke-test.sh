@@ -5,11 +5,13 @@
 # opens), opens the test world, opens an area in the 3D editor, draws frames with no OpenGL error, and Claude's
 # server answers what the editor shows (the packages leave out the parts of ASP.NET Core it does not use). CI runs it on the Linux package (under Xvfb,
 # with Mesa's software OpenGL); tools/smoke-test.ps1 does the same with the Windows one.
-# Usage: tools/smoke-test.sh <program file> <world folder>
+# Given the folder with the packages, the editor then also updates itself with its own package, while it runs.
+# Usage: tools/smoke-test.sh <program file> <world folder> [folder with the packages]
 set -euo pipefail
 prog=$(realpath "${1:?program file}")
 world=$(realpath "${2:?world folder}")
 data=$(dirname "$world")
+packages=${3:+$(realpath "$3")}
 home=$(mktemp -d); trap 'rm -rf "$home"' EXIT
 
 # Claude's connection on, on a port of its own (not the usual 5731: the user's editor may have it).
@@ -51,5 +53,16 @@ grep -q '"result"' "$home/claude.txt" || problems+=("Claude's server answered: $
 if (( ${#problems[@]} )); then
   joined=$(printf '; %s' "${problems[@]}")
   fail "${joined:2}"
+fi
+if [[ -n $packages ]]; then
+  folder=$(dirname "$prog")
+  echo "the user's" > "$folder/addons/mine.txt"
+  before=$(stat -c %i "$prog")
+  out=$(printf 'update %s\nquit\n' "$packages" | HOME="$home" XDG_DATA_HOME="$home/.local/share" XDG_CONFIG_HOME="$home/.config" timeout 180 "$prog" --driver 2>&1) || true
+  grep -q '^@@ ok updated ' <<< "$out" || { printf '%s\n' "$out" | tail -20; fail "the editor did not update itself"; }
+  [[ $(stat -c %i "$prog") != "$before" ]] || fail "the update left the old program in place"
+  [[ -f $folder/addons/mine.txt ]] || fail "the update removed a file of the user's"
+  "$prog" --version | grep -qx '[0-9.]*' || fail "the program put in place does not start"
+  echo "smoke test: the editor updated itself"
 fi
 echo "smoke test: ok ($frames frames, ${objects:-0} objects, no OpenGL error, Claude's server answers)"

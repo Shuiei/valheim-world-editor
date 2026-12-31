@@ -83,6 +83,7 @@ only when you choose them, and you can turn the first off:
 | When | What goes where |
 |---|---|
 | The editor **starts** | It asks GitHub, over HTTPS, for the number of the latest version, to tell you when a newer one is out. It sends only the name "ValheimWorldEditor"; GitHub sees your address, as any website does. Nothing is downloaded. Turn it off in Settings, under **New versions**. |
+| You click **Update now** | The editor downloads its new version from its own releases on GitHub, over HTTPS. It checks the file against the size and checksum GitHub gives for it, and starts the new program once to check it works, before it replaces the old one. See [New versions](../editor-basics.md#new-versions). |
 | You connect to a **dedicated server** | An SSH connection, encrypted, to that server only, with the account you give. The plugin is reached through it, never over the open internet (see [How it connects](live-editing.md#how-it-connects)). |
 | You open a **rented server** by its files | An SFTP connection, encrypted, to that server only. The world comes down, and each save goes up. |
 | You edit **your own game** live | Nothing leaves the computer: the editor talks to the plugin on `127.0.0.1`. |

@@ -121,7 +121,7 @@ do not have it. See [The Workshop](../workshop.md).
   [Hexium](https://valheim.hexium.gg/mods/Tie/WorldEditorBridge), for mod managers.
 - **Add-ons** for mods are on the releases page and Nexus Mods.
 
-The editor tells you when a newer version is out: see [New versions](../editor-basics.md#new-versions).
+The editor tells you when a newer version is out, and can update itself: see [New versions](../editor-basics.md#new-versions).
 
 Use the plugin and add-ons of the same release as the editor. See [Install](../start/install.md).
 

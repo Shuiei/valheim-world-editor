@@ -8,8 +8,9 @@ the plugin is unchanged in versions without that part. Mods newly supported, or 
 ## v1.157.0 — unreleased
 
 ### Added
-- **A pop-up tells you when a newer version is out**, with links to GitHub, Nexus Mods, Thunderstore and Hexium. The editor
-  never installs it itself. You can skip a version, or turn this off in Settings. (#815)
+- **The editor tells you when a newer version is out, and can update itself**: click **Update now** in the pop-up, or
+  download it manually from the links below. You can skip a version, or turn this off in Settings. On a Mac there are only
+  the links. (#815)
 
 ## v1.156.0 — 2026-12-30
 

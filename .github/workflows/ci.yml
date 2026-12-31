@@ -323,7 +323,7 @@ jobs:
             libx11-6 libxrandr2 libxi6 libxcursor1 libice6 libsm6 libfontconfig1
           mkdir -p /tmp/smoke && tar -C /tmp/smoke -xJf /tmp/dist/ValheimWorldEditor-*-linux-x64.tar.xz
           xvfb-run -a -s "-screen 0 1600x1000x24" glxinfo -B | grep -E 'renderer|version' || true
-          xvfb-run -a -s "-screen 0 1600x1000x24" tools/smoke-test.sh /tmp/smoke/ValheimWorldEditor/ValheimWorldEditor editor/tests/fixtures/CITest
+          xvfb-run -a -s "-screen 0 1600x1000x24" tools/smoke-test.sh /tmp/smoke/ValheimWorldEditor/ValheimWorldEditor editor/tests/fixtures/CITest /tmp/dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages
@@ -347,7 +347,7 @@ jobs:
         shell: pwsh
         run: |
           Expand-Archive (Get-Item C:\dist\ValheimWorldEditor-*-win-x64.zip).FullName -DestinationPath C:\smoke
-          tools\smoke-test.ps1 C:\smoke\ValheimWorldEditor\ValheimWorldEditor.exe editor\tests\fixtures\CITest
+          tools\smoke-test.ps1 C:\smoke\ValheimWorldEditor\ValheimWorldEditor.exe editor\tests\fixtures\CITest C:\dist
 
   # Every shard's coverage merged into one report (tools/MergeCoverage; Codecov, given the reports in one upload, kept
   # only part of them) and sent to Codecov. A failed or partial test run sends nothing. The upload is checked by asking

@@ -18,15 +18,22 @@ public sealed partial class MainWindow
         NewVersionTold = TellNewVersion();
     }
 
-    /// <summary>Tells of a newer version, once, when there is one and the start page is shown.</summary>
-    private Task TellNewVersion()
+    /// <summary>
+    /// Tells of a newer version, once, when there is one and the start page is shown (nothing is open then); updated, the
+    /// editor closes and the new version starts.
+    /// </summary>
+    private async Task TellNewVersion()
     {
         var check = VersionCheck.Shared;
         if (check.Newer is not { } newer || newer == _versionTold || !IsVisible || StartPage == null || _pages.Content != StartPage.View)
         {
-            return Task.CompletedTask;
+            return;
         }
         _versionTold = newer;
-        return NewVersionDialog.Show(this, check, newer, address => StartPage.OpenUrl(address));
+        if (await NewVersionDialog.Show(this, check, newer, address => StartPage.OpenUrl(address)))
+        {
+            Program.StartAgain = check.Update;
+            Close();
+        }
     }
 }
