@@ -28,7 +28,7 @@ public sealed partial class GameBundles
             }
             foreach (var (path, pid) in contents)
             {
-                if (!path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
+                if (!path.EndsWith(Prefab, StringComparison.OrdinalIgnoreCase))
                 {
                     string file = Path.GetFileName(path);
                     if (Array.IndexOf(NamedAssets, file) >= 0)
@@ -39,7 +39,8 @@ public sealed partial class GameBundles
                 }
                 string n = Path.GetFileNameWithoutExtension(path);
                 var w = new Where(bundle, pid);
-                if (!res.TryAdd(n, w))
+                // (The same object by its file's name and by its own is one.)
+                if (!res.TryAdd(n, w) && res[n] != w)
                 {
                     if (!twice.TryGetValue(n, out var l))
                     {

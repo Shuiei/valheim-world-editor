@@ -51,7 +51,8 @@ public sealed partial class GameBundles
             try
             {
                 using var doc = JsonDocument.Parse(File.ReadAllText(_cacheFile));
-                if (doc.RootElement.GetProperty("Bundles").GetRawText().Replace(" ", "", StringComparison.Ordinal) == now)
+                // A mods' index kept by an older editor has not their prefabs by their own names: built again.
+                if ((!_lowerNames || doc.RootElement.TryGetProperty("Roots", out _)) && doc.RootElement.GetProperty("Bundles").GetRawText().Replace(" ", "", StringComparison.Ordinal) == now)
                 {
                     var res = new Dictionary<string, Where>();
                     foreach (var p in doc.RootElement.GetProperty("Prefabs").EnumerateObject())
@@ -86,7 +87,7 @@ public sealed partial class GameBundles
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(_cacheFile)!);
-                SafeFile.WriteAllText(_cacheFile, JsonSerializer.Serialize(new { Bundles = BundlesNow(), Prefabs = index.ToDictionary(kv => kv.Key, kv => kv.Value.Key), Assets = _assets.ToDictionary(kv => kv.Key, kv => kv.Value.Key) }));
+                SafeFile.WriteAllText(_cacheFile, JsonSerializer.Serialize(new { Bundles = BundlesNow(), Roots = _lowerNames, Prefabs = index.ToDictionary(kv => kv.Key, kv => kv.Value.Key), Assets = _assets.ToDictionary(kv => kv.Key, kv => kv.Value.Key) }));
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
