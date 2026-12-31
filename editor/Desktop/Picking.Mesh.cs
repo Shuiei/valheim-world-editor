@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace TerrainEditor.Desktop;
 
-/// <summary>The triangle and mesh hits of the picking: where a ray meets a triangle, and a whole mesh.</summary>
+/// <summary>The triangle and mesh hits of the picking: where a ray meets a triangle, a whole mesh, and a mod's shapes.</summary>
 public static partial class Picking
 {
     /// <summary>
@@ -82,5 +82,31 @@ public static partial class Picking
         return best;
 
         Vector3 At(uint i) => new(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
+    }
+
+    /// <summary>
+    /// How far along the ray (d normalised) some triangles of the mods' shapes, already in the ray's frame, are first met,
+    /// or null.
+    /// </summary>
+    /// <param name="o">The ray's origin.</param>
+    /// <param name="d">The ray's direction, normalised.</param>
+    /// <param name="mesh">The mesh they are in.</param>
+    /// <param name="first">The first of their corners among the mesh's triangles'.</param>
+    /// <param name="count">How many: three a triangle.</param>
+    /// <param name="maxY">The height above which they are cut away (see <see cref="HitMesh"/>).</param>
+    internal static float? HitTriangles(Vector3 o, Vector3 d, ShapeMesh mesh, int first, int count, float maxY = float.MaxValue)
+    {
+        var corners = mesh.Corners;
+        var triangles = mesh.Triangles.Slice(first, count);
+        float? best = null;
+        for (int i = 0; i + 2 < triangles.Length; i += 3)
+        {
+            if (HitTriangle(o, d, corners[(int)triangles[i]].Position, corners[(int)triangles[i + 1]].Position, corners[(int)triangles[i + 2]].Position) is float t
+                && o.Y + d.Y * t <= maxY && !(t >= best))
+            {
+                best = t;
+            }
+        }
+        return best;
     }
 }

@@ -21,6 +21,9 @@ public static class Keys
     /// <summary>Bytes: a sail's colour, red, green, blue and alpha as four bytes.</summary>
     public const string Colour = "ExampleVehicles_Colour";
 
+    /// <summary>String data key of the emblem painted on a sail: the name of a texture in the mod's asset bundle.</summary>
+    public const string Emblem = "ExampleVehicles_Emblem";
+
     /// <summary>The fleet register's prefab: an object the mod keeps its data in (the manifest's "data": nothing to draw).</summary>
     public const string Fleet = "example_fleet";
 

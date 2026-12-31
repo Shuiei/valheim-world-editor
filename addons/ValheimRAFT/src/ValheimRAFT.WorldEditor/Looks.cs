@@ -29,8 +29,8 @@ internal sealed class Looks(IEditorHost host, string editorVersion, Action<strin
     /// <summary>How long what was found is trusted before it is looked for again.</summary>
     public TimeSpan LookAgain { get; init; } = TimeSpan.FromSeconds(10);
 
-    /// <summary>The first editor that draws shapes with materials (Shape.Material).</summary>
-    private readonly bool _known = Version.TryParse(editorVersion, out var editor) && editor >= new Version(1, 151, 0);
+    /// <summary>Whether the editor draws shapes with materials (Shape.Material), and with textures by their names (Shape.Texture).</summary>
+    private readonly bool _known = AtLeast(editorVersion, new Version(1, 151, 0)), _textures = AtLeast(editorVersion, new Version(1, 156, 0));
 
     private readonly object _gate = new();
     private readonly Stopwatch _since = new();
@@ -38,6 +38,12 @@ internal sealed class Looks(IEditorHost host, string editorVersion, Action<strin
     private Dictionary<(string Folder, int Name), string> _files = [];
     private readonly Dictionary<string, (byte[]? File, DateTime Written)> _read = new(StringComparer.Ordinal);
     private bool _valheim;
+
+    /// <summary>Whether a texture in the mod's own files can be drawn by its name: materials can, and the editor is newer still.</summary>
+    public bool Textures => _textures && Materials;
+
+    /// <summary>Whether the editor is this version or a later one.</summary>
+    private static bool AtLeast(string editorVersion, Version version) => Version.TryParse(editorVersion, out var editor) && editor >= version;
 
     /// <summary>Whether materials can be drawn: a new enough editor, and a Valheim on the computer.</summary>
     public bool Materials

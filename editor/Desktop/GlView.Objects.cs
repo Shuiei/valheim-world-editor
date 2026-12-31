@@ -47,8 +47,8 @@ public sealed partial class GlView
 
     /// <summary>
     /// The Place and Paste previews: models at places that are not things of the scene, see-through, one draw per model
-    /// part. Kinds whose model is not read yet, or that have none, are skipped (and left out of
-    /// <paramref name="drawn"/>).
+    /// part. Kinds whose model is not read yet, and those with none that a mod's extension draws, are skipped (and left
+    /// out of <paramref name="drawn"/>).
     /// </summary>
     private void DrawGhostInstances(WorldScene s, IEnumerable<(int Prefab, Vector3 Position, Vector3 Rotation, float Scale)> shown, HashSet<int>? drawn = null)
     {
@@ -57,7 +57,7 @@ public sealed partial class GlView
         {
             int prefab = byKind.Key;
             var (piece, g) = PieceAndGroup(prefab);
-            if (!g.Ready || g.Batches.Count == 0)
+            if (!g.Ready || g.Batches.Count == 0 || !g.HasModel && TerrainEditor.App.ModExtensions.HasShapes(prefab) && GhostShapes(prefab).Any)
             {
                 continue;
             }
@@ -97,7 +97,8 @@ public sealed partial class GlView
     /// <param name="b">The model part.</param>
     /// <param name="data">Its placements.</param>
     /// <param name="u">The object shader's material uniforms.</param>
-    private unsafe void DrawPlaced(Batch b, Matrix4x4[] data, MaterialUniforms u)
+    /// <param name="some">Some of its triangles only: the first of their corners, and how many; null: all.</param>
+    private unsafe void DrawPlaced(Batch b, Matrix4x4[] data, MaterialUniforms u, (int First, int Count)? some = null)
     {
         if (_ghostVbo == 0)
         {
@@ -108,7 +109,7 @@ public sealed partial class GlView
         {
             _gl.BufferData(BufferTargetARB.ArrayBuffer, (nuint)(data.Length * 64), p, BufferUsageARB.DynamicDraw);
         }
-        DrawFrom(b, _ghostVbo, data.Length, null, u);
+        DrawFrom(b, _ghostVbo, data.Length, null, u, some);
     }
 
     /// <summary>

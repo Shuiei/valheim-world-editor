@@ -5,7 +5,7 @@ namespace ValheimWorldEditor.Sdk;
 /// <summary>
 /// Triangles drawn for an object, in its own frame (metres; x right, y up, z forward, as the game's local
 /// space; or in the world's, see <see cref="WorldSpace"/>), in one colour, or with one of the game's materials
-/// (<see cref="Material"/>) or a picture of the mod's own (<see cref="Picture"/>) as the game's own pieces are drawn.
+/// (<see cref="Material"/>), a texture (<see cref="Texture"/>) or a picture of the mod's own (<see cref="Picture"/>) as the game's own pieces are drawn.
 /// </summary>
 public sealed class Shape
 {
@@ -27,8 +27,8 @@ public sealed class Shape
     public int[] Triangles { get; }
 
     /// <summary>
-    /// Its colour, red, green, blue and alpha from 0 to 1. With a <see cref="Material"/> or a <see cref="Picture"/> it
-    /// tints them: white leaves them as they are, any other colour multiplies them, as Unity's <c>Material.color</c>
+    /// Its colour, red, green, blue and alpha from 0 to 1. With a <see cref="Material"/>, a <see cref="Texture"/> or a
+    /// <see cref="Picture"/> it tints them: white leaves them as they are, any other colour multiplies them, as Unity's <c>Material.color</c>
     /// does (a channel may go above 1, to brighten).
     /// </summary>
     public Vector4 Color { get; }
@@ -70,7 +70,15 @@ public sealed class Shape
     public ShapePicture? Picture { get; set; }
 
     /// <summary>
-    /// The colour drawn while neither <see cref="Material"/> nor <see cref="Picture"/> can be (no Valheim on the computer,
+    /// The texture it is drawn with, by its name in Unity: one of the game's, read from the player's own Valheim, else one
+    /// in the mods' asset bundles. In place of the material's texture, or without any material; a <see cref="Picture"/>
+    /// comes before it. Without a material it is cut out where it is less than half opaque, as a picture is. Not found: as
+    /// though none were named. Since editor 1.156.0.
+    /// </summary>
+    public string? Texture { get; set; }
+
+    /// <summary>
+    /// The colour drawn while neither <see cref="Material"/> nor a texture can be (no Valheim on the computer,
     /// a name the game no longer has, the game's look switched off); null: <see cref="Color"/>. Give one whenever
     /// <see cref="Color"/> is a tint: untextured, a white tint is a white object. Since editor 1.151.0.
     /// </summary>

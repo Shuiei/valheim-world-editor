@@ -16,7 +16,9 @@ public sealed partial class GlView
     /// <param name="count">How many instances it holds.</param>
     /// <param name="runs">Its instances by area cell (see <see cref="Runs"/>), or null to draw them all.</param>
     /// <param name="u">The object shader's material uniforms.</param>
-    private unsafe void DrawFrom(Batch b, uint vbo, int count, (int Cell, int Start, int Count)[]? runs, MaterialUniforms u)
+    /// <param name="some">Without <paramref name="runs"/>, some of its triangles only: the first of their corners, and how
+    /// many; null: all.</param>
+    private unsafe void DrawFrom(Batch b, uint vbo, int count, (int Cell, int Start, int Count)[]? runs, MaterialUniforms u, (int First, int Count)? some = null)
     {
         if (b.Material.HidesWater || runs != null && !runs.Any(r => Shows(r.Cell, float.MaxValue)))
         {
@@ -28,7 +30,8 @@ public sealed partial class GlView
         {
             _gl.BindBuffer(BufferTargetARB.ArrayBuffer, vbo);
             PointInstances(0);
-            _gl.DrawElementsInstanced(PrimitiveType.Triangles, (uint)b.IndexCount, DrawElementsType.UnsignedInt, (void*)0, (uint)count);
+            var (first, corners) = some ?? (0, b.IndexCount);
+            _gl.DrawElementsInstanced(PrimitiveType.Triangles, (uint)corners, DrawElementsType.UnsignedInt, (void*)(first * (long)sizeof(uint)), (uint)count);
         }
         else
         {

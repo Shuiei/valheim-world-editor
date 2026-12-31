@@ -1,4 +1,5 @@
 using System.Numerics;
+using TerrainEditor.App;
 
 namespace TerrainEditor.Desktop;
 
@@ -46,6 +47,8 @@ public sealed partial class GlView
             {
                 foreach (int i in old.Concat(hidden).Where(i => i < s.Things.Count))
                 {
+                    // What the mods' extensions draw of it goes and comes with it.
+                    _shapesDirty |= ModExtensions.HasShapes(s.Things[i].Prefab);
                     if (_groups.TryGetValue(KeyOf(s.Things[i]), out var g))
                     {
                         MarkDirty(g);

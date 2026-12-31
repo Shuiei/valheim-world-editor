@@ -50,6 +50,16 @@ internal static class SailPictures
         [GameHash.Of("dot2")] = SmallDot,
     };
 
+    /// <summary>The mod's own logos by the hash of their names, as its files name their textures since its version 6.</summary>
+    private static readonly Dictionary<int, string> Logos = new()
+    {
+        [GameHash.Of("pirate_skull")] = "pirate_skull_uncompressed",
+        [GameHash.Of("stag")] = "stag",
+    };
+
+    /// <summary>The texture of a logo of the mod's own, by the hash of its name; null when it is another.</summary>
+    public static string? Logo(int name) => Logos.TryGetValue(name, out string? logo) ? logo : null;
+
     /// <summary>What the mod makes a sail of (<see cref="Keys.SailMaterial"/>); null: a cloth of its own, painted.</summary>
     public static SailPicture? Of(int material) => material switch
     {

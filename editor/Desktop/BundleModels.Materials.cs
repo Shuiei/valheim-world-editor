@@ -2,7 +2,7 @@ using TerrainEditor.App;
 
 namespace TerrainEditor.Desktop;
 
-/// <summary>Finding a mod's material for a game's one (BundleModels.Materials.cs).</summary>
+/// <summary>Finding a mod's material for a game's one, and materials and textures by name (BundleModels.Materials.cs).</summary>
 internal sealed partial class BundleModels
 {
     /// <summary>
@@ -69,6 +69,16 @@ internal sealed partial class BundleModels
     /// </remarks>
     public string? MaterialNamed(string name) =>
         MaterialNamed(_game, name) ?? (_mods.Value is { } mods && MaterialNamed(mods, name) is { } own ? Mod + own : null);
+
+    /// <inheritdoc/>
+    /// <remarks>The game's textures first, then the mods'; of several of one name, always the same one.</remarks>
+    public string? TextureNamed(string name, bool cut)
+    {
+        static string? In(GameBundles game, string name) => game.Named(AssetsTools.NET.Extra.AssetClassID.Texture2D, name)
+            .OrderBy(w => w.Bundle, StringComparer.Ordinal).ThenBy(w => w.PathId).FirstOrDefault()?.Key;
+        string? id = In(_game, name) ?? (_mods.Value is { } mods && In(mods, name) is { } own ? Mod + own : null);
+        return id == null || !cut ? id : id + Bled;
+    }
 
     /// <summary>The key of the material so named in these bundles; null when they have none.</summary>
     private static string? MaterialNamed(GameBundles game, string name)

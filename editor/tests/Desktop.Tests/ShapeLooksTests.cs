@@ -45,6 +45,20 @@ public sealed class ShapeLooksTests
             _ => new(new Vector4(0.5f, 0.5f, 0.5f, 1), "wood.png", 0, false, new Vector4(-0.5f, 0.1f, 0, 0.01f)),
         };
 
+        public string? TextureNamed(string name, bool cut)
+        {
+            lock (Asked)
+            {
+                Asked.Add("texture " + name);
+            }
+            return name switch
+            {
+                "none" => null,
+                "torn" => "torn.png",
+                _ => name + (cut ? ".png|cut" : ".png"),
+            };
+        }
+
         public ModelStore.ImageData? Texture(string id) => id == "torn.png" ? null : new ModelStore.ImageData(1, 1, [1, 2, 3, 255]);
     }
 
@@ -61,10 +75,11 @@ public sealed class ShapeLooksTests
     }
 
     /// <summary>A triangle asking for these.</summary>
-    private static Shape Of(string? material = null, Vector4? color = null, byte[]? picture = null, Vector4? plain = null, bool both = false) =>
+    private static Shape Of(string? material = null, Vector4? color = null, byte[]? picture = null, Vector4? plain = null, bool both = false, string? texture = null) =>
         new([Vector3.Zero, Vector3.UnitY, Vector3.UnitX], [0, 1, 2], color ?? Vector4.One)
         {
             Material = material,
+            Texture = texture,
             Picture = picture == null ? null : new ShapePicture(picture),
             PlainColor = plain,
             BothSides = both,
@@ -249,6 +264,40 @@ public sealed class ShapeLooksTests
         Assert.Single(_looks.Images);
         // Without the material, the picture still.
         Assert.Equal(id, (await Read(Of("gone", picture: png))).Map);
+    }
+
+    [Fact]
+    public async Task ATextureIsDrawnByItsNameAloneOrInPlaceOfTheMaterials()
+    {
+        // Alone it is cut out at half, as a picture is.
+        var alone = await Read(Of(texture: "stag"));
+        Assert.Equal((Vector4.One, "stag.png|cut", 0.5f, new Vector4(1, 1, 0, 0)), (alone.Color, alone.Map, alone.Cutoff, alone.UvTransform));
+
+        // In a material that cuts nothing out: whole, without the scale of the material's own texture.
+        var both = await Read(Of("wood", texture: "stag"));
+        Assert.Equal(("stag.png", 0f, new Vector4(1, 1, 0, 0)), (both.Map, both.Cutoff, both.UvTransform));
+        Assert.Equal(0.5f, both.Color.X, 1e-5f);
+        Assert.Equal(["stag.png", "stag.png|cut"], _looks.Images.Select(i => i.Id).Order());
+
+        // A picture comes before it: the texture is not asked for.
+        int asked = _game.Asked.Count;
+        Assert.NotEqual("bear.png|cut", (await Read(Of(picture: Png(1, 1), texture: "bear"))).Map);
+        Assert.DoesNotContain("texture bear", _game.Asked.Skip(asked));
+    }
+
+    [Fact]
+    public async Task ATextureThatIsNotThereIsSaidOnceAndTheRestIsDrawn()
+    {
+        var plain = new Vector4(0, 0, 0, 0);
+
+        Assert.Equal((plain, null), ((await Read(Of(texture: "none", plain: plain))).Color, _looks.Of(Of(texture: "none", plain: plain)).Map));
+        Assert.Contains("No texture is named \"none\"", Assert.Single(_notes));
+        // The material's own texture then.
+        Assert.Equal("wood.png", (await Read(Of("wood", texture: "none"))).Map);
+        Assert.Single(_notes);
+        // One that cannot be read is said as well.
+        Assert.Equal(plain, (await Read(Of(texture: "torn", plain: plain))).Color);
+        Assert.Contains("\"torn\"", _notes[^1]);
     }
 
     [Fact]

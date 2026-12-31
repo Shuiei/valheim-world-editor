@@ -9,6 +9,12 @@ internal sealed partial class BundleModels
     public DungeonSolids.Shape? Solids(string name)
     {
         bool room = Editing.Dungeons.RoomOf(name) != null || _game.KindOf(name) is { Location: true };
-        return DungeonSolids.Of(_game.LoadSolids(name, room) ?? _mods.Value?.LoadSolids(name, room: false));
+        var solids = _game.LoadSolids(name, room) ?? _mods.Value?.LoadSolids(name, room: false);
+        if (solids == null && ModManifests.PrefabOf(name)?.Model is { } other)
+        {
+            // Drawn as another prefab (see OtherModel): solid as it.
+            solids = _game.LoadSolids(other, room: false) ?? _mods.Value?.LoadSolids(other, room: false);
+        }
+        return DungeonSolids.Of(solids);
     }
 }

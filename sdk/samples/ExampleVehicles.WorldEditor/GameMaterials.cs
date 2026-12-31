@@ -13,8 +13,11 @@ namespace ExampleVehicles.WorldEditor;
 /// <param name="editorVersion">The editor's version (IExtensionRegistry.EditorVersion).</param>
 public sealed class GameMaterials(string editorVersion)
 {
-    /// <summary>Whether this editor draws shapes with materials.</summary>
-    private readonly bool _known = Version.TryParse(editorVersion, out var editor) && editor >= new Version(1, 151, 0);
+    /// <summary>Whether this editor draws shapes with materials, and with textures by their names (Shape.Texture: 1.156.0 on).</summary>
+    private readonly bool _known = AtLeast(editorVersion, new Version(1, 151, 0)), _textures = AtLeast(editorVersion, new Version(1, 156, 0));
+
+    /// <summary>Whether the editor is this version or a later one.</summary>
+    private static bool AtLeast(string editorVersion, Version version) => Version.TryParse(editorVersion, out var editor) && editor >= version;
 
     /// <summary>A shape drawn with a material of the game's when the editor knows how, else in a plain colour.</summary>
     /// <param name="corners">Its corners.</param>
@@ -33,9 +36,34 @@ public sealed class GameMaterials(string editorVersion)
         return shape;
     }
 
+    /// <summary>
+    /// A texture by its name (one of the game's, or in the mod's own asset bundle), its clear parts cut out; null when the
+    /// editor cannot draw it, for the caller to leave it out.
+    /// </summary>
+    /// <param name="corners">Its corners.</param>
+    /// <param name="triangles">Its triangles.</param>
+    /// <param name="texture">The texture's name.</param>
+    /// <param name="uvs">Each corner's place on the texture.</param>
+    public Shape? Emblem(Vector3[] corners, int[] triangles, string texture, Vector2[] uvs)
+    {
+        if (!_textures)
+        {
+            return null;
+        }
+        var shape = new Shape(corners, triangles, Vector4.One);
+        // Clear without the texture: no white square where it cannot be read.
+        Dress(shape, null, uvs, new Vector4(1, 1, 1, 0));
+        SetTexture(shape, texture);
+        return shape;
+    }
+
+    /// <summary>Sets a member of 1.156.0: apart from the others, for the editors that have only those.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void SetTexture(Shape shape, string texture) => shape.Texture = texture;
+
     /// <summary>Sets the members. Never inlined: the runtime looks for them when it first compiles this method.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void Dress(Shape shape, string material, Vector2[] uvs, Vector4 plain)
+    private static void Dress(Shape shape, string? material, Vector2[] uvs, Vector4 plain)
     {
         shape.Material = material;
         shape.Uvs = uvs;

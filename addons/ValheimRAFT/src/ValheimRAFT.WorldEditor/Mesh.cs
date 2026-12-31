@@ -112,8 +112,16 @@ internal sealed class Mesh
         {
             shape.Picture = Pictures.Of(picture);
         }
+        if (finish.Texture is { } texture)
+        {
+            SetTexture(shape, texture);
+        }
         return shape;
     }
+
+    /// <summary>Sets a member of editors from 1.156.0 on: never inlined, as <see cref="ToShape"/> is not.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void SetTexture(Shape shape, string texture) => shape.Texture = texture;
 
     /// <summary>The pictures as the editor takes them, one object each, which it reads once. Apart: its field names a class older editors lack.</summary>
     private static class Pictures

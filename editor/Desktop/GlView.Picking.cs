@@ -11,6 +11,11 @@ public sealed partial class GlView
     // ---- Selection: the objects picked (indices into the scene's things), drawn as orange boxes.
     /// <summary>Each thing's box in view space (for picking and the selection), by thing index.</summary>
     private (Vector3 Min, Vector3 Max)[] _bounds = [];
+    /// <summary>
+    /// Each thing's box grown round all a mod's extension draws of it, in the world's frame too (its ropes to other
+    /// objects): what a ray must enter to meet it. The box itself stays the thing's own, for what goes by its size.
+    /// </summary>
+    private (Vector3 Min, Vector3 Max)[] _reach = [];
     /// <summary>Whether a thing's box is known (its model read, and it is not gone).</summary>
     private bool[] _known = [];
     /// <summary>Where each thing was when its box was made (a move's preview may be ahead of the boxes).</summary>
@@ -151,7 +156,7 @@ public sealed partial class GlView
             {
                 var t = s.Things[i];
                 _kinds[i] = ObjectKinds.Of(NameOf(t.Prefab), t.Piece || t.Joined, t.Tamed);
-                _bounds[i] = (lo, hi);
+                _bounds[i] = _reach[i] = (lo, hi);
                 _boundsAt[i] = t.Position;
                 _known[i] = !t.Gone;
             }

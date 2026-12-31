@@ -7,8 +7,8 @@ public sealed partial class GlView
 {
     /// <summary>
     /// How far along the ray a thing's drawn shape is met: by its solid parts, and by its foliage parts
-    /// (leaves, bushes, grass), null each where the ray misses them. Without its model (the stand-in
-    /// box), its box's distance counts as solid. What the view's cut hides (above <see cref="CutY"/>)
+    /// (leaves, bushes, grass), null each where the ray misses them; what a mod's extension draws of it
+    /// (its shapes) included. With neither (the stand-in box), its box's distance counts as solid. What the view's cut hides (above <see cref="CutY"/>)
     /// is not met, as it is not drawn: a wall crossing the cut is met below it or not at all.
     /// </summary>
     /// <param name="s">The scene.</param>
@@ -20,13 +20,22 @@ public sealed partial class GlView
     {
         float? cutY = CutY;
         var (t, batches, rootScale) = ModelParts(s, i);
-        if (t is not { } thing)
+        var (solid, foliage, any) = t is { } thing ? PartHits(o, d, batches, Placement(s, thing, rootScale), cutY) : default;
+        if (_thingShapes.GetValueOrDefault(i) is not { } shapes)
         {
-            return (BoxUnderCut(i, o, d, box, cutY), null);
+            return any ? (solid, foliage) : (BoxUnderCut(i, o, d, box, cutY), null);
         }
-        var (solid, foliage, any) = PartHits(o, d, batches, Placement(s, thing, rootScale), cutY);
-        return any ? (solid, foliage) : (BoxUnderCut(i, o, d, box, cutY), null);
+        if (!any && shapes.Own == null)
+        {
+            // Only ropes to other objects: it has a stand-in box itself (the ray may have entered the ropes' box, not it).
+            solid = Picking.HitBox(o, d, _bounds[i].Min, _bounds[i].Max, cutY ?? float.MaxValue);
+        }
+        var (own, leaves) = ShapeHits(shapes, o, d, cutY);
+        return (Nearer(solid, own), Nearer(foliage, leaves));
     }
+
+    /// <summary>The nearer of two hits; null when there is none.</summary>
+    private static float? Nearer(float? a, float? b) => a is float x && b is float y ? MathF.Min(x, y) : a ?? b;
 
     /// <summary>
     /// The stand-in box: where the ray enters it under the cut (anywhere without one). The cut is not a face of it.

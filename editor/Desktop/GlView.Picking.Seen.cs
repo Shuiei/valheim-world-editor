@@ -67,7 +67,7 @@ public sealed partial class GlView
             {
                 continue;
             }
-            var box = ScreenRectOf(_bounds[i], size, r);
+            var box = ScreenRectOf(_reach[i], size, r);
             if (!box.Intersects(r))
             {
                 continue;

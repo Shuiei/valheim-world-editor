@@ -22,7 +22,7 @@ public sealed class BundleModelsModsTests : IDisposable
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "vwe-modmodels-" + Guid.NewGuid().ToString("N")[..8]);
     private readonly TestGame _game = new(), _mods = new();
     private readonly long _gameBeam, _gamePlank, _wood, _modBeam, _modPlank, _fineWood, _otherFineWood, _fineTexture;
-    private readonly long _gamePost, _gameTallPost, _modPost, _modStone;
+    private readonly long _gamePost, _gameTallPost, _modPost, _modStone, _barkTexture;
 
     /// <summary>
     /// The posts' bounds (centre, extent), as the game reports them: a post 2 m high, and one 4 m high.
@@ -45,6 +45,8 @@ public sealed class BundleModelsModsTests : IDisposable
         _gamePost = Quad("post", ((0, 1, 0), (0.1, 1, 0.1))).Add(g);
         _gameTallPost = Triangle("post", ((0, 2, 0), (0.2, 2, 0.2))).Add(g);
         TestAssets.Material(g, "stone");
+        _barkTexture = TestAssets.Texture(g, "bark_tex", 1, 1, Rgba32, 1, [1, 2, 3, 255]);
+        g.Prefab("game_post", r => r.Renderer(Fields.Ref(_gamePlank), [Fields.Ref(_wood)]));
         _game.Save();
         // Another mod's bundle, read first: a material of the same name as the fine mod's own.
         var other = _mods.Bundle("a_other");
@@ -59,6 +61,7 @@ public sealed class BundleModelsModsTests : IDisposable
         long mock = TestAssets.Shader(m, "JVLmock_Custom/Piece", new Dictionary<int, byte[]>());
         TestAssets.Material(m, "wood", Fields.Ref(mock));
         _modStone = TestAssets.Material(m, "stone");
+        m.Prefab("fine_anchor", r => r.Renderer(Fields.Ref(_modBeam), [Fields.Ref(_fineWood)]));
         _mods.Save();
         ModCatalogue.Take("""{"prefabs":{"bfp_finewall":{"p":1,"d":0,"t":2}}}""", new HashSet<string>());
     }
@@ -194,6 +197,54 @@ public sealed class BundleModelsModsTests : IDisposable
         Assert.Equal($"+finemod:{_fineTexture}", models.Material(models.MaterialNamed("fine_wood")!).Map);
         Assert.Null(models.MaterialNamed("nothing"));
         Assert.Null(Models(mods: false).MaterialNamed("fine_wood"));
+    }
+
+    // For the shapes extensions draw (Shape.Texture): the game's before a mod's; drawn cut out, with its edges bled.
+    [Fact]
+    public void ATextureNamedIsTheGamesElseAMods()
+    {
+        var models = Models();
+
+        Assert.Equal($"game_parts:{_barkTexture}", models.TextureNamed("bark_tex", cut: false));
+        Assert.Equal($"+finemod:{_fineTexture}", models.TextureNamed("fine_wood_tex", cut: false));
+        Assert.Equal($"+finemod:{_fineTexture}|cut", models.TextureNamed("fine_wood_tex", cut: true));
+        Assert.Equal((2, 1), (models.Texture($"+finemod:{_fineTexture}|cut")!.Width, models.Texture($"+finemod:{_fineTexture}|cut")!.Height));
+        Assert.Null(models.TextureNamed("nothing", cut: true));
+        Assert.Null(Models(mods: false).TextureNamed("fine_wood_tex", cut: false));
+    }
+
+    // A manifest's "model": looked up in the game's files, then the mods', when nothing is found under the prefab's name.
+    [Fact]
+    public void APrefabIsDrawnWithTheModelItsManifestNames()
+    {
+        string plugins = Path.Combine(_dir, "BepInEx", "plugins", "FineMod");
+        Directory.CreateDirectory(plugins);
+        File.WriteAllText(Path.Combine(plugins, ModManifests.FileName), """
+            { "version": 1, "prefabs": {
+              "FineAnchor": { "model": "fine_anchor" }, "FinePost": { "model": "game_post" }, "fine_anchor": { "model": "game_post" },
+              "bfp_finewall": { "model": "fine_anchor" }, "FineNothing": { "model": "nothing" } } }
+            """);
+        try
+        {
+            Assert.Equal(1, ModManifests.Refresh(new AppSettings { BepInExFolders = { Path.Combine(_dir, "BepInEx") } }));
+            var models = Models();
+
+            var anchor = models.Model("FineAnchor")!;
+            Assert.Equal(("FineAnchor", $"+finemod:{_modBeam}"), (anchor.Name, Assert.Single(anchor.Parts).Mesh));
+            Assert.Equal($"game_parts:{_gamePlank}", Assert.Single(models.Model("FinePost")!.Parts).Mesh);
+            // One found under its own name keeps its model.
+            Assert.Equal($"+finemod:{_modBeam}", Assert.Single(models.Model("fine_anchor")!.Parts).Mesh);
+            Assert.Null(models.Model("FineNothing"));
+            // The model a running game reported comes first; not one whose meshes are nowhere.
+            Report(("made_while_the_game_runs", 12, 0, null, (0, 0, 0)));
+            Assert.Equal($"+finemod:{_modBeam}", Assert.Single(models.Model("bfp_finewall")!.Parts).Mesh);
+            Report(("plank", 4, 0, null, (0, 0, 0)));
+            Assert.Equal($"game_parts:{_gamePlank}", Assert.Single(models.Model("bfp_finewall")!.Parts).Mesh);
+        }
+        finally
+        {
+            ModManifests.Forget();
+        }
     }
 
     [Fact]

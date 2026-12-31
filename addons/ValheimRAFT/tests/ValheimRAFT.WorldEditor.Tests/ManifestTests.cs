@@ -66,6 +66,24 @@ public sealed class ManifestTests
     public void TheNewPiecesAreUnderTheHammersHeadings(string piece, string group) =>
         Assert.Equal(group, (string?)_manifest["prefabs"]!["ValheimVehicles_" + piece]?["group"]);
 
+    // The mod makes its pieces from its models under other names: the manifest tells which.
+    [Theory]
+    [InlineData("MBRopeAnchor", "anchor_rope")]
+    [InlineData("MBRopeLadder", "rope_ladder")]
+    [InlineData("MBPier_Pole", "wood_pole_log_4")]
+    public void ARenamedPieceSaysWhichModelItIs(string piece, string model) =>
+        Assert.Equal(model, (string?)_manifest["prefabs"]![piece]?["model"]);
+
+    [Fact]
+    public void APieceTheModTurnsRoundSaysNoModel()
+    {
+        // A model is drawn as it is: those the mod turns, and sails, which are woven, are not one.
+        var prefabs = _manifest["prefabs"]!.AsObject();
+        Assert.All(prefabs.Where(p => p.Key.EndsWith("_inverse", StringComparison.Ordinal)), p => Assert.Null(p.Value!["model"]));
+        Assert.Null(prefabs[Keys.Sail]!["model"]);
+        Assert.All(prefabs.Where(p => p.Value!["model"] != null), p => Assert.NotEqual(p.Key, (string?)p.Value!["model"]));
+    }
+
     [Fact]
     public void TheNewToolsThatDeleteThemselvesAreNotOffered() =>
         Assert.All(["ShipSailEraser", "ShipWaterMaskEraser", "WaterMaskEditModeToggle", "DeletionChest"],

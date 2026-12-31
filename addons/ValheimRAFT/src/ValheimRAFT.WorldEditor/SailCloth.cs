@@ -24,9 +24,9 @@ internal sealed class SailCloth(Looks? looks = null) : IShapeProvider, IDataDeco
 
     /// <summary>
     /// The cloth of a sail that keeps nothing: a plain one, 2 m by 2 and a bit more, since the mod has none before a player
-    /// ties its corners. The editor asks for it to know how big the kind is: it then draws no stand-in box, and a click or
-    /// an outline goes by this cloth's box, so it stands upright but slantwise about the sail's middle, where the mod puts
-    /// a sail's place: its box has depth whichever way the sail in the world faces.
+    /// ties its corners. The Place and Paste previews show it. Editors before 1.156.0 also ask for it to know how big the
+    /// kind is, and a click on any sail goes by its box there: so it stands upright but slantwise about the sail's middle,
+    /// where the mod puts a sail's place, for a box with depth whichever way the sail in the world faces.
     /// </summary>
     private static readonly Vector3[] Plain = [new(1, 1, 1), new(1, -1, 1), new(-1, -1, -1), new(-1, 1, -1)];
 
@@ -87,13 +87,19 @@ internal sealed class SailCloth(Looks? looks = null) : IShapeProvider, IDataDeco
             var place = Place(obj, Keys.PatternScale, Keys.PatternOffset, Keys.PatternTurn, Vector2.Zero);
             yield return weave.Layer(place, Edge.Repeats, PatternAbove).ToShape(Painted(SailPictures.Pattern(Int(obj, Keys.Pattern)), paint));
         }
-        if (ColourAt(obj, Keys.LogoColour) is { W: > 0 } ink
-            && (looks.Picture(Looks.Logos, Int(obj, Keys.Logo)) ?? looks.Picture(Looks.Logos, Skull)) is { } logo)
+        if (ColourAt(obj, Keys.LogoColour) is { W: > 0 } ink && (Logo(looks, Int(obj, Keys.Logo), ink) ?? Logo(looks, Skull, ink)) is { } logo)
         {
             var place = Place(obj, Keys.LogoScale, Keys.LogoOffset, Keys.LogoTurn, new Vector2(0.5f));
-            yield return weave.Layer(place, Edge.Ends, LogoAbove).ToShape(Painted(logo, ink));
+            yield return weave.Layer(place, Edge.Ends, LogoAbove).ToShape(logo);
         }
     }
+
+    /// <summary>
+    /// A logo by the hash of its name, painted in a colour: a file beside the plugin, else one of the mod's own, which
+    /// its version 6 packs in its files; null when it is neither, or the editor cannot draw it.
+    /// </summary>
+    private static Finish? Logo(Looks looks, int name, Vector4 ink) => looks.Picture(Looks.Logos, name) is { } file ? Painted(file, ink)
+        : looks.Textures && SailPictures.Logo(name) is { } texture ? new Finish(null, ink, ink with { W = 0 }, Texture: texture) : null;
 
     /// <summary>A picture painted on the cloth in a colour; nothing at all when it cannot be drawn, so that the cloth shows.</summary>
     private static Finish Painted(byte[] picture, Vector4 colour) => new(null, colour, colour with { W = 0 }, picture);

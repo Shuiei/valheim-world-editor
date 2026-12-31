@@ -18,6 +18,13 @@ public sealed class LooksTests : IDisposable
     public void MaterialsNeedAnEditorThatDrawsThem(string editor, bool drawn) =>
         Assert.Equal(drawn, new Looks(new FakeHost { GameManagedFolder = "Managed" }, editor, _log.Add).Materials);
 
+    [Theory]
+    [InlineData("1.156.0", "Managed", true)]
+    [InlineData("1.156.0", null, false)]
+    [InlineData("1.155.9", "Managed", false)]
+    public void TexturesByNameNeedANewerEditorStillAndValheim(string editor, string? game, bool drawn) =>
+        Assert.Equal(drawn, new Looks(new FakeHost { GameManagedFolder = game }, editor, _log.Add).Textures);
+
     [Fact]
     public void MaterialsNeedValheim() => Assert.False(new Looks(new FakeHost(), "1.151.0", _log.Add).Materials);
 

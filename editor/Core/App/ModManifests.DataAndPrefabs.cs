@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace TerrainEditor.App;
 
 /// <summary>
-/// Reading the data and prefab notes of a manifest: each key's label, read-only flag and help, and each prefab's hidden flag, group and data flag.
+/// Reading the data and prefab notes of a manifest: each key's label, read-only flag and help, and each prefab's hidden flag, group, data flag, front and model.
 /// </summary>
 public static partial class ModManifests
 {
@@ -36,9 +36,9 @@ public static partial class ModManifests
         foreach (var (name, e) in prefabs)
         {
             if (e is JsonObject o && Flag(o["hidden"], out bool hidden) && Text(o["group"], out string? group) && Flag(o["data"], out bool data)
-                && Degrees(o["front"], out int? front))
+                && Degrees(o["front"], out int? front) && Text(o["model"], out string? model))
             {
-                notes.Prefabs[name] = new PrefabNote(hidden, group, data, PieceOf(o["piece"]), mod, front);
+                notes.Prefabs[name] = new PrefabNote(hidden, group, data, PieceOf(o["piece"]), mod, front, model);
             }
         }
     }

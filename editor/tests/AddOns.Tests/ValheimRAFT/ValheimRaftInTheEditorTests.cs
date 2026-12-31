@@ -232,7 +232,7 @@ public sealed class ValheimRaftInTheEditorTests : IDisposable
     [Fact]
     public void AKindOfSailHasABoxOfItsOwn()
     {
-        // The editor asks for a sail with none of its data: given a shape, it stands no box in for each sail.
+        // Editors before 1.156.0 ask for a sail with none of its data: given a shape, they stand no box in for each sail.
         int sail = StableHash.Of("MBSail");
         var shape = Assert.Single(ModExtensions.ShapesOf(sail, new ObjectView("MBSail", Vector3.Zero, Vector3.Zero, new ZdoData { Prefab = sail }), ModExtensions.NoWorld));
 

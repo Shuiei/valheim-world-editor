@@ -659,10 +659,13 @@ a `SceneLayers.AreaView` leaving the step's taken-away things out, and what the 
 batches of their own in view space among `_batches`, one per kind and material, made again when things,
 `ModExtensions.Generation` or `ShapeLooks.Version` change; `ShapeMesh` gathers their triangles, z mirrored and two
 corners of each swapped as the models' are; `ShapeLooks` finds a shape's material by name
-(`BundleModels.MaterialNamed`) or decodes the mod's picture on a worker, each once, its texture among the models'
+(`BundleModels.MaterialNamed`, a texture by `TextureNamed`) or decodes the mod's picture on a worker, each once, its texture among the models'
 (`_textures`), and gives the plain colour until then; previews of shapes with more than a colour are batches in their
 own frame drawn as ghosts, `GlView.Shapes.Previews.cs`; its
-`ShapeWorld` finds objects by a links rule's id through `LinkIndex.Holder`, for shapes reaching another object) and
+`ShapeWorld` finds objects by a links rule's id through `LinkIndex.Holder`, for shapes reaching another object;
+`GlView.Shapes.Things.cs` keeps which triangles are whose, `_thingShapes`, so a click, a box selection and the outline
+go by a thing's own shapes: `_bounds` is its box with those in its frame, `_reach` with those in the world's too, a
+rope's, and the stand-in box is drawn only for a thing with neither a model nor a shape in its own frame) and
 `CutsOf` (the same rebuild: each cut's outline is marked on the area's grid, `GroundCuts.Mark` into `WorldScene.Cut`,
 one float per point sent as the terrain's attribute 7, which both terrain shaders `discard` on; `Picking.HitGround`
 sees no ground where it is cut, so a click reaches what is in the hole).
