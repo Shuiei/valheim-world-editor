@@ -10,7 +10,8 @@ namespace ValheimRAFT.WorldEditor;
 /// to something not in the area is not drawn. The tie points were measured on the mod's and the game's prefabs
 /// (ValheimRAFT 5.0.9, 5.1.1, 5.1.3 and 6.0.4, Valheim 1.0.20).
 /// </summary>
-internal sealed class RopeLines : IShapeProvider
+/// <param name="looks">What the computer has to draw it with; null: plain colours.</param>
+internal sealed class RopeLines(Looks? looks = null) : IShapeProvider
 {
     /// <summary>Where on a rope anchor its ropes are tied, in its frame: its "attachpoint", as the mod's prefab has it.</summary>
     public static readonly Vector3 AnchorTie = new(0, 0.1435f, 0);
@@ -18,11 +19,8 @@ internal sealed class RopeLines : IShapeProvider
     /// <summary>Where on the dock's tie point its ropes are tied, in its frame.</summary>
     public static readonly Vector3 DockTie = new(1.018f, 0.1875f, 1);
 
-    /// <summary>The rope's half thickness, in metres.</summary>
-    private const float Half = 0.04f;
-
-    /// <summary>Hemp rope.</summary>
-    private static readonly Vector4 Hemp = new(0.45f, 0.36f, 0.24f, 1);
+    /// <summary>A plain rope's half thickness, in metres, and one's in the game's material: the mod's.</summary>
+    private const float Half = 0.04f, Radius = 0.025f;
 
     /// <inheritdoc/>
     public IEnumerable<Shape> ShapesOf(IObjectView obj, IWorldView world)
@@ -32,6 +30,7 @@ internal sealed class RopeLines : IShapeProvider
             yield break;
         }
         var from = obj.Position + Vector3.Transform((obj.Prefab == Keys.DockAnchor ? DockTie : AnchorTie) * obj.Scale, obj.Orientation);
+        bool materials = looks is { Materials: true };
         foreach (var rope in ropes)
         {
             if (!world.TryFind(Keys.Id, rope.Target, out var other))
@@ -39,7 +38,7 @@ internal sealed class RopeLines : IShapeProvider
                 continue;
             }
             var to = other.Position + Vector3.Transform(TieOn(other.Prefab, rope.Point) * other.Scale, other.Orientation);
-            if (Line(from, to) is { } shape)
+            if ((materials ? Hemp(from, to) : Line(from, to)) is { } shape)
             {
                 yield return shape;
             }
@@ -73,25 +72,34 @@ internal sealed class RopeLines : IShapeProvider
     public static Vector3 TieOn(string prefab, byte point) =>
         Ties.TryGetValue(prefab, out var ties) && point < ties.Length ? ties[point] : Vector3.Zero;
 
-    /// <summary>
-    /// A rope from one point to another: two crossed ribbons, so that it shows from every side; null when the points
-    /// are one.
-    /// </summary>
-    public static Shape? Line(Vector3 from, Vector3 to)
+    /// <summary>A rope from one point to another in the game's material, round; null when the points are one.</summary>
+    public static Shape? Hemp(Vector3 from, Vector3 to)
     {
-        var along = to - from;
-        if (along.LengthSquared() < 1e-6f)
+        if (Vector3.DistanceSquared(from, to) < 1e-6f)
         {
             return null;
         }
-        var dir = Vector3.Normalize(along);
-        // Across the rope, on the level (or along x for a rope hanging straight down), and the other way across.
-        var side = Vector3.Cross(dir, Vector3.UnitY);
-        side = side.LengthSquared() < 1e-6f ? Vector3.UnitX : Vector3.Normalize(side);
-        var up = Vector3.Normalize(Vector3.Cross(side, dir));
+        var mesh = new Mesh();
+        mesh.AddRope(from, to, Radius);
+        var shape = mesh.ToShape(Finish.Rope);
+        shape.WorldSpace = true;
+        return shape;
+    }
+
+    /// <summary>
+    /// A rope from one point to another in a plain colour: two crossed ribbons, so that it shows from every side; null
+    /// when the points are one.
+    /// </summary>
+    public static Shape? Line(Vector3 from, Vector3 to)
+    {
+        if (Vector3.DistanceSquared(from, to) < 1e-6f)
+        {
+            return null;
+        }
+        var (side, up) = Mesh.Across(Vector3.Normalize(to - from));
         side *= Half;
         up *= Half;
         Vector3[] corners = [from - side, from + side, to + side, to - side, from - up, from + up, to + up, to - up];
-        return new Shape(corners, [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7], Hemp) { BothSides = true, WorldSpace = true };
+        return new Shape(corners, [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7], Finish.Hemp) { BothSides = true, WorldSpace = true };
     }
 }

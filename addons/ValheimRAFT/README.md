@@ -33,12 +33,23 @@ with it. ValheimRAFT itself is unchanged and stays in `BepInEx/plugins`; this re
   pasted ship's ropes tied to its own pieces and what it carries with it; a deleted ship leaves nothing behind. Needs
   WorldEditorBridge 1.110.0 or later in the game, so that the mod finds a pasted ship's pieces by their ids at once.
 - **Draws what the mod makes while the game runs**, which the game's files have no model of: custom sails as their
-  cloth between their corners, in their colour; ropes from each rope anchor to the tie point the mod picks on what it
-  is tied to (another anchor, the dock, a Karve's or a longship's rope points, an animal's neck); rope ladders with
-  their ropes and rungs, down to the ground or 2 m into the water.
+  cloth between their corners, in their picture, colour and pattern; ropes from each rope anchor to the tie point the
+  mod picks on what it is tied to (another anchor, the dock, a Karve's or a longship's rope points, an animal's neck);
+  rope ladders with their ropes and rungs, down to the ground or 2 m into the water. They have the materials the mod
+  gives them, read from the installed Valheim and the mod (with the editor 1.151.0 or later; in an older one, plain
+  colours). With the editor 1.156.0, a sail is clicked anywhere on its cloth and a rope selects its anchor.
+
+  ![A sail and a rope anchor selected, before and since the editor 1.156.0](images/outline.jpg)
+
+  ![Custom sails before and since version 0.4.0: the mod's cloth, the game's sails, patterns and moved corners](images/sails.jpg)
+- **Gives the mod's pieces their models** (with the editor 1.156.0). The mod registers many of its pieces under other names
+  than its files have; the add-on says which is which, so hulls, anchors, cannons and the first rung of a ladder are drawn
+  without a running game.
+
+  ![ValheimRAFT's pieces as grey boxes, and with their models since version 0.4.0](images/pieces.jpg)
 - **Names the mod's values** in the inspector (the vehicle a piece is built on, its place there, a swivel's settings,
-  a sail's corners, mast and colours, a vehicle's build mode, hull shape and the dock clamp it is docked at), with a
-  rope anchor's ropes and a sail's colours in words. Values the mod sets itself are read-only.
+  a sail's corners, mast, cloth and colours, a vehicle's build mode, hull shape and the dock clamp it is docked at),
+  with a rope anchor's ropes and a sail's colours in words. Values the mod sets itself are read-only.
 - **Sorts the mod's pieces** in the Build dock's **Mod pieces** tab (in a world and in the Workshop) under the vehicle hammer's own headings:
   Hull, Structure, Propulsion, Power and mechanisms, Vehicles, Storage, Rail system, Tools and Old hull pieces. The
   hull boundary tools, the erasers and the build mode and water mask toggles, which delete themselves once placed, are
@@ -52,6 +63,23 @@ What the game's saved data cannot tell:
   angle.
 - **A rope ladder** stops at the ground or 2 m into the water. The mod stops it at anything below, pieces and rocks
   too, which the editor does not test.
+- **Sails** are drawn flat: the mod's is a cloth that hangs and moves while the game runs. The mod's four patterns are
+  drawn, one of yours (`Assets/Patterns`) as the stripe. Its skull and stag logos need the editor 1.156.0; a logo of yours
+  is read from `Assets/Logos`. The mod mixes picture, pattern and logo into one cloth; the editor lays the pattern and the
+  logo a few millimetres over it, which looks the same.
+- **Pieces still drawn as a grey box** until a running game has told the editor how they look (WorldEditorBridge):
+  - the hull pieces turned upside down (`..._inverse`): the mod turns, swaps and lifts another piece's model;
+  - the raft's, Karve's, longship's and Drakkar's masts, which the mod cuts out of the game's ships, and the dirt floor,
+    which it stretches;
+  - the boarding ramps and the water masks, which it puts together while the game runs;
+  - the vehicles' own objects (`WaterVehicleShip`, `VehicleLand`, `RailVehicle`): what they show in a world is what is
+    built on them.
+
+  A pier's pole or stone has its top only: the mod adds the rest down to the ground while the game runs. A piece that
+  another version of the mod has than the one installed is a box as well.
+- **Colours of ValheimRAFT 5's sails** are drawn as that version shows them; ValheimRAFT 6 shows such a sail white
+  until it is painted again.
+- **Ropes** are round here; the game draws them as flat ribbons turned to the player.
 - **A rope tied to an animal** ends at its neck as the animal stands at rest; the game moves it as the animal walks.
 - **Ropes kept the old way** (by an object's id, before version 2 of the mod's ropes) are not drawn and a copy leaves
   them out: Valheim gives every object a new id each time a world loads, so such a rope names nothing once the world
@@ -75,7 +103,8 @@ versions kept as a quaternion are read.
 
 ## Install
 
-1. The Valheim World Editor 1.110.0 or later (and WorldEditorBridge 1.110.0 or later for live editing).
+1. The Valheim World Editor 1.110.0 or later, 1.151.0 for the materials of sails and ropes, 1.156.0 for the pieces'
+   models and the logos (and WorldEditorBridge 1.110.0 or later for live editing).
 2. From the editor's [Releases](https://github.com/Shuiei/valheim-world-editor/releases) page,
    `ValheimWorldEditor-addon-ValheimRAFT-<version>.zip`: unpack it into the `addons` folder next to the editor (on
    macOS, next to `ValheimWorldEditor.app`), so that you have `addons/ValheimRAFT/worldeditor.json`.
@@ -108,5 +137,7 @@ and the other anchor, where the add-on draws them, and the copy's to its own pie
 first ship's old hull, the same two ships were built on its new hull floors and loaded again the same way: every piece
 within 0.06 mm of the add-on's place, on the swivels' platforms and the sail on its mast's yard too, and the prefab
 values unchanged. Swivels with a start place or turn, or that turn and move, rail vehicles, stations and crates were
-not built there: the add-on follows the mod's code for them, and no copy the editor pasted was tried on 6.0.4. The add-on's version is `VERSION`
+not built there: the add-on follows the mod's code for them, and no copy the editor pasted was tried on 6.0.4. The
+sails', ropes' and ladders' materials follow the mod's code and the materials in its files and the game's: they were
+not compared with a running game. The add-on's version is `VERSION`
 here, its changes `CHANGELOG.md`: it goes out with every editor release, under its own version.

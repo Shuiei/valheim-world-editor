@@ -7,6 +7,43 @@ namespace TerrainEditor.App;
 /// </summary>
 public sealed partial class GameBundles
 {
+    /// <summary>What a prefab's path ends with in a table of contents.</summary>
+    private const string Prefab = ".prefab";
+
+    /// <summary>
+    /// The objects of a mod's bundle that are in no other, by their own names: its prefabs. The table of contents alone
+    /// misses some: a mod may list only its build menu there, which points at its pieces, or name a prefab's file another
+    /// way than the prefab. An object that cannot be read is passed over (said once for the bundle).
+    /// </summary>
+    private List<(string Name, long PathId)> RootObjects(AssetsFileInstance a)
+    {
+        var roots = new List<(string, long)>();
+        Exception? first = null;
+        int unread = 0;
+        foreach (var info in a.file.GetAssetsOfType(AssetClassID.Transform))
+        {
+            try
+            {
+                var tr = _am.GetBaseField(a, info);
+                long go = tr["m_GameObject.m_PathID"].AsLong;
+                if (tr["m_Father.m_PathID"].AsLong == 0 && a.file.GetAssetInfo(go) is { } at && _am.GetBaseField(a, at)["m_Name"].AsString is { Length: > 0 } name)
+                {
+                    roots.Add((name, go));
+                }
+            }
+            catch (Exception e) when (e is IOException or InvalidDataException or NotImplementedException or NotSupportedException or IndexOutOfRangeException or ArgumentException or NullReferenceException or OverflowException)
+            {
+                first ??= e;
+                unread++;
+            }
+        }
+        if (first != null)
+        {
+            Log.CaughtBrief(first, $"looking for the prefabs of a mod's bundle ({unread} object(s) passed over)");
+        }
+        return roots;
+    }
+
     /// <summary>
     /// A bundle's table of contents: each asset's path and path id, in its order (empty without type trees, which
     /// describe the table too). Null for a file that is not a bundle, and for a bundle that cannot be read (no assets
@@ -46,6 +83,10 @@ public sealed partial class GameBundles
                 {
                     contents.Add((c["first"].AsString, c["second.asset.m_PathID"].AsLong));
                 }
+            }
+            if (_lowerNames && a.file.Metadata.TypeTreeEnabled)
+            {
+                contents.AddRange(RootObjects(a).Select(r => (r.Name + Prefab, r.PathId)));
             }
             return contents;
         }

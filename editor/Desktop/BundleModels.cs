@@ -10,7 +10,8 @@ namespace TerrainEditor.Desktop;
 /// cut-out textures bled at their edges. Ids: a mesh or material is "&lt;bundle&gt;:&lt;path id&gt;", a texture the
 /// same with "|cut" for a cut-out one; "+" before them: in the mods' bundles (ModBundles). Mod prefabs, which no
 /// bundle holds whole (mods make them while the game runs), are drawn as the game reported it (ModCatalogue.ModelOf):
-/// each part's mesh and material found by name in the mods' bundles, else the game's.
+/// each part's mesh and material found by name in the mods' bundles, else the game's; else as the prefab their manifest
+/// names for them (ModManifests.PrefabNote.Model).
 /// </summary>
 internal sealed partial class BundleModels : ModelStore.ISource
 {

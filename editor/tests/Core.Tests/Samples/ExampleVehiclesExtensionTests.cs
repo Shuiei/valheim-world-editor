@@ -77,17 +77,19 @@ public sealed class ExampleVehiclesExtensionTests : IDisposable
         Assert.Equal([b], PackedIds.Read(Convert.FromBase64String(packed))!);
     }
 
+    /// <summary>Gives an object the data of a sail that says it has so many corners, with these.</summary>
+    private static Action<ZdoData> Sail(int count, params Vector3[] corners) => z =>
+    {
+        z.IntList.Add((StableHash.Of(Keys.Corners), count));
+        for (int i = 0; i < corners.Length; i++)
+        {
+            z.Vec3List.Add((StableHash.Of(Keys.Corner + (i + 1)), corners[i]));
+        }
+    };
+
     [Fact]
     public void ASailIsDrawnFromItsCornersInItsColour()
     {
-        static Action<ZdoData> Sail(int count, params Vector3[] corners) => z =>
-        {
-            z.IntList.Add((StableHash.Of(Keys.Corners), count));
-            for (int i = 0; i < corners.Length; i++)
-            {
-                z.Vec3List.Add((StableHash.Of(Keys.Corner + (i + 1)), corners[i]));
-            }
-        };
         int prefab = StableHash.Of(Keys.Sail);
         var four = View(Keys.Sail, default, default, z =>
         {
@@ -113,6 +115,35 @@ public sealed class ExampleVehiclesExtensionTests : IDisposable
         Assert.Empty(ModExtensions.ShapesOf(prefab, View(Keys.Sail, default, default, Sail(4, Vector3.Zero, Vector3.UnitY)), ModExtensions.NoWorld));
         Assert.Empty(ModExtensions.ShapesOf(prefab, View(Keys.Sail, default, default), ModExtensions.NoWorld));
     }
+
+    // A sail with an emblem: the texture of that name in the mod's files, a centimetre before the cloth's front, nothing
+    // where there is none.
+    [Fact]
+    public void AnEmblemIsPaintedOnTheSailsFront()
+    {
+        var sail = View(Keys.Sail, default, default, z =>
+        {
+            Sail(3, Vector3.Zero, Vector3.UnitY, Vector3.UnitX)(z);
+            z.StringList.Add((StableHash.Of(Keys.Emblem), "raven"));
+        });
+
+        var shapes = ModExtensions.ShapesOf(StableHash.Of(Keys.Sail), sail, ModExtensions.NoWorld).ToList();
+
+        Assert.Equal(2, shapes.Count);
+        Assert.Equal((null, "raven"), (shapes[1].Material, shapes[1].Texture));
+        Assert.Equal(0, shapes[1].PlainColor!.Value.W);
+        // Clockwise seen from the south, so the south is its front.
+        Assert.All(shapes[1].Vertices.Zip(shapes[0].Vertices), v => Assert.Equal(new Vector3(0, 0, -0.01f), v.First - v.Second));
+        Assert.Equal(shapes[0].Uvs, shapes[1].Uvs);
+    }
+
+    // An editor from before shapes had textures by name draws no emblem.
+    [Theory]
+    [InlineData("1.151.0", false)]
+    [InlineData("1.155.9", false)]
+    [InlineData("1.156.0", true)]
+    public void AnEmblemNeedsAnEditorThatReadsTexturesByName(string editor, bool drawn) =>
+        Assert.Equal(drawn, new GameMaterials(editor).Emblem([Vector3.Zero, Vector3.UnitY, Vector3.UnitX], [0, 1, 2], "raven", [default, default, default]) != null);
 
     // An editor from before shapes had materials: the shape in its plain colour, none of the members it lacks set.
     [Theory]

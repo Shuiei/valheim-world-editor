@@ -165,15 +165,22 @@ public static class UnityTypes
     private static UnityField Numbers2(string name) => List(name, List("data", Of("unsigned int", "data")));
 
     /// <summary>
-    /// A shader: its parsed form (name, sub-shaders' passes with their vertex programs) and its programs per platform
-    /// (LZ4 blobs: offsets, lengths, the blob).
+    /// A value of a pass's state: written in the shader, or taken from the material's property so named.
+    /// </summary>
+    private static UnityField StateValue(string name) => Struct("SerializedShaderFloatValue", name, Of("float", "val"), Text("name"));
+
+    /// <summary>
+    /// A shader: its parsed form (properties, sub-shaders' passes with their state and vertex programs, name) and its
+    /// programs per platform (LZ4 blobs: offsets, lengths, the blob).
     /// </summary>
     public static readonly UnityField Shader = Struct("Shader", "Base",
         Struct("SerializedShader", "m_ParsedForm",
+            Struct("SerializedProperties", "m_PropInfo", List("m_Props", Struct("SerializedProperty", "data", Text("m_Name")))),
             Text("m_Name"),
             List("m_SubShaders", Struct("SerializedSubShader", "data",
                 List("m_Passes", Struct("SerializedPass", "data",
-                    Struct("SerializedShaderState", "m_State", Text("m_Name")),
+                    Struct("SerializedShaderState", "m_State", Text("m_Name"),
+                        Struct("SerializedShaderRTBlendState", "rtBlend0", StateValue("srcBlend"), StateValue("destBlend")), StateValue("culling")),
                     Struct("SerializedProgram", "progVertex",
                         List("m_PlayerSubPrograms", List("data", Struct("SerializedPlayerSubProgram", "data",
                             Of("unsigned int", "m_BlobIndex"),

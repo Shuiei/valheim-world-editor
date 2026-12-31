@@ -131,6 +131,9 @@ inspector says which mod an object comes from ("From the mod …" when Jötunn i
 
 What the editor learns is kept (`mod-catalogue.json` in the editor's data folder), so the same server's world
 opened later from its files shows the mods' objects too. Each connection adds to it.
+The pieces of the mods installed on this computer need no connection: when a world opens, the editor reads their names
+and models from the mods' own files, in the background. The first time takes up to a minute with many big mods, and they
+are plain boxes until then.
 
 Mods' models are drawn as in game, from the mods' own files in your Valheim folder and mod manager profiles (the
 same mods must be installed there). The first time, their bundles are copied into the editor's data folder

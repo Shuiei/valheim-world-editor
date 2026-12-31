@@ -51,6 +51,8 @@ public sealed partial class GlView
         _batches.Clear();
         _shapeBatches.Clear();
         _shapesDirty = true;
+        // Their indices were the old things'.
+        _thingShapes = new Dictionary<int, ThingShapes>();
         // The cells' boxes are made again with the objects.
         _cellScene = null;
         while (_ready.TryDequeue(out var dropped))

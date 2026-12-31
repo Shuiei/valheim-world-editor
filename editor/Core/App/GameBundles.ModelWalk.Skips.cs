@@ -29,6 +29,10 @@ public sealed partial class GameBundles
                     if (Has(f, "m_new"))
                     {
                         long nr = f["m_new.m_PathID"].AsLong;
+                        if (nr != 0 && f["m_new.m_FileID"].AsInt == 0)
+                        {
+                            _wholeGo.Add(nr);
+                        }
                         foreach (string k in new[] { "m_worn", "m_broken" })
                         {
                             if (Has(f, k) && f[k]["m_PathID"].AsLong == nr)

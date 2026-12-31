@@ -91,7 +91,17 @@ public sealed partial class GameBundles
     /// <param name="Textures">Texture slots by property name (_MainTex...).</param>
     /// <param name="Floats">Float properties by name.</param>
     /// <param name="Colors">Colour properties by name, as r, g, b, a.</param>
-    public sealed record Material(string Name, string Shader, Where? ShaderAt, Dictionary<string, TexEnv> Textures, Dictionary<string, float> Floats, Dictionary<string, float[]> Colors);
+    public sealed record Material(string Name, string Shader, Where? ShaderAt, Dictionary<string, TexEnv> Textures, Dictionary<string, float> Floats, Dictionary<string, float[]> Colors)
+    {
+        /// <summary>The names of the shader's own properties; empty when it cannot be read.</summary>
+        public IReadOnlySet<string> ShaderProperties { get; init; } = new HashSet<string>();
+
+        /// <summary>Whether the shader draws both sides of a face whatever the material says.</summary>
+        public bool CullsNothing { get; init; }
+
+        /// <summary>Whether the shader lets what is behind show through whatever the material says.</summary>
+        public bool Blends { get; init; }
+    }
 
     /// <summary>
     /// One mip level of a texture, as stored (bottom row first).

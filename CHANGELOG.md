@@ -5,6 +5,61 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.156.0 — unreleased
+
+### Added
+- **ValheimRAFT's hulls, anchors, cannons and other pieces have their models** without a running game. The mod names them
+  otherwise in a world than in its files, so 155 of its pieces were grey boxes. The start of a rope ladder is drawn too.
+  Needs the ValheimRAFT add-on 0.4.0. (#795)
+- **For mod authors**: a `worldeditor.json` can say which model a prefab is drawn with (`"model"`), and an extension's
+  shape can name a texture in the game's or the mods' files (`Shape.Texture`, in the SDK). See
+  [Mod support](docs/modding.md#shapes-that-look-like-the-games). (#795)
+
+### Changed
+- **What mods draw themselves is clicked and outlined by its shape.** ValheimRAFT's sails, for example, were clicked in a
+  2 m box in their middle whatever their size, and outlined by it. Now you click a sail anywhere on its cloth, and a rope to
+  select its anchor; a box selection takes them when they are seen in it. (#795)
+
+### Fixed
+- **Hiding objects (Ctrl + H) hides what mods draw of them too.** A hidden sail or rope stayed in the view.
+
+### Mods
+- ValheimRAFT 6's own sail logos, the skull and the stag, are drawn. (#795)
+
+## v1.155.0 — unreleased
+
+### Added
+- **Your installed mods' pieces have their names and models as soon as a world is open.** Until now they were plain boxes
+  with a number for a name until you opened the Workshop or connected to a game. The editor now reads the mods' files in
+  the background when the first world opens, without making you wait. The first time, and after a mod's update, it takes
+  up to a minute for ten big mods (the status bar says so); after that about a second. (#795)
+
+### Fixed
+- **Mods' pieces look much more like in the game.** Checked with the 1838 pieces of ten popular mods, 733 of which were
+  drawn wrong (#795):
+  - Pieces that had no model at all have one (all of VALKEA, nearly all of GlassPieces).
+  - Pieces that borrow the game's wood, stone or metal have its textures instead of a flat colour (OdinArchitect,
+    MissingPieces).
+  - Straw, leaves, nets and grates are cut out, without black or white around them; surfaces a mod hides are hidden.
+  - Parts made of simple shapes (panes, boards, crates' sides) and thin parts seen from behind are no longer missing.
+- **The game's own pieces gain from it too**: the fur, straw and wolf rugs have their real outline instead of a black and
+  white square, the Yule tree has its baubles, and campfires and braziers have their bed of ash.
+- **Costs of mods' pieces**: one piece without a name no longer hides the costs of all the others.
+
+## v1.154.2 — unreleased
+
+### Fixed
+- **Glass and see-through buildings show with the sea behind them.** The water was drawn over them: crystal walls above the
+  sea could not be seen at all, and with **See-through buildings** on, docks and ships disappeared too. They now show, and
+  what is under the water still has the water over it, also when you look up from below.
+
+## v1.154.1 — unreleased
+
+### Fixed
+- **Ships show their deck instead of a white sheet.** The inside of the Karve, the longship and the Drakkar was covered by
+  a white surface: the one the game uses, without ever showing it, to keep the sea out of the hull. The editor now does
+  the same: the deck shows, without water in the hull, and a click goes through to it.
+
 ## v1.154.0 — unreleased
 
 ### Added

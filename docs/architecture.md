@@ -264,7 +264,13 @@ no data tables. Everything is read at run time from the player's install:
   count, Unity's built-in Cube, Quad, Plane, Cylinder, Sphere and Capsule (in no bundle) are made
   (`BundleModels.PrimitiveMesh`, ids starting "~", each triangle wound both ways: `MeshData.BothWays`, which
   `GlView` draws with back faces culled so each side shows once), and a mod's placeholder material (`JVLmock_`/`_REPLACE_` names, Jötunn mock
-  shaders) gives way to the game's. Compressed meshes are unpacked (`GameBundles.ReadCompressedMesh`);
+  shaders) gives way to the game's. A mod prefab the game never reported is drawn as its bundle holds it
+  (`BundleModels.Models.cs`): placeholder meshes, materials and textures give way to the game's in the same way
+  (`BundleModels.Stands`, `Real`; its own stays when the game has none so named), Unity's built-in meshes
+  (`GameBundles.BuiltInMesh`) are the same made ones, and effects (particle and distortion shaders) and
+  decals on them are left out (the game fades those by the depth behind them, which `GlView` does not read). `MainWindow.ScanModPieces` reads the installed mods (`GameData.ScanMods`, `mod-scan.json`) once a session in the
+  background when the first world or the Workshop opens; `GlView.NamesChanged` then reads the models of the prefabs
+  that had no name, and the panels name them. Compressed meshes are unpacked (`GameBundles.ReadCompressedMesh`);
   crunched textures (formats 28, 29: one crn file holding every level) are unpacked to DXT1 or DXT5
   blocks by `editor/Core/App/Crunch.cs` (a port of crunch's decoder, Unity's format; `GameBundles.LoadTexture`
   picks the level, `GameTextures.Rgba` decodes it as any DXT one). `editor/Core/App/ModBundles.cs` copies the
@@ -274,7 +280,10 @@ no data tables. Everything is read at run time from the player's install:
   with "+".
 - Materials (`BundleModels.ViewMaterial`, the game's and the mods'): the main texture is `_MainTex`, else
   the first of `_Albedo`, `_BaseMap`, `_BaseColorMap`, `_MainTexture`, `_Diffuse`, `_BaseTexture` the
-  material has. Cut out: Standard's `_Mode` 1, cut-out shaders, vegetation and grass (at `_Cutoff`).
+  material has; those the shader itself has come first (`GameBundles.LookOf` reads its properties, culling and
+  blending), as materials keep what a shader they had before left. Cut out: Standard's `_Mode` 1, cut-out shaders,
+  vegetation and grass, and shaders with a `_Cutoff` and no `_Mode`, as the game's own for pieces (at `_Cutoff`).
+  Seen from both sides: shaders that cull nothing. Blended: the game's decals.
   Foliage (`MaterialData.Foliage`): vegetation and grass, which a click counts only where nothing solid is
   behind it along the ray (`GlView.PartHits`); a cut-out piece is picked like an opaque one.
   See-through (`MaterialData.Transparent`): Standard's `_Mode` 2 and 3 (fade, transparent) and
@@ -282,8 +291,11 @@ no data tables. Everything is read at run time from the player's install:
   (glass the game draws all but clear still shows as a tint; refracting glass is drawn at that). A `_Mode`
   2 or 3 left on a shader without modes (the game's pieces and rocks keep one) still cuts out at half.
   `GlView` draws see-through batches after every opaque one (`DrawGlass`; rooms' and locations' in
-  `DrawSolid`), blended, depth tested without writing depth (`uBlend` in the object shader);
-  `BuildingPicture` blends them over the opaque triangles the same way.
+  `DrawSolid`), blended, depth tested without writing depth (`uBlend` in the object shader), in two parts: what is on
+  the other side of the water's surface than the eye, the water, then the rest (`DrawSeeThroughAndWater`);
+  `BuildingPicture` blends them over the opaque triangles the same way. The surface across a ship's hull
+  (the game's `Custom/WaterMask`) is never seen: it goes into the depth only, right before the water
+  (`DrawWaterMasks`), which is then not drawn inside the hull.
 - The tests run without Valheim on trimmed copies in `editor/tests/fixtures/<kind>.json`
   (`GameData.UseCopies`; the driver's `gamedata <folder>`), made again after a game update with
   `ValheimWorldEditor --export-test-data editor/tests/fixtures`. Those copies are the game's data:
@@ -647,10 +659,13 @@ a `SceneLayers.AreaView` leaving the step's taken-away things out, and what the 
 batches of their own in view space among `_batches`, one per kind and material, made again when things,
 `ModExtensions.Generation` or `ShapeLooks.Version` change; `ShapeMesh` gathers their triangles, z mirrored and two
 corners of each swapped as the models' are; `ShapeLooks` finds a shape's material by name
-(`BundleModels.MaterialNamed`) or decodes the mod's picture on a worker, each once, its texture among the models'
+(`BundleModels.MaterialNamed`, a texture by `TextureNamed`) or decodes the mod's picture on a worker, each once, its texture among the models'
 (`_textures`), and gives the plain colour until then; previews of shapes with more than a colour are batches in their
 own frame drawn as ghosts, `GlView.Shapes.Previews.cs`; its
-`ShapeWorld` finds objects by a links rule's id through `LinkIndex.Holder`, for shapes reaching another object) and
+`ShapeWorld` finds objects by a links rule's id through `LinkIndex.Holder`, for shapes reaching another object;
+`GlView.Shapes.Things.cs` keeps which triangles are whose, `_thingShapes`, so a click, a box selection and the outline
+go by a thing's own shapes: `_bounds` is its box with those in its frame, `_reach` with those in the world's too, a
+rope's, and the stand-in box is drawn only for a thing with neither a model nor a shape in its own frame) and
 `CutsOf` (the same rebuild: each cut's outline is marked on the area's grid, `GroundCuts.Mark` into `WorldScene.Cut`,
 one float per point sent as the terrain's attribute 7, which both terrain shaders `discard` on; `Picking.HitGround`
 sees no ground where it is cut, so a click reaches what is in the hole).

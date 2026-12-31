@@ -118,4 +118,29 @@ public sealed class BuildingPictureModelsTests : IDisposable
         // Its near and far sides once each: 1 - 0.6² = 0.64 opaque at most, not 1 - 0.6⁴ = 0.87.
         Assert.InRange(picture.Pixels.Max(p => p.Alpha), 150, 190);
     }
+
+    /// <summary>A cube drawn green, inside a larger white one that only hides the water.</summary>
+    private sealed class Hull : ModelStore.ISource
+    {
+        public string? ObjectName(int prefab) => null;
+
+        public ModelStore.Model? Model(string name) =>
+            new(name, [new ModelStore.Part("cube", 0, "mask", Matrix4x4.CreateScale(3)), new ModelStore.Part("cube", 0, "deck", Matrix4x4.Identity)], Vector3.One);
+
+        public ModelStore.MeshData? Mesh(string id) => BundleModels.ViewMesh(BundleModels.PrimitiveMesh("Cube")!);
+
+        public ModelStore.MaterialData Material(string id) => id == "mask"
+            ? new(Vector4.One, null, 0, false, new Vector4(1, 1, 0, 0), HidesWater: true)
+            : new(new Vector4(0, 1, 0, 1), null, 0, false, new Vector4(1, 1, 0, 0));
+
+        public ModelStore.ImageData? Texture(string id) => null;
+    }
+
+    [Fact]
+    public void WhatHidesTheWaterInAHullIsNotDrawn()
+    {
+        var drawn = Pixels(BuildingPicture.Draw([new BuildingPicture.Piece("ship", Vector3.Zero, Vector3.Zero, 0)], new ModelStore(new Hull())));
+
+        Assert.All(drawn, p => Assert.True(p.Green > p.Red && p.Green > p.Blue, $"{p} is not the deck's"), throwIfEmpty: true);
+    }
 }

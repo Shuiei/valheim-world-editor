@@ -108,6 +108,11 @@ public sealed partial class GameBundles
         {
             return cached;
         }
+        // None of Unity's own meshes (BuiltIn) is in a bundle.
+        if (bundle == BuiltIn)
+        {
+            return null;
+        }
         var (_, a) = Open(bundle);
         var info = a.file.GetAssetInfo(pathId);
         var f = info == null || !a.file.Metadata.TypeTreeEnabled ? null : _am.GetBaseField(a, info);

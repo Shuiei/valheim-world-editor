@@ -80,4 +80,18 @@ public class GlViewPickMeshTests
         Assert.Equal(2, hit);
         Assert.Equal(3f, best, 3);
     }
+
+    [AvaloniaFact]
+    public void WhatHidesTheWaterInAHullIsNotClicked()
+    {
+        var (v, s, above) = BedOnFloorUnderLeaves();
+        // The floor gets a surface 3 m above it that only hides the water, as a ship's deck has.
+        v.SetModel(0, (Quad(0, 1), Stone), (Quad(3, 1), Stone with { HidesWater = true }));
+        var d = new Vector3(0, -1, 0);
+        // Clear of the bed and the leaf: through that surface, the floor itself.
+        var on = above + new Vector3(-0.9f, 0, 0);
+        var (hit, best) = v.NearestMeshHit(s, on, d, v.BoxesHitBy(on, d));
+        Assert.Equal(0, hit);
+        Assert.Equal(5f, best, 3);
+    }
 }

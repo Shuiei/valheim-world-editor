@@ -18,25 +18,46 @@ internal sealed partial class BundleModels
             return _game.LoadHeld(item, use) is { } held ? ViewModel(name, held.Model) : null;
         }
         bool room = Editing.Dungeons.RoomOf(name) != null || _game.KindOf(name) is { Location: true };
-        if (_game.LoadModel(name, room) is not { } m)
+        if (_game.LoadModel(name, room) is { } m)
         {
-            if (ModCatalogue.ModelOf(name) is { } reported)
-            {
-                return ModModel(name, reported);
-            }
-            // An installed mod's prefab no live game reported: its own model, as its bundle holds it.
-            return _mods.Value?.LoadModel(name, room: false) is { } own ? ViewModel(name, own, Mod.ToString()) : null;
+            return ViewModel(name, m);
         }
-        return ViewModel(name, m);
+        // As the live game reported it, unless it has parts and none of their meshes is in the files.
+        if (ModCatalogue.ModelOf(name) is { } reported && ModModel(name, reported) is var told && (told.Parts.Count > 0 || reported.Parts.Count == 0))
+        {
+            return told;
+        }
+        // An installed mod's prefab no live game reported: its own model, as its bundle holds it.
+        return OwnModel(name, name) ?? OtherModel(name);
     }
+
+    /// <summary>
+    /// The model of the prefab a manifest says this one is drawn as ("model"), for one nothing is found of under its own
+    /// name: the game's, else a mod's. Null when no manifest says, or there is none so named.
+    /// </summary>
+    private ModelStore.Model? OtherModel(string name) => ModManifests.PrefabOf(name)?.Model is not { } other ? null
+        : _game.LoadModel(other, room: false) is { } m ? ViewModel(name, m) : OwnModel(name, other);
+
+    /// <summary>The model the mods' bundles hold under a prefab's name; null when they have none.</summary>
+    /// <param name="name">The prefab it is the model of.</param>
+    /// <param name="prefab">The name it is looked up by.</param>
+    private ModelStore.Model? OwnModel(string name, string prefab) =>
+        _mods.Value is { } mods && mods.LoadModel(prefab, room: false) is { } own ? ViewModel(name, own, mods) : null;
 
     /// <summary>A model's parts placed in the view's space.</summary>
     /// <param name="name">The prefab name.</param>
     /// <param name="m">Its model, as a bundles' reader read it.</param>
-    /// <param name="from">What its meshes' and materials' ids start with: none for the game's, <see cref="Mod"/> for the mods'.</param>
-    private static ModelStore.Model ViewModel(string name, GameBundles.Model m, string from = "")
+    /// <param name="mods">The mods' bundles when it is of one of them (their placeholders are then the game's own meshes
+    /// and materials); null: of the game's.</param>
+    private ModelStore.Model ViewModel(string name, GameBundles.Model m, GameBundles? mods = null)
     {
-        var parts = m.Parts.Select(p => new ModelStore.Part(from + p.Mesh.Key, p.Sub, p.Material is { } mat ? from + mat.Key : "", ViewMatrix(p.Matrix))).ToList();
+        string Id(AssetsTools.NET.Extra.AssetClassID kind, GameBundles.Where at) =>
+            GameBundles.BuiltInName(at) is { } own ? Primitive + own : mods == null ? at.Key : Real(mods, kind, at) ?? Mod + at.Key;
+        // A plain shape with an effect or a decal on it is left out.
+        bool Seen(GameBundles.Part p) => GameBundles.BuiltInName(p.Mesh) == null || p.Material is not { } at || (mods ?? _game).LoadMaterial(at) is not { } mat
+            || !Effect(mat.Shader) && !Decal(mat);
+        var parts = m.Parts.Where(Seen).Select(p => new ModelStore.Part(Id(AssetsTools.NET.Extra.AssetClassID.Mesh, p.Mesh), p.Sub,
+            p.Material is { } mat ? Id(AssetsTools.NET.Extra.AssetClassID.Material, mat) : "", ViewMatrix(p.Matrix))).ToList();
         return new ModelStore.Model(name, parts, new Vector3(m.RootScale[0], m.RootScale[1], m.RootScale[2])) { Lamps = [.. m.Lights.Select(Lamps.Of)] };
     }
 

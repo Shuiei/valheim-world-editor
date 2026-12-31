@@ -168,6 +168,24 @@ public sealed class ModManifestsTests : ModManifestsTestBase
         Assert.Null(ModManifests.PrefabOf("zz_other")!.Front);
     }
 
+    // The model an object is drawn with when none is found under its prefab's name: 1 to 200 characters, else its entry is
+    // left out, with a line in the log.
+    [Theory]
+    [InlineData("\"anchor_rope\"", "anchor_rope")]
+    [InlineData("\"\"", null)]
+    [InlineData("4", null)]
+    [InlineData("[\"anchor_rope\"]", null)]
+    public void AManifestTellsAPrefabsModel(string told, string? model)
+    {
+        Manifest("Mod", $$"""{ "version": 1, "prefabs": { "zz_anchor": { "model": {{told}} }, "zz_other": { "group": "G" } } }""");
+
+        Assert.Equal(1, ModManifests.Refresh(Settings));
+
+        Assert.Equal(model, ModManifests.PrefabOf("zz_anchor")?.Model);
+        Assert.Equal(model == null, ModManifests.PrefabOf("zz_anchor") == null);
+        Assert.Null(ModManifests.PrefabOf("zz_other")!.Model);
+    }
+
     [Fact]
     public void TheNewestFileWinsANameTwoSayAnythingOf()
     {

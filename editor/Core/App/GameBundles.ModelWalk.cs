@@ -23,6 +23,10 @@ public sealed partial class GameBundles
         /// </summary>
         private readonly HashSet<long> _skipGo = [];
         /// <summary>
+        /// The objects shown while a piece is whole (its m_new): the game switches them on, however they were saved.
+        /// </summary>
+        private readonly HashSet<long> _wholeGo = [];
+        /// <summary>
         /// The renderers left out for a lower level of detail.
         /// </summary>
         private readonly HashSet<long> _lodSkip = [];
@@ -56,7 +60,7 @@ public sealed partial class GameBundles
 
         internal void Walk(long goPid, float[] parent, bool isRoot)
         {
-            if (!isRoot && _skipGo.Contains(goPid) || _owner.Read(_bundle, goPid) is not { } go || !isRoot && !go["m_IsActive"].AsBool)
+            if (!isRoot && _skipGo.Contains(goPid) || _owner.Read(_bundle, goPid) is not { } go || !isRoot && !go["m_IsActive"].AsBool && !_wholeGo.Contains(goPid))
             {
                 return;
             }

@@ -27,7 +27,7 @@ public sealed partial class GameBundles
                 mr = smr;
                 meshRef = smr.F["m_Mesh"];
             }
-            if (meshRef != null && mr.F != null && mr.F["m_Enabled"].AsBool && !_lodSkip.Contains(mr.Pid) && _owner.Resolve(_bundle, meshRef) is Where mw)
+            if (meshRef != null && mr.F != null && mr.F["m_Enabled"].AsBool && !_lodSkip.Contains(mr.Pid) && (_owner.Resolve(_bundle, meshRef) ?? _owner.BuiltInMesh(_bundle, meshRef)) is Where mw)
             {
                 int subs = _owner.SubmeshCount(mw);
                 var mats = mr.F["m_Materials.Array"].Children;

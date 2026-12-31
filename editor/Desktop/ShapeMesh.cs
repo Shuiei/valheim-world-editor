@@ -36,7 +36,7 @@ internal sealed class ShapeMesh
     /// Whether a shape has more than a colour: a preview of it is then drawn lit and textured, as the game's pieces' are,
     /// else flat in its colour.
     /// </summary>
-    public static bool IsRich(Shape shape) => shape.Material != null || shape.Picture != null || shape.Normals != null || shape.Uvs != null;
+    public static bool IsRich(Shape shape) => shape.Material != null || shape.Texture != null || shape.Picture != null || shape.Normals != null || shape.Uvs != null;
 
     /// <summary>
     /// From a frame of the game's (an object's, or the world's) to the view's: sized, turned and placed, z mirrored

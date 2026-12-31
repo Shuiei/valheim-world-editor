@@ -8,7 +8,7 @@ namespace TerrainEditor.App;
 /// </summary>
 public static partial class ModExtensions
 {
-    /// <summary>The longest material name a shape may give, and the largest picture file, in bytes.</summary>
+    /// <summary>The longest material or texture name a shape may give, and the largest picture file, in bytes.</summary>
     private const int LongestMaterial = 256, LargestPicture = 16 << 20;
 
     /// <summary>Whether a running extension draws shapes at all.</summary>
@@ -36,7 +36,7 @@ public static partial class ModExtensions
 
     /// <summary>
     /// Whether a shape an extension gave can be drawn: whole triangles of corners it has, finite corners, and, when given,
-    /// as many normals and texture places as corners, all finite, finite colours, a material's name no longer than a name
+    /// as many normals and texture places as corners, all finite, finite colours, a material's and a texture's name no longer than a name
     /// is and a picture no larger than one needs to be.
     /// </summary>
     public static bool CanDraw(Shape? s) =>
@@ -46,7 +46,7 @@ public static partial class ModExtensions
         && (s.Normals == null || s.Normals.Length == s.Vertices.Length && Array.TrueForAll(s.Normals, Finite))
         && (s.Uvs == null || s.Uvs.Length == s.Vertices.Length && Array.TrueForAll(s.Uvs, u => float.IsFinite(u.X) && float.IsFinite(u.Y)))
         && Finite(s.Color) && (s.PlainColor is not { } plain || Finite(plain))
-        && s.Material is not { Length: > LongestMaterial }
+        && s.Material is not { Length: > LongestMaterial } && s.Texture is not { Length: > LongestMaterial }
         && (s.Picture == null || s.Picture.File is { Length: > 0 and <= LargestPicture });
 
     /// <summary>Whether a colour is all numbers.</summary>

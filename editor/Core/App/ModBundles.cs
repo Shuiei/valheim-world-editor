@@ -31,6 +31,9 @@ public static partial class ModBundles
     /// <summary>A file larger than this is not looked into (no mod's DLL is near it).</summary>
     private const long MaxFile = 512L << 20;
 
+    /// <summary>A packed bundle that says it is larger than this once unpacked is not unpacked (the largest seen is about 200 MB).</summary>
+    internal const long MaxUnpacked = 1L << 30;
+
     /// <summary>Serialises finding and copying.</summary>
     private static readonly Lock Lock = new();
 
@@ -101,7 +104,8 @@ public static partial class ModBundles
     /// A bundle as GameBundles reads it in place: an LZMA one (read only whole) unpacked and packed again with LZ4
     /// blocks; any other as it is.
     /// </summary>
-    internal static byte[] Lz4(byte[] bundle)
+    /// <exception cref="InvalidDataException">It says it is larger than <see cref="MaxUnpacked"/> unpacked.</exception>
+    internal static byte[] Lz4(byte[] bundle, long max = MaxUnpacked)
     {
         var file = new AssetBundleFile();
         using var reader = new AssetsFileReader(new MemoryStream(bundle));
@@ -110,6 +114,12 @@ public static partial class ModBundles
         {
             file.Close();
             return bundle;
+        }
+        long size = file.BlockAndDirInfo.BlockInfos.Sum(b => b.DecompressedSize);
+        if (size > max)
+        {
+            file.Close();
+            throw new InvalidDataException($"The bundle is {size} bytes unpacked, more than {max}.");
         }
         using var unpacked = new MemoryStream();
         file.Unpack(new AssetsFileWriter(unpacked));

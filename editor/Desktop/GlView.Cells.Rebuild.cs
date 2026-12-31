@@ -9,45 +9,7 @@ public sealed partial class GlView
     /// <summary>A group's instances (and its things' boxes) from where its things are now.</summary>
     private unsafe void Rebuild(WorldScene s, Group g)
     {
-        EnsureCells(s);
-        var list = new List<(int Cell, Matrix4x4 M, Vector3 Tint)>();
-        var support = _support;
-        var previews = _previews;
-        var hidden = _hidden;
-        // The largest scale an instance is drawn at (its own, or the model's when it has none): culling reaches as
-        // far as the largest one needs.
-        float rootMost = MathF.Max(g.RootScale.X, MathF.Max(g.RootScale.Y, g.RootScale.Z)), most = 0;
-        lock (s.Things)
-        {
-            lock (_objLock)
-            {
-                foreach (int i in g.Things)
-                {
-                    var t = previews.TryGetValue(i, out var p) ? p : s.Things[i];
-                    // A hidden object is drawn and picked as a gone one (GlView.Hide).
-                    bool gone = t.Gone || hidden.Contains(i);
-                    var m = Placement(s, t, g.RootScale);
-                    // Without its model's box yet: a metre around it (the stand-in box).
-                    var bounds = PlacedBox(g.Box, m);
-                    if (g.Box != null)
-                    {
-                        _bounds[i] = bounds;
-                        _boundsAt[i] = t.Position;
-                    }
-                    bool known = !gone && g.Box != null;
-                    // A box known for the first time: the selection's outline (which left it out) is made again.
-                    _selectionDirty |= known && !_known[i];
-                    _known[i] = known;
-                    if (!gone)
-                    {
-                        int cell = CellOf(s, m.Translation);
-                        Grow(_cellBounds, cell, bounds);
-                        list.Add((cell, m, support != null && support.TryGetValue(i, out float sv) ? SupportTint(sv) : Vector3.Zero));
-                        most = MathF.Max(most, t.Scale > 0 ? t.Scale : rootMost);
-                    }
-                }
-            }
-        }
+        var (list, most) = Placed(s, g);
         lock (_groups)
         {
             g.LampsPlaced = Lamps.Placed(g.Lamps, list.Select(e => e.M));
@@ -59,7 +21,7 @@ public sealed partial class GlView
         // By cell, so each cell's instances are one run of the buffer.
         list.Sort((a, b) => a.Cell.CompareTo(b.Cell));
         var cells = Runs([.. list.Select(e => e.Cell)]);
-        float size = g.Box is { } gb ? Vector3.Distance(gb.Min, gb.Max) * (list.Count > 0 ? most : rootMost) : 1;
+        float size = g.Box is { } gb ? Vector3.Distance(gb.Min, gb.Max) * most : 1;
         var data = new Matrix4x4[list.Count];
         foreach (var (b, pre) in g.Batches)
         {
@@ -78,6 +40,70 @@ public sealed partial class GlView
             b.Cells = [.. cells];
             b.Size = size;
         }
+    }
+
+    /// <summary>
+    /// Where a group's things are now, each with its cell and tint: those its model (or the stand-in box) is drawn for, so
+    /// not the gone and hidden ones, nor, in a group without a model, those a mod's extension draws. Every thing's box
+    /// is set (that of its model, of its own shapes, or both) and its cell's grown.
+    /// </summary>
+    /// <param name="s">The scene.</param>
+    /// <param name="g">The group.</param>
+    /// <returns>The instances, and the largest scale one is drawn at (its own, or the model's when it has none): culling
+    /// reaches as far as the largest one needs.</returns>
+    private (List<(int Cell, Matrix4x4 M, Vector3 Tint)> Instances, float Most) Placed(WorldScene s, Group g)
+    {
+        EnsureCells(s);
+        var list = new List<(int Cell, Matrix4x4 M, Vector3 Tint)>();
+        var support = _support;
+        var previews = _previews;
+        var hidden = _hidden;
+        var drawn = _thingShapes;
+        float rootMost = MathF.Max(g.RootScale.X, MathF.Max(g.RootScale.Y, g.RootScale.Z)), most = 0;
+        lock (s.Things)
+        {
+            lock (_objLock)
+            {
+                foreach (int i in g.Things)
+                {
+                    var t = previews.TryGetValue(i, out var p) ? p : s.Things[i];
+                    // A hidden object is drawn and picked as a gone one (GlView.Hide).
+                    bool gone = t.Gone || hidden.Contains(i);
+                    var m = Placement(s, t, g.RootScale);
+                    var shapes = drawn.GetValueOrDefault(i);
+                    // Without its model's box yet: a metre around it (the stand-in box).
+                    var bounds = PlacedBox(g.Box, m);
+                    if (shapes?.Own is { } own)
+                    {
+                        // (A shape is not sized by the model's root.)
+                        var box = PlacedBox(own, Placement(s, t, Vector3.One));
+                        bounds = g.HasModel ? Around(bounds, box) : box;
+                    }
+                    if (g.Box != null)
+                    {
+                        _bounds[i] = bounds;
+                        _reach[i] = shapes == null ? bounds : Around(bounds, shapes.All);
+                        _boundsAt[i] = t.Position;
+                    }
+                    bool known = !gone && g.Box != null;
+                    // A box known for the first time: the selection's outline (which left it out) is made again.
+                    _selectionDirty |= known && !_known[i];
+                    _known[i] = known;
+                    if (gone)
+                    {
+                        continue;
+                    }
+                    int cell = CellOf(s, m.Translation);
+                    Grow(_cellBounds, cell, bounds);
+                    if (g.HasModel || shapes?.Own == null)
+                    {
+                        list.Add((cell, m, support != null && support.TryGetValue(i, out float sv) ? SupportTint(sv) : Vector3.Zero));
+                        most = MathF.Max(most, t.Scale > 0 ? t.Scale : rootMost);
+                    }
+                }
+            }
+        }
+        return (list, list.Count > 0 ? most : rootMost);
     }
 
     /// <summary>

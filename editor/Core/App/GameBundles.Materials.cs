@@ -18,12 +18,8 @@ public sealed partial class GameBundles
                 {
                     return null;
                 }
-                string shader = "";
                 var shaderAt = Resolve(at.Bundle, m["m_Shader"]);
-                if (shaderAt is Where sh && Read(sh.Bundle, sh.PathId) is { } shf && Has(shf, "m_ParsedForm"))
-                {
-                    shader = shf["m_ParsedForm.m_Name"].AsString;
-                }
+                var look = shaderAt is Where sh ? LookOf(sh) : NoShader;
                 var props = m["m_SavedProperties"];
                 var texs = new Dictionary<string, TexEnv>();
                 foreach (var te in props["m_TexEnvs.Array"].Children)
@@ -42,7 +38,7 @@ public sealed partial class GameBundles
                     var v = c["second"];
                     colors[c["first"].AsString] = [v["r"].AsFloat, v["g"].AsFloat, v["b"].AsFloat, v["a"].AsFloat];
                 }
-                return new Material(m["m_Name"].AsString, shader, shaderAt, texs, floats, colors);
+                return new Material(m["m_Name"].AsString, look.Name, shaderAt, texs, floats, colors) { ShaderProperties = look.Properties, CullsNothing = look.CullsNothing, Blends = look.Blends };
             }
             finally
             {
