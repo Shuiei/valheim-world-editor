@@ -101,6 +101,7 @@
           "group": { "$ref": "#/$defs/text", "description": "The heading the piece is listed under in the Workshop's Mod pieces tab." },
           "data": { "type": "boolean", "description": "Objects of it only hold the mod's data: never drawn, picked or listed, kept by a zone reset that keeps the buildings." },
           "front": { "type": "integer", "minimum": 0, "maximum": 359, "description": "Which side is its front, in degrees clockwise from its +z seen from above (0: +z, 90: +x, 180: -z, 270: -x). The arrow under it while it is placed points that way." },
+          "model": { "$ref": "#/$defs/text", "description": "The prefab it is drawn as when the editor finds no model under its own name: one of the game's files or of your mod's bundles, for a piece your mod makes from another prefab. The model a live game reported comes first. Editor 1.156.0 on." },
           "piece": {
             "type": "object",
             "description": "A build piece the mod makes in code, which no bundle holds: the Workshop's Mod pieces tab lists it with this name and cost even without a live game.",

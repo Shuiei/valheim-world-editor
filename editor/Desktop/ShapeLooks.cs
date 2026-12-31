@@ -6,8 +6,8 @@ using ValheimWorldEditor.Sdk;
 namespace TerrainEditor.Desktop;
 
 /// <summary>
-/// The materials the mods' extensions' shapes are drawn with: the game's they name (Shape.Material), read by name from
-/// the game's files, and the mods' own pictures (Shape.Picture). Asked by the drawing thread, read on a worker, each
+/// The materials the mods' extensions' shapes are drawn with: the game's they name (Shape.Material, Shape.Texture),
+/// read by name from the game's and the mods' files, and the mods' own pictures (Shape.Picture). Asked by the drawing thread, read on a worker, each
 /// once; until one is read, and when it cannot be, the shape is drawn in its plain colour.
 /// </summary>
 /// <param name="claim">Claims a texture to read (GlView.ClaimTexture): false when it is on the graphics card or another
@@ -20,13 +20,16 @@ internal sealed partial class ShapeLooks(Func<string, bool> claim, Action<string
     /// <summary>The most materials and pictures kept: an extension making new ones all the time stops there.</summary>
     internal const int Most = 512;
 
-    /// <summary>What a shape asks for: a material's name, a picture's id (see <see cref="IdOf"/>), or both.</summary>
-    private readonly record struct Asked(string? Material, string? Picture);
+    /// <summary>
+    /// What a shape asks for: a material's name, and a texture's name or a picture's id (see <see cref="IdOf"/>) in place of
+    /// the material's own texture; or either alone.
+    /// </summary>
+    private readonly record struct Asked(string? Material, string? Texture, string? Picture);
 
     /// <summary>Held while the looks are read or written.</summary>
     private readonly Lock _sync = new();
 
-    /// <summary>The looks asked for so far: null when not read yet, or when neither the material nor the picture could be.</summary>
+    /// <summary>The looks asked for so far: null when not read yet, or when nothing asked for could be.</summary>
     private readonly Dictionary<Asked, ModelStore.MaterialData?> _looks = [];
 
     /// <summary>Those asked for and not handed to a worker yet, with the picture's file.</summary>
@@ -73,14 +76,14 @@ internal sealed partial class ShapeLooks(Func<string, bool> claim, Action<string
     }
 
     /// <summary>
-    /// How a shape is drawn now: with its material or picture tinted by its colour when read, else in its plain colour
+    /// How a shape is drawn now: with its material, texture or picture tinted by its colour when read, else in its plain colour
     /// (what it asks for is then read at the next <see cref="ReadAsked"/>).
     /// </summary>
     /// <param name="shape">The shape, checked (ModExtensions.CanDraw).</param>
     /// <param name="textured">Whether the game's look is on: off, everything is drawn in its plain colour.</param>
     public ModelStore.MaterialData Of(Shape shape, bool textured = true)
     {
-        if (shape.Material == null && shape.Picture == null)
+        if (shape.Material == null && shape.Texture == null && shape.Picture == null)
         {
             return Plain(shape, shape.Color);
         }
@@ -114,7 +117,7 @@ internal sealed partial class ShapeLooks(Func<string, bool> claim, Action<string
     /// <summary>What a shape asks for, as read; null while it is not, or could not be.</summary>
     private ModelStore.MaterialData? Find(Shape shape)
     {
-        var asked = new Asked(shape.Material, shape.Picture == null ? null : IdOf(shape.Picture));
+        var asked = new Asked(shape.Material, shape.Texture, shape.Picture == null ? null : IdOf(shape.Picture));
         lock (_sync)
         {
             if (_looks.TryGetValue(asked, out var look))
@@ -128,7 +131,7 @@ internal sealed partial class ShapeLooks(Func<string, bool> claim, Action<string
                 return null;
             }
         }
-        Say($"The mods' extensions ask for more than {Most} materials and pictures: the rest is drawn in plain colours");
+        Say($"The mods' extensions ask for more than {Most} materials, textures and pictures: the rest is drawn in plain colours");
         return null;
     }
 
@@ -179,9 +182,11 @@ internal sealed partial class ShapeLooks(Func<string, bool> claim, Action<string
             var material = asked.Material == null ? null : ReadMaterial(asked.Material, models);
             if (picture != null && ReadPicture(asked.Picture!, picture))
             {
-                // On its own: opaque, cut out at half (a leaf, a grille).
-                var own = material ?? new ModelStore.MaterialData(Vector4.One, null, 0.5f, false, default);
-                return own with { Map = asked.Picture, UvTransform = new Vector4(1, 1, 0, 0) };
+                return With(material, asked.Picture!);
+            }
+            if (asked.Texture != null && ReadNamed(asked.Texture, material, models) is { } named)
+            {
+                return With(material, named);
             }
             return material is { Map: { } map } && !ReadTexture(map, () => models!.LoadTexture(map)) ? null : material;
         }
@@ -192,6 +197,32 @@ internal sealed partial class ShapeLooks(Func<string, bool> claim, Action<string
         }
     }
 
+    /// <summary>A material with another texture; without one, opaque and cut out at half (a leaf, a grille).</summary>
+    private static ModelStore.MaterialData With(ModelStore.MaterialData? material, string map) =>
+        (material ?? new ModelStore.MaterialData(Vector4.One, null, 0.5f, false, default)) with { Map = map, UvTransform = new Vector4(1, 1, 0, 0) };
+
+    /// <summary>
+    /// The texture so named, read (with its edges bled when it is drawn cut out): its id; null when there is none or it
+    /// cannot be read, said once in the log.
+    /// </summary>
+    /// <param name="name">Its name.</param>
+    /// <param name="material">The material it is drawn with, if any.</param>
+    /// <param name="models">Where it is read from.</param>
+    private string? ReadNamed(string name, ModelStore.MaterialData? material, ModelStore? models)
+    {
+        if (models?.TextureNamed(name, (material?.Cutoff ?? 0.5f) > 0) is { } id && ReadTexture(id, () => models.LoadTexture(id)))
+        {
+            return id;
+        }
+        Say(models == null
+            ? $"No Valheim files to read the texture \"{Shown(name)}\" of a mod's shapes from: drawn without it"
+            : $"No texture is named \"{Shown(name)}\", or it cannot be read, which a mod's shapes ask for: drawn without it");
+        return null;
+    }
+
+    /// <summary>A name a mod gave, for the log: nothing in it may break the log's line.</summary>
+    private static string Shown(string name) => string.Concat(name.Select(c => char.IsControl(c) ? '?' : c));
+
     /// <summary>The material so named; null when there is none, said once in the log.</summary>
     private ModelStore.MaterialData? ReadMaterial(string name, ModelStore? models)
     {
@@ -199,11 +230,9 @@ internal sealed partial class ShapeLooks(Func<string, bool> claim, Action<string
         {
             return models.Material(id);
         }
-        // (The name is the mod's: nothing in it may break the log's line.)
-        string shown = string.Concat(name.Select(c => char.IsControl(c) ? '?' : c));
         Say(models == null
-            ? $"No Valheim files to read the material \"{shown}\" of a mod's shapes from: drawn in their plain colour"
-            : $"No material is named \"{shown}\", which a mod's shapes ask for: drawn in their plain colour");
+            ? $"No Valheim files to read the material \"{Shown(name)}\" of a mod's shapes from: drawn in their plain colour"
+            : $"No material is named \"{Shown(name)}\", which a mod's shapes ask for: drawn in their plain colour");
         return null;
     }
 

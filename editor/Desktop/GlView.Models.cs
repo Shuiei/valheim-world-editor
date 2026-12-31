@@ -82,11 +82,6 @@ public sealed partial class GlView
         public bool Ready;
         /// <summary>A model was read (else the batches are the stand-in box).</summary>
         public bool HasModel;
-        /// <summary>
-        /// No model, but a mod's extension draws its things (ModExtensions.ShapesOf): no stand-in box is drawn, and its
-        /// box is that of the extension's shapes.
-        /// </summary>
-        public bool DrawnByShapes;
     }
     /// <summary>By prefab, piece or not and tamed or not: tamed creatures are their own View kind.</summary>
     private readonly Dictionary<(int, bool, bool), Group> _groups = [];
@@ -171,6 +166,7 @@ public sealed partial class GlView
             }
             int size = Math.Max(n, _bounds.Length * 3 / 2 + 16);
             Array.Resize(ref _bounds, size);
+            Array.Resize(ref _reach, size);
             Array.Resize(ref _known, size);
             Array.Resize(ref _boundsAt, size);
             Array.Resize(ref _kinds, size);

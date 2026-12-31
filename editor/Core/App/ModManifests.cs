@@ -58,7 +58,12 @@ public static partial class ModManifests
     /// </param>
     /// <param name="Mod">The mod whose manifest says it (its folder's name), when it is one's.</param>
     /// <param name="Front">Which side is its front, in degrees clockwise from its +z seen from above (PieceFronts); null when it says none.</param>
-    public sealed record PrefabNote(bool Hidden, string? Group, bool Data = false, PieceNote? Piece = null, string? Mod = null, int? Front = null);
+    /// <param name="Model">
+    /// The prefab of the game's files or of a mod's bundles it is drawn as when nothing is found under its own name (a mod
+    /// that makes its piece from another prefab); null when it says none.
+    /// </param>
+    public sealed record PrefabNote(bool Hidden, string? Group, bool Data = false, PieceNote? Piece = null, string? Mod = null, int? Front = null,
+        string? Model = null);
 
     /// <summary>
     /// A build piece a manifest describes ("piece" of a prefab).

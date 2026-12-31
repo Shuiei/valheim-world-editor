@@ -6,7 +6,8 @@ namespace ExampleVehicles.WorldEditor;
 
 /// <summary>
 /// The sails (Keys.Sail): the mod weaves their cloth while the game runs, between three or four corners kept in the
-/// sail's data (its own frame); drawn here as that flat cloth, with the game's own sailcloth tinted in the sail's colour.
+/// sail's data (its own frame); drawn here as that flat cloth, with the game's own sailcloth tinted in the sail's colour, and the
+/// sail's emblem, a texture the mod has in its asset bundle, painted on its front.
 /// </summary>
 /// <param name="materials">Draws a shape with a material of the game's.</param>
 public sealed class Sails(GameMaterials materials) : IShapeProvider
@@ -40,6 +41,25 @@ public sealed class Sails(GameMaterials materials) : IShapeProvider
         var sail = materials.Draw(corners, triangles, Sailcloth, uvs, colour ?? Vector4.One, colour ?? Cloth);
         sail.BothSides = true;
         yield return sail;
+        if (obj.TryGetString(Keys.Emblem, out string emblem) && emblem.Length > 0
+            && materials.Emblem(InFront(corners), triangles, emblem, uvs) is { } painted)
+        {
+            yield return painted;
+        }
+    }
+
+    /// <summary>The same corners a centimetre in front of the cloth, for what is painted on it to show.</summary>
+    private static Vector3[] InFront(Vector3[] corners)
+    {
+        // Clockwise seen from the front, as the triangles are wound: this points at who looks at it.
+        var front = Vector3.Cross(corners[1] - corners[0], corners[2] - corners[0]);
+        front = front.LengthSquared() > 0 ? Vector3.Normalize(front) * 0.01f : Vector3.Zero;
+        var lifted = new Vector3[corners.Length];
+        for (int i = 0; i < corners.Length; i++)
+        {
+            lifted[i] = corners[i] + front;
+        }
+        return lifted;
     }
 
     /// <summary>The sail's colour (four bytes: red, green, blue, alpha); null when it keeps none.</summary>

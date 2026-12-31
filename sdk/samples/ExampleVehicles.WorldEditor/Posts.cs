@@ -6,8 +6,7 @@ namespace ExampleVehicles.WorldEditor;
 
 /// <summary>
 /// The posts themselves (Keys.Post), which the mod makes while the game runs: a square one of the game's own wood, with
-/// the picture running up it. The same whatever a post's data says, so it is also what the Place and Paste tools preview
-/// and what a click on a post is tried against.
+/// the picture running up it. The same whatever a post's data says, so it is also what the Place and Paste tools preview.
 /// </summary>
 /// <param name="materials">Draws a shape with a material of the game's.</param>
 public sealed class Posts(GameMaterials materials) : IShapeProvider

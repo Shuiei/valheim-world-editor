@@ -17,11 +17,19 @@ public sealed partial class GlView
     private uint _frameFbo;
     /// <summary>The frame's picture size in pixels.</summary>
     private int _frameW, _frameH;
+    /// <summary>Something drawn into the mask.</summary>
+    /// <param name="Batch">The batch it is of.</param>
+    /// <param name="Placements">Where.</param>
+    /// <param name="Active">Of the active object.</param>
+    /// <param name="First">The first of its triangles' corners, for some of the batch's triangles.</param>
+    /// <param name="Count">How many; 0: all the batch's.</param>
+    private sealed record OutlinePart(Batch Batch, Matrix4x4[] Placements, bool Active, int First = 0, int Count = 0);
+
     /// <summary>
     /// The selected objects' model parts with their placements, made again with the selection's boxes; the active
     /// object's apart (drawn last, in the mask's green).
     /// </summary>
-    private List<(Batch B, Matrix4x4[] Data, bool Active)> _outlineParts = [];
+    private List<OutlinePart> _outlineParts = [];
     /// <summary>The mask's picture could not be made: the selection is boxed from then on.</summary>
     private bool _outlineFailed;
 
@@ -31,13 +39,14 @@ public sealed partial class GlView
     private static readonly Vector4 ActiveColour = new(1, 0.9f, 0.45f, 1);
 
     /// <summary>
-    /// The selected objects' model parts and placements for the mask (where a move shows them), the active one's apart;
-    /// the selected objects with no model drawn yet (or none) are returned, for a box instead.
+    /// The selected objects' model parts and placements for the mask (where a move shows them), and what the mods'
+    /// extensions draw of them, the active one's apart; the selected objects with nothing drawn yet are returned, for a box
+    /// instead.
     /// </summary>
     /// <param name="s">The area shown.</param>
     private List<int> MakeOutlineParts(WorldScene s)
     {
-        var parts = new List<(Batch B, Matrix4x4[] Data, bool Active)>();
+        var parts = new List<OutlinePart>();
         var boxed = new List<int>();
         int? active = ActiveObject;
         var previews = _previews;
@@ -46,7 +55,8 @@ public sealed partial class GlView
         {
             things = [.. Selected.Where(i => i < s.Things.Count).Select(i => (i, previews.TryGetValue(i, out var p) ? p : s.Things[i])).Where(x => !x.Item2.Gone)];
         }
-        foreach (var same in things.GroupBy(x => (Key: KeyOf(x.T), Active: x.I == active)).OrderBy(g => g.Key.Active))
+        var shapes = _thingShapes;
+        foreach (var same in things.GroupBy(x => (Key: KeyOf(x.T), Active: x.I == active)))
         {
             Group? g;
             lock (_groups)
@@ -55,16 +65,20 @@ public sealed partial class GlView
             }
             if (g is not { Ready: true, Batches.Count: > 0 })
             {
-                boxed.AddRange(same.Select(x => x.I));
+                boxed.AddRange(same.Select(x => x.I).Where(i => !shapes.ContainsKey(i)));
                 continue;
             }
-            var placements = same.Select(x => Placement(s, x.T, g.RootScale)).ToList();
-            foreach (var (b, pre) in g.Batches.Where(x => !x.Batch.Material.HidesWater))
+            // (The stand-in box is not drawn where an extension's shapes are.)
+            var placements = same.Where(x => g.HasModel || shapes.GetValueOrDefault(x.I)?.Own == null).Select(x => Placement(s, x.T, g.RootScale)).ToList();
+            if (placements.Count > 0)
             {
-                parts.Add((b, [.. placements.Select(m => pre * m)], same.Key.Active));
+                parts.AddRange(g.Batches.Where(x => !x.Batch.Material.HidesWater)
+                    .Select(x => new OutlinePart(x.Batch, [.. placements.Select(m => x.Pre * m)], same.Key.Active)));
             }
         }
-        _outlineParts = parts;
+        parts.AddRange(ShapeOutline(s, things, active));
+        // The active object's last.
+        _outlineParts = [.. parts.OrderBy(p => p.Active)];
         return boxed;
     }
 
@@ -86,10 +100,10 @@ public sealed partial class GlView
         _gl.UseProgram(_objectProg);
         var u = MaterialUniforms.Of(_u, _objectProg);
         int uFlat = _u.At(_objectProg, "uFlat");
-        foreach (var (b, data, active) in parts)
+        foreach (var part in parts)
         {
-            _gl.Uniform4(uFlat, 1f, active ? 1f : 0f, 0f, 1f);
-            DrawPlaced(b, data, u);
+            _gl.Uniform4(uFlat, 1f, part.Active ? 1f : 0f, 0f, 1f);
+            DrawPlaced(part.Batch, part.Placements, u, part.Count > 0 ? (part.First, part.Count) : null);
         }
         _gl.Uniform4(uFlat, 0f, 0f, 0f, 0f);
         _gl.Disable(EnableCap.Blend);

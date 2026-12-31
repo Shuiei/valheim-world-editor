@@ -43,6 +43,22 @@ public sealed partial class ModelStore
         }
     }
 
+    /// <summary>The id of the texture a mod's extension names, found as <see cref="MaterialNamed"/> finds a material.</summary>
+    /// <param name="name">Its name in Unity.</param>
+    /// <param name="cut">Whether it is drawn cut out.</param>
+    public string? TextureNamed(string name, bool cut)
+    {
+        try
+        {
+            return _source.TextureNamed(name, cut);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            Log.CaughtBrief(e, "finding a texture by its name");
+            return null;
+        }
+    }
+
     /// <summary>
     /// A texture's pixels, RGBA, the bottom row first (as Unity keeps them); null when it could not be read.
     /// </summary>

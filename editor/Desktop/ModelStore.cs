@@ -46,6 +46,13 @@ public sealed partial class ModelStore
         string? MaterialNamed(string name) => null;
 
         /// <summary>
+        /// The id of the texture of that name in Unity; null when there is none (or the source knows none by name).
+        /// </summary>
+        /// <param name="name">Its name.</param>
+        /// <param name="cut">Whether it is drawn cut out: its edges are then bled (see <see cref="Texture"/>).</param>
+        string? TextureNamed(string name, bool cut) => null;
+
+        /// <summary>
         /// A texture by id, or null when it cannot be read.
         /// </summary>
         ImageData? Texture(string id);

@@ -12,7 +12,7 @@ public sealed partial class GlView
     /// which objects to try; then the triangles of each one's model decide, so a click between a tree's
     /// branches finds the chest under them. Foliage (leaves, bushes, grass) counts only when nothing solid is
     /// met along the ray; a cut-out piece (a bed's fur) is solid, so a bed on a floor is picked before the floor;
-    /// an object without its model yet is its stand-in box.
+    /// an object without its model yet is its stand-in box, and one a mod's extension draws is what it draws.
     /// </summary>
     internal int? ObjectAt(Point at, Size size)
     {
@@ -49,7 +49,7 @@ public sealed partial class GlView
         var boxes = new List<(float T, int I)>();
         foreach (int i in among)
         {
-            if (Hittable(i) && Picking.HitBox(o, d, _bounds[i].Min, _bounds[i].Max) is float t)
+            if (Hittable(i) && Picking.HitBox(o, d, _reach[i].Min, _reach[i].Max) is float t)
             {
                 boxes.Add((t, i));
             }
@@ -63,7 +63,7 @@ public sealed partial class GlView
     /// hidden (GlView.Hide), and the cut does not hide it (whole above it).
     /// </summary>
     /// <param name="i">The object.</param>
-    private bool Hittable(int i) => Pickable(i) && !(CutY is float cut && _bounds[i].Min.Y > cut);
+    private bool Hittable(int i) => Pickable(i) && !(CutY is float cut && _reach[i].Min.Y > cut);
 
     /// <summary>
     /// The objects in a row on the line from object a to object b (their middles within 0.75 m of it), both
