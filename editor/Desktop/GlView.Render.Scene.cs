@@ -8,8 +8,8 @@ namespace TerrainEditor.Desktop;
 public sealed partial class GlView
 {
     /// <summary>
-    /// Draws the area: the ground, the objects (opaque, then see-through buildings, then glass), the dungeon rooms,
-    /// ruins and the stands' items, the water, and the tools' marks.
+    /// Draws the area: the ground, the opaque objects, dungeon rooms, ruins and stands' items, then what is see-through
+    /// with the water (<see cref="DrawSeeThroughAndWater"/>), and the tools' marks.
     /// </summary>
     /// <param name="s">The area shown.</param>
     /// <param name="vp">The camera's view × projection of the frame.</param>
@@ -25,20 +25,69 @@ public sealed partial class GlView
         DrawGround(vp, eye, time, look);
         var u = SetObjectUniforms(s, vp, eye);
         bool seeThrough = _seeThrough;
-        int drawn = DrawObjectBatches(u, seeThrough);
+        int drawn = DrawOpaque(u, seeThrough);
+        DrawSolids(s, glass: false);
+        _drawnInstances = drawn + DrawSeeThroughAndWater(s, vp, eye, time, look, u);
+        _ghostsDrawn = DrawGhosts(s, vp);
+        DrawToolMarks(s, vp, rh);
+    }
+
+    /// <summary>
+    /// What is see-through (glass, and the buildings when they are seen through) and the water. None of them hides what
+    /// is drawn after it, so they go from the farthest to the nearest: what is on the other side of the water's surface than
+    /// the eye, the water over it, then what is on the eye's side, over the water.
+    /// </summary>
+    /// <param name="s">The area shown.</param>
+    /// <param name="vp">The camera's view × projection of the frame.</param>
+    /// <param name="eye">The eye's position.</param>
+    /// <param name="time">The view's clock, in seconds.</param>
+    /// <param name="look">The game's look, null when it is off.</param>
+    /// <param name="u">The material uniforms.</param>
+    /// <returns>The instances drawn, each once.</returns>
+    private int DrawSeeThroughAndWater(WorldScene s, Matrix4x4 vp, Vector3 eye, float time, GameLookGl? look, MaterialUniforms u)
+    {
+        if (!ShowWater)
+        {
+            return DrawSeeThrough(s, u, 0);
+        }
+        float side = eye.Y < s.Water ? -1 : 1;
+        int drawn = DrawSeeThrough(s, u, -side);
+        DrawWater(vp, eye, time, look);
+        DrawSeeThrough(s, u, side);
+        return drawn;
+    }
+
+    /// <summary>The see-through buildings, then the glass of the objects, rooms, ruins and stands' items.</summary>
+    /// <param name="s">The area shown.</param>
+    /// <param name="u">The material uniforms.</param>
+    /// <param name="side">The part drawn: 1 above the water, -1 below it, 0 all of it.</param>
+    /// <returns>The things' instances drawn.</returns>
+    private int DrawSeeThrough(WorldScene s, MaterialUniforms u, float side)
+    {
+        int uSide = _u.At(_objectProg, "uWaterSide");
+        _gl.UseProgram(_objectProg);
+        _gl.Uniform2(uSide, side, s.Water);
+        int drawn = (_seeThrough ? DrawSeeThroughBuildings(u) : 0) + DrawGlass(u, _seeThrough);
+        DrawSolids(s, glass: true);
+        _gl.UseProgram(_objectProg);
+        _gl.Uniform2(uSide, 0f, 0f);
+        return drawn;
+    }
+
+    /// <summary>The dungeon rooms, the ruins and the stands' items, those shown: their opaque parts, or their glass.</summary>
+    /// <param name="s">The area shown.</param>
+    /// <param name="glass">Their see-through parts, else the opaque ones.</param>
+    private void DrawSolids(WorldScene s, bool glass)
+    {
         if (_shown[(int)ObjectKind.Dungeons])
         {
-            DrawRooms(s);
+            DrawRooms(s, glass);
         }
         if (_shown[(int)ObjectKind.Ruins])
         {
-            DrawLocations(s);
+            DrawLocations(s, glass);
         }
-        DrawStandItems(s);
-        _drawnInstances = drawn + DrawGlass(u, seeThrough);
-        DrawWater(vp, eye, time, look);
-        _ghostsDrawn = DrawGhosts(s, vp);
-        DrawToolMarks(s, vp, rh);
+        DrawStandItems(s, glass);
     }
 
     /// <summary>The ground: the game's look (sky and terrain) when it is on, else the plain terrain.</summary>
@@ -109,7 +158,11 @@ public sealed partial class GlView
         {
             return;
         }
-        DrawWaterMasks();
+        if (!_seeThrough)
+        {
+            // Seen through, a ship shows the sea under it too (and would hide its own deck behind the surface).
+            DrawWaterMasks();
+        }
         if (look != null)
         {
             look.DrawWater(vp, eye, time);

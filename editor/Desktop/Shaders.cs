@@ -84,12 +84,15 @@ public static class Shaders
 		uniform float uBlend;
 		// The view's cut: x on (1), y the height above which nothing is drawn (not the ghosts).
 		uniform vec2 uCut;
+		// The water's height (y), and the side of it drawn: x 1 above, -1 below, 0 both.
+		uniform vec2 uWaterSide;
 		// The selection's outline mask: this flat colour where the object is drawn (alpha zero: off).
 		uniform vec4 uFlat;
 		uniform vec3 uSun, uSunColor, uAmbient, uShine, uEye;
 		out vec4 frag;
 		void main() {
 			if (uCut.x > 0.5 && uGhost < 0.5 && vPos.y > uCut.y) discard;
+			if (uWaterSide.x * (vPos.y - uWaterSide.y) < 0.0) discard;
 			vec4 c = uColor;
 			if (uHasMap == 1) c *= texture(uMap, vUv * uUv.xy + uUv.zw);
 			if (c.a < uCutoff) discard;

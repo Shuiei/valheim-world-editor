@@ -170,6 +170,37 @@ public sealed class GameLookVisualTests(GameLookEditorProcess editor) : VisualPi
         BackToStart(editor);
     }
 
+    // What is see-through hides nothing drawn after it: the sea behind the glass must be drawn before it, or it covers it.
+    [Fact]
+    public void GlassShowsBeforeTheSea()
+    {
+        OpenAreaWithTheGamesLook();
+        // From 8 m before the glass square (3 m wide, seen from its front only), looking 10° down at the sea far behind it.
+        editor.Send($"camera 0 0 180 10 8 {GameLookEditorProcess.GlassHeight + 1.5}");
+        try
+        {
+            AssertGlassInTheMiddle("glass-sea");
+            editor.Send("look seethrough on");
+            AssertGlassInTheMiddle("glass-sea-seethrough");
+        }
+        finally
+        {
+            editor.Send("look seethrough off");
+        }
+        Assert.Equal(0, editor.Send("state").GetProperty("glErrors").GetInt32());
+        BackToStart(editor);
+    }
+
+    /// <summary>The picture's middle has the orange of the glass, which the sea beside it at the same height has not.</summary>
+    private void AssertGlassInTheMiddle(string name)
+    {
+        Picture(name);
+        using var bmp = SkiaSharp.SKBitmap.Decode(Path.Combine(Dir, name + ".png"));
+        var glass = bmp.GetPixel(bmp.Width / 2, bmp.Height / 2);
+        var sea = bmp.GetPixel(bmp.Width / 20, bmp.Height / 2);
+        Assert.True(glass.Red > sea.Red + 15 && glass.Blue < sea.Blue - 15, $"{name}: glass {glass}, sea {sea}");
+    }
+
     // The fir trees in two of the cells of an area three zones across (2160 of one model, more than are drawn at once):
     // only the cells in view are drawn, the two next to each other at once when both show.
     [Fact]
