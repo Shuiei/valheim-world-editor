@@ -219,5 +219,5 @@ public sealed partial class PlacePanel
     /// <summary>The kinds that can be placed in this world, with their kind of object (for the list's order).</summary>
     private List<(string Name, ObjectKind Kind)> _creatable = [];
     /// <summary>The world, the manifests and the mods' catalogue <c>_creatable</c> was worked out from.</summary>
-    private (Save.WorldSave? World, int Manifests, int Catalogue) _creatableFrom;
+    private (Save.WorldSave? World, int Data, int Manifests, int Catalogue) _creatableFrom;
 }

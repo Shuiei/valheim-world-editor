@@ -52,5 +52,10 @@ public sealed partial class GlView
             DropObjects();
             StartModels(s);
         }
+        if (s != null && _namesChanged)
+        {
+            _namesChanged = false;
+            RenewNamed(s);
+        }
     }
 }

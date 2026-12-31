@@ -59,6 +59,8 @@ public sealed partial class GlView
         public required (int Prefab, bool Piece, bool Tamed) Key { get; init; }
         /// <summary>The View kind of its things.</summary>
         public required ObjectKind Kind { get; init; }
+        /// <summary>Its prefab's name when it was made, null when nothing named it (see NamesChanged).</summary>
+        public required string? Name { get; init; }
         /// <summary>Its things, as indices into the scene's things.</summary>
         public readonly List<int> Things = [];
         /// <summary>
