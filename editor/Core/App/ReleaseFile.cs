@@ -22,7 +22,11 @@ public sealed record ReleaseFile(string Version, string Name, long Size, string 
 /// <exception cref="ReleaseFileException">It could not be had, or is not the file expected.</exception>
 public delegate Task FetchReleaseFile(ReleaseFile file, string to, IProgress<long>? progress, CancellationToken cancel);
 
-/// <summary>How this build of the editor downloads a release's file.</summary>
+/// <summary>Asks for the version of the editor's latest release (<see cref="ReleaseFiles.Latest"/>, or the tests' own).</summary>
+/// <param name="cancel">Stops it.</param>
+public delegate Task<Version> AskLatestRelease(CancellationToken cancel);
+
+/// <summary>How this build of the editor downloads a release's file, and learns of a newer one.</summary>
 public static class ReleaseFiles
 {
     /// <summary>
@@ -39,6 +43,18 @@ public static class ReleaseFiles
             using var download = new ReleaseDownload(handler);
             await download.Fetch(file, to, progress, cancel).ConfigureAwait(false);
         };
+#endif
+
+    /// <summary>
+    /// What asks for the latest release's version; null in a build made with <c>-p:Downloads=false</c>, which asks nothing.
+    /// </summary>
+    /// <param name="handler">What sends the request; the system's when null.</param>
+    /// <param name="patience">How long the answer is waited for; 30 seconds when null.</param>
+    public static AskLatestRelease? Latest(HttpMessageHandler? handler = null, TimeSpan? patience = null) =>
+#if NO_DOWNLOADS
+        null;
+#else
+        cancel => LatestRelease.Ask(handler, patience, cancel);
 #endif
 }
 

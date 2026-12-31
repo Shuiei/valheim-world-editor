@@ -77,11 +77,12 @@ way in.
 
 ## Nothing leaves your computer
 
-The editor has no account, no tracking and no update check. It talks to the outside only in the cases below, each
-of them your choice:
+The editor has no account and no tracking. It talks to the outside only in the cases below. All but the first happen
+only when you choose them, and you can turn the first off:
 
 | When | What goes where |
 |---|---|
+| The editor **starts** | It asks GitHub, over HTTPS, for the number of the latest version, to tell you when a newer one is out. It sends only the name "ValheimWorldEditor"; GitHub sees your address, as any website does. Nothing is downloaded. Turn it off in Settings, under **New versions**. |
 | You connect to a **dedicated server** | An SSH connection, encrypted, to that server only, with the account you give. The plugin is reached through it, never over the open internet (see [How it connects](live-editing.md#how-it-connects)). |
 | You open a **rented server** by its files | An SFTP connection, encrypted, to that server only. The world comes down, and each save goes up. |
 | You edit **your own game** live | Nothing leaves the computer: the editor talks to the plugin on `127.0.0.1`. |

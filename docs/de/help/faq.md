@@ -104,7 +104,8 @@ Nutze das Plugin und die Add-ons aus demselben Release wie den Editor. Siehe [In
 
 ## Sendet es etwas über das Internet?
 
-Nein. Alles passiert auf deinem Computer; ein dedizierter Server wird nur über den eigenen verschlüsselten SSH-Tunnel
+Nichts über dich oder deine Welten. Beim Start fragt der Editor GitHub nach der Nummer seiner neuesten Version (in den
+Einstellungen abschaltbar). Alles andere passiert auf deinem Computer; ein dedizierter Server wird nur über den eigenen verschlüsselten SSH-Tunnel
 des Editors erreicht, mit einem Token, das du eingibst. Siehe
 [Nichts verlässt deinen Computer](../concepts/safety.md#nichts-verlässt-deinen-computer).
 

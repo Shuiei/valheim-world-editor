@@ -42,11 +42,12 @@ servidor salvo, o remove, e junto a senha e o token dele.
 
 ## Nada sai do seu computador
 
-O editor não tem conta, nem rastreamento, nem verificação de atualizações. Ele só se comunica com o exterior nos casos
-abaixo, cada um deles escolha sua:
+O editor não tem conta nem rastreamento. Ele só se comunica com o exterior nos casos abaixo. Todos, menos o primeiro, só
+acontecem quando você escolhe, e o primeiro pode ser desativado:
 
 | Quando | O que vai para onde |
 |---|---|
+| O editor **é iniciado** | Ele pergunta ao GitHub, por HTTPS, o número da versão mais recente, para avisar você quando sair uma mais nova. Só envia o nome "ValheimWorldEditor"; o GitHub vê seu endereço, como qualquer site. Nada é baixado. Desative nas Configurações, em **Novas versões**. |
 | Você se conecta a um **servidor dedicado** | Uma conexão SSH, criptografada, só para esse servidor, com a conta que você informa. O plugin é alcançado por ela, nunca pela internet aberta (veja [Como ele se conecta](live-editing.md#como-ele-se-conecta)). |
 | Você edita **o seu próprio jogo** ao vivo | Nada sai do computador: o editor fala com o plugin em `127.0.0.1`. |
 | Você conecta o **Claude** | O aplicativo do Claude no seu computador fala com o editor em `127.0.0.1`. O que o editor responde (os dados da área, imagens da visão 3D) vai para o Claude, como tudo o que você dá ao Claude. |

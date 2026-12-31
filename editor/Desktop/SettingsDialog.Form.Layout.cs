@@ -83,6 +83,7 @@ public static partial class SettingsDialog
                         _addOns,
                         BuildHistory(),
                         BuildBackups(),
+                        BuildVersions(),
                         drawing,
                         _error,
                         new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), Children = { cancel, save } },

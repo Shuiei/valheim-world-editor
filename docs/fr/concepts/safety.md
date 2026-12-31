@@ -44,11 +44,12 @@ enregistrée. **oublier** à côté d'un serveur enregistré le retire, avec son
 
 ## Rien ne quitte votre ordinateur
 
-L'éditeur n'a ni compte, ni suivi, ni vérification de mises à jour. Il ne communique avec l'extérieur que dans les cas
-ci-dessous, chacun étant votre choix :
+L'éditeur n'a ni compte, ni suivi. Il ne communique avec l'extérieur que dans les cas ci-dessous. Tous sauf le premier
+n'arrivent que si vous le choisissez, et le premier peut être désactivé :
 
 | Quand | Ce qui va où |
 |---|---|
+| L'éditeur **démarre** | Il demande à GitHub, en HTTPS, le numéro de la dernière version, pour vous prévenir quand une nouvelle est sortie. Il n'envoie que le nom « ValheimWorldEditor » ; GitHub voit votre adresse, comme tout site web. Rien n'est téléchargé. Cela se désactive dans les Paramètres, sous **Nouvelles versions**. |
 | Vous vous connectez à un **serveur dédié** | Une connexion SSH, chiffrée, vers ce serveur seulement, avec le compte que vous donnez. Le plugin est joint à travers elle, jamais par l'internet ouvert (voir [Comment il se connecte](live-editing.md#comment-il-se-connecte)). |
 | Vous modifiez **votre propre jeu** en direct | Rien ne quitte l'ordinateur : l'éditeur parle au plugin sur `127.0.0.1`. |
 | Vous connectez **Claude** | L'application Claude sur votre ordinateur parle à l'éditeur sur `127.0.0.1`. Ce que répond l'éditeur (les données du secteur, des images de la vue 3D) va à Claude, comme tout ce que vous donnez à Claude. |

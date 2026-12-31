@@ -22,6 +22,7 @@ public sealed partial class StartPage
         LookBanner = new GameLookBanner(settings) { PickFolder = t => PickFolder(t), OpenLog = OpenLog };
         LookBanner.BusyChanged += _ => ShowBusy();
         HelpOffer = new HelpLanguageCard(HelpCardPlace.Start, Lang.Current);
+        NewVersion = new NewVersionCard(OpenOrSay);
         var settingsButton = new Button { Content = Icons.With("settings", Lang.T("start.label.settings")), FontSize = 13 }.Classed("ghost");
         settingsButton.Tip("start.settings");
         DocsLink.Tip("start.docs");
@@ -182,7 +183,7 @@ public sealed partial class StartPage
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Margin = new Thickness(40, 32, 30, 50),
                 Spacing = 6,
-                Children = { LastError, LookBanner.View, HelpOffer.View, _pageTitle, _pageText, new Border { Height = 8 }, HomePanel, GamePanel, ServerPanel, OfflinePanel, WorkshopPanel, NewWorldPanel },
+                Children = { LastError, NewVersion.View, LookBanner.View, HelpOffer.View, _pageTitle, _pageText, new Border { Height = 8 }, HomePanel, GamePanel, ServerPanel, OfflinePanel, WorkshopPanel, NewWorldPanel },
             },
         };
         Grid.SetColumn(main, 1);

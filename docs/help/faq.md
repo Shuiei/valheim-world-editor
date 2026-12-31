@@ -121,12 +121,15 @@ do not have it. See [The Workshop](../workshop.md).
   [Hexium](https://valheim.hexium.gg/mods/Tie/WorldEditorBridge), for mod managers.
 - **Add-ons** for mods are on the releases page and Nexus Mods.
 
+The editor tells you when a newer version is out: see [New versions](../editor-basics.md#new-versions).
+
 Use the plugin and add-ons of the same release as the editor. See [Install](../start/install.md).
 
 ## Does it send anything over the internet?
 
-No. Everything happens on your computer. The editor only downloads, and only when you ask: this help in another language,
-from its releases on GitHub. A dedicated server is reached only through the editor's own encrypted SSH
+Nothing about you or your worlds. Everything happens on your computer. When it starts, the editor asks GitHub for the
+number of its latest version (you can turn that off in Settings). It downloads only this help in another language, from
+its releases on GitHub, and only when you ask. A dedicated server is reached only through the editor's own encrypted SSH
 tunnel, with a token you type. See
 [Nothing leaves your computer](../concepts/safety.md#nothing-leaves-your-computer).
 

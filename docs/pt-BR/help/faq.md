@@ -102,7 +102,8 @@ Use o plugin e os complementos da mesma versão do editor. Veja [Instalar](../st
 
 ## Ele envia alguma coisa pela internet?
 
-Não. Tudo acontece no seu computador; um servidor dedicado só é alcançado pelo próprio túnel SSH criptografado do
+Nada sobre você ou seus mundos. Ao ser iniciado, o editor pergunta ao GitHub o número da sua versão mais recente (dá para
+desativar nas Configurações). Todo o resto acontece no seu computador; um servidor dedicado só é alcançado pelo próprio túnel SSH criptografado do
 editor, com um token que você digita. Veja [Nada sai do seu computador](../concepts/safety.md#nada-sai-do-seu-computador).
 
 ## É seguro deixar o Claude ou um script alterar o meu mundo?

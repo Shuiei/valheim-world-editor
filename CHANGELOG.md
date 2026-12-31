@@ -5,6 +5,12 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.157.0 — unreleased
+
+### Added
+- **The editor tells you when a newer version is out**, with links to GitHub, Nexus Mods, Thunderstore and Hexium. It never
+  installs anything itself. You can skip a version, or turn this off in Settings. (#815)
+
 ## v1.156.0 — 2026-12-30
 
 ### Added

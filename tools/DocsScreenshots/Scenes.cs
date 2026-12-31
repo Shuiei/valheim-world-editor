@@ -140,6 +140,7 @@ public sealed partial class Scenes
             ("start", Start),
             ("settings", Settings),
             ("settings-help-language", SettingsHelpLanguage),
+            ("start-new-version", StartNewVersion),
             ("claude-history", ClaudeHistory),
             ("start-missing", StartMissing),
             ("start-setup", StartSetup),

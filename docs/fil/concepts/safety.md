@@ -45,11 +45,12 @@ Tinatanggal ng **kalimutan** sa tabi ng naka-save na server ang server, kasama a
 
 ## Walang lumalabas sa computer mo
 
-Walang account, walang tracking at walang update check ang editor. Nakikipag-usap lang ito sa labas sa mga sitwasyon sa
-ibaba, bawat isa ay pinili mo:
+Walang account at walang tracking ang editor. Nakikipag-usap lang ito sa labas sa mga sitwasyon sa ibaba. Maliban sa una,
+nangyayari lang ang mga ito kapag pinili mo, at puwede mong i-off ang una:
 
 | Kailan | Ano ang napupunta saan |
 |---|---|
+| **Bumubukas** ang editor | Tinatanong nito sa GitHub, sa HTTPS, ang numero ng pinakabagong bersyon, para masabihan ka kapag may mas bago. Ang pangalang "ValheimWorldEditor" lang ang ipinapadala; nakikita ng GitHub ang address mo, gaya ng anumang website. Walang dina-download. I-off ito sa Mga setting, sa ilalim ng **Mga bagong bersyon**. |
 | Kumonekta ka sa **dedicated server** | Isang SSH na koneksiyon, naka-encrypt, sa server na iyon lang, gamit ang account na ibinigay mo. Naaabot ang plugin sa pamamagitan nito, hindi kailanman sa bukas na internet (tingnan ang [Paano ito kumokonekta](live-editing.md#paano-ito-kumokonekta)). |
 | Ine-edit mo nang live ang **sarili mong laro** | Walang lumalabas sa computer: nakikipag-usap ang editor sa plugin sa `127.0.0.1`. |
 | Ikinonekta mo si **Claude** | Nakikipag-usap ang app ni Claude sa computer mo sa editor sa `127.0.0.1`. Napupunta kay Claude ang isinasagot ng editor (ang data ng area, mga larawan ng 3D na tanaw), gaya ng anumang ibinibigay mo kay Claude. |

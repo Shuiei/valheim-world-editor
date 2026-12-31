@@ -58,6 +58,12 @@ public sealed partial class AppSettings
     /// </summary>
     public Dictionary<string, string> HelpAnswers { get; set; } = [];
 
+    /// <summary>Whether the editor asks at its start if a newer version of it is out (Settings). On unless turned off.</summary>
+    public bool CheckVersions { get; set; } = true;
+
+    /// <summary>The newer version the user chose not to be told of ("1.157.0"); null: none. The one after it is told of again.</summary>
+    public string? VersionSkipped { get; set; }
+
     /// <summary>
     /// Which start-page choice was used last ("game", "server", "offline").
     /// </summary>

@@ -104,7 +104,8 @@ Gamitin ang plugin at mga add-on ng parehong release ng editor. Tingnan ang [I-i
 
 ## May ipinapadala ba ito sa internet?
 
-Wala. Nangyayari ang lahat sa computer mo; naaabot lang ang dedicated server sa pamamagitan ng sariling encrypted na SSH
+Walang anuman tungkol sa iyo o sa mga mundo mo. Sa pagbukas, tinatanong ng editor sa GitHub ang numero ng pinakabagong
+bersyon nito (puwedeng i-off sa Mga setting). Nangyayari ang lahat ng iba pa sa computer mo; naaabot lang ang dedicated server sa pamamagitan ng sariling encrypted na SSH
 tunnel ng editor, gamit ang token na tina-type mo. Tingnan ang
 [Walang lumalabas sa computer mo](../concepts/safety.md#walang-lumalabas-sa-computer-mo).
 
