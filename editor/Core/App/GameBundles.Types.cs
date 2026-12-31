@@ -98,6 +98,9 @@ public sealed partial class GameBundles
 
         /// <summary>Whether the shader draws both sides of a face whatever the material says.</summary>
         public bool CullsNothing { get; init; }
+
+        /// <summary>Whether the shader lets what is behind show through whatever the material says.</summary>
+        public bool Blends { get; init; }
     }
 
     /// <summary>
