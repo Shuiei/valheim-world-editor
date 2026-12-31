@@ -75,7 +75,9 @@ public sealed partial class ModelStore
     /// times the texture's), after the opaque objects; false: opaque, or cut out at <paramref name="Cutoff"/>.</param>
     /// <param name="Foliage">Drawn with the game's vegetation or grass shaders (leaves, bushes, grass, cloth that sways like them):
     /// a click counts it only where nothing solid is behind it along the ray.</param>
-    public sealed record MaterialData(Vector4 Color, string? Map, float Cutoff, bool DoubleSided, Vector4 UvTransform, bool Transparent = false, bool Foliage = false);
+    /// <param name="HidesWater">Never seen itself: the surface across a ship's hull that keeps the sea from being drawn inside it.</param>
+    public sealed record MaterialData(Vector4 Color, string? Map, float Cutoff, bool DoubleSided, Vector4 UvTransform, bool Transparent = false, bool Foliage = false,
+        bool HidesWater = false);
     /// <summary>
     /// A texture's pixels.
     /// </summary>

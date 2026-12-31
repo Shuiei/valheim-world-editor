@@ -59,7 +59,7 @@ public sealed partial class GlView
                 continue;
             }
             var placements = same.Select(x => Placement(s, x.T, g.RootScale)).ToList();
-            foreach (var (b, pre) in g.Batches)
+            foreach (var (b, pre) in g.Batches.Where(x => !x.Batch.Material.HidesWater))
             {
                 parts.Add((b, [.. placements.Select(m => pre * m)], same.Key.Active));
             }
