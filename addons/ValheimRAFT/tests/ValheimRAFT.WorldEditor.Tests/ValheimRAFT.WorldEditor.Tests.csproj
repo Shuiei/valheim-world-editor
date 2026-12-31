@@ -24,6 +24,8 @@
   <ItemGroup>
     <ProjectReference Include="../../src/ValheimRAFT.WorldEditor/ValheimRAFT.WorldEditor.csproj" />
     <ProjectReference Include="../../../../sdk/ValheimWorldEditor.Sdk/ValheimWorldEditor.Sdk.csproj" />
+    <!-- The editor's tests' stand-in for the game's world data, which the fake editor needs. -->
+    <Compile Include="../../../../editor/tests/Support/NoWorldGameData.cs" Link="Support/NoWorldGameData.cs" />
     <None Include="fixtures/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/ValheimRAFT.WorldEditor/worldeditor.json" Link="fixtures/worldeditor.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

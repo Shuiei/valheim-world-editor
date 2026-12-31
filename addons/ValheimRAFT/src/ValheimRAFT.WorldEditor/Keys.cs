@@ -18,7 +18,10 @@ internal static class Keys
     /// <summary>Vec3: a custom sail's corners, in the sail's frame (the name with 1 to 4 in place of the #).</summary>
     public const string SailCorner = "m_sailCorner#Hash";
 
-    /// <summary>Bytes: a custom sail's colour, red, green, blue and alpha as four bytes.</summary>
+    /// <summary>
+    /// Bytes: a custom sail's colour, red, green, blue and alpha, as four numbers of four bytes (ValheimRAFT 6), or as
+    /// four bytes (up to 5).
+    /// </summary>
     public const string SailColour = "m_mainColor";
 
     /// <summary>Bytes: the colour of the pattern drawn on a custom sail (as <see cref="SailColour"/>).</summary>
@@ -26,6 +29,27 @@ internal static class Keys
 
     /// <summary>Bytes: the colour of the logo drawn on a custom sail (as <see cref="SailColour"/>).</summary>
     public const string LogoColour = "m_logoColor";
+
+    /// <summary>Int: what a custom sail is made of (<see cref="SailPictures.Of"/>): 0 a cloth of its own, else one of the game's ships' sails.</summary>
+    public const string SailMaterial = "SailMaterialVariant";
+
+    /// <summary>Int: the picture of a custom sail's cloth, by the hash of its name.</summary>
+    public const string SailPicture = "m_mainHash";
+
+    /// <summary>Vec3 (x and y): how many times the cloth's picture goes across the sail, and from where.</summary>
+    public const string SailScale = "m_mainScale", SailOffset = "m_mainOffset";
+
+    /// <summary>Int: the pattern painted on a custom sail, by the hash of its name.</summary>
+    public const string Pattern = "m_patternHash";
+
+    /// <summary>The pattern's scale and offset, as the cloth's, and (float) its turn, 1 a whole one.</summary>
+    public const string PatternScale = "m_patternScale", PatternOffset = "m_patternOffset", PatternTurn = "m_patternRotation";
+
+    /// <summary>Int: the logo painted on a custom sail, by the hash of its name.</summary>
+    public const string Logo = "m_logoHash";
+
+    /// <summary>The logo's scale and offset, as the cloth's, and (float) its turn, 1 a whole one.</summary>
+    public const string LogoScale = "m_logoScale", LogoOffset = "m_logoOffset", LogoTurn = "m_logoRotation";
 
     /// <summary>The custom sail, its cloth woven by the mod between its corners while the game runs.</summary>
     public const string Sail = "MBSail";
