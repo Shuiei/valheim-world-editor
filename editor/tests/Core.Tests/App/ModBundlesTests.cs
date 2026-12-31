@@ -179,6 +179,8 @@ public sealed class ModBundlesTests : PretendHomeTestBase
         using var bundles = new GameBundles(dir, null);
         var mesh = Assert.Single(bundles.Named(AssetClassID.Mesh, "packed_plank"));
         Assert.Equal(3, bundles.VertexCountOf(mesh));
+        // One that says it is larger than is allowed is not unpacked.
+        Assert.Contains("unpacked", Assert.Throws<InvalidDataException>(() => ModBundles.Lz4(lzma, 10)).Message, StringComparison.Ordinal);
     }
 
     [Fact]

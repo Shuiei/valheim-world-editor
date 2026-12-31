@@ -264,7 +264,13 @@ no data tables. Everything is read at run time from the player's install:
   count, Unity's built-in Cube, Quad, Plane, Cylinder, Sphere and Capsule (in no bundle) are made
   (`BundleModels.PrimitiveMesh`, ids starting "~", each triangle wound both ways: `MeshData.BothWays`, which
   `GlView` draws with back faces culled so each side shows once), and a mod's placeholder material (`JVLmock_`/`_REPLACE_` names, Jötunn mock
-  shaders) gives way to the game's. Compressed meshes are unpacked (`GameBundles.ReadCompressedMesh`);
+  shaders) gives way to the game's. A mod prefab the game never reported is drawn as its bundle holds it
+  (`BundleModels.Models.cs`): placeholder meshes, materials and textures give way to the game's in the same way
+  (`BundleModels.Stands`, `Real`; its own stays when the game has none so named), Unity's built-in meshes
+  (`GameBundles.BuiltInMesh`) are the same made ones, and effects (particle and distortion shaders) on them are left
+  out. `MainWindow.ScanModPieces` reads the installed mods (`GameData.ScanMods`, `mod-scan.json`) once a session in the
+  background when the first world or the Workshop opens; `GlView.NamesChanged` then reads the models of the prefabs
+  that had no name, and the panels name them. Compressed meshes are unpacked (`GameBundles.ReadCompressedMesh`);
   crunched textures (formats 28, 29: one crn file holding every level) are unpacked to DXT1 or DXT5
   blocks by `editor/Core/App/Crunch.cs` (a port of crunch's decoder, Unity's format; `GameBundles.LoadTexture`
   picks the level, `GameTextures.Rgba` decodes it as any DXT one). `editor/Core/App/ModBundles.cs` copies the
@@ -274,7 +280,10 @@ no data tables. Everything is read at run time from the player's install:
   with "+".
 - Materials (`BundleModels.ViewMaterial`, the game's and the mods'): the main texture is `_MainTex`, else
   the first of `_Albedo`, `_BaseMap`, `_BaseColorMap`, `_MainTexture`, `_Diffuse`, `_BaseTexture` the
-  material has. Cut out: Standard's `_Mode` 1, cut-out shaders, vegetation and grass (at `_Cutoff`).
+  material has; those the shader itself has come first (`GameBundles.LookOf` reads its properties, culling and
+  blending), as materials keep what a shader they had before left. Cut out: Standard's `_Mode` 1, cut-out shaders,
+  vegetation and grass, and shaders with a `_Cutoff` and no `_Mode`, as the game's own for pieces (at `_Cutoff`).
+  Seen from both sides: shaders that cull nothing. Blended: the game's decals.
   Foliage (`MaterialData.Foliage`): vegetation and grass, which a click counts only where nothing solid is
   behind it along the ray (`GlView.PartHits`); a cut-out piece is picked like an opaque one.
   See-through (`MaterialData.Transparent`): Standard's `_Mode` 2 and 3 (fade, transparent) and

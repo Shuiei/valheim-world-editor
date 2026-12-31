@@ -95,8 +95,9 @@ its number of pieces). The headings are the mod's own groups (its crafting stati
 pieces come from two places:
 
 - **The mods installed on this computer**, in the BepInEx folders the editor knows (your Valheim's, your mod manager
-  profiles', those added in Settings). The Workshop reads their files the first time it opens, without the game, and
-  again only when they change; **Rescan mods** reads them again now. Their names and pictures come from the mods'
+  profiles', those added in Settings). The editor reads their files, without the game, when the first world or the
+  Workshop opens, and again only when they change (the first time can take a minute with many big mods; you can work
+  meanwhile); **Rescan mods** reads them again now. Their names and pictures come from the mods'
   own files. A piece read this way snaps by its own snap points, but its cost is not known (the mods set it when the
   game starts): it reads `Cost unknown`, and [Materials](#materials) lists it under **No known recipe**.
 - **A live game** running the mods with WorldEditorBridge (see [Live mode](live-mode.md#modded-games)): it tells their
