@@ -93,6 +93,9 @@ public static partial class ModManifests
         /// <summary>The hashes of the prefabs whose objects only hold data, worked out once the notes are complete.</summary>
         public HashSet<int> DataPrefabs => field ??= [.. Prefabs.Where(p => p.Value.Data).Select(p => StableHash.Of(p.Key))];
 
+        /// <summary>The prefabs the manifests say something of, by their hash, worked out once the notes are complete.</summary>
+        public Dictionary<int, string> PrefabNames => field ??= Prefabs.Keys.GroupBy(StableHash.Of).ToDictionary(g => g.Key, g => g.First());
+
         /// <summary>The data keys the manifests name, by their hash, worked out once the notes are complete.</summary>
         public Dictionary<int, string> KeyNames => field ??= Data.Keys.GroupBy(StableHash.Of).ToDictionary(g => g.Key, g => g.First());
     }
@@ -133,6 +136,13 @@ public static partial class ModManifests
     /// </summary>
     /// <param name="hash">The key's hash, as the game saves it.</param>
     public static string? KeyNameOf(int hash) => _notes.KeyNames.GetValueOrDefault(hash);
+
+    /// <summary>
+    /// The name of a prefab a manifest names under "prefabs", by its hash (PrefabCatalog.DisplayName: a mod's prefab
+    /// neither the game's files nor a live game told of); null when none names it.
+    /// </summary>
+    /// <param name="hash">The prefab's hash, as the game saves it.</param>
+    public static string? PrefabNameOf(int hash) => _notes.PrefabNames.GetValueOrDefault(hash);
 
     /// <summary>What a manifest says of a prefab; null when none says anything.</summary>
     public static PrefabNote? PrefabOf(string? prefab) => prefab == null ? null : _notes.Prefabs.GetValueOrDefault(prefab);

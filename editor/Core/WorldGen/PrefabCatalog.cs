@@ -10,9 +10,10 @@ namespace TerrainEditor.Terrain;
 public static partial class PrefabCatalog
 {
     /// <summary>
-    /// The name of a prefab: a building piece's, or any other kind's from the game's list; null when unknown.
+    /// The name of a prefab: a building piece's, or any other kind's from the game's list, else a mod's that an add-on
+    /// names (known as soon as a world opens, before the mods' own files are read); null when unknown.
     /// </summary>
-    public static string? DisplayName(int prefab) => PieceCatalog.Get(prefab)?.Name ?? NameOf(prefab);
+    public static string? DisplayName(int prefab) => PieceCatalog.Get(prefab)?.Name ?? NameOf(prefab) ?? App.ModManifests.PrefabNameOf(prefab);
 
     /// <summary>
     /// What a new object of a prefab needs in the save.

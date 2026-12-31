@@ -143,7 +143,7 @@ public sealed partial class InspectorPanel
         }
         _title.Text = Lang.T("inspect.head.many", many.Count);
         var kinds = many.GroupBy(i => s.Scene.Things[i].Prefab).OrderByDescending(g => g.Count()).ToList();
-        var named = kinds.Take(6).Select(g => Lang.T("map.msg.count", g.Count(), PrefabCatalog.DisplayName(g.Key) ?? Lang.T("inspect.prefab", g.Key)));
+        var named = kinds.Take(6).Select(g => Lang.T("map.msg.count", g.Count(), TitleOf(g.Key)));
         _where.Text = string.Join(" · ", kinds.Count > 6 ? named.Append(Lang.T("map.msg.more", kinds.Count - 6)) : named);
     }
 
