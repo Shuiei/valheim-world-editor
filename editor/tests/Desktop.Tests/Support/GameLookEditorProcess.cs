@@ -166,8 +166,9 @@ public class GameLookEditorProcess : EditorProcess
             // The row 60 m east, past the cell edge of an area three zones across (32 m east of the middle).
             added.Add(new NewObject(0, fir, new Vector3(60f, 46f, -29.5f + i), Vector3.Zero, 1f));
         }
-        // A chest (glass) high over the middle, to be seen with nothing but the sea behind it.
-        added.Add(new NewObject(0, StableHash.Of("piece_chest_wood"), new Vector3(0f, GlassHeight, 0f), Vector3.Zero, 1f));
+        // A chest (glass) high over the middle, to be seen with nothing but the sea behind it. It has a builder: without
+        // one it is a ruin's, which the view does not show at first.
+        added.Add(new NewObject(0, StableHash.Of("piece_chest_wood"), new Vector3(0f, GlassHeight, 0f), Vector3.Zero, 1f, Data: [new ObjectField("longs", ObjectField.CreatorKey, "77")]));
         var result = WorldWriter.Save(WorldSave.Load(world), [], added: added);
         if (!result.Saved)
         {
