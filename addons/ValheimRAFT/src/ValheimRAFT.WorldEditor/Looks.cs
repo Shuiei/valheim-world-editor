@@ -99,12 +99,16 @@ internal sealed class Looks(IEditorHost host, string editorVersion, Action<strin
         }
     }
 
-    /// <summary>Lists a folder's pictures by the hash of their names (its "_normal" ones only shade another).</summary>
+    /// <summary>Lists a folder's pictures by the hash of their names (its "_normal" ones only shade another); most have none.</summary>
     private void Find(string folder, string path)
     {
+        if (!Directory.Exists(path) && !File.Exists(path))
+        {
+            return;
+        }
         try
         {
-            foreach (string file in Directory.Exists(path) ? Directory.GetFiles(path) : [])
+            foreach (string file in Directory.GetFiles(path))
             {
                 string name = Path.GetFileNameWithoutExtension(file);
                 if (Endings.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase) && !name.EndsWith("_normal", StringComparison.OrdinalIgnoreCase))

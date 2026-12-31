@@ -6,13 +6,13 @@ internal sealed class PluginFolder : IDisposable
     private readonly string _folder = Directory.CreateTempSubdirectory("valheimraft-").FullName;
 
     /// <summary>The plugin's file (its name only: nothing reads it).</summary>
-    public string Plugin => Path.Combine(_folder, WorldEditor.Looks.Plugin);
+    public string Plugin => Path.Join(_folder, WorldEditor.Looks.Plugin);
 
     /// <summary>Puts a picture in Assets/Sails or Assets/Logos.</summary>
     /// <returns>Its path.</returns>
     public string Put(string folder, string name, byte[] picture)
     {
-        string path = Path.Combine(Directory.CreateDirectory(Path.Combine(_folder, "Assets", folder)).FullName, name);
+        string path = Path.Join(Directory.CreateDirectory(Path.Join(_folder, "Assets", folder)).FullName, name);
         File.WriteAllBytes(path, picture);
         return path;
     }

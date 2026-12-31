@@ -96,22 +96,14 @@ public sealed class LooksTests : IDisposable
     [Fact]
     public void AFolderThatCannotBeListedIsTold()
     {
-        if (OperatingSystem.IsWindows())
-        {
-            Assert.Skip("a folder's rights are set another way on Windows");
-            return;
-        }
-        string folder = Path.GetDirectoryName(_mod.Put(Looks.Sails, "waves.png", [1]))!;
-        var mode = File.GetUnixFileMode(folder);
-        File.SetUnixFileMode(folder, UnixFileMode.None);
-        try
-        {
-            Assert.Null(_mod.Looks(_log.Add).Picture(Looks.Sails, GameHash.Of("waves")));
-        }
-        finally
-        {
-            File.SetUnixFileMode(folder, mode);
-        }
-        Assert.Contains("UnauthorizedAccessException", Assert.Single(_log), StringComparison.Ordinal);
+        // A file in the folder's place: no account can list it.
+        string assets = Path.GetDirectoryName(Path.GetDirectoryName(_mod.Put(Looks.Logos, "bear.png", [1])))!;
+        File.WriteAllBytes(Path.Join(assets, Looks.Sails), []);
+        var looks = _mod.Looks(_log.Add);
+
+        Assert.Null(looks.Picture(Looks.Sails, GameHash.Of("waves")));
+        // The other folder's pictures are still there.
+        Assert.Equal([1], looks.Picture(Looks.Logos, GameHash.Of("bear")));
+        Assert.Contains(Looks.Sails, Assert.Single(_log), StringComparison.Ordinal);
     }
 }
