@@ -55,6 +55,11 @@ public sealed partial class GlView
                 continue;
             }
             any = true;
+            if (b.Material.HidesWater)
+            {
+                // Not seen, so not clicked: what is in the hull is.
+                continue;
+            }
             if (Picking.HitMesh(o, d, pm.Positions, pm.Submeshes[b.Sub], pm.Bounds, pre * m, cutY ?? float.MaxValue) is not float h)
             {
                 continue;

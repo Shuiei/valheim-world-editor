@@ -166,14 +166,14 @@ public sealed partial class Scenes
                 }
                 foreach (var f in nameSets)
                 {
-                    Try(f.Name, () => Blank(System.IO.Path.Combine(dir, f.Name + ".jpg"), canvas => WriteNames(canvas, ShotWidth, ShotHeight, (Name[])f.GetValue(null)!)));
+                    Try(f.Name, () => Blank(System.IO.Path.Combine(dir, f.Name + ".webp"), canvas => WriteNames(canvas, ShotWidth, ShotHeight, (Name[])f.GetValue(null)!)));
                 }
                 // The narrowest halves: the widest panel left of a pair.
                 int left = Math.Max(GroundPairLeft, Math.Max(AreaPanelRight, LandformPanelRight)), half = (ShotWidth - left) / 2;
                 foreach (var f in pairs)
                 {
                     var pair = (Pair)f.GetValue(null)!;
-                    Try(f.Name, () => Blank(System.IO.Path.Combine(dir, f.Name + ".jpg"), canvas =>
+                    Try(f.Name, () => Blank(System.IO.Path.Combine(dir, f.Name + ".webp"), canvas =>
                     {
                         PairLabel(canvas, pair.Before, left + (half / 2f), half - 16);
                         PairLabel(canvas, pair.After, left + (half * 1.5f), half - 16);

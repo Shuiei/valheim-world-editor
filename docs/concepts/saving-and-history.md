@@ -119,7 +119,7 @@ it touched. Tags say a step is **applied** (saved or sent to the game), made by 
 session**. It keeps every step by default, as long as they take less than 2 GB of memory (past that the oldest go
 first); **Settings → History → Steps kept** keeps only that many instead.
 
-![The History panel after five edits, the last one undone](../images/history.jpg)
+![The History panel after five edits, the last one undone](../images/history.webp)
 *The last step was undone with **Back to here**: it is greyed out and offers **Redo to here**.*
 
 There are two ways back:
@@ -182,10 +182,10 @@ steps it kept and when the last one was made:
 | **Throw it away** | Deletes what was kept. |
 | **Not now** | Opens the world as it is. You are asked again the next time you open it. |
 
-![The question shown on opening a world after a crash: how many steps were kept, when the last was made, and Bring it back, Throw it away and Not now](../images/after-crash-offer.jpg)
+![The question shown on opening a world after a crash: how many steps were kept, when the last was made, and Bring it back, Throw it away and Not now](../images/after-crash-offer.webp)
 *The question, over the map of the world just opened. Nothing is brought back until you choose.*
 
-![The 3D editor after Bring it back: a raised hill, a patch of dirt and trees, 1 zone and 6 added objects unsaved, their steps in the History panel](../images/after-crash-back.jpg)
+![The 3D editor after Bring it back: a raised hill, a patch of dirt and trees, 1 zone and 6 added objects unsaved, their steps in the History panel](../images/after-crash-back.webp)
 *Brought back: the changes are pending again (**Unsaved** in the top bar), and History has their steps to undo.*
 
 - **The world was saved since.** The editor makes your changes again on the world as it is now. Where both changed the
@@ -214,7 +214,7 @@ turns them off. The editor deletes only copies it made itself and that nobody ch
 computer keeps the world. Of a [rented server's world](../guides/edit-a-rented-server.md#a-rented-game-server) the
 editor keeps the last five downloads instead, whatever that setting says.
 
-![The message after the first save, naming the copy of the world's folder made before it](../images/backup-made.jpg)
+![The message after the first save, naming the copy of the world's folder made before it](../images/backup-made.webp)
 *After the first save: the message names the copy of the world as it was.*
 
 Two copies do not go far back. Keep your own copy of any world you care about (see

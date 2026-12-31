@@ -13,8 +13,8 @@ public sealed partial class Scenes
     public static string[]? Sftp { get; } = Environment.GetEnvironmentVariable("DOCS_SFTP") is { Length: > 0 } s ? s.Split(' ', StringSplitOptions.RemoveEmptyEntries) : null;
 
     /// <summary>
-    /// rented-server-form.jpg (the form filled in), rented-server-worlds.jpg (the worlds found, to choose from) and
-    /// rented-server-save.jpg (the question before a save, naming the server it goes to; answered Cancel, so the
+    /// rented-server-form.webp (the form filled in), rented-server-worlds.webp (the worlds found, to choose from) and
+    /// rented-server-save.webp (the question before a save, naming the server it goes to; answered Cancel, so the
     /// server's world stays as it is). The login shown is made up: the real one is only in the form while it is used.
     /// </summary>
     private void RentedServer(Editor e)
@@ -30,12 +30,12 @@ public sealed partial class Scenes
         e.Send("wait 800");
         e.Send("set Name|Midgard");
         Login(e, shown);
-        e.Shot(Out("rented-server-form.jpg"));
+        e.Shot(Out("rented-server-form.webp"));
         Login(e, real);
         e.Send("click Find the worlds");
         e.Send("wait 4000");
         Login(e, shown);
-        e.Shot(Out("rented-server-worlds.jpg"));
+        e.Shot(Out("rented-server-worlds.webp"));
         // The first one listed, the Docs world, downloaded: its map, then a hill on the bare zone.
         e.Send("click Open");
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -50,11 +50,11 @@ public sealed partial class Scenes
         }
         Stroke(e, "D1", P(-4, 2), 10, hold: 6000, steps: 3);
         e.Send("key Escape");
-        // The hill below the question, as in save-confirm.jpg.
+        // The hill below the question, as in save-confirm.webp.
         Camera(e, 0, -14, 200, 34, 46);
         e.Send("click Save to world");
         e.Send("wait 1000");
-        e.Shot(Out("rented-server-save.jpg"));
+        e.Shot(Out("rented-server-save.webp"));
         e.Send("click Cancel");
     }
 

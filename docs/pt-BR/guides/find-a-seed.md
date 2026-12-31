@@ -1,4 +1,4 @@
-<!-- source: cccbe33c -->
+<!-- source: 1876e31b -->
 # Encontrar uma semente com o que você quer perto do início
 
 Deixe o editor examinar muitas sementes e escolher uma cujo ponto inicial tenha por perto os biomas, comerciantes ou

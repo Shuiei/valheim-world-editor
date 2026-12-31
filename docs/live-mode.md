@@ -5,7 +5,7 @@ Edit the world of a running game or dedicated server while people play: they see
 **Where:** start page, **Edit live** on **Home** or **My game**, or **A dedicated server** · **Key:** `Ctrl+S` applies ·
 **Works in:** your own game (single player or the world you host), a dedicated server
 
-![The 3D editor connected to a running server: LIVE, Reload and Auto in the top bar, a new hut marked with green dots](images/live.jpg)
+![The 3D editor connected to a running server: LIVE, Reload and Auto in the top bar, a new hut marked with green dots](images/live.webp)
 *Connected to a running server: **LIVE**, **Reload** and **Auto** in the top bar, and a hut the game does not have yet
 ("Not applied: 1 zone, 40 added", green dots on the new pieces).*
 
@@ -48,7 +48,7 @@ The status bar then says what was done, for example "Applied to the running game
 the game does not answer, nothing is marked as applied and the next apply sends it again. One apply runs at a
 time: a second press waits and sends only what is still pending.
 
-![The same hut after Apply live: All applied, no green dots, and the status bar with the apply result](images/live-applied.jpg)
+![The same hut after Apply live: All applied, no green dots, and the status bar with the apply result](images/live-applied.webp)
 *After **Apply live**: "All applied", the green dots gone, and the status bar says "Applied to the running game: …".*
 
 **Auto** makes every change an apply. It waits for the end of a stroke, so a long brush stroke goes as one apply.
@@ -78,7 +78,7 @@ fire burning down, a chest used) comes in without a word.
 
 The details are in [Following the game](concepts/live-editing.md#following-the-game).
 
-<!-- picture: live-apply-over.jpg: live world, a 3 × 3 area where you raised ground in one zone and a player then dug in the same zone; Apply live pressed: the "Apply over the game's changes" question with its text naming the zone, and the Apply and Not now buttons, over the 3D view -->
+<!-- picture: live-apply-over.webp: live world, a 3 × 3 area where you raised ground in one zone and a player then dug in the same zone; Apply live pressed: the "Apply over the game's changes" question with its text naming the zone, and the Apply and Not now buttons, over the 3D view -->
 
 ## Players
 
@@ -86,7 +86,7 @@ Connected players are drawn at their place with their name: blue posts in the 3D
 They move as the players do (every 2 seconds in 3D, every 5 on the map). In the top bar, beside **LIVE**, pick a
 player in the list and press **Go**: the camera goes to them, and the area moves to them when they are outside it.
 
-<!-- picture: live-players.jpg: live world with two players connected, 3D view at about 60 m showing two blue posts with their names over a base, the top bar's player list beside LIVE with a name chosen and the Go button visible -->
+<!-- picture: live-players.webp: live world with two players connected, 3D view at about 60 m showing two blue posts with their names over a base, the top bar's player list beside LIVE with a name chosen and the Go button visible -->
 
 ## Moving things
 

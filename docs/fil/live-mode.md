@@ -8,7 +8,7 @@ sandaling i-apply mo ito.
 **Key:** `Ctrl+S` ang nag-a-apply · **Gumagana sa:** sarili mong laro (single player o ang mundong hino-host mo), isang
 dedicated server
 
-![Ang 3D editor na nakakonekta sa tumatakbong server: LIVE, I-reload at Auto sa top bar, isang bagong kubo na may markang berdeng tuldok](../images/live.jpg)
+![Ang 3D editor na nakakonekta sa tumatakbong server: LIVE, I-reload at Auto sa top bar, isang bagong kubo na may markang berdeng tuldok](../images/live.webp)
 *Nakakonekta sa tumatakbong server: **LIVE**, **I-reload** at **Auto** sa top bar, at isang kubong wala pa sa laro
 ("Hindi na-apply: 1 zone, 40 idinagdag", mga berdeng tuldok sa mga bagong piece).*
 
@@ -56,7 +56,7 @@ Pagkatapos, sinasabi ng status bar ang nagawa, halimbawa "Na-apply sa tumatakbon
 hindi sumasagot ang laro, walang minamarkahang na-apply at ipapadala ulit ito ng susunod na pag-apply. Isang pag-apply
 lang ang tumatakbo bawat pagkakataon: naghihintay ang ikalawang pindot at ang nakabinbin pa lang ang ipinapadala.
 
-![Ang parehong kubo pagkatapos ng I-apply nang live: Na-apply lahat, walang berdeng tuldok, at ang status bar na may resulta ng pag-apply](../images/live-applied.jpg)
+![Ang parehong kubo pagkatapos ng I-apply nang live: Na-apply lahat, walang berdeng tuldok, at ang status bar na may resulta ng pag-apply](../images/live-applied.webp)
 *Pagkatapos ng **I-apply nang live**: "Na-apply lahat", wala na ang mga berdeng tuldok, at sinasabi ng status bar ang
 "Na-apply sa tumatakbong laro: …".*
 
@@ -90,7 +90,7 @@ sa Kasaysayan. Sinasabi ng status bar ang dumating, halimbawa "Mula sa laro: 2 b
 
 Nasa [Pagsunod sa laro](concepts/live-editing.md#pagsunod-sa-laro) ang mga detalye.
 
-<!-- picture: live-apply-over.jpg: live world, a 3 × 3 area where you raised ground in one zone and a player then dug in the same zone; Apply live pressed: the "Apply over the game's changes" question with its text naming the zone, and the Apply and Not now buttons, over the 3D view -->
+<!-- picture: live-apply-over.webp: live world, a 3 × 3 area where you raised ground in one zone and a player then dug in the same zone; Apply live pressed: the "Apply over the game's changes" question with its text naming the zone, and the Apply and Not now buttons, over the 3D view -->
 
 ## Mga player
 
@@ -99,7 +99,7 @@ asul na tuldok sa mapa. Gumagalaw sila kasabay ng mga player (bawat 2 segundo sa
 tabi ng **LIVE**, pumili ng player sa listahan at pindutin ang **Pumunta**: pupunta sa kanila ang camera, at lilipat sa
 kanila ang area kapag nasa labas nito sila.
 
-<!-- picture: live-players.jpg: live world with two players connected, 3D view at about 60 m showing two blue posts with their names over a base, the top bar's player list beside LIVE with a name chosen and the Go button visible -->
+<!-- picture: live-players.webp: live world with two players connected, 3D view at about 60 m showing two blue posts with their names over a base, the top bar's player list beside LIVE with a name chosen and the Go button visible -->
 
 ## Paglilipat ng mga bagay
 

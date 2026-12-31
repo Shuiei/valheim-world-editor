@@ -212,9 +212,9 @@ public sealed class AddOnsTests : IDisposable
     public void AddOnsAreNextToTheProgramOrTheMacApp()
     {
         string program = Path.Combine(_dir, "Editor");
-        Assert.Equal([Path.Combine(program, "addons")], AddOns.FoldersFor(program));
+        Assert.Equal([Path.Combine(program, "addons")], BesideProgram.Folders(program, "addons"));
         string mac = Path.Combine(_dir, "Apps", "ValheimWorldEditor.app", "Contents", "MacOS");
-        Assert.Equal([Path.Combine(mac, "addons"), Path.Combine(_dir, "Apps", "addons")], AddOns.FoldersFor(mac));
+        Assert.Equal([Path.Combine(mac, "addons"), Path.Combine(_dir, "Apps", "addons")], BesideProgram.Folders(mac, "addons"));
         Assert.Equal([Path.Combine(_dir, "addons")], AddOns.Folders);
     }
 }

@@ -5,7 +5,7 @@ See a seed's world before it exists, search many seeds for one that suits you, a
 **Where:** start page, **Create** → **A new world** → **Make a new world** · **Key:** none · **Works in:** the start page
 (no world needs to be open)
 
-![A seed's world on the New world page: land coloured by biome, the start, bosses' altars and traders' spots marked, the seed's facts on the right](images/new-world.jpg)
+![A seed's world on the New world page: land coloured by biome, the start, bosses' altars and traders' spots marked, the seed's facts on the right](images/new-world.webp)
 *The red dot is the start, purple diamonds are bosses' altars, the yellow, green and pink dots are the traders' spots.
 The column on the right lists the seed's facts, here scrolled down to the bosses' nearest altars.*
 
@@ -27,7 +27,7 @@ any mod, console players on crossplay included (unless you choose a world genera
 7. Pick a spot in the generated zones and press **Edit in 3D**. To edit elsewhere, [generate zones](map.md#generate-zones)
    there from the map, or play the world: the game makes each place as players come near it.
 
-![The New world page with Generate the zones round the start switched on, 5 zones each way, beside a seed's map](images/new-world-zones.jpg)
+![The New world page with Generate the zones round the start switched on, 5 zones each way, beside a seed's map](images/new-world-zones.webp)
 *With **Generate the zones round the start** on, the new world holds its trees, rocks and places there from the
 first moment.*
 
@@ -67,7 +67,7 @@ them: the editor replays the game's placement rules, read from your Valheim's fi
 
 ## Dungeons
 
-![The same seed with four kinds of dungeon shown as small coloured squares, and the Dungeons (the nearest) list](images/new-world-dungeons.jpg)
+![The same seed with four kinds of dungeon shown as small coloured squares, and the Dungeons (the nearest) list](images/new-world-dungeons.webp)
 *Four kinds switched on: each small square is one dungeon, its colour its kind, as in the switches and in
 **Dungeons (the nearest)** (distance, biome, how many in the world and within 2 km).*
 
@@ -100,7 +100,7 @@ land joined to land without crossing deeper water.
 
 ## Find a seed
 
-![Find a seed: the wish list, then the best seeds found, each as a small map with its seed and score](images/new-world-find.jpg)
+![Find a seed: the wish list, then the best seeds found, each as a small map with its seed and score](images/new-world-find.webp)
 *The wishes (here a large landmass with land all around, a Swamp within 1500 m and a Mountain within 2000 m, 150
 seeds); the best seeds found under **Found seeds**, best first. The first was clicked: its border lights up and its
 world fills the large map.*
@@ -166,7 +166,7 @@ you choose it. Wishes for traders or bosses make the search a few times slower.
 - Nothing is made until **Create world**: **Start** and closing the page leave no trace. To remove a world you made,
   delete its folder from the world folder it was saved in.
 
-![A new world, Generator Riverheim 1.2.1 with its note, and a Riverheim seed's world with the start, bosses and traders](images/new-world-riverheim.jpg)
+![A new world, Generator Riverheim 1.2.1 with its note, and a Riverheim seed's world with the start, bosses and traders](images/new-world-riverheim.webp)
 *With the Riverheim add-on in use, **Generator** reads Riverheim and its version, and the note under it says what a
 Riverheim world asks of its players. The map and the facts are Riverheim's own world for this seed.*
 

@@ -51,6 +51,9 @@ namespace TerrainEditor.Desktop;
 ///    docs search &lt;words&gt;            the Help window's search: {"hits": what it found}
 ///    docs shot &lt;file.png&gt;            a picture of the Help window
 ///    docs close                     the Help window closed
+///    helpfiles &lt;release&gt; &lt;lang&gt; [ms] the translated Help as a release offers it: its files from the folder
+///                                   release in place of GitHub (each piece ms late), kept in the folder lang in place
+///                                   of the one next to the program; the start page is made anew, with its offer
 ///    drawing &lt;file.png&gt;             the Draw a world page with that master map opened as its drawing
 ///    state                          what is shown, the objects, what is pending, frames drawn
 ///    quit
@@ -121,6 +124,7 @@ public static partial class Driver
         ["workshop"] = CmdWorkshop,
         ["bounds"] = CmdBounds,
         ["docs"] = CmdDocs,
+        ["helpfiles"] = CmdHelpFiles,
         ["drawing"] = CmdDrawing,
         ["state"] = CmdState,
         ["quit"] = CmdState,

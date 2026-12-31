@@ -6,7 +6,7 @@ namespace TerrainEditor.DocsScreenshots;
 public sealed partial class Scenes
 {
     /// <summary>
-    /// area.jpg: the Region tool's Select objects chosen on a box round a dense clump of trees, rocks, bushes and
+    /// area.webp: the Region tool's Select objects chosen on a box round a dense clump of trees, rocks, bushes and
     /// mushrooms (Pickables shown in View), not done yet: the kind chips count what is inside.
     /// </summary>
     private void Area(Editor e)
@@ -22,11 +22,11 @@ public sealed partial class Scenes
         AreaAction(e, P(-14, -13), P(14, 13), "Select objects", apply: false);
         Camera(e, 10, 0, 200, 55, 64);
         e.Send("wait 500");
-        e.Shot(Out("area.jpg"));
+        e.Shot(Out("area.webp"));
     }
 
     /// <summary>
-    /// area-polygon.jpg: a polygon drawn round part of a wood with the Region tool, and area-polygon-done.jpg: the wood
+    /// area-polygon.webp: a polygon drawn round part of a wood with the Region tool, and area-polygon-done.webp: the wood
     /// after Select objects handed what the polygon held to the Select tool, and Delete took it out.
     /// </summary>
     private void AreaPolygon(Editor e)
@@ -42,14 +42,14 @@ public sealed partial class Scenes
         e.Send("key Return");
         RegionAction(e, "Select objects");
         Camera(e, 12, 0, 200, 55, 70);
-        e.Shot(Out("area-polygon.jpg"));
+        e.Shot(Out("area-polygon.webp"));
         e.Send("key Return");
         e.Send("key Delete");
-        e.Shot(Out("area-polygon-done.jpg"));
+        e.Shot(Out("area-polygon-done.webp"));
     }
 
     /// <summary>
-    /// area-regrow.jpg: a bare box on the bare zone, then the same box after Regrow nature, same camera: the game's own
+    /// area-regrow.webp: a bare box on the bare zone, then the same box after Regrow nature, same camera: the game's own
     /// trees, bushes and rocks for the biome, and the status bar saying what grew.
     /// </summary>
     private void AreaRegrow(Editor e)
@@ -58,20 +58,20 @@ public sealed partial class Scenes
         AreaAction(e, P(-18, -18), P(18, 18), "Regrow nature", apply: false);
         Camera(e, 29, 0, 200, 42, 80);
         e.Send("wait 500");
-        string before = Out("before-area-regrow.jpg"), after = Out("after-area-regrow.jpg");
+        string before = Out("before-area-regrow.webp"), after = Out("after-area-regrow.webp");
         e.Shot(before);
         e.Send("key Return");
         WaitForMessage(e, "Regrew");
         e.Shot(after, keepMessage: true);
         // The message takes two lines: the halves end above it. The cut leaves the Mask card out; it is kept once.
-        Halves(Out("area-regrow.jpg"), RegrowPair, before, after, new HalvesCut(1000, AreaPanelRight, 830, [MaskCard]));
+        Halves(Out("area-regrow.webp"), RegrowPair, before, after, new HalvesCut(1000, AreaPanelRight, 830, [MaskCard]));
     }
 
-    /// <summary>area-regrow.jpg's halves.</summary>
+    /// <summary>area-regrow.webp's halves.</summary>
     private static readonly Pair RegrowPair = new("Bare", "After Regrow nature");
 
     /// <summary>
-    /// paste.jpg: a copied wood of a few dozen trees and rocks being pasted (one copy), turned 30°, over open grass,
+    /// paste.webp: a copied wood of a few dozen trees and rocks being pasted (one copy), turned 30°, over open grass,
     /// before the click that puts it down.
     /// </summary>
     private void Paste(Editor e)
@@ -103,11 +103,11 @@ public sealed partial class Scenes
         e.Send("wait 300");
         Move(e, P(-62, 0));
         e.Send("wait 500");
-        e.Shot(Out("paste.jpg"));
+        e.Shot(Out("paste.webp"));
     }
 
     /// <summary>
-    /// paste-stack.jpg: a hut with a floor and a flat roof, copied and pasted three times upwards with Repeat (stack),
+    /// paste-stack.webp: a hut with a floor and a flat roof, copied and pasted three times upwards with Repeat (stack),
     /// seen from the ground: beside the original, the three floors one click placed.
     /// </summary>
     private void PasteStack(Editor e)
@@ -135,11 +135,11 @@ public sealed partial class Scenes
         e.Send($"mouse down {P(-10, 0).X} {P(-10, 0).Z}");
         e.Send($"mouse up {P(-10, 0).X} {P(-10, 0).Z}");
         e.Send("wait 500");
-        e.Shot(Out("paste-stack.jpg"));
+        e.Shot(Out("paste-stack.webp"));
     }
 
     /// <summary>
-    /// plant-brush.jpg: the Meadows woods preset in the Place brush over open grass, seen from low down: the
+    /// plant-brush.webp: the Meadows woods preset in the Place brush over open grass, seen from low down: the
     /// see-through trees and bushes inside the circle are what a click places.
     /// </summary>
     private void PlantBrush(Editor e)
@@ -151,11 +151,11 @@ public sealed partial class Scenes
         e.Send("wait 300");
         Move(e, P(0, 0));
         e.Send("wait 500");
-        e.Shot(Out("plant-brush.jpg"));
+        e.Shot(Out("plant-brush.webp"));
     }
 
     /// <summary>
-    /// place-brush-before-after.jpg: the same brush, before the click (the preview in its circle) and after it (the
+    /// place-brush-before-after.webp: the same brush, before the click (the preview in its circle) and after it (the
     /// trees standing on the same spot), side by side.
     /// </summary>
     private void PlaceBrushBeforeAfter(Editor e)
@@ -170,8 +170,8 @@ public sealed partial class Scenes
         e.Send("wait 300");
         Move(e, at);
         e.Send("wait 500");
-        var (before, after) = ClickBetweenShots(e, at, "place-brush-before-after.jpg", keepMessage: false);
-        Halves(Out("place-brush-before-after.jpg"), OneClickPair, before, after,
+        var (before, after) = ClickBetweenShots(e, at, "place-brush-before-after.webp", keepMessage: false);
+        Halves(Out("place-brush-before-after.webp"), OneClickPair, before, after,
             new HalvesCut(0, Keep: [new SKRectI(GroundPairLeft, GroundPairTop, 452, 842)], From: 770));
     }
 
@@ -196,7 +196,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// place-line.jpg: birches every 4 m along a smooth curve through five points beside a paved path (place.md), shown
+    /// place-line.webp: birches every 4 m along a smooth curve through five points beside a paved path (place.md), shown
     /// before Enter with the Line panel beside it.
     /// </summary>
     private void PlaceLine(Editor e)
@@ -220,10 +220,10 @@ public sealed partial class Scenes
         }
         Move(e, P(24, 20));
         Camera(e, 10, 0, 200, 42, 56);
-        e.Shot(Out("place-line.jpg"));
+        e.Shot(Out("place-line.webp"));
     }
 
-    /// <summary>plant-line.jpg: a fence being laid with Build along a line through points, end to end (build.md).</summary>
+    /// <summary>plant-line.webp: a fence being laid with Build along a line through points, end to end (build.md).</summary>
     private void PlantLine(Editor e)
     {
         Bare(e);
@@ -237,13 +237,13 @@ public sealed partial class Scenes
         }
         Move(e, P(20, 10));
         Camera(e, 12, 0, 200, 40, 52);
-        e.Shot(Out("plant-line.jpg"));
+        e.Shot(Out("plant-line.webp"));
         e.Send("click Clear shape (Esc)");
         Lay(e, "One piece");
     }
 
     /// <summary>
-    /// line-shapes.jpg: Build's other ways to lay a piece end to end: a stake wall Circle and stone walls in a Rectangle
+    /// line-shapes.webp: Build's other ways to lay a piece end to end: a stake wall Circle and stone walls in a Rectangle
     /// two layers high, seen from the side; the dock's foot shows Rectangle and Layers 2 (build.md).
     /// </summary>
     private void LineShapes(Editor e)
@@ -261,12 +261,12 @@ public sealed partial class Scenes
         Camera(e, 2, 0, 200, 22, 44);
         e.Send("wait 300");
         Move(e, P(0, 30));
-        e.Shot(Out("line-shapes.jpg"));
+        e.Shot(Out("line-shapes.webp"));
         Lay(e, "One piece");
     }
 
     /// <summary>
-    /// plant-grid.jpg: carrots and turnips being placed on a grid turned 15° over cultivated ground, seen from close
+    /// plant-grid.webp: carrots and turnips being placed on a grid turned 15° over cultivated ground, seen from close
     /// above so each cell's crop shows.
     /// </summary>
     private void PlantGrid(Editor e)
@@ -290,10 +290,10 @@ public sealed partial class Scenes
         e.Send("wait 300");
         Drag(e, P(-6, -4), P(6, 4));
         Move(e, P(0, 30));
-        e.Shot(Out("plant-grid.jpg"));
+        e.Shot(Out("plant-grid.webp"));
     }
 
-    /// <summary>plant-zone.jpg: bushes and young trees for a polygon drawn point by point, shown before Enter.</summary>
+    /// <summary>plant-zone.webp: bushes and young trees for a polygon drawn point by point, shown before Enter.</summary>
     private void PlantZone(Editor e)
     {
         Bare(e);
@@ -306,11 +306,11 @@ public sealed partial class Scenes
             Click(e, p);
         }
         Camera(e, -12, 0, 20, 50, 62);
-        e.Shot(Out("plant-zone.jpg"));
+        e.Shot(Out("plant-zone.webp"));
     }
 
     /// <summary>
-    /// place-chooser.jpg: the Place tool's Choose kinds card searching "rock", BigRock ticked and placed once: the Rocks
+    /// place-chooser.webp: the Place tool's Choose kinds card searching "rock", BigRock ticked and placed once: the Rocks
     /// category counts the ticked kind, BigRock heads the Recent row.
     /// </summary>
     private void PlaceChooser(Editor e)
@@ -325,11 +325,11 @@ public sealed partial class Scenes
         e.Send("type Search kinds|rock");
         Camera(e, -10, 2, 200, 40, 30);
         e.Send("wait 300");
-        e.Shot(Out("place-chooser.jpg"));
+        e.Shot(Out("place-chooser.webp"));
     }
 
     /// <summary>
-    /// spawn-points.jpg: close on spawn points placed by a hut (two boars and a draugr), each a box with its marker, the
+    /// spawn-points.webp: close on spawn points placed by a hut (two boars and a draugr), each a box with its marker, the
     /// draugr one selected and open in the Inspector.
     /// </summary>
     private void SpawnPoints(Editor e)
@@ -350,11 +350,11 @@ public sealed partial class Scenes
         Click(e, P(-2, 4));
         e.Send("key I");
         e.Send("wait 300");
-        e.Shot(Out("spawn-points.jpg"));
+        e.Shot(Out("spawn-points.webp"));
     }
 
     /// <summary>
-    /// guide-forest-zone.jpg: Place's Polygon mode with the Meadows woods preset, Clumping 50% and Patch size 30 m: a polygon
+    /// guide-forest-zone.webp: Place's Polygon mode with the Meadows woods preset, Clumping 50% and Patch size 30 m: a polygon
     /// about 60 × 40 m previewed in groves and clearings, the panel's Polygon fill rows in view.
     /// </summary>
     private void GuideForestZone(Editor e)
@@ -376,10 +376,10 @@ public sealed partial class Scenes
         // The panel scrolled down to its Polygon fill rows.
         e.Scroll(270, 600, 6);
         e.Send("wait 500");
-        e.Shot(Out("guide-forest-zone.jpg"));
+        e.Shot(Out("guide-forest-zone.webp"));
     }
 
-    /// <summary>select-building.jpg: one wall clicked, then Whole building: the hut's every piece selected.</summary>
+    /// <summary>select-building.webp: one wall clicked, then Whole building: the hut's every piece selected.</summary>
     private void SelectBuilding(Editor e)
     {
         Bare(e, unsaved: false);
@@ -390,7 +390,7 @@ public sealed partial class Scenes
         Click(e, P(4, 0));
         e.Send("click Whole building");
         Camera(e, 6, 0, 200, 35, 30);
-        e.Shot(Out("select-building.jpg"), keepMessage: true);
+        e.Shot(Out("select-building.webp"), keepMessage: true);
     }
 
     /// <summary>A hut with a chest and a fire pit inside, seen from above at an angle: the Select tool on.</summary>
@@ -409,7 +409,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// select-pick.jpg: Pick Built pieces only, a box over a hut among rocks, bushes and young trees: the hut alone.
+    /// select-pick.webp: Pick Built pieces only, a box over a hut among rocks, bushes and young trees: the hut alone.
     /// </summary>
     private void SelectPick(Editor e)
     {
@@ -423,11 +423,11 @@ public sealed partial class Scenes
         e.Send("wait 300");
         Drag(e, P(12, -10), P(-12, 10), mods: "alt");
         e.Send("wait 300");
-        e.Shot(Out("select-pick.jpg"), keepMessage: true);
+        e.Shot(Out("select-pick.webp"), keepMessage: true);
     }
 
     /// <summary>
-    /// select-zone-drawing.jpg and select-zone.jpg: with "A drag draws: An outline on the ground", a selection ring drawn
+    /// select-zone-drawing.webp and select-zone.webp: with "A drag draws: An outline on the ground", a selection ring drawn
     /// with Alt around rocks and bushes, then the selection it made.
     /// </summary>
     private void SelectZone(Editor e)
@@ -439,9 +439,9 @@ public sealed partial class Scenes
         (double X, double Z)[] ring = [P(-12, -10), P(6, -12), P(14, -2), P(10, 10), P(-6, 12), P(-14, 2), P(-12, -9)];
         Path(e, ring, steps: 2, hold: 30, mods: "alt", release: false);
         Camera(e, 8, 0, 200, 48, 40);
-        e.Shot(Out("select-zone-drawing.jpg"));
+        e.Shot(Out("select-zone-drawing.webp"));
         e.Send($"mouse up {ring[^1].X} {ring[^1].Z} left alt");
         e.Send("wait 300");
-        e.Shot(Out("select-zone.jpg"), keepMessage: true);
+        e.Shot(Out("select-zone.webp"), keepMessage: true);
     }
 }

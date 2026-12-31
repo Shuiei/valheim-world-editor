@@ -10,7 +10,7 @@
     <RootNamespace>TerrainEditor.DocsScreenshots</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <!-- The window's shots brought to its size and saved as JPEG: the SkiaSharp the app has through Avalonia. -->
+    <!-- The window's shots brought to its size and saved as WebP: the SkiaSharp the app has through Avalonia. -->
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
     <!-- The captions drawn on the pictures shaped as the app shapes its text (Thai's marks placed over their letters). -->

@@ -119,7 +119,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// build-world.jpg: the Build tool in a world (build.md): a hut built on levelled ground (its floor laid in a grid,
+    /// build-world.webp: the Build tool in a world (build.md): a hut built on levelled ground (its floor laid in a grid,
     /// its walls round a rectangle two high, a chest on the floor), and a fence being laid along a line beside it; the
     /// Build dock along the bottom with Lay on Line, the building bar beside the rail with Built by.
     /// </summary>
@@ -142,13 +142,13 @@ public sealed partial class Scenes
         // The dock hides the lower part of the view: the camera looks at a point nearer than the hut.
         Camera(e, -2, 4, 200, 50, 44);
         e.Send("wait 500");
-        e.Shot(Out("build-world.jpg"));
+        e.Shot(Out("build-world.webp"));
         e.Send("click Clear shape (Esc)");
         Lay(e, "One piece");
     }
 
     /// <summary>
-    /// build-front.jpg: the arrow at the front of a piece being placed (build.md): a chair following the pointer on
+    /// build-front.webp: the arrow at the front of a piece being placed (build.md): a chair following the pointer on
     /// a floor in the Workshop, its back to the wall, the arrow on the floor before its seat.
     /// </summary>
     private void BuildFront(Editor e)
@@ -164,7 +164,7 @@ public sealed partial class Scenes
         e.Send("check Support check|off");
         Piece(e, "piece_chair02");
         PlotCamera(e, 0.2, 2.2, 200, 38, 11, 0.6, -1.2);
-        e.Shot(Out("build-front.jpg"));
+        e.Shot(Out("build-front.webp"));
     }
 
     /// <summary>The Build panel's Pieces tab on its Building tab, its list scrolled down to the wooden pieces.</summary>
@@ -216,7 +216,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// blueprints.jpg (a small hut saved as a blueprint, in the Blueprints panel) and guide-paste-blueprint.jpg (its
+    /// blueprints.webp (a small hut saved as a blueprint, in the Blueprints panel) and guide-paste-blueprint.webp (its
     /// Paste clicked: the hut follows the cursor see-through over the flat meadow, turned 45°).
     /// </summary>
     private void Blueprints(Editor e)
@@ -225,7 +225,7 @@ public sealed partial class Scenes
         SaveHut(e, "Small hut", 2);
         e.Send("click Blueprints…");
         Camera(e, 10, 0, 200, 40, 40);
-        e.Shot(Out("blueprints.jpg"), keepMessage: true);
+        e.Shot(Out("blueprints.webp"), keepMessage: true);
         e.Send("click Paste");
         e.Send("wait 500");
         e.Send("check Clear the site (dig the ground in its way, take away trees and rocks)|off");
@@ -239,12 +239,12 @@ public sealed partial class Scenes
         Camera(e, -10, 18, 200, 40, 36);
         Move(e, P(-20, 18));
         e.Send("wait 800");
-        e.Shot(Out("guide-paste-blueprint.jpg"));
+        e.Shot(Out("guide-paste-blueprint.webp"));
     }
 
     /// <summary>
-    /// blueprint-ground-save.jpg (a hut on a raised, paved and fenced terrace with a cellar dug in it, copied and being saved: Keep
-    /// the ground in the dialog) and blueprint-ground.jpg (the blueprint pasted from the library on the flat meadow
+    /// blueprint-ground-save.webp (a hut on a raised, paved and fenced terrace with a cellar dug in it, copied and being saved: Keep
+    /// the ground in the dialog) and blueprint-ground.webp (the blueprint pasted from the library on the flat meadow
     /// beside it, turned a quarter, its terrace and cellar with it: the first one left, the pasted one right).
     /// </summary>
     private void BlueprintGround(Editor e)
@@ -271,7 +271,7 @@ public sealed partial class Scenes
         e.Send("click Save blueprint…");
         e.Send("wait 500");
         e.Send("type |Hut with a cellar");
-        e.Shot(Out("blueprint-ground-save.jpg"));
+        e.Shot(Out("blueprint-ground-save.webp"));
         e.Send("click Save");
         e.Send("wait 500");
         e.Send("click Blueprints…");
@@ -290,7 +290,7 @@ public sealed partial class Scenes
         e.Send("panel none");
         Camera(e, 5, 2, 200, 45, 56);
         e.Send("wait 800");
-        e.Shot(Out("blueprint-ground.jpg"));
+        e.Shot(Out("blueprint-ground.webp"));
     }
 
     /// <summary>One of the Region tool's ground actions on a box, with no soft edge, its one setting given as a command.</summary>
@@ -305,12 +305,12 @@ public sealed partial class Scenes
 
     /// <summary>
     /// The Workshop's pictures, with blueprints made as a player has them from friends (files opened in the Workshop,
-    /// then saved to the library): workshop-save-dialog.jpg (the Save blueprint dialog over a small hut),
-    /// workshop-overview.jpg (the hut on the plot, the Build dock on the wooden pieces), workshop-snap-manual.jpg (Manual
-    /// snapping: a wall beside the hut's, its second snap point marked), workshop-row.jpg (a row of walls being dragged
-    /// out), workshop.jpg (a tall stone and wood house tinted by the support check, its overhang red), workshop-library.jpg (the Library searching
-    /// "hut": two huts with their pictures), workshop-cut.jpg (the house cut at 3 m, seen from above) and
-    /// start-workshop.jpg (the start page's Workshop with the three blueprints).
+    /// then saved to the library): workshop-save-dialog.webp (the Save blueprint dialog over a small hut),
+    /// workshop-overview.webp (the hut on the plot, the Build dock on the wooden pieces), workshop-snap-manual.webp (Manual
+    /// snapping: a wall beside the hut's, its second snap point marked), workshop-row.webp (a row of walls being dragged
+    /// out), workshop.webp (a tall stone and wood house tinted by the support check, its overhang red), workshop-library.webp (the Library searching
+    /// "hut": two huts with their pictures), workshop-cut.webp (the house cut at 3 m, seen from above) and
+    /// start-workshop.webp (the start page's Workshop with the three blueprints).
     /// </summary>
     private void Workshop(Editor e)
     {
@@ -324,23 +324,23 @@ public sealed partial class Scenes
         e.Send("mouse move 14 -9");
         e.Send("mouse move 21 -9");
         e.Send("wait 500");
-        e.Shot(Out("workshop-row.jpg"));
+        e.Shot(Out("workshop-row.webp"));
         e.Send("mouse up 21 -9");
         e.Send("wait 300");
         // Taken back: the hut is saved as it was opened.
         e.Send("key Z ctrl");
         // The hut right of where the dialog stands.
         PlotCamera(e, 9, 5, 200, 35, 24, -5, 5);
-        SaveBlueprint(e, "A hut with a fire pit", "house, wood", Out("workshop-save-dialog.jpg"));
+        SaveBlueprint(e, "A hut with a fire pit", "house, wood", Out("workshop-save-dialog.webp"));
         PlotCamera(e, -2, 0, 200, 40, 20, -14, 0);
-        e.Shot(Out("workshop-overview.jpg"));
+        e.Shot(Out("workshop-overview.webp"));
         // Snapping by hand: the wall's second snap point chosen (E), marked on the wall that follows the pointer beside the
         // hut's wall.
         e.Send("click Manual");
         PlotCamera(e, 2, -2, 200, 30, 11, 4.6, -1.2);
         e.Send("key E");
         e.Send("wait 500");
-        e.Shot(Out("workshop-snap-manual.jpg"));
+        e.Shot(Out("workshop-snap-manual.webp"));
         e.Send("click Auto");
         e.Send($"workshop {StoneHut()}");
         e.Send("wait 1500");
@@ -358,24 +358,24 @@ public sealed partial class Scenes
         e.Send("wait 1000");
         WoodPieces(e);
         PlotCamera(e, 4, 2, 30, 12, 40, 38, 2);
-        e.Shot(Out("workshop.jpg"));
+        e.Shot(Out("workshop.webp"));
         e.Send("click Library");
         e.Send("type Search blueprints|hut");
         e.Send("wait 800");
-        e.Shot(Out("workshop-library.jpg"));
+        e.Shot(Out("workshop-library.webp"));
         WoodPieces(e);
         e.Send("set Cut: off|3");
         PlotCamera(e, -2, 0, 200, 55, 26, -13, 0);
-        e.Shot(Out("workshop-cut.jpg"));
+        e.Shot(Out("workshop-cut.webp"));
         e.Send("click Start");
         e.Send("wait 1500");
         e.Send("click The Workshop");
         e.Send("wait 1000");
-        e.Shot(Out("start-workshop.jpg"));
+        e.Shot(Out("start-workshop.webp"));
     }
 
     /// <summary>
-    /// concept-support-stone-wood.jpg: the support check on two builds side by side, seen from the side: left, three
+    /// concept-support-stone-wood.webp: the support check on two builds side by side, seen from the side: left, three
     /// stone walls stacked (light blue, then green) with a stone wall reaching 2 m out from the top, red and falling;
     /// right, two wooden walls stacked with three more hanging out sideways from the upper one, green, then yellow,
     /// then orange.
@@ -400,11 +400,11 @@ public sealed partial class Scenes
         e.Send("key Escape");
         e.Send("camera -2.5 0 180 8 15 36");
         e.Send("wait 800");
-        e.Shot(Out("concept-support-stone-wood.jpg"));
+        e.Shot(Out("concept-support-stone-wood.webp"));
     }
 
     /// <summary>
-    /// workshop-dungeon.jpg: a dungeon of one level made of building pieces by the generator, opened on the
+    /// workshop-dungeon.webp: a dungeon of one level made of building pieces by the generator, opened on the
     /// Workshop's plot and cut at 3 m: its entrance hall with the portal where players arrive, and the rooms beyond,
     /// the Build dock back on its Pieces tab. The picture leaves out the top bar, which a dungeon's long cost line
     /// pushes past the window's edge.
@@ -429,9 +429,9 @@ public sealed partial class Scenes
         // Above the entrance hall: its portal stands at 11, -50 (the same seed makes the same dungeon).
         PlotCamera(e, 15, -38, 200, 58, 52, -6, -38);
         e.Send("wait 1000");
-        string full = Out("workshop-dungeon-full.jpg");
+        string full = Out("workshop-dungeon-full.webp");
         e.Shot(full);
-        Crop(full, Out("workshop-dungeon.jpg"), new SKRectI(0, 64, 1440, 900));
+        Crop(full, Out("workshop-dungeon.webp"), new SKRectI(0, 64, 1440, 900));
         File.Delete(full);
     }
 
@@ -473,9 +473,9 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// dungeon-generate.jpg (the Dungeon tool's generator: its heading and choices, and its plan of both levels drawn
-    /// larger), dungeon-entrance.jpg (the entrance the game would put, placed on the ground, its door facing the
-    /// camera) and dungeon-rooms.jpg (a dungeon of the game's own rooms, 5000 m up, cut 2 m above the floor, with the
+    /// dungeon-generate.webp (the Dungeon tool's generator: its heading and choices, and its plan of both levels drawn
+    /// larger), dungeon-entrance.webp (the entrance the game would put, placed on the ground, its door facing the
+    /// camera) and dungeon-rooms.webp (a dungeon of the game's own rooms, 5000 m up, cut 2 m above the floor, with the
     /// panel's room editing: the rooms list, doors, Turn, Delete room, Close open ends).
     /// </summary>
     private void Dungeon(Editor e)
@@ -486,7 +486,7 @@ public sealed partial class Scenes
         DungeonRooms(e);
     }
 
-    /// <summary>dungeon-generate.jpg: the generator's heading and choices, beside its plan of both levels drawn larger.</summary>
+    /// <summary>dungeon-generate.webp: the generator's heading and choices, beside its plan of both levels drawn larger.</summary>
     private void DungeonGenerate(Editor e)
     {
         e.Send("click Dungeon");
@@ -494,7 +494,7 @@ public sealed partial class Scenes
         e.Send("choose Medium");
         e.Send("wait 1500");
         Camera(e, 0, 0, 200, 40, 60);
-        string top = Out("dungeon-generate-top.jpg"), one = Out("dungeon-generate-1.jpg"), two = Out("dungeon-generate-2.jpg");
+        string top = Out("dungeon-generate-top.webp"), one = Out("dungeon-generate-1.webp"), two = Out("dungeon-generate-2.webp");
         e.Shot(top);
         // Down to the plan, under the choices.
         e.Scroll(250, 600, 15);
@@ -502,14 +502,14 @@ public sealed partial class Scenes
         e.Send("click Level 2");
         e.Send("wait 300");
         e.Shot(two);
-        PlanPicture(top, [one, two], Out("dungeon-generate.jpg"));
+        PlanPicture(top, [one, two], Out("dungeon-generate.webp"));
         foreach (string f in new[] { top, one, two })
         {
             File.Delete(f);
         }
     }
 
-    /// <summary>dungeon-entrance.jpg: the generated dungeon placed, its entrance on the ground, the door facing the camera.</summary>
+    /// <summary>dungeon-entrance.webp: the generated dungeon placed, its entrance on the ground, the door facing the camera.</summary>
     private void DungeonEntrance(Editor e)
     {
         e.Send("click Level 1");
@@ -521,12 +521,12 @@ public sealed partial class Scenes
         e.Scroll(250, 500, 2);
         Camera(e, 3, 1, 200, 10, 17);
         e.Send("wait 1000");
-        e.Shot(Out("dungeon-entrance.jpg"));
+        e.Shot(Out("dungeon-entrance.webp"));
         ToggleSpawnsAndCreatures(e);
     }
 
     /// <summary>
-    /// dungeon-rooms.jpg: a dungeon the game lays out (the game's own rooms), placed where the view looks, opened with Go
+    /// dungeon-rooms.webp: a dungeon the game lays out (the game's own rooms), placed where the view looks, opened with Go
     /// to the dungeon and cut 2 m above the floor.
     /// </summary>
     private void DungeonRooms(Editor e)
@@ -550,7 +550,7 @@ public sealed partial class Scenes
         // Off the rooms (onto the sky), so none is marked as hovered.
         e.Point(1300, 150);
         e.Send("wait 1500");
-        e.Shot(Out("dungeon-rooms.jpg"));
+        e.Shot(Out("dungeon-rooms.webp"));
     }
 
     /// <summary>Switches the View panel's Spawn points and Creatures &amp; NPCs (off, then on again).</summary>
@@ -563,9 +563,9 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// dungeon-inside.jpg (a Frost Cave of the game's own rooms, 5000 m up, after Go to the dungeon: cut 4 m above the floor,
+    /// dungeon-inside.webp (a Frost Cave of the game's own rooms, 5000 m up, after Go to the dungeon: cut 4 m above the floor,
     /// one room deleted so its neighbours' open ends show green, the doors' squares orange and blue) and
-    /// dungeon-add-room.jpg (an ice corridor picked in ROOMS, shown see-through at an open end under the cursor).
+    /// dungeon-add-room.webp (an ice corridor picked in ROOMS, shown see-through at an open end under the cursor).
     /// </summary>
     private void DungeonFrost(Editor e)
     {
@@ -604,7 +604,7 @@ public sealed partial class Scenes
         e.Send($"camera {insideX} {insideZ} 30 70 82 5035");
         e.Point(1350, 820);
         e.Send("wait 800");
-        e.Shot(Out("dungeon-inside.jpg"));
+        e.Shot(Out("dungeon-inside.webp"));
         // An ice corridor, held at the open end where the slope room was.
         e.Send($"camera {overX} {overZ} 30 85 75 5035");
         e.Send("type Find a room|icecorridor");
@@ -614,13 +614,13 @@ public sealed partial class Scenes
         e.Scroll(250, 230, 1);
         e.Point(765, 335);
         e.Send("wait 800");
-        e.Shot(Out("dungeon-add-room.jpg"));
+        e.Shot(Out("dungeon-add-room.webp"));
     }
 
     /// <summary>
-    /// look-inside-entrance.jpg (a burial chamber's entrance clicked: Go to the dungeon and Inspect beside the pointer),
-    /// look-inside-panel.jpg (the panel about the dungeon behind it, the view on its rooms with the roofs cut away) and
-    /// look-inside-walk.jpg (walking in it, the roofs shown).
+    /// look-inside-entrance.webp (a burial chamber's entrance clicked: Go to the dungeon and Inspect beside the pointer),
+    /// look-inside-panel.webp (the panel about the dungeon behind it, the view on its rooms with the roofs cut away) and
+    /// look-inside-walk.webp (walking in it, the roofs shown).
     /// </summary>
     private void LookInside(Editor e)
     {
@@ -639,16 +639,16 @@ public sealed partial class Scenes
         e.Send($"mouse down {Cx} {Cz}");
         e.Send($"mouse up {Cx} {Cz}");
         e.Send("wait 700");
-        e.Shot(Out("look-inside-entrance.jpg"));
+        e.Shot(Out("look-inside-entrance.webp"));
         e.Send("click Inspect");
         e.Send("wait 1500");
         e.Send("click Go to the dungeon");
         e.Send("wait 4000");
-        e.Shot(Out("look-inside-panel.jpg"));
+        e.Shot(Out("look-inside-panel.webp"));
         e.Send("key F");
         e.Send("wait 2500");
         e.Send("key W 1200");
         e.Send("wait 1500");
-        e.Shot(Out("look-inside-walk.jpg"));
+        e.Shot(Out("look-inside-walk.webp"));
     }
 }

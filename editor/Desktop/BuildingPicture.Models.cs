@@ -25,6 +25,10 @@ public static partial class BuildingPicture
                 continue;
             }
             var mat = models.Material(part.Material);
+            if (mat.HidesWater)
+            {
+                continue;
+            }
             ModelStore.ImageData? tex = null;
             if (mat.Map != null && !textures.TryGetValue(mat.Map, out tex))
             {

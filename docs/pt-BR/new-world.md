@@ -171,7 +171,7 @@ mais lenta.
 - Nada é criado até **Criar mundo**: **Início** e fechar a página não deixam rastro. Para remover um mundo que você
   criou, exclua a pasta dele da pasta de mundos em que ele foi salvo.
 
-![Um mundo novo, Gerador Riverheim 1.2.1 com a nota dele, e o mundo de uma semente do Riverheim com o ponto inicial, chefes e comerciantes](../images/new-world-riverheim.jpg)
+![Um mundo novo, Gerador Riverheim 1.2.1 com a nota dele, e o mundo de uma semente do Riverheim com o ponto inicial, chefes e comerciantes](../images/new-world-riverheim.webp)
 *Com o complemento Riverheim em uso, **Gerador** mostra Riverheim e a versão dele, e a nota embaixo diz o que um mundo
 do Riverheim exige dos jogadores. O mapa e os dados são o próprio mundo do Riverheim para esta semente.*
 

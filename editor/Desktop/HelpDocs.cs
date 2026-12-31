@@ -1,6 +1,7 @@
 using System.Reflection;
 using Markdig;
 using Markdig.Syntax;
+using TerrainEditor.App;
 
 namespace TerrainEditor.Desktop;
 
@@ -22,10 +23,11 @@ public sealed record HelpTarget(string Page, string? Anchor = null)
 public sealed record HelpLink(HelpTarget? Target, Uri? Web);
 
 /// <summary>
-/// The documentation inside the app: docs/'s pages and pictures, carried in the program (ValheimWorldEditor.Desktop.csproj,
-/// "Docs/..." resources), so the Help window works offline and always shows the version it came with. The same Markdown
-/// GitHub shows: one text for both. Links are read as GitHub reads them; a link out of the pages carried (the code, a mod
-/// author's file) goes to GitHub. Its translations, and which file is shown for a page, are in HelpDocs.Languages.cs.
+/// The documentation inside the app: docs/'s English pages and pictures, carried in the program
+/// (ValheimWorldEditor.Desktop.csproj, "Docs/..." resources), so the Help window works offline and always shows the
+/// version it came with. The same Markdown GitHub shows: one text for both. Links are read as GitHub reads them; a link
+/// out of the pages there (the code, a mod author's file) goes to GitHub. Its translations, in folders next to the
+/// program (InstalledHelp), and which file is shown for a page, are in HelpDocs.Languages.cs.
 /// </summary>
 public static partial class HelpDocs
 {
@@ -61,45 +63,63 @@ public static partial class HelpDocs
     /// <summary>The resources' names by their path with forward slashes (Windows builds name them with backslashes).</summary>
     private static readonly Dictionary<string, string> Resources = Carrier.GetManifestResourceNames().ToDictionary(Normalise, n => n);
 
-    /// <summary>Every file of the documentation carried (pages and pictures, translations' too), by its path under docs/.</summary>
-    private static readonly string[] CarriedFiles = [.. Resources.Keys.Where(n => n.StartsWith(Prefix, StringComparison.Ordinal)).Select(n => n[Prefix.Length..])];
-
-    /// <summary>The language folders carried (Languages, without the tests' files).</summary>
-    private static readonly string[] CarriedLanguages = LanguagesOf(CarriedFiles);
-
     /// <summary>
-    /// Every English page carried, by its path under docs/ ("map.md"), in alphabetical order; the translations' pages are
-    /// not in it (Languages). The contents, the topics and the Help window's places are all in these pages' terms.
+    /// Every English page, by its path under docs/ ("map.md"), in alphabetical order; the translations' pages are not in
+    /// it (Languages). The contents, the topics and the Help window's places are all in these pages' terms.
     /// </summary>
-    public static IReadOnlyList<string> Pages { get; } = [.. CarriedFiles
-        .Where(n => n.EndsWith(".md", StringComparison.Ordinal) && LanguageOf(n, CarriedLanguages) == null)
+    public static IReadOnlyList<string> Pages { get; } = [.. Resources.Keys
+        .Where(n => n.StartsWith(Prefix, StringComparison.Ordinal) && n.EndsWith(".md", StringComparison.Ordinal))
+        .Select(n => n[Prefix.Length..])
         .Order(StringComparer.Ordinal)];
 
     /// <summary>
-    /// Tests: files laid over the ones carried, by their path under docs/ ("fr/map.md"), each its bytes (a page's text in
-    /// UTF-8); a file here is found first, and one carried nowhere else is found too. Null: only the files carried.
+    /// Tests: files laid over the ones there, by their path under docs/ ("fr/map.md"), each its bytes (a page's text in
+    /// UTF-8); a file here is found first, and one that is nowhere else is found too. Null: only the files there.
     /// </summary>
     internal static IReadOnlyDictionary<string, byte[]>? Overlay { get; set; }
 
     /// <summary>A resource's name with forward slashes.</summary>
     private static string Normalise(string name) => name.Replace('\\', '/');
 
-    /// <summary>Whether a file of the documentation (a page, a picture) is carried.</summary>
+    /// <summary>Whether a file of the documentation (a page, a picture) is there: carried, or in a translation installed.</summary>
     /// <param name="page">Its path under docs/.</param>
-    public static bool Has(string page) => Overlay?.ContainsKey(page) == true || Resources.ContainsKey(Prefix + page);
+    public static bool Has(string page) => Overlay?.ContainsKey(page) == true || Resources.ContainsKey(Prefix + page) || Installed.Has(page);
 
-    /// <summary>A file of the documentation (a page, a picture), opened for reading; null when it is not carried.</summary>
-    /// <param name="path">Its path under docs/ ("images/map.jpg").</param>
+    /// <summary>A file of the documentation (a page, a picture), opened for reading; null when it is not there.</summary>
+    /// <param name="path">Its path under docs/ ("images/map.webp").</param>
     public static Stream? Open(string path)
     {
         if (Overlay?.TryGetValue(path, out byte[]? bytes) == true)
         {
             return new MemoryStream(bytes, false);
         }
-        return Resources.TryGetValue(Prefix + path, out string? name) ? Carrier.GetManifestResourceStream(name) : null;
+        return Resources.TryGetValue(Prefix + path, out string? name) ? Carrier.GetManifestResourceStream(name) : Installed.Open(path);
     }
 
-    /// <summary>A page's Markdown; throws <c>FileNotFoundException</c> when it is not carried.</summary>
+    /// <summary>
+    /// A picture of the documentation, to show; null when it is not there, or is no picture (a file next to the program can
+    /// be anything), which is said in the log.
+    /// </summary>
+    /// <param name="path">Its path under docs/.</param>
+    public static Avalonia.Media.Imaging.Bitmap? PictureOf(string path)
+    {
+        using var stream = Open(path);
+        if (stream == null)
+        {
+            return null;
+        }
+        try
+        {
+            return new Avalonia.Media.Imaging.Bitmap(stream);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            Log.CaughtBrief(ex, "reading a picture of the Help (its description is shown)");
+            return null;
+        }
+    }
+
+    /// <summary>A page's Markdown; throws <c>FileNotFoundException</c> when it is not there.</summary>
     /// <param name="page">Its path under docs/.</param>
     public static string Text(string page)
     {

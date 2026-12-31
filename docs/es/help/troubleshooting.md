@@ -208,7 +208,7 @@ que macOS no puede comprobar quién la hizo.
    ValheimWorldEditor.
 3. O, en Terminal: `xattr -dr com.apple.quarantine /Applications/ValheimWorldEditor.app`.
 
-<!-- picture: os-blocked.jpg: two halves side by side: left, Windows SmartScreen "Windows protected your PC" after More info, showing the publisher and Run anyway; right, macOS System Settings › Privacy & Security scrolled to the "ValheimWorldEditor was blocked" line with Open Anyway -->
+<!-- picture: os-blocked.webp: two halves side by side: left, Windows SmartScreen "Windows protected your PC" after More info, showing the publisher and Run anyway; right, macOS System Settings › Privacy & Security scrolled to the "ValheimWorldEditor was blocked" line with Open Anyway -->
 
 Después se abre con un doble clic. La versión para Mac es experimental (Apple silicon, macOS 12 o posterior).
 

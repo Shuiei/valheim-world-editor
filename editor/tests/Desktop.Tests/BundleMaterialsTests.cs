@@ -82,6 +82,14 @@ public class BundleMaterialsTests
     }
 
     [Theory]
+    [InlineData("Custom/WaterMask", true)]
+    [InlineData("Custom/Water", false)]
+    [InlineData("Custom/Piece", false)]
+    [InlineData("", false)]
+    public void OnlyTheSurfaceAcrossAShipsHullHidesTheWater(string shader, bool hides) =>
+        Assert.Equal(hides, BundleModels.ViewMaterial(Mat(shader, texture: false)).HidesWater);
+
+    [Theory]
     [InlineData("Standard", 3f, 0.02f, BundleModels.LeastAlpha)]
     [InlineData("Standard", 2f, 0.6f, 0.6f)]
     [InlineData("FX/Glass/Stained BumpDistort", 2f, 0.9f, BundleModels.LeastAlpha)]

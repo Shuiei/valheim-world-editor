@@ -175,7 +175,7 @@ les boss rendent la recherche quelques fois plus lente.
 - Rien n'est créé avant **Créer le monde** : **Page d'accueil** et la fermeture de la page ne laissent aucune trace.
   Pour retirer un monde que vous avez créé, supprimez son dossier du dossier de mondes où il a été enregistré.
 
-![Un nouveau monde, Générateur Riverheim 1.2.1 avec sa note, et le monde d'une graine Riverheim avec le départ, les boss et les marchands](../images/new-world-riverheim.jpg)
+![Un nouveau monde, Générateur Riverheim 1.2.1 avec sa note, et le monde d'une graine Riverheim avec le départ, les boss et les marchands](../images/new-world-riverheim.webp)
 *Avec le module complémentaire Riverheim utilisé, **Générateur** indique Riverheim et sa version, et la note en
 dessous dit ce qu'un monde Riverheim demande à ses joueurs. La carte et les données sont le propre monde de Riverheim
 pour cette graine.*

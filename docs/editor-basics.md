@@ -6,7 +6,7 @@ saving, History and the View panel.
 **Where:** the start page opens first; a world opens on its [map](map.md), then **Edit in 3D** · **Key:** `?` or
 `F3` for the help card, `F1` for this help at the tool in use · **Works in:** saved worlds, live, the Workshop
 
-![The 3D editor with Raise chosen: tool rail, Raise's panel, top bar, View panel and status bar](images/overview.jpg)
+![The 3D editor with Raise chosen: tool rail, Raise's panel, top bar, View panel and status bar](images/overview.webp)
 *A small base in a 3 × 3 area, the Raise brush chosen (its ring on the grass). Left: the tool rail and the tool's
 panel. Top: the top bar. Right: the View panel. Bottom: the status bar, reading the ground under the pointer.*
 
@@ -24,7 +24,7 @@ Every change waits as [pending](concepts/saving-and-history.md#pending-changes) 
 
 ## The start page
 
-![The start page's Home](images/start-home.jpg)
+![The start page's Home](images/start-home.webp)
 *Home: the card of the running game with **Edit live**, then the worlds and blueprints opened last.*
 
 The side menu has **Home**, then two sections, **Edit a world** and **Create**. You come back here from a world's
@@ -98,7 +98,7 @@ In a narrow window the name and area line end in "…" (hover it to read it whol
 In the view, every new object not saved or applied yet carries a **green dot**, except while it is selected (its
 outline marks it then). **View → Unsaved marks** hides the dots; the objects stay.
 
-![Ten young beeches just planted on levelled ground, each with a green dot at its foot, one enlarged in the corner](images/unsaved.jpg)
+![Ten young beeches just planted on levelled ground, each with a green dot at its foot, one enlarged in the corner](images/unsaved.webp)
 *Young trees just planted: each carries a small green dot at its foot until it is saved (one enlarged in the
 corner), and the pending line counts them: "Unsaved: 1 zone, 10 added".*
 
@@ -127,7 +127,7 @@ Workshop it keeps only **Build** (`U` or `T`), **Select** and **View**.
 
 ### Walk and Fly
 
-![The base seen from eye height in Walk mode](images/walk.jpg)
+![The base seen from eye height in Walk mode](images/walk.webp)
 *Walk mode (`F`): the base as a player standing by the field sees it, eyes 1.8 m above the ground.*
 
 `F` cycles through three views:
@@ -168,7 +168,7 @@ measure: those are dropped when the area moves, grows or changes size. The area 
 folder. Close Valheim (the game or the server) before you save: a running game writes over your changes the next
 time it saves.
 
-![The Save into the world question over a raised hill and new trees: what will be written, the World folder, three warnings, Save and Cancel](images/save-confirm.jpg)
+![The Save into the world question over a raised hill and new trees: what will be written, the World folder, three warnings, Save and Cancel](images/save-confirm.webp)
 *Nothing is written until you click **Save**: the question counts what goes in, names the **World folder** and warns you to close Valheim first.*
 
 The result says what was saved ("Saved 4 zone(s), 2 deleted object(s), 12 new object(s) to save #37.") and lists
@@ -222,7 +222,7 @@ anyway** / **Keep editing**. After a crash they are offered again when you open 
 
 ## History
 
-![The History panel after five edits, the last one undone](images/history.jpg)
+![The History panel after five edits, the last one undone](images/history.webp)
 *The last change was undone with **Back to here**: it is greyed out and offers **Redo to here**.*
 
 **History** (`L`) lists every change of the session, newest first. Each row shows the step's name (the tool or
@@ -302,13 +302,13 @@ follow the hour, on the ground, the water and every object. From dusk to dawn, f
 around them, with the colour and the reach they have in the game. Only the view changes: the world keeps its own time
 (to change that, see [World settings](world-settings.md)). The hour is remembered for the next start.
 
-![A small house with a fire inside and torches outside, by day; the View panel shows Time of day at 12:00](images/time-of-day-day.jpg)
+![A small house with a fire inside and torches outside, by day; the View panel shows Time of day at 12:00](images/time-of-day-day.webp)
 *By day (12:00), the light the view starts with. No fire or torch lights anything.*
 
-![The same house at dusk: a red sky, the walls lit from inside by the fire](images/time-of-day-dusk.jpg)
+![The same house at dusk: a red sky, the walls lit from inside by the fire](images/time-of-day-dusk.webp)
 *At dusk (17:30): the sun is low, the lights are on.*
 
-![The same house at night: the fire lights the room, each torch the ground around it](images/time-of-day-night.jpg)
+![The same house at night: the fire lights the room, each torch the ground around it](images/time-of-day-night.webp)
 *At night (00:00): the moon, and the light of the fire and the torches. The torch in front burns green, as in the game.*
 
 - A fire or a torch shines even if it has no fuel. Smelters, kilns, ovens and forges, which shine in the game only
@@ -350,7 +350,7 @@ the bar reads "Cut at N m" or "Cut: off". It is off each time the editor starts.
 
 ## The help card
 
-![The Controls help card scrolled to its end: the last keys, then This computer with the frame rate and graphics card](images/help.jpg)
+![The Controls help card scrolled to its end: the last keys, then This computer with the frame rate and graphics card](images/help.webp)
 *The **Controls** card (`F3`), scrolled to its end: the last keys, then **This computer** with the frame rate, the
 graphics card and **Record frame rates**.*
 
@@ -395,13 +395,13 @@ editor finds the usual places by itself: Valheim in every Steam library (Flatpak
 BepInEx in the Valheim folder and in the default r2modman and Thunderstore Mod Manager profiles, and worlds in
 Valheim's own world folders (Proton's too).
 
-![Settings in two halves: Language, the folders and Claude (off) on the left; Add-ons, History, World backups and Save on the right](images/settings.jpg)
+![Settings in two halves: Language, the folders and Claude (off) on the left; Add-ons, History, World backups and Save on the right](images/settings.webp)
 *Settings scrolls: its top on the left, its end on the right, down to **World backups** and **Save**.
 **Drawing** shows only on Windows.*
 
 | Setting | What it does |
 |---|---|
-| **Language** | The editor's language; at first the computer's when the editor has it, else English. Taken when the editor starts again. See [Translating](translating.md). |
+| **Language** | The editor's language; at first the computer's when the editor has it, else English. Taken when the editor starts again. The help in that language is [a download](#the-help-in-your-language). To translate the editor, see [Translating](translating.md). |
 | **Valheim game folder** | The folder with `valheim_Data` (`valheim.app` on a Mac), for a copy outside Steam or a second install. **Automatic** goes back to searching the Steam libraries. |
 | **BepInEx folders** | More places to look for the plugin for **My game**: a `BepInEx` folder, a mod manager profile, or a folder of profiles. |
 | **World folders** | A world, or a folder of worlds (a server's `<savedir>/worlds_local` copy, a backup folder…), always listed under **A saved world**. |
@@ -411,6 +411,35 @@ Valheim's own world folders (Proton's too).
 | **History** | **Steps kept**: how many changes History keeps to undo. Empty or 0: no limit, until History takes 2 GB of memory; the oldest go first. |
 | **World backups** | **Copy the world's folder before its first save**: once each time you open a world, on at first. **Copies kept per world**: 2 at first, up to 99; the oldest go first. Each copy takes as much room as the world. See [Backups](concepts/saving-and-history.md#backups). |
 | **Drawing** (Windows) | **Draw with the graphics driver's OpenGL**. Off by default: the editor draws through Direct3D, as games do. Taken when the editor starts again. |
+
+### The Help in your language
+
+The editor comes with this help in English. Its translations (German, Spanish, Filipino, French, Brazilian Portuguese
+and Thai) are a download of about 10 MB each, from the editor's
+[releases on GitHub](https://github.com/Shuiei/valheim-world-editor/releases). Nothing is downloaded until you click
+**Download**.
+
+![Settings with Français chosen under Language, and the card that offers its Help: Download (10 MB) and Keep the English Help](images/settings-help-language.webp)
+*Choose a language in Settings: when it has a translated Help, a card offers it.*
+
+- **Get it**: the first time the editor starts in one of these languages, a card on the start page offers it. The card
+  is also under **Language** in Settings, and under the contents of the Help window. **Stop the download** stops it.
+- **Say no**: **Keep the English Help**. The start page does not ask again for that language; the card in Settings and
+  in the Help window stays.
+- **After an update of the editor**, the Help you downloaded is still shown, page by page, and the card offers the one of
+  the new version. A page changed in English since then says so.
+- **Remove it**: **Remove the translated Help**, on the same card, or delete the language's folder.
+
+It is kept in the folder `lang` next to the editor (on macOS, next to `ValheimWorldEditor.app`), one folder per language.
+A page or a picture missing from it shows in English. If the editor is in a folder you cannot write in, the card says so:
+move the editor to another folder, such as one in your home folder.
+
+**Without the download button** (a computer with no internet), do it by hand:
+
+1. On another computer, download `ValheimWorldEditor-v<version>-help-<language>.zip` from the release of your version
+   (`help-fr` for French).
+2. Make a folder `lang` next to the editor, and unpack the zip in it: you get `lang/fr/README.md` and the rest.
+3. Open the Help again.
 
 ## Shortcuts
 

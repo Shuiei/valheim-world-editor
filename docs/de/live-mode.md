@@ -8,7 +8,7 @@ Bearbeite die Welt eines laufenden Spiels oder dedizierten Servers, während ges
 **Taste:** `Ctrl+S` wendet an · **Funktioniert in:** deinem eigenen Spiel (Einzelspieler oder die Welt, die du
 hostest), einem dedizierten Server
 
-![Der 3D-Editor mit einem laufenden Server verbunden: LIVE, Neu laden und Auto in der oberen Leiste, eine neue Hütte mit grünen Punkten markiert](../images/live.jpg)
+![Der 3D-Editor mit einem laufenden Server verbunden: LIVE, Neu laden und Auto in der oberen Leiste, eine neue Hütte mit grünen Punkten markiert](../images/live.webp)
 *Mit einem laufenden Server verbunden: **LIVE**, **Neu laden** und **Auto** in der oberen Leiste, und eine Hütte, die das
 Spiel noch nicht hat („Nicht angewendet: 1 Zone, 40 hinzugefügt“, grüne Punkte auf den neuen Bauteilen).*
 
@@ -57,7 +57,7 @@ Die Statusleiste sagt dann, was getan wurde, zum Beispiel „Auf das laufende Sp
 Antwortet das Spiel nicht, wird nichts als angewendet markiert, und das nächste Anwenden sendet es erneut. Es läuft
 immer nur ein Anwenden: ein zweiter Druck wartet und sendet nur, was noch aussteht.
 
-![Dieselbe Hütte nach Live anwenden: Alles angewendet, keine grünen Punkte, und die Statusleiste mit dem Ergebnis](../images/live-applied.jpg)
+![Dieselbe Hütte nach Live anwenden: Alles angewendet, keine grünen Punkte, und die Statusleiste mit dem Ergebnis](../images/live-applied.webp)
 *Nach **Live anwenden**: „Alles angewendet“, die grünen Punkte sind weg, und die Statusleiste meldet „Auf das laufende
 Spiel angewendet: …“.*
 
@@ -92,7 +92,7 @@ herein.
 
 Die Einzelheiten stehen unter [Dem Spiel folgen](concepts/live-editing.md#dem-spiel-folgen).
 
-<!-- picture: live-apply-over.jpg: live world, a 3 × 3 area where you raised ground in one zone and a player then dug in the same zone; Apply live pressed: the "Apply over the game's changes" question with its text naming the zone, and the Apply and Not now buttons, over the 3D view -->
+<!-- picture: live-apply-over.webp: live world, a 3 × 3 area where you raised ground in one zone and a player then dug in the same zone; Apply live pressed: the "Apply over the game's changes" question with its text naming the zone, and the Apply and Not now buttons, over the 3D view -->
 
 ## Spieler
 
@@ -101,7 +101,7 @@ der Karte. Sie bewegen sich, wie die Spieler es tun (alle 2 Sekunden in 3D, alle
 Leiste neben **LIVE** einen Spieler in der Liste und drücke **Los**: die Kamera geht zu ihm, und der Bereich wandert zu
 ihm, wenn er außerhalb ist.
 
-<!-- picture: live-players.jpg: live world with two players connected, 3D view at about 60 m showing two blue posts with their names over a base, the top bar's player list beside LIVE with a name chosen and the Go button visible -->
+<!-- picture: live-players.webp: live world with two players connected, 3D view at about 60 m showing two blue posts with their names over a base, the top bar's player list beside LIVE with a name chosen and the Go button visible -->
 
 ## Dinge verschieben
 

@@ -6,7 +6,7 @@ in the world or Workshop you have open, from a prompt, while you watch in the 3D
 **Where:** start page, **Settings** → **Claude** · **Key:** none · **Works in:** saved worlds, live (with **Auto** off),
 the Workshop
 
-![Settings, Claude on: both switches, Port 5731, New token, the Claude Code command, Claude Desktop's lines, Listening on; right, Save at the end](images/settings-claude.jpg)
+![Settings, Claude on: both switches, Port 5731, New token, the Claude Code command, Claude Desktop's lines, Listening on; right, Save at the end](images/settings-claude.webp)
 *Left: the **Claude** section switched on and listening; copy the command into a terminal (Claude Code) or the lines
 into Claude Desktop's configuration. Right: the end of Settings, with **Save**. Your command holds your own token where
 this picture says `<token>`, and the lines your own program's path.*
@@ -123,7 +123,7 @@ Open the world or the Workshop yourself, or ask Claude to. Then, for example:
 Ground work, forests and dungeons are the easiest to ask for. Detailed buildings placed piece by piece may take a few
 rounds ("the roof overhangs on the east side, fix it"), or start from one of your blueprints.
 
-![History after Claude flattened, paved and planted, with a Raise of your own between: rows tagged Claude and Take back Claude's changes](images/claude-history.jpg)
+![History after Claude flattened, paved and planted, with a Raise of your own between: rows tagged Claude and Take back Claude's changes](images/claude-history.webp)
 *Claude's steps are named "Claude: …" and tagged **Claude**; your own **Raise** sits between them. **Take back Claude's changes** at the top removes Claude's steps and keeps yours.*
 
 ## Taking back Claude's changes

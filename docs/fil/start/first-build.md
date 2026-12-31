@@ -1,4 +1,4 @@
-<!-- source: 491b2a7c -->
+<!-- source: 58a256d8 -->
 # Ang una mong gusali
 
 Sa mga labinlimang minuto, magtatayo ka ng maliit na kubong kahoy sa Gawaan, panonoorin mong kulayan ito ng pagsusuri

@@ -9,7 +9,7 @@ namespace TerrainEditor.DocsScreenshots;
 public sealed partial class Scenes
 {
     /// <summary>
-    /// overview.jpg: a base in a 3 x 3 area, Raise chosen (its panel beside the tool rail), the View panel open; the
+    /// overview.webp: a base in a 3 x 3 area, Raise chosen (its panel beside the tool rail), the View panel open; the
     /// window tall enough for the whole rail (Program.cs), the pointer on the ground for the status bar's readout.
     /// </summary>
     private void Overview(Editor e)
@@ -27,11 +27,11 @@ public sealed partial class Scenes
         Camera(e, -6, 2, 20, 64, 78);
         Move(e, P(24, 34));
         e.Send("wait 1000");
-        e.Shot(Out("overview.jpg"));
+        e.Shot(Out("overview.webp"));
     }
 
     /// <summary>
-    /// unsaved.jpg: a few trees just planted on levelled ground, close up, each with its green unsaved mark, and the
+    /// unsaved.webp: a few trees just planted on levelled ground, close up, each with its green unsaved mark, and the
     /// top bar's pending line.
     /// </summary>
     private void Unsaved(Editor e)
@@ -49,13 +49,13 @@ public sealed partial class Scenes
         e.Send("key Escape");
         Camera(e, 2, 1, 200, 54, 24);
         e.Send("wait 1000");
-        string shot = Out("unsaved.jpg");
+        string shot = Out("unsaved.webp");
         e.Shot(shot);
         // The dots are a few pixels at any distance: one tree's foot, four times as large, in the corner.
         Inset(shot, shot, NearestDot(shot), new SKRectI(1150, 600, 1411, 819));
     }
 
-    /// <summary>history.jpg: the History panel after a few edits, one step undone with Back to here.</summary>
+    /// <summary>history.webp: the History panel after a few edits, one step undone with Back to here.</summary>
     private void History(Editor e)
     {
         Bare(e);
@@ -70,11 +70,11 @@ public sealed partial class Scenes
         e.Send("click History");
         e.Send("click Back to here");
         Camera(e, -10, 0, 200, 40, 58);
-        e.Shot(Out("history.jpg"));
+        e.Shot(Out("history.webp"));
     }
 
     /// <summary>
-    /// help.jpg: the Controls card (F3) over a 3 x 3 area, scrolled to its end: the last keys and This computer.
+    /// help.webp: the Controls card (F3) over a 3 x 3 area, scrolled to its end: the last keys and This computer.
     /// </summary>
     private void Help(Editor e)
     {
@@ -83,10 +83,10 @@ public sealed partial class Scenes
         e.Send("key F3");
         // The wheel over the card (right of the window), down to its end.
         e.Scroll(1250, 500, 30);
-        e.Shot(Out("help.jpg"));
+        e.Shot(Out("help.webp"));
     }
 
-    /// <summary>walk.jpg: the base seen as a player sees it, walking (F) at eye height.</summary>
+    /// <summary>walk.webp: the base seen as a player sees it, walking (F) at eye height.</summary>
     private void Walk(Editor e)
     {
         Bare(e, unsaved: false);
@@ -96,11 +96,11 @@ public sealed partial class Scenes
         Camera(e, 10, -12, 32, 10, 12);
         e.Send("key F");
         e.Send("wait 1500");
-        e.Shot(Out("walk.jpg"), keepMessage: true);
+        e.Shot(Out("walk.webp"), keepMessage: true);
     }
 
     /// <summary>
-    /// time-of-day-day.jpg, time-of-day-dusk.jpg, time-of-day-night.jpg: a small base with a fire and torches, the View
+    /// time-of-day-day.webp, time-of-day-dusk.webp, time-of-day-night.webp: a small base with a fire and torches, the View
     /// panel's Time of day at each of its quick choices.
     /// </summary>
     private void TimeOfDay(Editor e)
@@ -126,11 +126,11 @@ public sealed partial class Scenes
         {
             e.Send($"click {hour}");
             e.Send("wait 1000");
-            e.Shot(Out($"time-of-day-{hour.ToLowerInvariant()}.jpg"));
+            e.Shot(Out($"time-of-day-{hour.ToLowerInvariant()}.webp"));
         }
     }
 
-    /// <summary>script.jpg: the Terraced hill example script, run on a 3 x 3 area.</summary>
+    /// <summary>script.webp: the Terraced hill example script, run on a 3 x 3 area.</summary>
     private void Script(Editor e)
     {
         Bare(e, size: 3);
@@ -141,11 +141,11 @@ public sealed partial class Scenes
         e.Send("wait 8000");
         Camera(e, 40, 0, 200, 34, 190);
         e.Send("wait 1500");
-        e.Shot(Out("script.jpg"), keepMessage: true);
+        e.Shot(Out("script.webp"), keepMessage: true);
     }
 
     /// <summary>
-    /// save-confirm.jpg: a raised hill and young trees pending in a saved world, Save to world pressed: the question
+    /// save-confirm.webp: a raised hill and young trees pending in a saved world, Save to world pressed: the question
     /// before anything is written (answered Cancel). The world is opened from its card, in Valheim's own worlds folder
     /// (Program.cs links it there), so its folder reads "~/…".
     /// </summary>
@@ -165,7 +165,7 @@ public sealed partial class Scenes
         Camera(e, 0, -14, 200, 34, 46);
         e.Send("click Save to world");
         e.Send("wait 1000");
-        e.Shot(Out("save-confirm.jpg"));
+        e.Shot(Out("save-confirm.webp"));
         e.Send("click Cancel");
     }
 
@@ -198,7 +198,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// script-error.jpg: a short script with a misspelt name on line 2, run on a 3 x 3 area: the Output's mistakes and the
+    /// script-error.webp: a short script with a misspelt name on line 2, run on a 3 x 3 area: the Output's mistakes and the
     /// status bar's message.
     /// </summary>
     private void ScriptError(Editor e)
@@ -211,11 +211,11 @@ public sealed partial class Scenes
         e.Send("wait 8000");
         Camera(e, 40, 0, 200, 34, 190);
         e.Send("wait 1000");
-        e.Shot(Out("script-error.jpg"), keepMessage: true);
+        e.Shot(Out("script-error.webp"), keepMessage: true);
     }
 
     /// <summary>
-    /// map.jpg (the map with the bare zone picked) and map-search.jpg (Search the world: every Beech pinned, one picked
+    /// map.webp (the map with the bare zone picked) and map-search.webp (Search the world: every Beech pinned, one picked
     /// in the list, ringed in gold and centred).
     /// </summary>
     private void Map(Editor e)
@@ -223,16 +223,16 @@ public sealed partial class Scenes
         e.Send($"world {World}");
         e.Send($"mapview {Cx + 200} {Cz} 1.6");
         e.Send($"mappick {ZoneX} {ZoneZ}");
-        e.Shot(Out("map.jpg"));
+        e.Shot(Out("map.webp"));
         e.Send("search Beech1");
         e.Send("wait 1500");
         e.Send("hit 3");
         e.Send("wait 1500");
-        e.Shot(Out("map-search.jpg"));
+        e.Shot(Out("map-search.webp"));
     }
 
     /// <summary>
-    /// map-bookmarks.jpg: three places gone to and kept on the map, their marks and their list; bookmarks.jpg: the same
+    /// map-bookmarks.webp: three places gone to and kept on the map, their marks and their list; bookmarks.webp: the same
     /// list in the 3D editor, one of them gone to.
     /// </summary>
     private void MapBookmarks(Editor e)
@@ -252,18 +252,18 @@ public sealed partial class Scenes
         }
         e.Send($"mapview {Cx + 60} {Cz} 0.9");
         e.Send("wait 1500");
-        e.Shot(Out("map-bookmarks.jpg"));
+        e.Shot(Out("map-bookmarks.webp"));
         e.Send($"area {ZoneX} {ZoneZ} 5");
         e.CloseLocationNote();
         e.Send("panel bookmarks");
         e.Send("click New village");
         e.Send("wait 3000");
-        e.Shot(Out("bookmarks.jpg"));
+        e.Shot(Out("bookmarks.webp"));
     }
 
     /// <summary>
-    /// map-bulk-summary.jpg: every birch of the world ticked in the search results, and the question before oaks take
-    /// their place: how many objects, of which kinds, in how many zones; map-bulk-done.jpg: the oaks found, those put
+    /// map-bulk-summary.webp: every birch of the world ticked in the search results, and the question before oaks take
+    /// their place: how many objects, of which kinds, in how many zones; map-bulk-done.webp: the oaks found, those put
     /// in among them, and the change's Undo on the map.
     /// </summary>
     private void MapBulk(Editor e)
@@ -280,16 +280,16 @@ public sealed partial class Scenes
         e.Send("wait 300");
         e.Send("click Show what changes…");
         e.Send("wait 3000");
-        e.Shot(Out("map-bulk-summary.jpg"));
+        e.Shot(Out("map-bulk-summary.webp"));
         e.Send("click Yes");
         e.Send("wait 3000");
         e.Send("search Oak1");
         e.Send("wait 1500");
-        e.Shot(Out("map-bulk-done.jpg"));
+        e.Shot(Out("map-bulk-done.webp"));
     }
 
     /// <summary>
-    /// map-density.jpg: the zones coloured by how many objects they hold, one of the heaviest picked, the side
+    /// map-density.webp: the zones coloured by how many objects they hold, one of the heaviest picked, the side
     /// panel scrolled down to the legend, the picked zone and the heaviest zones.
     /// </summary>
     private void MapDensity(Editor e)
@@ -302,11 +302,11 @@ public sealed partial class Scenes
         e.Send("wait 1500");
         // Over the texts at the top, not over the list, which scrolls too.
         e.Scroll(170, 75, 20);
-        e.Shot(Out("map-density.jpg"));
+        e.Shot(Out("map-density.webp"));
     }
 
     /// <summary>
-    /// map-reset.jpg: Reset zones across the world, the Meadows zones marked for reset (red, asked first), then the
+    /// map-reset.webp: Reset zones across the world, the Meadows zones marked for reset (red, asked first), then the
     /// Black Forest ones shown matching (blue), the side panel scrolled down to the count line under the buttons.
     /// </summary>
     private void MapReset(Editor e)
@@ -326,11 +326,11 @@ public sealed partial class Scenes
         e.Send("wait 1500");
         // The side panel scrolled down to the count line.
         e.Scroll(170, 600, 20);
-        e.Shot(Out("map-reset.jpg"));
+        e.Shot(Out("map-reset.webp"));
     }
 
     /// <summary>
-    /// map-edited-zones.jpg: the map close in on a copy of the Docs world where four zones were edited and saved
+    /// map-edited-zones.webp: the map close in on a copy of the Docs world where four zones were edited and saved
     /// (yellow) and two more edited since (orange, pending), the Edited zones list open.
     /// </summary>
     private void MapEditedZones(Editor e)
@@ -364,7 +364,7 @@ public sealed partial class Scenes
             e.Send($"mapview {Cx - 60} {Cz} 0.45");
             e.Send("wait 1500");
             e.Scroll(170, 600, 30);
-            e.Shot(Out("map-edited-zones.jpg"));
+            e.Shot(Out("map-edited-zones.webp"));
         }
         finally
         {
@@ -373,7 +373,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// game-saved-replay.jpg: a copy of the Docs world with three changes pending when the game saves it again (a save
+    /// game-saved-replay.webp: a copy of the Docs world with three changes pending when the game saves it again (a save
     /// #2 written beside the editor's #1, as Valheim writes it), then Save to world: the question offering to bring the
     /// changes over.
     /// </summary>
@@ -405,7 +405,7 @@ public sealed partial class Scenes
             e.Send("wait 800");
             e.Send("click Save");
             e.Send("wait 3000");
-            e.Shot(Out("game-saved-replay.jpg"));
+            e.Shot(Out("game-saved-replay.webp"));
             e.Send("click Not now");
         }
         finally
@@ -428,7 +428,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// concept-area-zones.jpg: a 5 x 5 area seen straight down with the zone borders, labelled after the shot: one zone,
+    /// concept-area-zones.webp: a 5 x 5 area seen straight down with the zone borders, labelled after the shot: one zone,
     /// the area, its locked edge (the outermost metre) and the line past which Follow grows it (12 m inside).
     /// </summary>
     private void ConceptAreaZones(Editor e)
@@ -436,13 +436,13 @@ public sealed partial class Scenes
         Bare(e, size: 5, unsaved: false);
         Camera(e, 0, 0, 180, 89, 400);
         e.Send("wait 2000");
-        string shot = Out("concept-area-zones.jpg");
+        string shot = Out("concept-area-zones.webp");
         e.Shot(shot);
         AnnotateAreaZones(shot);
     }
 
     /// <summary>
-    /// claude-history.jpg: a 3 x 3 area after Claude (called over its connection, as Claude Code calls it) flattened a
+    /// claude-history.webp: a 3 x 3 area after Claude (called over its connection, as Claude Code calls it) flattened a
     /// square, then paved it and planted a ring of trees round it, with a Raise of the user's own in between: the
     /// History panel with Claude's rows tagged and Take back Claude's changes. Port 5731 must be free (see Settings).
     /// </summary>
@@ -464,10 +464,10 @@ public sealed partial class Scenes
         e.Send("click History");
         Camera(e, 10, 4, 200, 62, 62);
         e.Send("wait 1500");
-        e.Shot(Out("claude-history.jpg"));
+        e.Shot(Out("claude-history.webp"));
     }
 
-    /// <summary>The young beeches Claude plants in claude-history.jpg.</summary>
+    /// <summary>The young beeches Claude plants in claude-history.webp.</summary>
     private static readonly string[] YoungBeeches = ["Beech_small1", "Beech_small2"];
 
     /// <summary>The token Claude must send, as Settings saved it in the stand-in home.</summary>
@@ -505,7 +505,7 @@ public sealed partial class Scenes
     // ---- Live mode (a local server running the Docs world with the plugin, $DOCS_LIVE).
 
     /// <summary>
-    /// live.jpg (the 3D editor connected to a running server: LIVE, Auto, a hut not applied yet) and live-applied.jpg
+    /// live.webp (the 3D editor connected to a running server: LIVE, Auto, a hut not applied yet) and live-applied.webp
     /// (the same after Apply live: in the game at once).
     /// </summary>
     private void Live(Editor e)
@@ -525,22 +525,22 @@ public sealed partial class Scenes
         e.Send("key H");
         Camera(e, 8, 0, 200, 34, 40);
         e.Send("wait 500");
-        e.Shot(Out("live.jpg"), keepMessage: true);
+        e.Shot(Out("live.webp"), keepMessage: true);
         e.Send("click Apply live");
         // Taken as soon as the apply's result shows, before the game's next news replaces it.
         var watch = System.Diagnostics.Stopwatch.StartNew();
         while (!(e.Send("wait 200").GetProperty("messageEn").GetString() ?? "").StartsWith("Applied", StringComparison.Ordinal) && watch.Elapsed < TimeSpan.FromSeconds(30))
         {
         }
-        e.Shot(Out("live-applied.jpg"), keepMessage: true);
+        e.Shot(Out("live-applied.webp"), keepMessage: true);
     }
 
     // ---- A new world (Create on the start page, no world opened).
 
     /// <summary>
-    /// new-world.jpg (a seed's world before it exists: the start, the bosses' altars and the traders, the facts down to
-    /// the bosses), new-world-dungeons.jpg (the same seed with four kinds of dungeon shown and their list) and
-    /// new-world-find.jpg (Find a seed's wishes and the best seeds found, the first shown on the large map). The window is
+    /// new-world.webp (a seed's world before it exists: the start, the bosses' altars and the traders, the facts down to
+    /// the bosses), new-world-dungeons.webp (the same seed with four kinds of dungeon shown and their list) and
+    /// new-world-find.webp (Find a seed's wishes and the best seeds found, the first shown on the large map). The window is
     /// taller (Program.cs) and the map zoomed out and moved down (two wheel notches), so the switches over its top right corner leave the
     /// whole world in view.
     /// </summary>
@@ -561,7 +561,7 @@ public sealed partial class Scenes
         // The facts down to the bosses' list.
         e.Scroll(1250, 600, 4);
         e.Send("wait 1500");
-        e.Shot(Out("new-world.jpg"));
+        e.Shot(Out("new-world.webp"));
         foreach (string d in new[] { "Burial chambers", "Troll caves", "Sunken crypts", "Frost caves" })
         {
             e.Send($"check {d}|on");
@@ -569,7 +569,7 @@ public sealed partial class Scenes
         e.Send("wait 30000");
         // The facts down to the dungeons' list (the wheel over the facts column).
         e.Scroll(1250, 600, 20);
-        e.Shot(Out("new-world-dungeons.jpg"));
+        e.Shot(Out("new-world-dungeons.webp"));
         foreach (string d in new[] { "Burial chambers", "Troll caves", "Sunken crypts", "Frost caves" })
         {
             e.Send($"check {d}|off");
@@ -584,11 +584,11 @@ public sealed partial class Scenes
         ClickAt(e, FirstFoundSeed);
         // Its world drawn on the large map.
         e.Send("wait 20000");
-        e.Shot(Out("new-world-find.jpg"));
+        e.Shot(Out("new-world-find.webp"));
     }
 
     /// <summary>
-    /// draw-world-checks.jpg: Draw a world's World view of an island drawn without Ashlands and with a small Swamp
+    /// draw-world-checks.webp: Draw a world's World view of an island drawn without Ashlands and with a small Swamp
     /// (Drawings/checks.png), its places laid out, and the Checks under the World card: the biome not drawn and the
     /// dungeons the game lays out none or few of.
     /// </summary>
@@ -602,11 +602,11 @@ public sealed partial class Scenes
         // The left column down to the Checks (the wheel over the World card's text).
         e.Scroll(210, 600, 15);
         e.Send("wait 1000");
-        e.Shot(Out("draw-world-checks.jpg"));
+        e.Shot(Out("draw-world-checks.webp"));
     }
 
     /// <summary>
-    /// draw-world-high-ground.jpg: Draw a world with a drawing whose heights (Drawings/high-ground-heights.png, opened
+    /// draw-world-high-ground.webp: Draw a world with a drawing whose heights (Drawings/high-ground-heights.png, opened
     /// beside it) raise a hill in the Meadows over the mountains' height: the hill in red, and the Checks saying so.
     /// </summary>
     private void DrawWorldHighGround(Editor e)
@@ -617,12 +617,12 @@ public sealed partial class Scenes
         // The left column down to the Checks (the wheel over the World card's text).
         e.Scroll(210, 600, 15);
         e.Send("wait 1000");
-        e.Shot(Out("draw-world-high-ground.jpg"));
+        e.Shot(Out("draw-world-high-ground.webp"));
     }
 
     /// <summary>
-    /// draw-world-markers.jpg (Draw a world with a drawing that marks six bosses' altars and Haldor, Bonemass's on the
-    /// Meadows: the markers on the map, the Markers card with Haldor chosen) and draw-world-markers-world.jpg (its World
+    /// draw-world-markers.webp (Draw a world with a drawing that marks six bosses' altars and Haldor, Bonemass's on the
+    /// Meadows: the markers on the map, the Markers card with Haldor chosen) and draw-world-markers-world.webp (its World
     /// view: each marked place at its marker, and the Checks saying Bonemass's is off its biome).
     /// </summary>
     private void DrawWorldMarkers(Editor e)
@@ -633,16 +633,16 @@ public sealed partial class Scenes
         // The left column down to the Markers card (the wheel over the legend's heading).
         e.Scroll(210, 600, 8);
         e.Send("wait 1500");
-        e.Shot(Out("draw-world-markers.jpg"));
+        e.Shot(Out("draw-world-markers.webp"));
         e.Send("click World");
         e.Send("wait 90000");
         e.Scroll(210, 600, 15);
         e.Send("wait 1000");
-        e.Shot(Out("draw-world-markers-world.jpg"));
+        e.Shot(Out("draw-world-markers-world.webp"));
     }
 
     /// <summary>
-    /// draw-world-zones.jpg (Draw a world with a convoluted drawing and five zones: two that touch, every Swamp patch of
+    /// draw-world-zones.webp (Draw a world with a convoluted drawing and five zones: two that touch, every Swamp patch of
     /// the east as one, a ring round a lake, two islands far apart as one; the Zones card with Ravensholm chosen).
     /// </summary>
     private void DrawWorldZones(Editor e)
@@ -653,11 +653,11 @@ public sealed partial class Scenes
         // The left column down to the Zones card (the wheel over the legend's heading).
         e.Scroll(210, 600, 12);
         e.Send("wait 1500");
-        e.Shot(Out("draw-world-zones.jpg"));
+        e.Shot(Out("draw-world-zones.webp"));
     }
 
     /// <summary>
-    /// new-world-riverheim.jpg: the New world page with the Riverheim add-on in use and Riverheim installed: the
+    /// new-world-riverheim.webp: the New world page with the Riverheim add-on in use and Riverheim installed: the
     /// generator set to Riverheim, its note, and a Riverheim seed's world with the start, the bosses' altars and the
     /// traders. The generator's name carries the mod's version, read from its DLL as the add-on reads it.
     /// </summary>
@@ -678,7 +678,7 @@ public sealed partial class Scenes
         // One notch out: the whole world in the map, beside the switches over its top right corner.
         e.Send("click −");
         e.Send("wait 3000");
-        e.Shot(Out("new-world-riverheim.jpg"));
+        e.Shot(Out("new-world-riverheim.webp"));
     }
 
     // ---- The start page and its settings (no world opened).
@@ -692,40 +692,40 @@ public sealed partial class Scenes
         // Home: the running game (the stand-in plugin) and the worlds opened before, once the game's
         // look is read (its bar would be in every picture).
         WaitForLook(e);
-        e.Shot(Out("start-home.jpg"));
+        e.Shot(Out("start-home.webp"));
         e.Send("click My game");
         e.Send("wait 1500");
-        e.Shot(Out("start-game.jpg"));
+        e.Shot(Out("start-game.webp"));
         e.Send("click A dedicated server");
-        e.Shot(Out("start-server.jpg"));
+        e.Shot(Out("start-server.webp"));
         e.Send("click A saved world");
         e.Send("wait 1500");
-        e.Shot(Out("start-offline.jpg"));
+        e.Shot(Out("start-offline.webp"));
     }
 
     /// <summary>
-    /// start-valheim-missing.jpg: Home on a computer where Valheim is not found (Program.cs gives this scene a stand-in
+    /// start-valheim-missing.webp: Home on a computer where Valheim is not found (Program.cs gives this scene a stand-in
     /// home without it): the card that asks for the game's folder.
     /// </summary>
     private void StartMissing(Editor e)
     {
         e.Send("wait 3000");
-        e.Shot(Out("start-valheim-missing.jpg"));
+        e.Shot(Out("start-valheim-missing.webp"));
     }
 
     /// <summary>
-    /// start-game-setup.jpg: My game where Valheim has no BepInEx yet: the three steps to install it and the plugin.
+    /// start-game-setup.webp: My game where Valheim has no BepInEx yet: the three steps to install it and the plugin.
     /// </summary>
     private void StartSetup(Editor e)
     {
         WaitForLook(e);
         e.Send("click My game");
         e.Send("wait 1500");
-        e.Shot(Out("start-game-setup.jpg"));
+        e.Shot(Out("start-game-setup.webp"));
     }
 
     /// <summary>
-    /// start-server-error.jpg: A dedicated server filled in and Connect pressed, the message under the form saying the
+    /// start-server-error.webp: A dedicated server filled in and Connect pressed, the message under the form saying the
     /// server does not answer. The address is this computer on a port where nothing listens (no server is ever reached:
     /// the connection is refused at once).
     /// </summary>
@@ -741,11 +741,11 @@ public sealed partial class Scenes
         e.Send("type the Token line in BepInEx/config/Tie.WorldEditorBridge.cfg on the server|5f0c2a9e41d87b36");
         e.Send("click Connect");
         e.Send("wait 3000");
-        e.Shot(Out("start-server-error.jpg"));
+        e.Shot(Out("start-server-error.webp"));
     }
 
     /// <summary>
-    /// start-server-no-store.jpg: the form of A dedicated server on a computer with no password store (the app is
+    /// start-server-no-store.webp: the form of A dedicated server on a computer with no password store (the app is
     /// started without one): Save password greyed out, and why.
     /// </summary>
     private void StartServerNoStore(Editor e)
@@ -753,7 +753,7 @@ public sealed partial class Scenes
         WaitForLook(e);
         e.Send("click A dedicated server");
         e.Send("wait 800");
-        e.Shot(Out("start-server-no-store.jpg"));
+        e.Shot(Out("start-server-no-store.webp"));
     }
 
     /// <summary>
@@ -783,8 +783,30 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// settings.jpg (Settings from Language down to World backups and Save, Claude off: its top and its end side by side)
-    /// and settings-claude.jpg (Claude switched on and listening, its section beside the end of Settings, the token
+    /// settings-help-language.webp: Settings with another language chosen and the card that offers its Help. The release's
+    /// files are stand-ins of the real ones' size (nothing is downloaded), next to an editor in the stand-in home.
+    /// </summary>
+    private void SettingsHelpLanguage(Editor e)
+    {
+        WaitForLook(e);
+        string home = System.IO.Path.GetFullPath(System.IO.Path.Combine(e.DataFolder, "..", "..", "..")), release = System.IO.Path.Combine(home, "release");
+        string version = File.ReadAllText(System.IO.Path.Combine(Editor.Repo, "VERSION")).Trim();
+        Directory.CreateDirectory(release);
+        File.WriteAllBytes(System.IO.Path.Combine(release, $"ValheimWorldEditor-v{version}-help-fr.zip"), new byte[10_000_000]);
+        e.Send($"helpfiles {release} {System.IO.Path.Combine(home, "ValheimWorldEditor", "lang")}");
+        e.Send("wait 1500");
+        e.Send("click Settings");
+        e.Send("wait 1000");
+        e.Send("choose Français");
+        e.Send("wait 800");
+        string shot = Out("settings-help-language.webp");
+        e.Shot(shot);
+        e.Send("click Cancel");
+    }
+
+    /// <summary>
+    /// settings.webp (Settings from Language down to World backups and Save, Claude off: its top and its end side by side)
+    /// and settings-claude.webp (Claude switched on and listening, its section beside the end of Settings, the token
     /// and the program's path replaced after the shot). The app runs from the stand-in home (Program.cs), so the
     /// folders it names read "~". Port 5731 must be free: run it with no other editor allowing Claude, or in a
     /// network of its own (unshare -rn, lo up).
@@ -794,12 +816,12 @@ public sealed partial class Scenes
         WaitForLook(e);
         e.Send("click Settings");
         e.Send("wait 800");
-        string top = Out("settings-top.tmp.jpg"), end = Out("settings-end.tmp.jpg");
+        string top = Out("settings-top.tmp.webp"), end = Out("settings-end.tmp.webp");
         e.Shot(top);
         // The wheel over the dialog's text (its own window: the pointer is placed in it).
         e.Scroll(300, 400, 40);
         e.Shot(end);
-        SideBySide(Out("settings.jpg"), top, end);
+        SideBySide(Out("settings.webp"), top, end);
         // Claude allowed, saved (it starts listening), and Settings opened again to show it listening.
         e.Send("check Allow Claude to connect|on");
         e.Send("check Claude may run scripts|on");
@@ -808,7 +830,7 @@ public sealed partial class Scenes
         e.Send("click Settings");
         e.Send("wait 1000");
         e.Scroll(300, 400, ClaudeNotches);
-        string claude = Out("settings-claude.tmp.jpg");
+        string claude = Out("settings-claude.tmp.webp");
         e.Shot(claude);
         e.Scroll(300, 400, 40);
         e.Shot(end);
@@ -816,7 +838,7 @@ public sealed partial class Scenes
         // The token and the program's path (the stand-in's) written over: what each reader sees is their own.
         Retext(claude, ClaudeSecrets);
         Retext(end, EndSecrets);
-        SideBySide(Out("settings-claude.jpg"), claude, end);
+        SideBySide(Out("settings-claude.webp"), claude, end);
         foreach (string f in new[] { top, end, claude })
         {
             File.Delete(f);

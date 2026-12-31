@@ -86,6 +86,7 @@ of them your choice:
 | You open a **rented server** by its files | An SFTP connection, encrypted, to that server only. The world comes down, and each save goes up. |
 | You edit **your own game** live | Nothing leaves the computer: the editor talks to the plugin on `127.0.0.1`. |
 | You connect **Claude** | Claude's app on your computer talks to the editor on `127.0.0.1`. What the editor answers (the area's data, pictures of the 3D view) goes to Claude, as anything you give Claude does. |
+| You download the **Help in your language** | The editor asks GitHub for that file of its own release, over HTTPS, once you click **Download**. GitHub sees your address, as for any download. The editor checks that the file is the one its version was made with, and refuses any other. See [The Help in your language](../editor-basics.md#the-help-in-your-language). |
 | You click a link | **Get Homestead**, or a help page opened on GitHub, opens in your web browser. |
 
 **The plugin stays private.** WorldEditorBridge listens only on the computer it runs on, and answers only requests

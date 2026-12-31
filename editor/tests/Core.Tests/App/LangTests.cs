@@ -76,6 +76,9 @@ public sealed class LangTests : LangTestBase
     public void AnUnknownOrUnreadableLanguageIsEnglish()
     {
         Assert.Equal(Lang.Source, Lang.Use("xx"));
+        // What a choice stands for: itself, or for none the computer's.
+        Assert.Equal("fr", Lang.Wanted("fr"));
+        Assert.Contains(Lang.Wanted(""), Lang.Available().Select(l => l.Code));
         Assert.Equal("Cancel", Lang.T("common.cancel"));
         File.WriteAllText(Path.Combine(Folder, "nl.json"), "{ not json");
         Assert.Equal(Lang.Source, Lang.Use("nl"));

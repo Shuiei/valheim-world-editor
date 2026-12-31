@@ -5,7 +5,7 @@ Change the world of your own running game (single player, or the world you host)
 **You need:** Valheim on this computer, the editor, and about 5 minutes to install BepInEx and the WorldEditorBridge
 plugin once.
 
-![My game before setup: the card "Your game needs BepInEx and the WorldEditorBridge plugin" with its three steps](../images/start-game-setup.jpg)
+![My game before setup: the card "Your game needs BepInEx and the WorldEditorBridge plugin" with its three steps](../images/start-game-setup.webp)
 *What **My game** says before BepInEx and the plugin are installed: the steps below, in short.*
 
 1. Install **BepInEx** in your Valheim, once: [BepInExPack for Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/),
@@ -26,7 +26,7 @@ plugin once.
 7. Make a change, for example raise a small hill with the **Raise** brush.
 8. Press **Apply live** (or `Ctrl+S`).
 
-![My game on the start page: Valheim is running with the world, the number of players, and the Edit live button](../images/start-game.jpg)
+![My game on the start page: Valheim is running with the world, the number of players, and the Edit live button](../images/start-game.webp)
 *The start page has noticed the running game by itself: **Edit live** opens its world.*
 
 ## Check it worked

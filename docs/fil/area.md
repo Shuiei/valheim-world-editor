@@ -105,7 +105,7 @@ Machine…), at ibalik ito.
 Gumamit ng 16 bit kung kaya mo: 256 na baitang lang ang 8-bit na larawan sa pagitan ng Pinakamababa at Pinakamataas
 (20 cm na baitang sa 50 m).
 
-![Ang aksiyong Heightmap pagkatapos i-import ang ini-export na larawan: linya ng larawan, Pinakamababa, Pinakamataas, Ibaon sa lupa](../images/area-heightmap.jpg)
+![Ang aksiyong Heightmap pagkatapos i-import ang ini-export na larawan: linya ng larawan, Pinakamababa, Pinakamataas, Ibaon sa lupa](../images/area-heightmap.webp)
 *Walang napili, pagkatapos ng **I-export**, saka **I-import…** ng parehong larawan: "Larawang 65 × 65 na ipinagkasya sa
 65 × 65 m (ang buong area), kasama ang mga taas noong ini-export ito", binasa mula rito ang **Pinakamababa** at
 **Pinakamataas**. Walang nagbabago hanggang sa **Ibaon sa lupa**.*

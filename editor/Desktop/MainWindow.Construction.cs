@@ -25,6 +25,7 @@ public sealed partial class MainWindow
     public MainWindow(bool load = true, Prefs? prefs = null)
     {
         Prefs = prefs ?? (load ? Prefs.Load() : Prefs.InMemory());
+        HelpDownloads.Shared.Settings = Settings;
         SelectPanel = new SelectPanel(View.SelectTool);
         History = new HistoryPanel(() => Session);
         Inspector = new InspectorPanel(() => Session);

@@ -1,4 +1,4 @@
-<!-- source: 491b2a7c -->
+<!-- source: 58a256d8 -->
 # Sua primeira construção
 
 Em uns quinze minutos, você constrói uma pequena cabana de madeira na Oficina, vê a verificação de suporte colori-la,

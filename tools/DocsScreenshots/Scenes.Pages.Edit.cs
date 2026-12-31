@@ -111,7 +111,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// concept-area-zones.jpg's drawing over the shot (the 5 x 5 area straight down, about 1.9 pixels a metre): the
+    /// concept-area-zones.webp's drawing over the shot (the 5 x 5 area straight down, about 1.9 pixels a metre): the
     /// middle zone outlined, the area's outermost metre as a bright band (the locked edge), a dashed line 12 m inside
     /// (where Follow grows the area), and their names.
     /// </summary>
@@ -138,7 +138,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// concept-area-zones.jpg's names: the zone's and the area's in the middle of their outlines, the locked edge's and
+    /// concept-area-zones.webp's names: the zone's and the area's in the middle of their outlines, the locked edge's and
     /// Follow's at the end of the lines drawn to them (their boxes growing right, to the picture's edge).
     /// </summary>
     private static readonly Name[] AreaZoneNames =

@@ -25,7 +25,7 @@ The pasted pieces hold what the blueprint holds: chest contents, sign texts, cre
 chosen in **Built by** on [the building bar](../build.md#the-building-bar), shown while you paste; a ruin's pieces
 stay without one. Pieces from mods this world does not have are left out, and the message lists them.
 
-![A see-through hut following the cursor, turned 45°, with the Paste panel and Clear the site off](../images/guide-paste-blueprint.jpg)
+![A see-through hut following the cursor, turned 45°, with the Paste panel and Clear the site off](../images/guide-paste-blueprint.webp)
 *After **Paste**: the hut follows the cursor see-through, its footprint outlined, turned 45° (`turned 45°` in the
 **Paste** panel), **Clear the site** off. Behind it, the hut it was saved from.*
 

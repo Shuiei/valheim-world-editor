@@ -1,4 +1,4 @@
-<!-- source: 89221403 -->
+<!-- source: af87c95a -->
 # Gerar uma masmorra e colocá-la no mundo
 
 Crie uma masmorra inteira a partir de algumas escolhas e coloque-a atrás de uma entrada, como o jogo faz com as dele.

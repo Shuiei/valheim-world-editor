@@ -7,7 +7,7 @@ blueprint to build in game or paste into any world.
 → **New blueprint** · **Key:** none · **Works in:** the Workshop's own plot (the
 **Blueprints** panel works in saved worlds and live)
 
-![A tall stone and wood house on the plot, tinted from light blue at the base to orange at the top, its overhang red](images/workshop.jpg)
+![A tall stone and wood house on the plot, tinted from light blue at the base to orange at the top, its overhang red](images/workshop.webp)
 *A tall house with **Support check** on: the stone base light blue, the wooden walls above green, then yellow, then
 orange near the top, and the overhang reaching out from the top row orange, then red. The top bar reads
 `111 piece(s) · 1 would fall · saved`.*
@@ -34,7 +34,7 @@ To build a hut and keep it:
 To change a saved blueprint, click it under **Your blueprints** on the start page (or on **Home**), or click **Open**
 beside it in the library (a world's Blueprints panel, or the Workshop's **Library** tab).
 
-![The Workshop on the start page](images/start-workshop.jpg)
+![The Workshop on the start page](images/start-workshop.webp)
 *The start page's **The Workshop**: **Open the Workshop**, **Get Homestead** (it is not installed here), and three
 blueprints under **Your blueprints**, each with its picture, newest first.*
 
@@ -63,7 +63,7 @@ level, is the blueprint's **anchor**, the point Homestead measures every piece f
 There is no **Discard**: undo, or open the blueprint again. Leaving with a building not saved as a blueprint
 (**Start**, opening another, quitting) asks first.
 
-![The Workshop with a small wooden hut on the plot and the Build panel on its wooden pieces](images/workshop-overview.jpg)
+![The Workshop with a small wooden hut on the plot and the Build panel on its wooden pieces](images/workshop-overview.webp)
 *The Workshop with a small hut on the plot: the rail with only **Build**, **Select** and **View**, the building bar
 beside it; the top bar with **Start**, **Support check**, the piece count, **Save blueprint**,
 **Materials**, **History** and **View**; the **Materials** panel at the right; the Build dock along the bottom on the
@@ -104,7 +104,7 @@ pieces come from two places:
 
 Mods that make their pieces in code (Railroads) are listed through their [add-on](modding.md), which names them.
 
-<!-- picture: workshop-mod-pieces.jpg, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
+<!-- picture: workshop-mod-pieces.webp, the Mod pieces tab with Moonforged Build Pieces and Railroads installed: the two mods down its side, Moonforged's walls with their pictures, two of them snapped together on the plot -->
 
 | Setting | What it does |
 |---|---|
@@ -124,7 +124,7 @@ the piece along a line, round a circle or a rectangle, or in a grid instead: see
 | `Shift` + right click | Takes away the piece under the pointer (`Ctrl+Z` brings it back). A right drag still turns the view, and `Shift` + right drag still slides it. |
 | Middle click | Builds with the kind of the piece under the pointer, like an eyedropper: it is picked in the dock and first under **Recent**. A middle drag still slides the view. |
 
-![A row of walls being dragged out beside the hut](images/workshop-row.jpg)
+![A row of walls being dragged out beside the hut](images/workshop-row.webp)
 *A drag from the left: a row of wooden walls laid end to end, see-through until the button is let go.*
 
 ### The building bar
@@ -136,7 +136,7 @@ The bar beside the tool rail holds how the piece goes down: **Snap** (**Auto**, 
 
 ### Library tab
 
-![The Library tab with two blueprints and a search](images/workshop-library.jpg)
+![The Library tab with two blueprints and a search](images/workshop-library.webp)
 *The **Library** tab searching "hut": the search, **Import file…**, **New blueprint** and **Generate dungeon…** in the
 dock's top row, then the two huts side by side (the tall house is left out), each with its picture, pieces, cost,
 description, tags and its **Add**, **Open**, **Details**, **.vbuild** and **Delete** buttons.*
@@ -198,7 +198,7 @@ cannot reach out; wood reaches further out but not as high. See [The support che
 
 ### Cut
 
-![The same house with Cut, seen from above](images/workshop-cut.jpg)
+![The same house with Cut, seen from above](images/workshop-cut.webp)
 *The same house with **Cut at 3 m**, seen from above: everything above 3 m is hidden, so you see into its ground
 floor, with the fire pit, the bed, the table and the chest.*
 
@@ -225,7 +225,7 @@ above at an angle, on a transparent background), which Homestead uses as its ico
 when the editor can read them, else each piece's shape in its material's colour. A blueprint made elsewhere without a
 picture gets one drawn in the library, in memory only.
 
-![The Save blueprint dialog over a small hut: name, description, tags, the dungeon switch and the cost](images/workshop-save-dialog.jpg)
+![The Save blueprint dialog over a small hut: name, description, tags, the dungeon switch and the cost](images/workshop-save-dialog.webp)
 *Saving the hut: **Name** "Small hut", **Description** "A hut with a fire pit", **Tags** "house, wood", **A dungeon**
 off, and the **Cost in game** line above **Save**.*
 
@@ -244,7 +244,7 @@ What is kept:
 
 ## Blueprints panel
 
-![The Blueprints panel with a saved hut](images/blueprints.jpg)
+![The Blueprints panel with a saved hut](images/blueprints.webp)
 *The **Blueprints** panel in a world: the Homestead banner, **Search blueprints** and **Import file…**, **New
 blueprint**, the **Clipboard** with **Paste** and **Save as blueprint…**, then a saved hut with its picture, pieces,
 cost and its **Paste**, **Open**, **Details**, **.vbuild** and **Delete** buttons.*
@@ -287,7 +287,7 @@ A blueprint saved from a world can keep the ground its building stands on, heigh
 moat comes back with the house when you paste it somewhere else. It is the ground a copy holds: under each building
 piece plus 1 m, fading out over 3 more metres (see [Copying](area.md#copy-and-paste)).
 
-![Two huts on paved, fenced terraces in a meadow: the one saved, and the one pasted from the library](images/blueprint-ground.jpg)
+![Two huts on paved, fenced terraces in a meadow: the one saved, and the one pasted from the library](images/blueprint-ground.webp)
 *A hut on a terrace, with a cellar dug beside it. Left: the one it was copied from. Right: the blueprint pasted from the
 library on the flat meadow, turned 90°: the terrace, its paving and the cellar came with it.*
 
@@ -304,7 +304,7 @@ library on the flat meadow, turned 90°: the terrace, its paving and the cellar 
 - **A damaged ground** (a file cut short or changed by hand) is left out and the message says why; the building is
   still pasted.
 
-![The Save blueprint dialog over the hut and its cellar, Keep the ground switched on](images/blueprint-ground-save.jpg)
+![The Save blueprint dialog over the hut and its cellar, Keep the ground switched on](images/blueprint-ground-save.webp)
 *Saving the hut from the world: **Keep the ground it stands on (shape and paint)** is on.*
 
 ## Blueprint files

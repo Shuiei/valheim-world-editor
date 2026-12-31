@@ -9,12 +9,12 @@ using TerrainEditor.App;
 namespace TerrainEditor.Desktop;
 
 /// <summary>
-/// The Help window: the documentation carried in the app (HelpDocs), beside the editor and never in its way. On the
+/// The Help window: the documentation in the app (HelpDocs), beside the editor and never in its way. On the
 /// left, the search box and the contents (the first page's list, the page shown with its parts under it), or what a
 /// search found; on the right, the page, with Back, Forward, Home and Open in browser above it. One window for the
 /// whole app: asking for help again shows the place asked for in it. A page with a translation in the editor's language
 /// is shown translated (HelpDocs.ShownFile), with a note when its English has changed since, and a button to read the
-/// English page instead.
+/// English page instead; under the contents, a card offers the translation while it is not there (HelpLanguageCard).
 /// </summary>
 public sealed partial class HelpWindow : Window
 {
@@ -29,6 +29,9 @@ public sealed partial class HelpWindow : Window
 
     /// <summary>The contents, or what the search found.</summary>
     internal StackPanel Side { get; } = new() { Spacing = 1, Margin = new Thickness(8, 0, 8, 12) };
+
+    /// <summary>Under the contents: the Help in the editor's language, to download, renew or remove.</summary>
+    internal HelpLanguageCard LanguageCard { get; } = new(HelpCardPlace.Help, Lang.Current);
 
     /// <summary>The page shown, scrolled.</summary>
     internal ScrollViewer Scroller { get; } = new() { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
@@ -74,6 +77,9 @@ public sealed partial class HelpWindow : Window
 
     /// <summary>Which of the places visited is shown.</summary>
     private int _at = -1;
+
+    /// <summary>The translations the page shown was drawn with.</summary>
+    private InstalledHelp _files = HelpDocs.Installed;
 
     /// <summary>The page shown, read.</summary>
     private Markdig.Syntax.MarkdownDocument? _doc;
@@ -124,7 +130,15 @@ public sealed partial class HelpWindow : Window
         // Before the page's scroller, which takes the arrows for itself.
         AddHandler(KeyDownEvent, OnKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Content = Layout();
-        Closed += (_, _) => Current = null;
+        var downloads = HelpDownloads.Shared;
+        downloads.Changed += FollowFiles;
+        Closed += (_, _) =>
+        {
+            downloads.Changed -= FollowFiles;
+            Current = null;
+        };
+        HelpDocs.Refresh();
+        _files = HelpDocs.Installed;
         Go(HelpTarget.Home);
     }
 
@@ -137,10 +151,25 @@ public sealed partial class HelpWindow : Window
     {
         var w = Current ?? new HelpWindow();
         Current = w;
+        // A language's folder may have been put there, or deleted, by hand since.
+        HelpDocs.Refresh();
+        w.FollowFiles();
         w.Go(target ?? HelpTarget.Home);
         w.Show();
         w.Activate();
         return w;
+    }
+
+    /// <summary>Draws the page shown again once the translations next to the program are others (one downloaded or removed).</summary>
+    private void FollowFiles()
+    {
+        if (_files == HelpDocs.Installed)
+        {
+            return;
+        }
+        _files = HelpDocs.Installed;
+        Draw(Shown.Page, HelpDocs.ShownFile(Shown.Page));
+        Display(Shown);
     }
 
     /// <summary>A button of the bar above the page: an icon, its tip.</summary>
@@ -153,6 +182,8 @@ public sealed partial class HelpWindow : Window
         var side = new DockPanel { Background = Ui.Panel2 };
         DockPanel.SetDock(SearchBox, Dock.Top);
         side.Children.Add(SearchBox);
+        DockPanel.SetDock(LanguageCard.View, Dock.Bottom);
+        side.Children.Add(LanguageCard.View);
         side.Children.Add(new ScrollViewer { Content = Side });
         var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,*,Auto"), ColumnSpacing = 2, Margin = new Thickness(10, 8) };
         bar.Children.Add(BackButton);
@@ -313,13 +344,11 @@ public sealed partial class HelpWindow : Window
     /// <param name="path">Its path under docs/.</param>
     internal void Enlarge(string path)
     {
-        using var stream = HelpDocs.Open(path);
-        if (stream == null)
+        if (HelpDocs.PictureOf(path) is { } picture)
         {
-            return;
+            Enlarged.Child = new Image { Source = picture, Stretch = Stretch.Uniform };
+            Enlarged.IsVisible = true;
         }
-        Enlarged.Child = new Image { Source = new Avalonia.Media.Imaging.Bitmap(stream), Stretch = Stretch.Uniform };
-        Enlarged.IsVisible = true;
     }
 
     /// <summary>

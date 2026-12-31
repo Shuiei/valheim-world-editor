@@ -18,7 +18,7 @@ public sealed partial class Scenes
     /// <summary>The box drawn on the screen over the hut's west half (east is left at the usual turn): its corners.</summary>
     private static readonly (double X, double Z) HutBoxFrom = P(0, -7), HutBoxTo = P(-8, 5.5);
 
-    /// <summary>select-arrows.jpg: close on a selected rock and its arrows and ring, the Select panel beside it.</summary>
+    /// <summary>select-arrows.webp: close on a selected rock and its arrows and ring, the Select panel beside it.</summary>
     private void SelectArrows(Editor e)
     {
         Bare(e);
@@ -32,11 +32,11 @@ public sealed partial class Scenes
         Click(e, P(3, 2));
         Camera(e, 3, 2, 200, 30, 5);
         e.Send("wait 300");
-        e.Shot(Out("select-arrows.jpg"));
+        e.Shot(Out("select-arrows.webp"));
     }
 
     /// <summary>
-    /// select-ctrl-click.jpg: three of a hut's wall pieces selected, one click and two Ctrl + clicks, seen from eye
+    /// select-ctrl-click.webp: three of a hut's wall pieces selected, one click and two Ctrl + clicks, seen from eye
     /// height: the last one clicked lighter.
     /// </summary>
     private void SelectCtrlClick(Editor e)
@@ -49,34 +49,34 @@ public sealed partial class Scenes
         Click(e, P(-1, 1.5), "ctrl");
         Click(e, P(-3, 1.5), "ctrl");
         e.Send("wait 300");
-        e.Shot(Out("select-ctrl-click.jpg"));
+        e.Shot(Out("select-ctrl-click.webp"));
     }
 
     /// <summary>
-    /// select-box-drawing.jpg and select-box.jpg: a box drawn on the screen from the hut's middle over its west half,
+    /// select-box-drawing.webp and select-box.webp: a box drawn on the screen from the hut's middle over its west half,
     /// then what it took: the pieces seen inside it.
     /// </summary>
     private void SelectBox(Editor e)
     {
         HutInView(e);
         Drag(e, HutBoxFrom, HutBoxTo, mods: "alt", release: false);
-        e.Shot(Out("select-box-drawing.jpg"));
+        e.Shot(Out("select-box-drawing.webp"));
         e.Send($"mouse up {HutBoxTo.X} {HutBoxTo.Z} left alt");
         e.Send("wait 300");
-        e.Shot(Out("select-box.jpg"), keepMessage: true);
+        e.Shot(Out("select-box.webp"), keepMessage: true);
     }
 
-    /// <summary>select-through.jpg: the same box with Select through on: what is behind the walls is taken too.</summary>
+    /// <summary>select-through.webp: the same box with Select through on: what is behind the walls is taken too.</summary>
     private void SelectThrough(Editor e)
     {
         HutInView(e);
         e.Send("check Select through (Alt + Z)|on");
         Drag(e, HutBoxFrom, HutBoxTo, mods: "alt");
         e.Send("wait 300");
-        e.Shot(Out("select-through.jpg"), keepMessage: true);
+        e.Shot(Out("select-through.webp"), keepMessage: true);
     }
 
-    /// <summary>select-hide.jpg: close on the hut once its boxed west half is hidden (Ctrl + H): the chest inside shows.</summary>
+    /// <summary>select-hide.webp: close on the hut once its boxed west half is hidden (Ctrl + H): the chest inside shows.</summary>
     private void SelectHide(Editor e)
     {
         HutInView(e);
@@ -84,11 +84,11 @@ public sealed partial class Scenes
         e.Send("key H ctrl");
         Camera(e, 3, 0, 200, 40, 17);
         e.Send("wait 300");
-        e.Shot(Out("select-hide.jpg"), keepMessage: true);
+        e.Shot(Out("select-hide.webp"), keepMessage: true);
     }
 
     /// <summary>
-    /// select-moving.jpg: a hut selected whole, its red X arrow dragged 4.5 m with the button still down: the status
+    /// select-moving.webp: a hut selected whole, its red X arrow dragged 4.5 m with the button still down: the status
     /// bar follows the move.
     /// </summary>
     private void SelectMoving(Editor e)
@@ -102,13 +102,13 @@ public sealed partial class Scenes
         // The red arrow lies along x from the selection's middle, at its foot.
         Drag(e, P(1.5, 0), P(6, 0), steps: 6, mods: "", release: false);
         e.Send("wait 300");
-        e.Shot(Out("select-moving.jpg"), keepMessage: true);
+        e.Shot(Out("select-moving.webp"), keepMessage: true);
         e.Send($"mouse up {P(6, 0).X} {P(6, 0).Z}");
     }
 
     /// <summary>
-    /// guide-chest-slot.jpg: a wood chest open in the Inspector, three slots filled and a fourth being filled (IronScrap,
-    /// How many 20), before Apply changes; inspector.jpg: close on the chest once applied, open again in the Inspector:
+    /// guide-chest-slot.webp: a wood chest open in the Inspector, three slots filled and a fourth being filled (IronScrap,
+    /// How many 20), before Apply changes; inspector.webp: close on the chest once applied, open again in the Inspector:
     /// its slots with the items, then its data.
     /// </summary>
     private void Inspector(Editor e)
@@ -133,14 +133,14 @@ public sealed partial class Scenes
         ChestItem(e, 3, 0, "ronscr", 20, choose: true);
         Camera(e, 1, 2, 200, 35, 7);
         e.Send("wait 300");
-        e.Shot(Out("guide-chest-slot.jpg"));
+        e.Shot(Out("guide-chest-slot.webp"));
         e.Send("click Apply changes");
         e.Send("wait 300");
-        e.Shot(Out("inspector.jpg"));
+        e.Shot(Out("inspector.webp"));
     }
 
     /// <summary>
-    /// inspector-many.jpg: a hut and its torch selected and open in the Inspector together, two walls damaged and the
+    /// inspector-many.webp: a hut and its torch selected and open in the Inspector together, two walls damaged and the
     /// torch low: the builder they share, the health that differs, how many have each value, and the shortcuts.
     /// </summary>
     private void InspectorMany(Editor e)
@@ -157,7 +157,7 @@ public sealed partial class Scenes
         e.Send("click All");
         e.Send("key I");
         e.Send("wait 500");
-        e.Shot(Out("inspector-many.jpg"));
+        e.Shot(Out("inspector-many.webp"));
     }
 
     /// <summary>A number put on the object at a point, in the Inspector's Add row, and applied.</summary>

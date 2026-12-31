@@ -66,6 +66,9 @@ Good to know
   - Settings, saved servers (servers.cfg), the copied game files and the log: ~/.local/share/ValheimWorldEditor
   - Command line: ./ValheimWorldEditor "<world folder>" opens a world directly;
     ./ValheimWorldEditor --live http://127.0.0.1:5182 --token <token> connects to a game.
+  - The help inside the editor is in English. In German, Spanish, Filipino, French, Brazilian Portuguese or Thai it is
+    a small download the editor offers, kept in the folder lang next to the program. By hand: unpack
+    ValheimWorldEditor-@VERSION@-help-<language>.zip (on the releases page) in that folder.
   - Add-ons (editor support for a mod, each its own download) go in the addons folder next to the program:
     see addons/README.txt.
   - WorldEditorDrawnWorlds, the mod a world made with Draw a world needs in the game (on the server and every player's

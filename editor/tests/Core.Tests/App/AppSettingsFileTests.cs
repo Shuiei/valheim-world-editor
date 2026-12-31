@@ -64,12 +64,13 @@ public class AppSettingsFileTests : AppSettingsTestBase
         AppSettings.PathOverride = path;
         try
         {
-            File.WriteAllText(path, """{ "Recent": null, "WorldFolders": null, "BepInExFolders": [null], "Extensions": null }""");
+            File.WriteAllText(path, """{ "Recent": null, "WorldFolders": null, "BepInExFolders": [null], "Extensions": null, "HelpAnswers": null }""");
             var s = AppSettings.Load();
             Assert.Empty(s.Recent);
             Assert.Empty(s.WorldFolders);
             Assert.Empty(s.BepInExFolders);
             Assert.Empty(s.Extensions);
+            Assert.Empty(s.HelpAnswers);
             s.Recent.Add(new AppSettings.RecentWorld("bad\0path", "Bad", DateTime.Now));
             string world = Path.Combine(Data, "World1");
             s.AddRecent(world + Path.DirectorySeparatorChar, "World1");

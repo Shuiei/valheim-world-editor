@@ -21,7 +21,7 @@ Valheim update's new content in places nobody built.
    it, then agree. The zones turn red.
 9. Click **Save to world** (or **Apply live**).
 
-![Reset zones across the world: matching zones blue, marked zones red](../images/map-reset.jpg)
+![Reset zones across the world: matching zones blue, marked zones red](../images/map-reset.webp)
 *Blue zones match the filter; red zones are marked for reset.*
 
 To reset only the zones under one place, use the [Region](../area.md#reset-zones) tool instead: draw a box over them,

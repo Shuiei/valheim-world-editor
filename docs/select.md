@@ -5,7 +5,7 @@ it holds.
 
 **Where:** tool rail, **TOOLS** section · **Key:** `E` · **Works in:** saved worlds, live, the Workshop
 
-![A rock selected, with its arrows and ring](images/select-arrows.jpg)
+![A rock selected, with its arrows and ring](images/select-arrows.webp)
 *Close on a selected rock: its orange outline, the red X, green Y and blue Z arrows that move it along one axis, and
 the orange ring that turns it. The Select panel is on the left.*
 
@@ -62,7 +62,7 @@ The Select panel, top to bottom.
 | Double-click a part of a ship | Selects the whole ship: see [Ships and other linked objects](#ships-and-other-linked-objects). |
 | Click empty ground, or `Alt+A` | Clears the selection. |
 
-![Three wall pieces of a hut selected with Ctrl + click](images/select-ctrl-click.jpg)
+![Three wall pieces of a hut selected with Ctrl + click](images/select-ctrl-click.webp)
 *A click on one wall piece, then `Ctrl` + click on two more: the last one clicked is outlined in lighter yellow,
 the others in orange, and the status bar counts the three.*
 
@@ -79,17 +79,17 @@ one wall.
 | `Ctrl` + drag | Adds what the box takes. |
 | `Shift` + drag | Takes it out. |
 
-![Alt + drag over the right half of a hut](images/select-box-drawing.jpg)
+![Alt + drag over the right half of a hut](images/select-box-drawing.webp)
 *`Alt` + drag from the middle of a hut over its right half: the box is drawn on the screen.*
 
-![The right half of the hut selected](images/select-box.jpg)
+![The right half of the hut selected](images/select-box.webp)
 *After letting go: 27 pieces outlined, the walls, the floor seen between them and the fire pit; the floor and chest
 hidden behind the near wall are left out. The status bar counts the objects.*
 
-![The same box with Select through](images/select-through.jpg)
+![The same box with Select through](images/select-through.webp)
 *The same box with **Select through** on: 34 pieces, the floor and the chest behind the near wall too.*
 
-![A box over a hut with Built pieces only](images/select-pick.jpg)
+![A box over a hut with Built pieces only](images/select-pick.webp)
 ***Selects: Built pieces only** and a box over the whole hut among rocks and bushes: the hut's 58 pieces alone.*
 
 With **A drag draws: An outline on the ground (all above it)**, a drag draws an outline on the ground instead, and every
@@ -100,16 +100,16 @@ To select by kind inside an exact box or polygon (every tree, or only the beeche
 **Select the objects (Enter)** selects them and switches to Select, where **Delete** and **Replace the selection**
 work on them.
 
-![Alt + drag round rocks and bushes](images/select-zone-drawing.jpg)
+![Alt + drag round rocks and bushes](images/select-zone-drawing.webp)
 *`Alt` + drag round rocks and bushes: the outline is drawn even though the drag started on a bush.*
 
-![The selection the outline made](images/select-zone.jpg)
+![The selection the outline made](images/select-zone.webp)
 *Everything shown inside is selected, and **EXACT PLACE** shows where the selection is.*
 
-![One wall clicked, then Whole building](images/select-building.jpg)
+![One wall clicked, then Whole building](images/select-building.webp)
 *One click on a wall, then **Whole building**: every connected piece of the hut is selected.*
 
-![Half a hut hidden, showing the chest inside](images/select-hide.jpg)
+![Half a hut hidden, showing the chest inside](images/select-hide.webp)
 *Close on the hut after `Ctrl+H` hid its boxed right half: the chest on the floor inside is in plain view.
 `Alt+H` brings the walls back.*
 
@@ -133,7 +133,7 @@ The status bar follows the move: "Moving 12 object(s): 4.5 m, turned 15°, +0.25
 object keeps its data: a chest its contents, a sign its text, a piece its builder. See
 [Snapping](concepts/objects.md#snapping) for how a move lands.
 
-![A hut selected whole, its red X arrow being dragged](images/select-moving.jpg)
+![A hut selected whole, its red X arrow being dragged](images/select-moving.webp)
 *Dragging the red X arrow of a hut selected whole: the status bar follows the move, "Moving 40 object(s): 4.5 m".*
 
 ## Copy, cut and paste
@@ -151,7 +151,7 @@ row: see [the Blueprints panel](workshop.md#blueprints-panel).
 The Inspector shows everything one object holds in the save and lets you change it. Open it with **Inspect data (I)**,
 or double-click a chest (or any object that is not a building piece).
 
-![A chest with four items open in the Inspector](images/inspector.jpg)
+![A chest with four items open in the Inspector](images/inspector.webp)
 *Close on a chest holding four items, open in the Inspector: its slots as in game, each with the item's name and
 how many, then every value under DATA.*
 
@@ -185,7 +185,7 @@ called what the mod calls it, with its name in the save after it (`Locomotive (b
 Select several objects and press `I`: the Inspector shows what they share, and a change goes to all of them as one undo
 step.
 
-![A hut and its torch open in the Inspector together: the shared builder, a mixed health, and the Repair, Fill fuel and Change builder buttons](images/inspector-many.jpg)
+![A hut and its torch open in the Inspector together: the shared builder, a mixed health, and the Repair, Fill fuel and Change builder buttons](images/inspector-many.webp)
 *41 pieces selected. They share a builder; two walls are damaged by different amounts, so their health is "mixed" and
 "2 of 41 have it"; only the torch has fuel.*
 

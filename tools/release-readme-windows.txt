@@ -67,6 +67,9 @@ Good to know
   - Every control explains itself when you hover it; "?" lists the keyboard shortcuts.
   - Settings, saved servers (servers.cfg), the copied game files and the log: %LOCALAPPDATA%\ValheimWorldEditor
   - The Windows version has only been tried under Wine so far. Reports welcome.
+  - The help inside the editor is in English. In German, Spanish, Filipino, French, Brazilian Portuguese or Thai it is
+    a small download the editor offers, kept in the folder lang next to the program. By hand: unpack
+    ValheimWorldEditor-@VERSION@-help-<language>.zip (on the releases page) in that folder.
   - Add-ons (editor support for a mod, each its own download) go in the addons folder next to the program:
     see addons/README.txt.
   - WorldEditorDrawnWorlds, the mod a world made with Draw a world needs in the game (on the server and every player's

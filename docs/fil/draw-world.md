@@ -7,7 +7,7 @@ mundong gagawin ng laro mula rito.
 **Saan:** panimulang pahina, **Likha** → **Isang bagong mundo** → **Gumuhit ng mundo** · **Key:** wala ·
 **Gumagana sa:** ang panimulang pahina (hindi kailangang may nakabukas na mundo)
 
-<!-- picture: draw-world.jpg: Gumuhit ng mundo, isang isla na may hanay ng bundok, Black Forest, Plains, isang ilog at ang simula -->
+<!-- picture: draw-world.webp: Gumuhit ng mundo, isang isla na may hanay ng bundok, Black Forest, Plains, isang ilog at ang simula -->
 
 Ikaw ang gumuguhit ng master map: ang buong mundo na tanaw mula sa itaas, nasa itaas ang hilaga, mga 10 m bawat pixel.
 Ang drawing ang nagpapasya sa hugis ng lupa at kung saan ang bawat biome. Sa laro pa rin ang lahat ng iba pa: ang mga
@@ -233,7 +233,7 @@ nagsasabi kung ano ang sinusunod nito.
 I-install ang parehong mga mod at setting ng Expand World sa server at sa laro ng bawat player, gaya ng hinihingi ng
 Expand World.
 
-![Ang view na Mundo ng Gumuhit ng mundo, iginuhit na mundo sa ilalim ng Expand World Size, radius 20000 at stretch 2, kasama ang linya nito sa ilalim ng Mundo](../images/draw-world-expand-world.jpg)
+![Ang view na Mundo ng Gumuhit ng mundo, iginuhit na mundo sa ilalim ng Expand World Size, radius 20000 at stretch 2, kasama ang linya nito sa ilalim ng Mundo](../images/draw-world-expand-world.webp)
 
 *Sa ilalim ng Expand World Size (radius 20000, stretch 2) mundong doble ang lapad ang ginagawa ng drawing; sinasabi ng
 linya sa ilalim ng Mundo kung ano ang sinusunod ng mundo.*

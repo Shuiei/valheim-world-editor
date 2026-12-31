@@ -9,7 +9,7 @@ namespace TerrainEditor.DocsScreenshots;
 public sealed partial class Scenes
 {
     /// <summary>
-    /// area-cut-fill.jpg: a box over a hillside with Flatten chosen, No limit off: the panel's cut and fill line says
+    /// area-cut-fill.webp: a box over a hillside with Flatten chosen, No limit off: the panel's cut and fill line says
     /// how much ground is out of reach of the ±8 m limit, and the line under it compares with the generated ground.
     /// </summary>
     private void AreaCutFill(Editor e)
@@ -24,11 +24,11 @@ public sealed partial class Scenes
         e.Send("set Height|46");
         Camera(e, 4, 0, 200, 35, 70);
         e.Send("wait 500");
-        e.Shot(Out("area-cut-fill.jpg"));
+        e.Shot(Out("area-cut-fill.webp"));
     }
 
     /// <summary>
-    /// area-reset.jpg: a box over two zones away from any building, Reset zones chosen with both switches on, after
+    /// area-reset.webp: a box over two zones away from any building, Reset zones chosen with both switches on, after
     /// Reset zones… : the two zones outlined red, the zone borders drawn.
     /// </summary>
     private void AreaReset(Editor e)
@@ -41,11 +41,11 @@ public sealed partial class Scenes
         e.Send("click Reset when saving");
         Camera(e, 45, 0, 200, 60, 150);
         e.Send("wait 500");
-        e.Shot(Out("area-reset.jpg"), keepMessage: true);
+        e.Shot(Out("area-reset.webp"), keepMessage: true);
     }
 
     /// <summary>
-    /// paste-clear-site.jpg: a stone hut's copy pasted into the side of a grassy mound with Clear the site on: before
+    /// paste-clear-site.webp: a stone hut's copy pasted into the side of a grassy mound with Clear the site on: before
     /// the click (the see-through copy sunk into the mound) and after it (the ground dug away round the walls).
     /// </summary>
     private void PasteClearSite(Editor e)
@@ -81,15 +81,15 @@ public sealed partial class Scenes
         e.Send("wait 300");
         Move(e, at);
         e.Send("wait 500");
-        var (before, after) = ClickBetweenShots(e, at, "paste-clear-site.jpg", keepMessage: true);
-        Halves(Out("paste-clear-site.jpg"), ClearSitePair, before, after, new HalvesCut(720, Keep: [BuildingBarWhilePasting]));
+        var (before, after) = ClickBetweenShots(e, at, "paste-clear-site.webp", keepMessage: true);
+        Halves(Out("paste-clear-site.webp"), ClearSitePair, before, after, new HalvesCut(720, Keep: [BuildingBarWhilePasting]));
     }
 
-    /// <summary>paste-clear-site.jpg's halves.</summary>
+    /// <summary>paste-clear-site.webp's halves.</summary>
     private static readonly Pair ClearSitePair = new("Before the click", "After the click");
 
     /// <summary>
-    /// area-backup.jpg: a hut griefed (part of its near wall gone) and a polygon round it with Back to a backup
+    /// area-backup.webp: a hut griefed (part of its near wall gone) and a polygon round it with Back to a backup
     /// chosen, the Backup list open on the game's backup, Your buildings on; then the same view after Back to the
     /// backup, the walls back. On a copy of the Docs world, with a backup of it made after the hut was saved.
     /// </summary>
@@ -173,7 +173,7 @@ public sealed partial class Scenes
         e.Send(string.Format(System.Globalization.CultureInfo.InvariantCulture, "choose Game · {0:g}", date));
         Camera(e, 8, 0, 200, 26, 28);
         e.Send("wait 500");
-        string before = Out("before-area-backup.jpg"), after = Out("after-area-backup.jpg");
+        string before = Out("before-area-backup.webp"), after = Out("after-area-backup.webp");
         // The list's box: its open list is below it, lower in a language whose panel rows above it are taller.
         int box = (int)e.Send("where Backup").GetProperty("y").GetDouble();
         ShotWithList(e, before, "Backup");
@@ -182,15 +182,15 @@ public sealed partial class Scenes
         e.Shot(after, keepMessage: true);
         // The open list is the before picture's; the panel's backup line (read by the restore) and the status bar are
         // the after picture's.
-        Halves(Out("area-backup.jpg"), BackupPair, before, after,
+        Halves(Out("area-backup.webp"), BackupPair, before, after,
             new HalvesCut(1000, AreaPanelRight, Keep: [MaskCard], KeepBefore: [new SKRectI(176, box + 16, 406, box + 84)]));
     }
 
-    /// <summary>area-backup.jpg's halves.</summary>
+    /// <summary>area-backup.webp's halves.</summary>
     private static readonly Pair BackupPair = new("Griefed", "After Back to the backup");
 
     /// <summary>
-    /// area-heightmap.jpg: the Heightmap action after Export and Import… of the picture just exported: the
+    /// area-heightmap.webp: the Heightmap action after Export and Import… of the picture just exported: the
     /// panel's picture line, Lowest and Highest, Put it into the ground and Cancel, the area seen from above.
     /// </summary>
     /// <remarks>
@@ -238,7 +238,7 @@ public sealed partial class Scenes
         e.Send("wait 1500");
         Camera(e, 10, 0, 200, 60, 90);
         e.Send("wait 500");
-        e.Shot(Out("area-heightmap.jpg"));
+        e.Shot(Out("area-heightmap.webp"));
     }
 
     /// <summary>A folder copied with everything in it.</summary>

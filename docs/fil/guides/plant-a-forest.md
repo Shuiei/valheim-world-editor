@@ -1,4 +1,4 @@
-<!-- source: 78139bdb -->
+<!-- source: ff761986 -->
 # Magtanim ng gubat, bukid o bakod na halaman
 
 Punuin ang isang bahagi ng lupa ng mga punong nasa natural na kumpol, ng bukid ng mga pananim na nakahanay, o ng bakod

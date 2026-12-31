@@ -31,7 +31,7 @@ public sealed partial class Scenes
     private const double SectionStep = 0.25;
 
     /// <summary>
-    /// concept-ground-discs.jpg: a cross-section of a hill raised 30 m with No limit, as saved. The generated ground; the
+    /// concept-ground-discs.webp: a cross-section of a hill raised 30 m with No limit, as saved. The generated ground; the
     /// discs on their 6 m grid, only where the hill is more than 5 m up, each one's height the ground asked for over its
     /// share of the grid, so their flat tops make terraces under the surface (drawn simply: each point takes its nearest
     /// disc, the outer discs level 8 m out and blend to 13 m); one disc alone on the generated ground, as the game
@@ -107,7 +107,7 @@ public sealed partial class Scenes
         }
 
         DiscLabels(canvas, c, h, centres, heights);
-        SavePicture(picture, Out("concept-ground-discs.jpg"));
+        SavePicture(picture, Out("concept-ground-discs.webp"));
     }
 
     /// <summary>Where the measures of the chosen disc go (pixels from the top).</summary>

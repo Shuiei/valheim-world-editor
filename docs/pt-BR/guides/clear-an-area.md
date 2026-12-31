@@ -1,4 +1,4 @@
-<!-- source: 133e1e92 -->
+<!-- source: 37c05dc0 -->
 # Retirar árvores e rochas, aplanar um terreno para construir
 
 Remova as árvores, rochas e arbustos de um lugar e aplane-o num terreno plano para construir.

@@ -1,4 +1,4 @@
-<!-- source: 20a95afa -->
+<!-- source: 0ba1f310 -->
 # Fazer uma estrada ou uma rampa subindo uma colina
 
 Desenhe uma estrada nivelada com uma rampa uniforme subindo a colina, pavimentada no meio.

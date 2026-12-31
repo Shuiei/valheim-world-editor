@@ -15,7 +15,7 @@
 //   thunderstore|hexium|nexus <dist> [--notes <notes.md>] [--dry-run]
 //       Publishes the packages in dist to one site: Thunderstore and Hexium take the plugin only,
 //       WorldEditorBridge-<version>.zip (made by tools/thunderstore.sh; the version is its manifest's);
-//       Nexus Mods takes it, the editor's ValheimWorldEditor-v<version>-linux-x64.tar.gz and -win-x64.zip,
+//       Nexus Mods takes it, the editor's ValheimWorldEditor-v<version>-linux-x64.tar.xz (unpacked with xz) and -win-x64.zip,
 //       the game mod for drawn worlds' WorldEditorDrawnWorlds-<version>.zip (tools/thunderstore.sh) and every add-on's ValheimWorldEditor-addon-<Name>-<its version>.zip (tools/addons.sh), each as a
 //       file of its own on the mod page, made at its first release. --dry-run checks all it can
 //       without publishing: the token, that the version is not on the site yet, the categories, the
@@ -166,7 +166,7 @@ static Release FindRelease(string dist, bool editorToo)
 
     string version = (string)manifest["version_number"]!;
     var release = new Release(version, (string)manifest["name"]!, bridges[0], manifestBytes, icon,
-        Path.Combine(dist, $"ValheimWorldEditor-v{version}-linux-x64.tar.gz"), Path.Combine(dist, $"ValheimWorldEditor-v{version}-win-x64.zip"),
+        Path.Combine(dist, $"ValheimWorldEditor-v{version}-linux-x64.tar.xz"), Path.Combine(dist, $"ValheimWorldEditor-v{version}-win-x64.zip"),
         Path.Combine(dist, $"WorldEditorDrawnWorlds-{version}.zip"), editorToo ? AddOnsIn(dist) : []);
     if (editorToo)
     {
@@ -425,7 +425,7 @@ static async Task PublishNexus(HttpClient http, JsonNode site, Release release, 
         string archive = Text(file, "package") switch
         {
             "bridge" => NexusPlugin(release.Bridge, release.Name, Path.Combine(work, Path.GetFileName(release.Bridge))),
-            "linux" => TarToZip(release.Linux, Path.Combine(work, Path.GetFileName(release.Linux)[..^".tar.gz".Length] + ".zip")),
+            "linux" => TarToZip(release.Linux, Path.Combine(work, Path.GetFileName(release.Linux)[..^".tar.xz".Length] + ".zip")),
             "windows" => release.Windows,
             "drawn" => NexusPlugin(release.Drawn, "WorldEditorDrawnWorlds", Path.Combine(work, Path.GetFileName(release.Drawn))),
             var other => throw new InvalidDataException($"tools/release/sites.json: unknown Nexus package {other}."),
@@ -707,11 +707,27 @@ static string NexusPlugin(string zip, string name, string output)
     return output;
 }
 
-// A .tar.gz repacked as a zip (Nexus takes no .tar.gz), keeping the Unix permissions and symbolic links.
-static string TarToZip(string tarGz, string output)
+// A .tar.xz repacked as a zip (Nexus takes no .tar.xz), keeping the Unix permissions and symbolic links. .NET reads no
+// xz: the xz program unpacks it, to a file beside the zip.
+static string TarToZip(string tarXz, string output)
 {
-    using var gzip = new GZipStream(File.OpenRead(tarGz), CompressionMode.Decompress);
-    using var tar = new TarReader(gzip);
+    string plain = output + ".tar";
+    var start = new System.Diagnostics.ProcessStartInfo("xz", ["-dc", tarXz]) { RedirectStandardOutput = true };
+    using (var xz = System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("xz did not start."))
+    {
+        using (var to = File.Create(plain))
+        {
+            xz.StandardOutput.BaseStream.CopyTo(to);
+        }
+
+        xz.WaitForExit();
+        if (xz.ExitCode != 0)
+        {
+            throw new InvalidDataException($"{tarXz}: xz could not unpack it (exit code {xz.ExitCode}).");
+        }
+    }
+
+    using var tar = new TarReader(File.OpenRead(plain));
     using var zip = ZipFile.Open(output, ZipArchiveMode.Create);
     while (tar.GetNextEntry() is { } entry)
     {
@@ -728,7 +744,7 @@ static string TarToZip(string tarGz, string output)
             TarEntryType.Directory => (name.TrimEnd('/') + "/", 0x4000u),
             TarEntryType.RegularFile or TarEntryType.V7RegularFile => (name, 0x8000u),
             TarEntryType.SymbolicLink => (name, 0xA000u),
-            _ => throw new InvalidDataException($"{tarGz}: {name} is a {entry.EntryType}, which a zip cannot hold."),
+            _ => throw new InvalidDataException($"{tarXz}: {name} is a {entry.EntryType}, which a zip cannot hold."),
         };
         var copy = zip.CreateEntry(path, CompressionLevel.Optimal);
         copy.ExternalAttributes = unchecked((int)((kind | (kind == 0xA000u ? 0x1FFu : mode)) << 16));

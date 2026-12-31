@@ -37,7 +37,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// sculpt.jpg: a mound made with three Raise strokes (Size 8, Strength 0.40, Circle, Soft), the brush's ring on its
+    /// sculpt.webp: a mound made with three Raise strokes (Size 8, Strength 0.40, Circle, Soft), the brush's ring on its
     /// top and the Raise panel with its settings.
     /// </summary>
     private void Sculpt(Editor e)
@@ -56,11 +56,11 @@ public sealed partial class Scenes
         // The ring is drawn where the pointer is: moved after the camera, so it lands on the top.
         Move(e, P(0, 0));
         e.Send("wait 300");
-        e.Shot(Out("sculpt.jpg"));
+        e.Shot(Out("sculpt.webp"));
     }
 
     /// <summary>
-    /// brush-shapes.jpg: the brush's shapes, each a dab of Paved paint (the paint shows the shape best) along the bare
+    /// brush-shapes.webp: the brush's shapes, each a dab of Paved paint (the paint shows the shape best) along the bare
     /// zone's diagonal: Circle, Square, Ring, Ragged (noise) and the Crater rim stamp from left to right, each labelled,
     /// the panel's Shape list open.
     /// </summary>
@@ -81,19 +81,19 @@ public sealed partial class Scenes
         Aim(e, 7, 7, 225, 60, 72);
         Move(e, P(24, -26));
         e.Send("wait 300");
-        ShotWithList(e, Out("brush-shapes.jpg"), "Shape");
+        ShotWithList(e, Out("brush-shapes.webp"), "Shape");
         // Each dab's shape under it (where this camera shows them).
-        Label(Out("brush-shapes.jpg"), BrushShapeNames);
+        Label(Out("brush-shapes.webp"), BrushShapeNames);
     }
 
-    /// <summary>brush-shapes.jpg's names: each dab's shape under it.</summary>
+    /// <summary>brush-shapes.webp's names: each dab's shape under it.</summary>
     private static readonly Name[] BrushShapeNames =
     [
         new("Circle", 478, 545), new("Square", 655, 545), new("Ring", 826, 545), new("Ragged (noise)", 995, 545), new("Stamp: Crater rim", 1163, 545),
     ];
 
     /// <summary>
-    /// brush-falloffs.jpg: six mounds raised on levelled ground by the same Raise stroke, one per falloff in the list's
+    /// brush-falloffs.webp: six mounds raised on levelled ground by the same Raise stroke, one per falloff in the list's
     /// order (Soft, Linear, Dome, Flat top, Peak, Sharp edge) from left to right along the bare zone's diagonal, slope
     /// colours on, each labelled.
     /// </summary>
@@ -115,12 +115,12 @@ public sealed partial class Scenes
         Aim(e, 6, 6, 225, 27, 66);
         Move(e, P(26, -26));
         e.Send("wait 300");
-        ShotWithoutRing(e, "brush-falloffs.jpg");
+        ShotWithoutRing(e, "brush-falloffs.webp");
         // Each mound's falloff under it (where this camera shows them).
-        Label(Out("brush-falloffs.jpg"), BrushFalloffNames);
+        Label(Out("brush-falloffs.webp"), BrushFalloffNames);
     }
 
-    /// <summary>brush-falloffs.jpg's names: each mound's falloff under it.</summary>
+    /// <summary>brush-falloffs.webp's names: each mound's falloff under it.</summary>
     private static readonly Name[] BrushFalloffNames =
     [
         new("Soft", 458, 565), new("Linear", 600, 565), new("Dome", 745, 565), new("Flat top", 890, 565), new("Peak", 1030, 565),
@@ -128,7 +128,7 @@ public sealed partial class Scenes
     ];
 
     /// <summary>
-    /// flatten.jpg: a big mound whose top one Flatten stroke levelled, started on the top with Level to the height where
+    /// flatten.webp: a big mound whose top one Flatten stroke levelled, started on the top with Level to the height where
     /// the stroke starts on (Height greyed, showing the height it took), the ring on the levelled top.
     /// </summary>
     private void Flatten(Editor e)
@@ -146,11 +146,11 @@ public sealed partial class Scenes
         Aim(e, 10, 0, 200, 32, 48);
         Move(e, P(0, 0));
         e.Send("wait 300");
-        e.Shot(Out("flatten.jpg"));
+        e.Shot(Out("flatten.webp"));
     }
 
     /// <summary>
-    /// lower-smooth-restore.jpg: three brushes on levelled ground, from left to right: a pit dug with Lower, a rough mound
+    /// lower-smooth-restore.webp: three brushes on levelled ground, from left to right: a pit dug with Lower, a rough mound
     /// whose right half Smooth evened out, and a mound whose right half Restore took back, its ring on it, each labelled.
     /// </summary>
     private void LowerSmoothRestore(Editor e)
@@ -187,16 +187,16 @@ public sealed partial class Scenes
         Aim(e, 2, 0, 200, 35, 54);
         Move(e, P(-24, 0));
         e.Send("wait 300");
-        e.Shot(Out("lower-smooth-restore.jpg"));
+        e.Shot(Out("lower-smooth-restore.webp"));
         // Each brush's name by what it did (where this camera shows them).
-        Label(Out("lower-smooth-restore.jpg"), LowerSmoothRestoreNames);
+        Label(Out("lower-smooth-restore.webp"), LowerSmoothRestoreNames);
     }
 
-    /// <summary>lower-smooth-restore.jpg's names: each brush's name by what it did.</summary>
+    /// <summary>lower-smooth-restore.webp's names: each brush's name by what it did.</summary>
     private static readonly Name[] LowerSmoothRestoreNames = [new("Lower", 492, 468), new("Smooth: right half", 740, 568), new("Restore: right half", 1100, 640)];
 
     /// <summary>
-    /// naturalize.jpg: levelled ground whose left half was naturalized (Bumps 3, Bump size 12) into soft bumps, the right
+    /// naturalize.webp: levelled ground whose left half was naturalized (Bumps 3, Bump size 12) into soft bumps, the right
     /// half left flat; the slope colours on show the bumps (the game's light leaves low bumps hard to see), the flat half
     /// plain green.
     /// </summary>
@@ -215,11 +215,11 @@ public sealed partial class Scenes
         }
         Aim(e, 6, 0, 200, 30, 60);
         e.Send("wait 300");
-        ShotWithoutRing(e, "naturalize.jpg");
+        ShotWithoutRing(e, "naturalize.webp");
     }
 
     /// <summary>
-    /// erode.jpg: one mound before (left) and after (right) Erode's Water held over it, from the same camera, the Erode
+    /// erode.webp: one mound before (left) and after (right) Erode's Water held over it, from the same camera, the Erode
     /// panel with Water on.
     /// </summary>
     private void Erode(Editor e)
@@ -231,7 +231,7 @@ public sealed partial class Scenes
         e.Send("set Strength|0.5");
         Stroke(e, "D1", P(0, 0), 11, hold: 1600, steps: 4);
         Aim(e, 11, 0, 200, 35, 40);
-        GroundPair(e, "erode.jpg", ErodePair, () =>
+        GroundPair(e, "erode.webp", ErodePair, () =>
         {
             e.Send("key O");
             e.Send("click Water");
@@ -242,11 +242,11 @@ public sealed partial class Scenes
         });
     }
 
-    /// <summary>erode.jpg's halves.</summary>
+    /// <summary>erode.webp's halves.</summary>
     private static readonly Pair ErodePair = new("Before", "After Erode (Water)");
 
     /// <summary>
-    /// landform-pictures.jpg: the Landform tool's built-in pictures put into levelled ground, 6 m high, from the left
+    /// landform-pictures.webp: the Landform tool's built-in pictures put into levelled ground, 6 m high, from the left
     /// Rough hill, Dunes, Rocky ground.
     /// </summary>
     private void LandformPictures(Editor e)
@@ -267,11 +267,11 @@ public sealed partial class Scenes
         }
         e.Send("key H");
         Camera(e, 0, 0, 200, 42, 64);
-        e.Shot(Out("landform-pictures.jpg"));
+        e.Shot(Out("landform-pictures.webp"));
     }
 
     /// <summary>
-    /// landform-picture.jpg: the Landform tool's Picture kind with the Rough hill, Radius 9 m and Height 8 m: its square
+    /// landform-picture.webp: the Landform tool's Picture kind with the Rough hill, Radius 9 m and Height 8 m: its square
     /// outline and orange preview on flat ground before the click (left), the hill it put in after (right), the same
     /// camera.
     /// </summary>
@@ -288,14 +288,14 @@ public sealed partial class Scenes
         Aim(e, 14.5, 0, 200, 35, 50);
         Move(e, P(0, 0));
         e.Send("wait 300");
-        GroundPair(e, "landform-picture.jpg", OneClickPair, () =>
+        GroundPair(e, "landform-picture.webp", OneClickPair, () =>
         {
             Click(e, P(0, 0));
             e.Send("wait 300");
         }, ring: true, left: LandformPanelRight, from: LandformMaskRight);
     }
 
-    /// <summary>The halves of a click's pair: landform-picture.jpg's, place-brush-before-after.jpg's.</summary>
+    /// <summary>The halves of a click's pair: landform-picture.webp's, place-brush-before-after.webp's.</summary>
     private static readonly Pair OneClickPair = new("Before the click", "After one click");
 
     /// <summary>The Landform panel's right edge in the window (it is wider than a brush's panel): the view starts there.</summary>
@@ -305,7 +305,7 @@ public sealed partial class Scenes
     private const int LandformMaskRight = 742;
 
     /// <summary>
-    /// paint.jpg: stripes of paved, cultivated and dirt ground before (left) and after (right) one Clear paint stroke
+    /// paint.webp: stripes of paved, cultivated and dirt ground before (left) and after (right) one Clear paint stroke
     /// across all three, from the same camera, the Paint panel on Clear paint.
     /// </summary>
     private void Paint(Editor e)
@@ -323,7 +323,7 @@ public sealed partial class Scenes
             Path(e, [P(12, dz), P(-12, dz)], steps: 8, hold: 150);
         }
         Aim(e, 16, 0, 200, 45, 58);
-        GroundPair(e, "paint.jpg", ClearPaintPair, () =>
+        GroundPair(e, "paint.webp", ClearPaintPair, () =>
         {
             e.Send("key D9");
             e.Send("set Size|3");
@@ -333,11 +333,11 @@ public sealed partial class Scenes
         });
     }
 
-    /// <summary>paint.jpg's halves.</summary>
+    /// <summary>paint.webp's halves.</summary>
     private static readonly Pair ClearPaintPair = new("Before", "After Clear paint");
 
     /// <summary>
-    /// limit-red.jpg: a Raise stroke held on flat ground until it stops at the game's 8 m, its top tinted red (Limit
+    /// limit-red.webp: a Raise stroke held on flat ground until it stops at the game's 8 m, its top tinted red (Limit
     /// marks on), the pointer on it: the status bar's message and the cursor readout say it reached the limit.
     /// </summary>
     private void LimitRed(Editor e)
@@ -353,11 +353,11 @@ public sealed partial class Scenes
         Aim(e, 9, 0, 200, 30, 44);
         Move(e, P(0, 0));
         e.Send("wait 300");
-        e.Shot(Out("limit-red.jpg"), keepMessage: true);
+        e.Shot(Out("limit-red.webp"), keepMessage: true);
     }
 
     /// <summary>
-    /// no-limit.jpg: two stacks raised by the same Raise stroke held as long, with No limit (under the Mask) off (left:
+    /// no-limit.webp: two stacks raised by the same Raise stroke held as long, with No limit (under the Mask) off (left:
     /// stopped at the game's 8 m, its top red) and on (right: a spire far higher), the switch ticked.
     /// </summary>
     private void NoLimit(Editor e)
@@ -375,11 +375,11 @@ public sealed partial class Scenes
         Hold(e, P(-13, 0), 6000, steps: 6);
         Aim(e, 0, 0, 200, 12, 74);
         e.Send("wait 300");
-        ShotWithoutRing(e, "no-limit.jpg");
+        ShotWithoutRing(e, "no-limit.webp");
     }
 
     /// <summary>
-    /// mask.jpg: the same wide Paved stroke across a steep mound with the Mask off (left: all paved) and on with Slope max
+    /// mask.webp: the same wide Paved stroke across a steep mound with the Mask off (left: all paved) and on with Slope max
     /// 15° (right: the flat ground paved, the steep sides not), the Mask card beside the panel.
     /// </summary>
     private void Mask(Editor e)
@@ -397,7 +397,7 @@ public sealed partial class Scenes
         (double X, double Z)[] stroke = [P(18, 0), P(-18, 0)];
         Path(e, stroke, steps: 12, hold: 150);
         Aim(e, 15, -8, 200, 40, 56);
-        GroundPair(e, "mask.jpg", MaskPair, () =>
+        GroundPair(e, "mask.webp", MaskPair, () =>
         {
             e.Send("key Z ctrl");
             e.Send("key D8");
@@ -408,11 +408,11 @@ public sealed partial class Scenes
         }, keep: [new SKRectI(GroundPairLeft, GroundPairTop, 712, 450)]);
     }
 
-    /// <summary>mask.jpg's halves: the stroke with the Mask off, then on.</summary>
+    /// <summary>mask.webp's halves: the stroke with the Mask off, then on.</summary>
     private static readonly Pair MaskPair = new("Mask off", "Mask on, slope max 15°");
 
     /// <summary>
-    /// mask-soft-edge.jpg: the same Raise stroke over a mound with the Mask on from just above its foot, its Height soft edge
+    /// mask-soft-edge.webp: the same Raise stroke over a mound with the Mask on from just above its foot, its Height soft edge
     /// at 0 (left: a step all round where the Mask starts) and at 3 m (right: the hill rises out of the mound), the Mask
     /// card beside the panel.
     /// </summary>
@@ -432,7 +432,7 @@ public sealed partial class Scenes
         Aim(e, 16, -14, 200, 32, 66);
         void Raise() => Hold(e, P(0, 0), 1500, steps: 6);
         Raise();
-        GroundPair(e, "mask-soft-edge.jpg", MaskSoftPair, () =>
+        GroundPair(e, "mask-soft-edge.webp", MaskSoftPair, () =>
         {
             e.Send("key Z ctrl");
             e.Send("key D1");
@@ -442,13 +442,13 @@ public sealed partial class Scenes
         }, keep: [new SKRectI(GroundPairLeft, GroundPairTop, 712, 450)]);
     }
 
-    /// <summary>mask-soft-edge.jpg's halves: the same stroke with a hard and with a soft edge.</summary>
+    /// <summary>mask-soft-edge.webp's halves: the same stroke with a hard and with a soft edge.</summary>
     private static readonly Pair MaskSoftPair = new("Height soft edge 0", "Height soft edge 3 m");
 
-    /// <summary>The Mask's lowest height in mask-soft-edge.jpg, metres: just above the foot of its mound.</summary>
+    /// <summary>The Mask's lowest height in mask-soft-edge.webp, metres: just above the foot of its mound.</summary>
     private const int MaskSoftFrom = 36;
 
-    /// <summary>mask-warning.jpg: the Mask card alone, Slope min 30 above max 10, its orange warning under the settings.</summary>
+    /// <summary>mask-warning.webp: the Mask card alone, Slope min 30 above max 10, its orange warning under the settings.</summary>
     private void MaskWarning(Editor e)
     {
         Bare(e);
@@ -456,13 +456,13 @@ public sealed partial class Scenes
         e.Send("click Mask");
         e.Send("set Slope|30,10");
         e.Send("wait 300");
-        string full = Out("mask-warning-full.jpg");
+        string full = Out("mask-warning-full.webp");
         e.Shot(full);
-        Crop(full, Out("mask-warning.jpg"), new SKRectI(GroundPairLeft - 6, 64, 714, 470));
+        Crop(full, Out("mask-warning.webp"), new SKRectI(GroundPairLeft - 6, 64, 714, 470));
         File.Delete(full);
     }
 
-    /// <summary>measure.jpg: a measure across a mound, with the slope colours on.</summary>
+    /// <summary>measure.webp: a measure across a mound, with the slope colours on.</summary>
     private void Measure(Editor e)
     {
         Bare(e, slope: true);
@@ -471,11 +471,11 @@ public sealed partial class Scenes
         Click(e, P(-20, -6));
         Click(e, P(16, 6));
         Camera(e, 8, 0, 200, 35, 50);
-        e.Shot(Out("measure.jpg"));
+        e.Shot(Out("measure.webp"));
     }
 
     /// <summary>
-    /// height-lines.jpg: height lines every 2 m over two mounds and a hollow, zone borders off, the View panel scrolled to
+    /// height-lines.webp: height lines every 2 m over two mounds and a hollow, zone borders off, the View panel scrolled to
     /// its GROUND (game look) section.
     /// </summary>
     private void HeightLines(Editor e)
@@ -491,11 +491,11 @@ public sealed partial class Scenes
         Aim(e, -2, 0, 200, 45, 44);
         e.Scroll(1260, 500, 10);
         e.Send("wait 500");
-        e.Shot(Out("height-lines.jpg"));
+        e.Shot(Out("height-lines.webp"));
     }
 
     /// <summary>
-    /// slope-colours.jpg: one mound with a gentle side, a steeper side and a cliff cut into it, slope colours on and zone
+    /// slope-colours.webp: one mound with a gentle side, a steeper side and a cliff cut into it, slope colours on and zone
     /// borders off, the View panel scrolled to its GROUND (game look) section.
     /// </summary>
     private void SlopeColours(Editor e)
@@ -522,7 +522,7 @@ public sealed partial class Scenes
         Aim(e, -6, 0, 200, 40, 50);
         e.Scroll(1260, 500, 10);
         e.Send("wait 500");
-        e.Shot(Out("slope-colours.jpg"));
+        e.Shot(Out("slope-colours.webp"));
     }
 
     /// <summary>
@@ -642,7 +642,7 @@ public sealed partial class Scenes
     }
 
     /// <summary>
-    /// concept-location-flattening.jpg: a 3 × 3 area round the Meadows altar of Eikthyr (a location of the Docs world's
+    /// concept-location-flattening.webp: a 3 × 3 area round the Meadows altar of Eikthyr (a location of the Docs world's
     /// generated land) with View → Location flattening on: the solid ring round the flat part the game levels, the fainter
     /// ring where it blends into the land, and the note at the bottom left counting the locations.
     /// </summary>
@@ -656,6 +656,6 @@ public sealed partial class Scenes
         e.Send("camera -374 -13 200 50 80");
         e.Send("wait 1500");
         e.Scroll(1290, 600, 6);
-        e.Shot(Out("concept-location-flattening.jpg"));
+        e.Shot(Out("concept-location-flattening.webp"));
     }
 }
