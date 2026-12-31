@@ -5,312 +5,72 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
-## v1.156.0 — unreleased
+## v1.156.0 — 2026-12-30
 
 ### Added
-- **ValheimRAFT's hulls, anchors, cannons and other pieces have their models** without a running game. The mod names them
-  otherwise in a world than in its files, so 155 of its pieces were grey boxes. The start of a rope ladder is drawn too.
-  Needs the ValheimRAFT add-on 0.4.0. (#795)
-- **For mod authors**: a `worldeditor.json` can say which model a prefab is drawn with (`"model"`), and an extension's
-  shape can name a texture in the game's or the mods' files (`Shape.Texture`, in the SDK). See
-  [Mod support](docs/modding.md#shapes-that-look-like-the-games). (#795)
+- **Crash recovery.** After a crash, the editor offers to bring back the changes you had not saved.
+- **Automatic backup.** A world is copied before your first save each time you open it. The two newest copies are kept;
+  **Settings → World backups** changes that.
+- **Generate zones from the map**, without visiting them in the game. A save can also generate the zones it needs, and a
+  new world can come with the zones round its start. Saved worlds only.
+- **Change many objects at once.** Delete, replace or edit everything a map search finds, anywhere in the world. The
+  Inspector also edits several selected objects together.
+- **Undo and Redo on the map.**
+- **World settings page.** Set defeated bosses, world modifiers, global keys, and the day and hour.
+- **Rented servers over SFTP.** Open and save a rented server's world with the login your host gives you. The server must
+  be stopped while you edit.
+- **Symmetry while building.** Build one side and the other sides follow, across one or two axes or around a point.
+- **Soft edges for the Mask.** Height and slope limits can fade out instead of leaving a step.
+- **Go to coordinates on the map**, and copy those under the pointer.
+- **Bookmarks.** Save places in a world and go back to them from the map or the 3D view.
+- **Object density on the map.** See which zones hold the most objects.
+- **Time of day in the 3D view.** Day, dusk or night, with fires and torches lighting at night. The world's own time does
+  not change.
+- **Blueprints keep their ground.** The height and paint of the ground under a building are saved with it. You can leave
+  them out when you save or paste.
+- **Front arrow.** An arrow shows which side of a piece is its front while you place it.
+- **Look inside the game's dungeons.** Click an entrance to go to the rooms, list what is inside, or walk through them.
+- **Help in your language as a download.** The editor now comes with the English Help and offers the others, about 10 MB
+  each. Its menus and texts are still in all seven languages.
+- **Mods' pieces have their names and models as soon as a world is open**, without opening the Workshop or connecting to
+  a game.
+- **For mod authors:** add-ons can draw with the game's materials and textures, and a `worldeditor.json` can name a
+  prefab's model and its front. See [Mod support](docs/modding.md#shapes-that-look-like-the-games).
 
 ### Changed
-- **What mods draw themselves is clicked and outlined by its shape.** ValheimRAFT's sails, for example, were clicked in a
-  2 m box in their middle whatever their size, and outlined by it. Now you click a sail anywhere on its cloth, and a rope to
-  select its anchor; a box selection takes them when they are seen in it. (#795)
+- **Passwords and tokens are kept in your system's password store**, no longer in plain text. Saved ones move by
+  themselves. Without a password store, they are not saved.
+- **Downloads are about half the size.** The Linux package is now a `.tar.xz`.
+- **What add-ons draw is clicked and outlined by its real shape.** Areas with many of these shapes load faster.
+- **Regrow nature spaces things out as the game does.**
+- **Claude can use** the Mask's soft edges and knows the front of a piece.
 
 ### Fixed
-- **Hiding objects (Ctrl + H) hides what mods draw of them too.** A hidden sail or rope stayed in the view.
+- **Ships show their deck** instead of a white sheet.
+- **Glass and see-through buildings show** in front of the sea.
+- **Mods' pieces look closer to the game**: missing models, textures and parts are drawn. Some of the game's own pieces
+  gain from it too, such as rugs and campfires.
+- One mod piece without a name no longer hides the costs of all the others.
+- Shapes drawn by add-ons no longer show inside out. An add-on that flipped its triangles to work around this must flip them
+  back.
+- Hiding objects (Ctrl + H) also hides what add-ons draw for them.
+- **Generated dungeons**: the furniture is complete and no longer faces the wall.
+- Places built on a slope face down it, as in the game.
+- **Live changes**: if applying them fails part way, trying again sends only what is left. Changed objects keep their
+  identity.
+- Undoing a change to an object's data still works after the world is opened again.
+- The map keeps showing buildings whose data was changed.
+- History steps on objects that hold mods' data stay correct after a zone reset or a live change.
+- **Bring my changes over** no longer mixes up hidden objects.
+- Making a world on the **Draw a world** page no longer stops the editor with an error.
+- A mod tool with an unreadable icon no longer stops the other tools from loading.
+- Players of a live world are listed even when one has no position.
 
 ### Mods
-- ValheimRAFT 6's own sail logos, the skull and the stag, are drawn. (#795)
-
-## v1.155.0 — unreleased
-
-### Added
-- **Your installed mods' pieces have their names and models as soon as a world is open.** Until now they were plain boxes
-  with a number for a name until you opened the Workshop or connected to a game. The editor now reads the mods' files in
-  the background when the first world opens, without making you wait. The first time, and after a mod's update, it takes
-  up to a minute for ten big mods (the status bar says so); after that about a second. (#795)
-
-### Fixed
-- **Mods' pieces look much more like in the game.** Checked with the 1838 pieces of ten popular mods, 733 of which were
-  drawn wrong (#795):
-  - Pieces that had no model at all have one (all of VALKEA, nearly all of GlassPieces).
-  - Pieces that borrow the game's wood, stone or metal have its textures instead of a flat colour (OdinArchitect,
-    MissingPieces).
-  - Straw, leaves, nets and grates are cut out, without black or white around them; surfaces a mod hides are hidden.
-  - Parts made of simple shapes (panes, boards, crates' sides) and thin parts seen from behind are no longer missing.
-- **The game's own pieces gain from it too**: the fur, straw and wolf rugs have their real outline instead of a black and
-  white square, the Yule tree has its baubles, and campfires and braziers have their bed of ash.
-- **Costs of mods' pieces**: one piece without a name no longer hides the costs of all the others.
-
-## v1.154.2 — unreleased
-
-### Fixed
-- **Glass and see-through buildings show with the sea behind them.** The water was drawn over them: crystal walls above the
-  sea could not be seen at all, and with **See-through buildings** on, docks and ships disappeared too. They now show, and
-  what is under the water still has the water over it, also when you look up from below.
-
-## v1.154.1 — unreleased
-
-### Fixed
-- **Ships show their deck instead of a white sheet.** The inside of the Karve, the longship and the Drakkar was covered by
-  a white surface: the one the game uses, without ever showing it, to keep the sea out of the hull. The editor now does
-  the same: the deck shows, without water in the hull, and a click goes through to it.
-
-## v1.154.0 — unreleased
-
-### Added
-- **The Help in your language is a download now.** The editor comes with its Help in English. When you use it in German,
-  Spanish, Filipino, French, Brazilian Portuguese or Thai, it offers the Help in that language once: about 10 MB, with
-  **Download** or **Keep the English Help**. The same card is in **Settings** under the language, and in the Help window,
-  to get it later, to renew it after an update of the editor, or to remove it. The editor's own texts are still in all
-  seven languages, with nothing to download. Nothing is downloaded without your click, and only from the editor's own
-  releases on GitHub. The Help is kept in the folder `lang` next to the editor; without internet, unpack the language's
-  file there yourself. How to: [docs/editor-basics.md](docs/editor-basics.md#the-help-in-your-language). (#790)
-
-### Changed
-- **The downloads are about half the size**: 63 MB instead of 150 for Linux, 81 instead of 152 for Windows. The Help's
-  pictures take 40 % less room and look the same, and parts the editor never used are left out.
-- The Linux package is a `.tar.xz` instead of a `.tar.gz`. Your file manager opens it the same way; in a terminal, use
-  `tar -xf`.
-
-## v1.153.1 — unreleased
-
-### Fixed
-- **Objects of mods with an add-on have their name everywhere.** In a world, a Railroads locomotive was "Prefab
-  -1679219606" in the Inspector, and a number in the map's search and object counts, until the Workshop had been opened.
-  It is now "Locomotive (bf_locomotive)", from the mod Railroads, as soon as the world is open. The same goes for the
-  prefabs any mod names in its `worldeditor.json`.
-
-## v1.153.0 — unreleased
-
-### Added
-- **Look inside the game's own dungeons from their entrance.** Click a dungeon's entrance in the 3D editor, or its zone
-  on the map with **Show ruins** on, and choose. **Go to the dungeon** takes the view up to its rooms, the roofs cut
-  away. **Inspect** opens a panel with the layout level by level (rooms, doors, the way in) and what is inside: chests
-  and what each holds, loot on the ground, mud piles to mine, creature spawners. A click on a line goes to that object
-  and selects it. `F` in a dungeon now walks as a player would: on the floors and stairs, stopped by walls, with
-  `Space` to jump; doors and what can be broken let you through. Works in saved and live worlds, for the game's
-  dungeons and for those you placed, without the Dungeon tool and without a mod. A dungeon nobody has been near, and a
-  chest the game has not filled yet, are said to be so. (#787)
-
-## v1.152.0 — unreleased
-
-### Added
-- **An arrow shows the front of a piece while you place it.** A yellow arrow on the ground points out of the front of a
-  chair, a chest, a smelter, a crafting station or a statue, and turns with it, in Build and in Place. The fronts of
-  seats, machines and signs are read from your game's files and your mods'; about 130 other pieces were looked at one by
-  one. No arrow for a piece without a front, or when it is not known. **View → Front arrow** turns it off. (#789)
-- Claude knows the front of a piece (`front` in `piece_info` and `find_prefabs`) and how to turn it to face a way.
-
-### Fixed
-- **Furniture of a generated dungeon no longer faces the wall.** Wardrobes, stone chests, log benches and evil statues
-  stood with their front to the wall they are against, and wall torches side-on to it. The same seed still makes the same
-  rooms with the same things in the same places; only the way some of them are turned differs.
-
-### Mods
-- A mod's `worldeditor.json` can tell the front of its prefabs (`front`, in degrees).
-
-## v1.151.0 — unreleased
-
-### Added
-- **Add-ons can draw with the game's own materials.** A shape an add-on draws can name a material of the game's, wood,
-  stone or iron for example, and say where its texture goes and how it is shaded. The editor takes the material from
-  your installed Valheim and draws the shape as it draws the game's pieces. The shape's colour then tints the texture
-  instead of replacing it, so painted wood still looks like wood. An add-on can bring a picture of its own too. The
-  same goes for the previews of the Place and Paste tools, and of add-ons' own tools. Add-ons made before need no
-  change, and look plain until their authors use it. How to: [docs/modding.md](docs/modding.md#shapes-that-look-like-the-games).
-  (Part of #795)
-
-### Fixed
-- **What add-ons draw no longer shows inside out.** Shapes seen from one side only, such as the trains and tracks of
-  the Railroads add-on, showed their inner faces: sleepers looked like open boxes, and a boiler hid its bands. They now
-  show their outside, lit from the right side. An add-on that turned its triangles the other way to make up for this
-  has to turn them back.
-
-### Changed
-- Areas with many shapes drawn by add-ons, a long railway for example, are made ready in about half the time.
-
-## v1.150.0 — unreleased
-
-### Changed
-- **Saved passwords and tokens are kept by your system's password store**, no longer in plain text in `servers.cfg`:
-  Windows' own encryption for your account, the Mac's Keychain, or on Linux GNOME Keyring, KWallet or KeePassXC. The
-  token Claude connects with moves out of `settings.json` too. What an older editor saved moves by itself when the
-  editor starts, and leaves the file only once the store has given it back. **forget** removes a server's password and
-  token from the store as well. On a computer with no password store the editor says so and does not save them; a key
-  file still works. A copied `servers.cfg` no longer brings the passwords, and an older editor asks for them again. In
-  all seven languages. (#785)
-
-## v1.149.0 — unreleased
-
-### Added
-- **Blueprints keep the ground they stand on.** Saving a blueprint from a world now keeps the height and paint of the
-  ground under the building: a house with a cellar, a terrace or a moat comes back whole when you paste it from the
-  library, turned and mirrored with it. **Keep the ground it stands on** in the Save blueprint dialog is on at first;
-  **Ground shape and paint** in the Paste panel leaves the ground out of one paste. The library marks these blueprints
-  `ground`. Homestead and PlanBuild still build them in game, without the ground. Opened and saved again in the
-  Workshop, a blueprint keeps its ground, and the dialog says when the building was moved off it. Importing, renaming
-  and **To Homestead** keep it too. A damaged ground is left out and said, and the building still pastes.
-
-## v1.148.0 — unreleased
-
-### Added
-- **Time of day in the View panel.** A slider and three choices, **Day**, **Dusk** and **Night**: the sun or the moon, the
-  sky, the fog and the shade follow the hour, on the ground, the water and every object. From dusk to dawn, fires,
-  torches and lamps light what is around them, with the colour and reach they have in the game. Only the view changes,
-  never the world's time. Works in worlds, in dungeons and in the Workshop, and is remembered. The view starts in the
-  same daylight as before. (#778)
-- The Workshop has the **View** panel, with **Game look**, **3D resolution** and **Time of day**.
-
-## v1.147.0 — unreleased
-
-### Added
-- **See what makes a place heavy.** **Object density**, on the world map, colours each zone by how many objects it holds,
-  with the numbers in a legend. Count everything, or only player-built pieces, creatures, dropped items, or lights and
-  fires. The heaviest zones are listed, and a click goes there; the picked zone shows its count, its most common kinds
-  and the total with the zones around it, about what the game loads round a player. Works in saved and live worlds, with
-  the changes not saved yet. A zone the game has not generated yet says so. The count is a hint, not a frame rate. (#777)
-
-## v1.146.0 — unreleased
-
-### Added
-- **Go to coordinates on the map.** Type or paste `812, -260`, `812 34 -260` or the whole line the game's `pos` command
-  prints: the map centres there, picks the zone, and **Edit in 3D** opens looking at that place. A place outside the
-  world is refused. `Ctrl+C`, or a right-click, copies the coordinates under the pointer. (#776)
-- **Bookmarks.** Keep a place under a name, from the map or from the 3D view with its camera, and go back to it from
-  either; outside the open area, the area moves there. They show on the map as small named marks, which can be switched
-  off. Each world has its own list, kept by the editor: the world is not changed. (#776)
-
-### Fixed
-- Making a world on the **Draw a world** page could stop the editor with an error while the new world was opening.
-
-## v1.145.0 — unreleased
-
-### Added
-- **Soft edges for the Mask's height and slope.** **Height soft edge** (metres) and **Slope soft edge** (degrees) fade a
-  tool out towards the Mask's limits, so sculpting no longer leaves a step where the matching ground stops. The fade is
-  inside the limits you typed: ground past them never changes. The brushes, paint, Path, Region, Landform and pasting
-  follow it, and the fade stays the same however long you hold the brush; Place thins the objects out. Claude can use
-  them too. At 0, the Mask works as before. (#775)
-
-## v1.144.0 — unreleased
-
-### Added
-- **Symmetry while building.** The building bar has a **Symmetry** choice: **One axis**, **Two axes**, or **Around a
-  point** 3, 4, 6 or 8 times. Build one side of a gate, a longhouse or a round tower, and the other sides go up with it.
-  It works in worlds, live, in the Workshop and in dungeons, with single pieces, rows and **Lay**. The mirror pieces show
-  before the click. Taking a piece away, moving, turning or lifting it with **Select** does the same to its mirror
-  pieces, as one undo step. Put the axis on a snap point, a piece's middle or the grid with **Place axis**, and turn it.
-  Roof corners and other pieces are turned the right way round, and the game's opposite piece is used where there is one;
-  for the few pieces with no mirror image (a portal), the status bar says so. The axis is never saved in the world. (#774)
-
-## v1.143.1 — unreleased
-
-### Fixed
-- **A generated dungeon's furniture is whole again.** In the corners of its rooms, camps, armouries, workshops and
-  writing desks had only their main piece, and tables laid for a meal never appeared. Now the fire, the seats, the
-  chests and the stands are there too, tables and benches stand along the wall, and nothing overlaps. The same seed
-  still makes the same rooms; what stands in them differs.
-- Copying, moving or deleting a flatbed of the Railroads mod takes everything built on it, not only one piece.
-- A mod's tool whose icon cannot be read shows its first letter, instead of stopping the tools from loading.
-- The players of a live world are listed even when the game sends one without a position.
-- When the work kept after a crash cannot be read or put aside, the message says so and where the file still is; it
-  said the file had been put aside. In all seven languages.
-
-## v1.143.0 — unreleased
-
-### Added
-- **Open and save the world of a rented server over SFTP.** Start page → A dedicated server → **A rented server, by its
-  files only (SFTP)**: with the address, port, user and password (or key) your host's panel shows, the editor finds the
-  worlds, downloads yours and opens it as a saved world. **Save to world** uploads only what changed, reads it back, and
-  makes it the server's save last: a connection lost at any point leaves a complete save there, the old or the new one.
-  A save that could not be uploaded stays on your computer, and the next save uploads it. A world the server saved
-  meanwhile is never written over: **Bring my changes over** puts your changes onto it. Each download is kept as a
-  backup, listed in **Back to a backup**. The server must be stopped while you edit; nothing to install on it, in the
-  game or for the players. (#772)
-
-## v1.142.0 — unreleased
-
-### Added
-- **World settings.** A page opened from the world map: mark each boss as defeated or not, choose the game's own
-  presets, world modifiers and switches, add and remove other global keys, and move the world's day and hour on. The
-  page opens on what the world is set to now, and **Reset** puts the modifiers back to normal. The names are the
-  game's, in your language. The changes wait with the others, can be undone (after a save too), and need no mod in the
-  game or on the server. A mod's keys are kept as they are. In a running game the page only shows the settings.
-
-### Changed
-- What is waiting to be saved now counts world settings too.
-- World settings not saved yet are brought back after a crash too, and a save of them alone makes the world's backup first.
-
-## v1.141.0 — unreleased
-
-### Added
-- **Change many objects at once, anywhere in the world.** Tick the map's search results, or take every match, those past
-  the 300 listed too, then delete them, replace them with another kind or change a value. Items are taken out of every
-  container found, or their stacks set to a number; a text is found and replaced in signs and portal tags. A question says
-  first how many objects, of which kinds, in how many zones, and what is left as it is. Works on saved worlds and live,
-  with the plugin as it is.
-- **Undo and Redo on the map.** A change across the world is one step, taken back from the map or in any area, also after
-  the world is saved and opened again.
-- **The Inspector on several objects.** Select several and press I: it shows the values they share and marks the others
-  "mixed"; a change goes to all of them as one step. **Repair** gives pieces their full health, **Fill fuel** fills
-  fires, torches, smelters and ovens, **Change builder** makes pieces another player's. What the game's files give no
-  maximum for is left as it is, and counted.
-
-### Fixed
-- **An apply that fails part way remembers what the game already did.** A request answered on the second try was not counted
-  when the next one failed. Changes of thousands of objects now go in parts, and applying again sends only the rest.
-- **An object changed live by the Inspector, Make player built or Claude keeps its identity when changed again.** It could be
-  made anew under another id, which mods that track objects lose sight of.
-- **Undoing an object's changed data after the world is opened again brings back the object as it was,** not the changed one
-  a second time.
-- **The map keeps showing a building whose data was changed,** instead of leaving it out until the world is saved.
-- **Steps on mods' data holders are kept right** when a step is removed from the history and when the world is read again
-  after a zone reset or a live apply.
-
-## v1.140.0 — unreleased
-
-### Added
-- **Generate zones without visiting them in game.** On a saved world's map, pick a spot and a radius, or biomes and a
-  distance from the centre, and press Generate: the editor makes the zones the game has not made yet, with their
-  places, trees, rocks, ore and creature spawns, as the game would from the seed. It first says how many zones, about
-  how many objects and megabytes, and writes them with a save, read back and checked like any other. Zones generated
-  already are never touched. Zones with a dungeon, a village the game lays out itself or a trader's possible spot are
-  left to the game, and listed. No mod is needed in the game, on the server or for the players. Not in live mode: the
-  running game makes its own zones.
-- **A save offers to generate the zones it could not write into.** Changes in zones nobody has visited were left out of
-  the save; now the editor offers to generate those zones and saves the changes with them.
-- **A new world can come with the zones round its start**, so that you can edit there at once: Generate the zones round
-  the start, on A new world.
-
-### Changed
-- **Regrow nature follows the game more closely where things stand close together.** What already grew in a zone keeps
-  off what comes after it by its real shape, as in the game.
-- **Places built along a slope face down it, as in the game**, in the worlds the editor makes: ruined towers and the like
-  were turned across it.
-
-## v1.139.0 — unreleased
-
-### Added
-
-- **Recover unsaved work after a crash.** While changes wait to be saved, the editor keeps them in its data folder. When
-  you open the world again after a crash, a power cut or a killed editor, it says how many steps it kept and when the
-  last one was made, and offers to bring them back, throw them away or ask again later. What is brought back is pending
-  again, with its history: nothing reaches the world until you save. If the world was saved since, or is live, your
-  changes are made again on it as it is now, and you are asked wherever both changed the same thing. The Workshop's
-  building is kept too. (#768)
-- **A backup before the first save.** The editor copies a world's folder before your first save each time you open it,
-  beside the world, where **Back to a backup** finds it. The two newest copies are kept for each world; Settings, **World
-  backups** changes how many, or turns it off. If the copy cannot be made, nothing is written and the editor asks whether
-  to save without one. (#768)
-
-### Fixed
-
-- **Bring my changes over** kept a wrong id for hidden objects in the steps it made again.
+- **Railroads 0.6.5** (add-on 0.10.0): track, stations and trains have the game's wood, stone and iron, the locomotive is
+  drawn again, and copying, moving or deleting a flatbed takes everything on it.
+- **ValheimRAFT** (add-on 0.4.0): sails, ropes and ladders have the mod's materials, sails show their logos, and 155
+  pieces that were grey boxes have their models.
 
 ## v1.138.0 — 2026-12-27
 
