@@ -6,7 +6,7 @@ cultivator, only faster and bigger.
 **Where:** tool rail, **SCULPT** section · **Keys:** `1` to `9`, `0`, `O` · **Works in:** saved worlds,
 live
 
-![A mound raised with Raise, the brush ring on its top and the Raise panel](images/sculpt.jpg)
+![A mound raised with Raise, the brush ring on its top and the Raise panel](images/sculpt.webp)
 *A mound made with three Raise strokes. The white ring on its top is the brush; the panel on the left holds its
 settings.*
 
@@ -53,7 +53,7 @@ the [Mask](masks.md) itself, and **No limit: past the game's ±8 m** under it (s
 | **Ring** | Only a band: nothing inside 40% of the size, full strength at 70%, nothing at the edge. For crater rims, moats and earth walls. |
 | **Ragged (noise)** | A round brush whose edge comes and goes by up to a third of the size. The pattern is fixed to the world, so two strokes over the same place have the same edge. |
 
-![Five dabs of paved paint, one per brush shape, each labelled, with the Shape list open](images/brush-shapes.jpg)
+![Five dabs of paved paint, one per brush shape, each labelled, with the Shape list open](images/brush-shapes.webp)
 *One dab of Paved paint per shape, each labelled: Circle, Square, Ring, Ragged (noise) and the Crater rim stamp. The
 Shape list is open in the panel.*
 
@@ -68,7 +68,7 @@ Shape list is open in the panel.*
 | **Peak** | Strong only near the middle. | Spires and pits. |
 | **Sharp edge (pickaxe)** | Full strength right to the edge, nothing beyond. | Steep walls and straight cuts. |
 
-![Six mounds raised by the same stroke, one per falloff, each labelled, seen from above at an angle](images/brush-falloffs.jpg)
+![Six mounds raised by the same stroke, one per falloff, each labelled, seen from above at an angle](images/brush-falloffs.webp)
 *The same Raise stroke with each falloff, labelled: Soft, Linear, Dome, Flat top, Peak, Sharp edge (pickaxe). Slope
 colours are on: the steeper the side, the redder.*
 
@@ -84,7 +84,7 @@ colours are on: the steeper the side, the redder.*
 | **Erode** | `O` | Weathers the ground: steep slopes slide down, or rain cuts gullies. |
 | **Restore** | `5` | Brings the ground back to how the world generated it, and removes paint. |
 
-![A pit dug with Lower, a rough mound half smoothed, and a mound half taken back with Restore; the Restore panel](images/lower-smooth-restore.jpg)
+![A pit dug with Lower, a rough mound half smoothed, and a mound half taken back with Restore; the Restore panel](images/lower-smooth-restore.webp)
 *Labelled from left: a pit dug with Lower; a rough mound whose right half Smooth evened out; a raised mound whose right
 half Restore took back to the generated ground, the brush's ring on it.*
 
@@ -99,7 +99,7 @@ strength.
 
 ### Flatten
 
-![The top of a big mound levelled by one Flatten stroke started on it](images/flatten.jpg)
+![The top of a big mound levelled by one Flatten stroke started on it](images/flatten.webp)
 *One Flatten stroke started on the mound's top levelled it. **Level to the height where the stroke starts** is on, so
 **Height (m)** is greyed and shows the height it took: 43.4 m.*
 
@@ -125,7 +125,7 @@ strokes join without seams. The [Path](path.md) tool's **Naturalize** and **Natu
 tool's **Naturalize** use the same settings and pattern, and show them in their own panels: a value set in one is set
 in all three.
 
-![Levelled ground with slope colours on, its left half naturalized into bumps, its right half flat](images/naturalize.jpg)
+![Levelled ground with slope colours on, its left half naturalized into bumps, its right half flat](images/naturalize.webp)
 *Levelled ground with slope colours on. The left half was naturalized (Bumps 3 m, Bump size 12 m): its bumps show as
 yellow patches. The right half stays flat and plain green.*
 
@@ -141,7 +141,7 @@ Material that slides or washes out of the brush can land just outside it. The [R
 tools' **Erode** do both kinds at once, over a whole selection or along a line, with this **Rest angle** (their
 panels show it too).
 
-![The same mound before and after Erode (Water), the Erode panel on the left](images/erode.jpg)
+![The same mound before and after Erode (Water), the Erode panel on the left](images/erode.webp)
 *The same mound from the same camera. Left: as it was raised. Right: after two seconds of Erode (Water): the rain has
 worn its top down and streaked its flanks with small gullies.*
 
@@ -173,7 +173,7 @@ colour.
 **Clear paint or Restore?** **Clear paint** paints plain biome ground over everything, so it also hides dirt the
 world generated there. **Restore** removes your paint, so the ground shows what the world generated again.
 
-![Stripes of paved, cultivated and dirt ground, before and after a band of Clear paint across them](images/paint.jpg)
+![Stripes of paved, cultivated and dirt ground, before and after a band of Clear paint across them](images/paint.webp)
 *Left: paved, cultivated and dirt stripes. Right: the same stripes after one Clear paint stroke across all three (the
 Paint panel on the left).*
 
@@ -206,7 +206,7 @@ The game keeps every ground change within 8 m of the ground it generated. A brus
 and the status bar says "Reached the game limit: ground can only move 8 m from its original height (red points)."
 See [The game's 8 m limit](concepts/ground-limits.md#the-games-8-m-limit).
 
-![A Raise stroke stopped at the game's 8 m limit, its top tinted red, and the status bar's message](images/limit-red.jpg)
+![A Raise stroke stopped at the game's 8 m limit, its top tinted red, and the status bar's message](images/limit-red.webp)
 *Raise held until the ground stopped 8 m up. With **Limit marks** on, its top is tinted red; the status bar shows the
 message and the cursor readout ends "at the ±8 m limit".*
 
@@ -221,7 +221,7 @@ place always go past the limit.
 > Saving No limit ground reads the area again from the world and **clears its History**: you cannot undo past that
 > save. Check the shape before you save.
 
-![The same Raise stroke twice: stopped at 8 m on the left, a tall spire with No limit on the right](images/no-limit.jpg)
+![The same Raise stroke twice: stopped at 8 m on the left, a tall spire with No limit on the right](images/no-limit.webp)
 *The same Raise stroke with No limit off (left: stopped at 8 m, its top red) and on (right: far higher). The switch
 is on the Mask card, ticked as for the right one.*
 

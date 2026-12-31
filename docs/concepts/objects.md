@@ -159,7 +159,7 @@ piece in the colours of the game's build mode:
 | Grausten | 2000 | 100 | 33 % | 10 % |
 | Ancient | 5000 | 100 | 25 % | 7 % |
 
-![Stone walls with a red overhang beside wood walls whose overhang goes green, yellow, orange](../images/concept-support-stone-wood.jpg)
+![Stone walls with a red overhang beside wood walls whose overhang goes green, yellow, orange](../images/concept-support-stone-wood.webp)
 *Left, three stone walls stacked: light blue on the ground, green above, and the one wall reaching out 2 m from the top
 red, the "1 would fall" in the top bar. Right, wood walls hanging out 6 m from a post: green, then yellow, then orange.*
 
@@ -240,7 +240,7 @@ whether it comes back are fixed by the spawn point's kind, so to get another cre
 **Creature nests** are the visible kind: greydwarf nests, bone piles and the like. They keep spawning creatures round
 themselves until destroyed ("Greydwarf, Greydwarf_Elite · up to 3 around, within 5 m").
 
-![Boar and draugr spawn points by a hut, one selected and open in the Inspector](../images/spawn-points.jpg)
+![Boar and draugr spawn points by a hut, one selected and open in the Inspector](../images/spawn-points.webp)
 *Spawn points by a hut: a plain box for each, with an orange marker above it. The selected draugr spawn point is open
 in the Inspector, whose line says what it spawns.*
 
@@ -263,7 +263,7 @@ A copy (from the Region tool or a blueprint) holds:
 
 The Select tool's copy is placed the same way.
 
-![A stone hut pasted into the side of a mound with Clear the site on, before and after the click](../images/paste-clear-site.jpg)
+![A stone hut pasted into the side of a mound with Clear the site on, before and after the click](../images/paste-clear-site.webp)
 *Before the click (left), the paste outline cuts into the mound; after it (right), the ground in the hut's way is dug
 out down to its floor, in the same undo step.*
 

@@ -27,6 +27,9 @@ public static partial class SettingsDialog
                 ItemsSource = _languages.Select(l => l.Name).Prepend(Lang.T("settings.languageSystem")).ToList(),
                 SelectedIndex = _settings.Language is string chosen && _languages.ToList().FindIndex(l => l.Code == chosen) is int i and >= 0 ? i + 1 : 0,
             }.Tip("settings.language");
+            // The Help in the language chosen here, to download at once: it is no setting to save.
+            HelpCard = new HelpLanguageCard(HelpCardPlace.Settings, ChosenLanguage());
+            _language.SelectionChanged += (_, _) => HelpCard.Code = ChosenLanguage();
             // What draws (Windows): taken at the next start.
             _driverGl = new CheckBox { Content = Lang.T("settings.driverGl"), IsChecked = _settings.DriverOpenGl }.Classed("switch").Tip("settings.driverGl");
             var drawing = new StackPanel
@@ -57,6 +60,7 @@ public static partial class SettingsDialog
                         H2(Lang.T("settings.language")),
                         _language,
                         Hint(Lang.T("settings.languageHint", Ui.Tilde(Lang.Folder))),
+                        HelpCard.View,
                         H2(Lang.T("settings.valheimFolder")),
                         Hint(detected),
                         new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 4, Children = { _valheim, Ui.Col(_browse, 1), Ui.Col(_auto, 2) } },
@@ -86,6 +90,9 @@ public static partial class SettingsDialog
                 },
             };
         }
+
+        /// <summary>The language chosen in the list ("Computer's language": the one it stands for).</summary>
+        private string ChosenLanguage() => Lang.Wanted(_language.SelectedIndex > 0 ? _languages[_language.SelectedIndex - 1].Code : null);
 
         /// <summary>
         /// The world folders' hint: Valheim's usual folders found on this computer, or that none is there yet (not a

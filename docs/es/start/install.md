@@ -19,7 +19,7 @@ No necesitas instalar nada más. Todo lo que necesita el editor viene en la desc
 1. Abre la [página de versiones](https://github.com/Shuiei/valheim-world-editor/releases/latest).
 2. Descarga el archivo para tu equipo:
    - Windows: `ValheimWorldEditor-v<version>-win-x64.zip`
-   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.gz`
+   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.xz`
    - macOS: `ValheimWorldEditor-v<version>-macos-arm64-experimental.zip`
 
 El editor también está en [Nexus Mods](https://www.nexusmods.com/valheim/mods/4348). El editor es un programa, no un
@@ -33,7 +33,7 @@ mod: Thunderstore y Hexium solo ofrecen su plugin (consulta [El plugin para edit
 3. Si Windows dice «Windows protegió su PC», haz clic en **Más información** (indica el editor del programa) y luego
    en **Ejecutar de todas formas**. Windows lo pregunta hasta que SmartScreen conoce la firma del editor.
 
-<!-- picture: install-smartscreen.jpg: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
+<!-- picture: install-smartscreen.webp: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
 
 ## Arrancarlo en Linux
 

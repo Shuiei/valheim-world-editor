@@ -9,19 +9,58 @@ namespace TerrainEditor.Desktop;
 /// <summary>
 /// The documentation's translations. A translation is a folder of docs/ named after its language's code, as the app's
 /// catalogues are (docs/fr/, docs/pt-BR/), mirroring the English pages (docs/fr/guides/make-a-road.md) with its own
-/// pictures (docs/fr/images/): a folder at the top of docs/ with a README.md of its own is one (the English folders,
-/// guides/ and the others, have none). The Help window's places stay English pages (HelpTarget, the contents, the
+/// pictures (docs/fr/images/). The program carries none: the same folder is put next to it, in lang/, by a download or
+/// by hand (TranslatedHelp), and its files are named here as in docs/ ("fr/guides/make-a-road.md"). A page or a picture
+/// it lacks is shown in English. The Help window's places stay English pages (HelpTarget, the contents, the
 /// topics); each is shown in the editor's language when it has a translation (ShownFile), its links and pictures read
 /// from there. A translation says which English text it was made from (its source mark), so one the English has
 /// changed since is still shown, with a note (IsOutdated).
 /// </summary>
 public static partial class HelpDocs
 {
+    /// <summary>Keeps two threads from reading the translations at once.</summary>
+    private static readonly Lock Reading = new();
+
+    /// <summary>The translations next to the program, as last read (Refresh).</summary>
+    private static InstalledHelp? _installed;
+
+    /// <summary>The translations next to the program: read when first asked for, then again by <see cref="Refresh"/>.</summary>
+    internal static InstalledHelp Installed
+    {
+        get
+        {
+            lock (Reading)
+            {
+                return _installed ??= InstalledHelp.Read();
+            }
+        }
+    }
+
     /// <summary>
-    /// The language folders the documentation has (carried, or among the tests' files), by their language's code
-    /// ("fr"), in alphabetical order.
+    /// Reads the translations next to the program again (one was downloaded or removed, or its folder put there or
+    /// deleted by hand meanwhile).
     /// </summary>
-    public static IReadOnlyList<string> Languages => Overlay == null ? CarriedLanguages : LanguagesOf([.. CarriedFiles, .. Overlay.Keys]);
+    /// <returns>Whether they are not the ones read before: what is shown is then drawn again.</returns>
+    public static bool Refresh()
+    {
+        lock (Reading)
+        {
+            var now = InstalledHelp.Read();
+            if (_installed?.Stamp == now.Stamp)
+            {
+                return false;
+            }
+            _installed = now;
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// The languages the documentation has a translation in (next to the program, or among the tests' files), by their
+    /// code ("fr"), in alphabetical order.
+    /// </summary>
+    public static IReadOnlyList<string> Languages =>
+        Overlay == null ? Installed.Languages : [.. Installed.Languages.Union(LanguagesOf(Overlay.Keys)).Order(StringComparer.Ordinal)];
 
     /// <summary>
     /// The language the documentation is shown in: the editor's (<c>Lang.Current</c>) when the documentation has a
@@ -38,7 +77,7 @@ public static partial class HelpDocs
 
     /// <summary>
     /// The English path of a file of the documentation: a file in a language folder without that folder
-    /// ("fr/guides/x.md" is "guides/x.md", "fr/images/map.jpg" is "images/map.jpg"); any other path as it is.
+    /// ("fr/guides/x.md" is "guides/x.md", "fr/images/map.webp" is "images/map.webp"); any other path as it is.
     /// </summary>
     /// <param name="path">The file's path under docs/.</param>
     public static string EnglishPath(string path) => LanguageOf(path, Languages) is { } lang ? path[(lang.Length + 1)..] : path;
@@ -51,7 +90,7 @@ public static partial class HelpDocs
     public static IReadOnlyList<string> Translations(string language)
     {
         string folder = language + "/";
-        var files = Overlay == null ? CarriedFiles : CarriedFiles.Union(Overlay.Keys);
+        var files = Overlay == null ? Installed.Pages : Installed.Pages.Union(Overlay.Keys);
         return [.. files
             .Where(f => f.StartsWith(folder, StringComparison.Ordinal) && f.EndsWith(".md", StringComparison.Ordinal))
             .Select(f => f[folder.Length..])
@@ -60,22 +99,15 @@ public static partial class HelpDocs
 
     /// <summary>
     /// The path under docs/ of a picture of a file: its path from the file's folder; for a translation's picture that is
-    /// not carried, the English picture of the same name ("fr/images/map.webp" is "images/map.webp", else "images/map.jpg"), so a translation can
-    /// come before its pictures.
+    /// not there, the English picture of the same name ("fr/images/map.webp" is "images/map.webp"), so a translation can
+    /// come before its pictures, and a picture deleted by hand is shown in English.
     /// </summary>
     /// <param name="file">The file the picture is on, under docs/ (a page, or its translation).</param>
-    /// <param name="url">The picture's path as written ("images/map.jpg").</param>
+    /// <param name="url">The picture's path as written ("images/map.webp").</param>
     public static string Picture(string file, string url)
     {
         string path = Combine(file, url);
-        if (Has(path))
-        {
-            return path;
-        }
-        // The translations' pictures are WebP, the English ones JPEG: fr/images/map.webp falls back to images/map.jpg.
-        string english = EnglishPath(path);
-        string jpeg = english.EndsWith(".webp", StringComparison.Ordinal) ? english[..^5] + ".jpg" : english;
-        return english != path && !Has(english) && Has(jpeg) ? jpeg : english;
+        return Has(path) ? path : EnglishPath(path);
     }
 
     /// <summary>
@@ -158,7 +190,7 @@ public static partial class HelpDocs
 
 /// <summary>
 /// A value made from the files shown (the contents, the search), made once and made again when they change: another
-/// language shown, or the tests' files (HelpDocs.Overlay).
+/// language shown, a translation put there or removed, or the tests' files (HelpDocs.Overlay).
 /// </summary>
 /// <typeparam name="T">The value.</typeparam>
 /// <param name="make">Makes it from the files shown.</param>
@@ -167,8 +199,8 @@ internal sealed class ShownDocs<T>(Func<T> make) where T : class
     /// <summary>Keeps two threads from making it at once.</summary>
     private readonly Lock _lock = new();
 
-    /// <summary>The language and the tests' files it was made for.</summary>
-    private (string? Language, object? Overlay) _madeFor;
+    /// <summary>The language, the translations and the tests' files it was made for.</summary>
+    private (string? Language, object Installed, object? Overlay) _madeFor;
 
     /// <summary>The value for the files shown now (made when first asked for, and again once they change).</summary>
     public T Value
@@ -177,7 +209,7 @@ internal sealed class ShownDocs<T>(Func<T> make) where T : class
         {
             lock (_lock)
             {
-                var now = (HelpDocs.Language, (object?)HelpDocs.Overlay);
+                var now = (HelpDocs.Language, (object)HelpDocs.Installed, (object?)HelpDocs.Overlay);
                 if (field == null || _madeFor != now)
                 {
                     field = make();

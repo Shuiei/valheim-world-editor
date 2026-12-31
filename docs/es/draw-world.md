@@ -7,7 +7,7 @@ partir de él.
 **Dónde:** página de inicio, **Crear** → **Un mundo nuevo** → **Dibujar un mundo** · **Tecla:** ninguna ·
 **Funciona en:** la página de inicio (no hace falta tener ningún mundo abierto)
 
-<!-- picture: draw-world.jpg: Dibujar un mundo, una isla con una cordillera, una Selva Negra, Llanuras, un río y el punto de inicio -->
+<!-- picture: draw-world.webp: Dibujar un mundo, una isla con una cordillera, una Selva Negra, Llanuras, un río y el punto de inicio -->
 
 Dibujas el mapa maestro: todo el mundo visto desde arriba, el norte arriba, un píxel son unos 10 m. El dibujo decide la
 forma de la tierra y dónde está cada bioma. Todo lo demás sigue siendo del juego: las colinas, rocas y árboles de cada
@@ -226,7 +226,7 @@ El editor lee los mods instalados en tu Valheim o en el perfil de tu gestor de m
 Instala los mismos mods de Expand World y los mismos ajustes en el servidor y en el juego de cada jugador, como pide
 Expand World.
 
-![La vista Mundo de Dibujar un mundo de un mundo dibujado con Expand World Size, radio 20000 y estiramiento 2, con su línea bajo Mundo](../images/draw-world-expand-world.jpg)
+![La vista Mundo de Dibujar un mundo de un mundo dibujado con Expand World Size, radio 20000 y estiramiento 2, con su línea bajo Mundo](../images/draw-world-expand-world.webp)
 
 *Con Expand World Size (radio 20000, estiramiento 2) el dibujo crea un mundo el doble de ancho; la línea bajo Mundo dice
 qué sigue el mundo.*

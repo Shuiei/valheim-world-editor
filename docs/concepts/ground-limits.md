@@ -41,7 +41,7 @@ need to, and scripts do unless told not to.
 While you work, the part past ±8 m is kept as a separate lift on top of the ground; undo, History and **Restore** treat
 it like any other change. The status bar says which way the switch is each time you turn it.
 
-![The same Raise stroke twice on flat ground: on the left stopped at 8 m with a red top, on the right a spire far higher](../images/no-limit.jpg)
+![The same Raise stroke twice on flat ground: on the left stopped at 8 m with a red top, on the right a spire far higher](../images/no-limit.webp)
 *The same stroke without and with No limit. Left, the ground stops 8 m up and its top turns red; right, it keeps
 rising. The switch is on the Mask card.*
 
@@ -63,7 +63,7 @@ starts with a small step), then less and less, to nothing at 13 m.
 
 Every player's game builds the same ground from the discs, console players included, with no mod.
 
-![Cross-section of a hill raised 30 m: flat disc tops on a 6 m grid under the surface, one disc's 8 m flat circle and 13 m blend, ±8 m of edits on top](../images/concept-ground-discs.jpg)
+![Cross-section of a hill raised 30 m: flat disc tops on a 6 m grid under the surface, one disc's 8 m flat circle and 13 m blend, ±8 m of edits on top](../images/concept-ground-discs.webp)
 *A hill raised 30 m, as it is saved. The discs' flat tops (orange) step up the hill on a 6 m grid, under your surface
 (white); one disc, in red, levels 8 m around its middle and blends the ground out to 13 m. The ordinary edits (green)
 make up the rest, within ±8 m of the disc ground. Where the hill is under 5 m up there is no disc.*
@@ -97,7 +97,7 @@ The editor shows the ground with that levelling already done, and your edits go 
 the bottom left of the 3D view counts the locations in the area (and within 40 m of it), and **View → Location
 flattening** draws where they level: a ring for the flat part, a fainter one where it blends into the land.
 
-![Location flattening round the altar of Eikthyr: a solid ring round the levelled ground, a fainter one where it blends](../images/concept-location-flattening.jpg)
+![Location flattening round the altar of Eikthyr: a solid ring round the levelled ground, a fainter one where it blends](../images/concept-location-flattening.webp)
 *View → **Location flattening** on, round the altar of Eikthyr: the solid ring is the flat part the game levels, the
 fainter ring where it blends back into the land. The note at the bottom left counts the locations in the area.*
 

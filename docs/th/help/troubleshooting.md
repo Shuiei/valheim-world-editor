@@ -197,7 +197,7 @@ is enabled on the server." (ไม่มีการตอบกลับ) ต�
 2. ใน **System Settings › Privacy & Security** คลิก **Open Anyway** ข้าง ValheimWorldEditor
 3. หรือใน Terminal: `xattr -dr com.apple.quarantine /Applications/ValheimWorldEditor.app`
 
-<!-- picture: os-blocked.jpg: two halves side by side: left, Windows SmartScreen "Windows protected your PC" after More info, showing the publisher and Run anyway; right, macOS System Settings › Privacy & Security scrolled to the "ValheimWorldEditor was blocked" line with Open Anyway -->
+<!-- picture: os-blocked.webp: two halves side by side: left, Windows SmartScreen "Windows protected your PC" after More info, showing the publisher and Run anyway; right, macOS System Settings › Privacy & Security scrolled to the "ValheimWorldEditor was blocked" line with Open Anyway -->
 
 หลังจากนั้น จะเปิดได้ด้วยดับเบิลคลิก บิลด์ Mac ยังเป็นรุ่นทดลอง (Apple silicon, macOS 12 ขึ้นไป)
 

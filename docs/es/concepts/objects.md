@@ -1,4 +1,4 @@
-<!-- source: 551a19e3 -->
+<!-- source: 76b8bb1f -->
 # Objetos
 
 Todo lo que hay en un mundo de Valheim y no es suelo es un **objeto**: un árbol, una roca, una pared, un cofre, una

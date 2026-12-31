@@ -125,8 +125,10 @@ Use the plugin and add-ons of the same release as the editor. See [Install](../s
 
 ## Does it send anything over the internet?
 
-No. Everything happens on your computer; a dedicated server is reached only through the editor's own encrypted SSH
-tunnel, with a token you type. See [Nothing leaves your computer](../concepts/safety.md#nothing-leaves-your-computer).
+No. Everything happens on your computer. The editor only downloads, and only when you ask: this help in another language,
+from its releases on GitHub. A dedicated server is reached only through the editor's own encrypted SSH
+tunnel, with a token you type. See
+[Nothing leaves your computer](../concepts/safety.md#nothing-leaves-your-computer).
 
 ## Is it safe to let Claude or a script change my world?
 

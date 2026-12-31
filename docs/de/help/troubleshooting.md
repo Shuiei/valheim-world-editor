@@ -209,7 +209,7 @@ daher kann macOS nicht prüfen, wer ihn erstellt hat.
 2. Klicke in **Systemeinstellungen › Datenschutz & Sicherheit** neben ValheimWorldEditor auf **Dennoch öffnen**.
 3. Oder im Terminal: `xattr -dr com.apple.quarantine /Applications/ValheimWorldEditor.app`.
 
-<!-- picture: os-blocked.jpg: two halves side by side: left, Windows SmartScreen "Windows protected your PC" after More info, showing the publisher and Run anyway; right, macOS System Settings › Privacy & Security scrolled to the "ValheimWorldEditor was blocked" line with Open Anyway -->
+<!-- picture: os-blocked.webp: two halves side by side: left, Windows SmartScreen "Windows protected your PC" after More info, showing the publisher and Run anyway; right, macOS System Settings › Privacy & Security scrolled to the "ValheimWorldEditor was blocked" line with Open Anyway -->
 
 Danach öffnet er sich mit einem Doppelklick. Der Mac-Build ist experimentell (Apple Silicon, macOS 12 oder neuer).
 

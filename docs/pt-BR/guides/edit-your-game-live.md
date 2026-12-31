@@ -1,4 +1,4 @@
-<!-- source: 0fe62110 -->
+<!-- source: 71317685 -->
 # Editar o mundo em que você está jogando
 
 Altere o mundo do seu próprio jogo em execução (um jogador, ou o mundo que você hospeda) e veja cada alteração no jogo

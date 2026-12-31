@@ -6,9 +6,9 @@ namespace TerrainEditor.DocsScreenshots;
 public sealed partial class Scenes
 {
     /// <summary>
-    /// world-settings.jpg: the page of the Docs world, two bosses checked, Combat on Hard, the day moved on, the count in
-    /// the bar. world-settings-preset.jpg: the preset Hardcore chosen instead, with two global keys added.
-    /// world-settings-save.jpg: the question Save to world asks (answered Cancel). The world is opened from its card, in
+    /// world-settings.webp: the page of the Docs world, two bosses checked, Combat on Hard, the day moved on, the count in
+    /// the bar. world-settings-preset.webp: the preset Hardcore chosen instead, with two global keys added.
+    /// world-settings-save.webp: the question Save to world asks (answered Cancel). The world is opened from its card, in
     /// Valheim's own worlds folder (Program.cs links it there), so its folder reads "~/…".
     /// </summary>
     private void WorldSettings(Editor e)
@@ -24,7 +24,7 @@ public sealed partial class Scenes
         e.Send("set at|8");
         e.Send("click Set");
         e.Send("wait 500");
-        e.Shot(Out("world-settings.jpg"));
+        e.Shot(Out("world-settings.webp"));
         e.Send("click Hardcore");
         foreach (string key in new[] { "killedtroll", "killed_surtling" })
         {
@@ -33,10 +33,10 @@ public sealed partial class Scenes
             e.Send("click Add");
         }
         e.Send("wait 500");
-        e.Shot(Out("world-settings-preset.jpg"));
+        e.Shot(Out("world-settings-preset.webp"));
         e.Send("click Save to world…");
         e.Send("wait 1000");
-        e.Shot(Out("world-settings-save.jpg"));
+        e.Shot(Out("world-settings-save.webp"));
         e.Send("click Cancel");
     }
 }

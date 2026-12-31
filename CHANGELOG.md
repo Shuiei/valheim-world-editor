@@ -5,6 +5,23 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.154.0 — unreleased
+
+### Added
+- **The Help in your language is a download now.** The editor comes with its Help in English. When you use it in German,
+  Spanish, Filipino, French, Brazilian Portuguese or Thai, it offers the Help in that language once: about 10 MB, with
+  **Download** or **Keep the English Help**. The same card is in **Settings** under the language, and in the Help window,
+  to get it later, to renew it after an update of the editor, or to remove it. The editor's own texts are still in all
+  seven languages, with nothing to download. Nothing is downloaded without your click, and only from the editor's own
+  releases on GitHub. The Help is kept in the folder `lang` next to the editor; without internet, unpack the language's
+  file there yourself. How to: [docs/editor-basics.md](docs/editor-basics.md#the-help-in-your-language). (#790)
+
+### Changed
+- **The downloads are about half the size**: 63 MB instead of 150 for Linux, 81 instead of 152 for Windows. The Help's
+  pictures take 40 % less room and look the same, and parts the editor never used are left out.
+- The Linux package is a `.tar.xz` instead of a `.tar.gz`. Your file manager opens it the same way; in a terminal, use
+  `tar -xf`.
+
 ## v1.153.1 — unreleased
 
 ### Fixed

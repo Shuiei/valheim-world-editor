@@ -1,4 +1,4 @@
-<!-- source: e9f26daf -->
+<!-- source: 1d0658fa -->
 # Claude formen oder bauen lassen
 
 Verbinde Claude Code oder Claude Desktop mit dem Editor und bitte Claude dann in einfachen Worten, den Boden zu formen,
@@ -21,7 +21,7 @@ zu pflanzen oder zu bauen.
 7. Sieh Claude in der 3D-Ansicht bei der Arbeit zu. Jeder seiner Schritte erscheint im **Verlauf** als „Claude: …“.
 8. Behalte es mit **In Welt speichern**, **Live anwenden** oder **Bauplan speichern**, oder nimm es zurück (unten).
 
-<!-- picture: claude-code-mcp.jpg: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
+<!-- picture: claude-code-mcp.webp: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
 
 ## Prüfen, ob es geklappt hat
 

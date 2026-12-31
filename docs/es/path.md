@@ -1,4 +1,4 @@
-<!-- source: 2d41926b -->
+<!-- source: 7cc0c47e -->
 # Camino
 
 Dibuja una línea y luego aplana, haz una rampa, eleva, baja, suaviza, excava o pinta el suelo a lo largo de ella:

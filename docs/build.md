@@ -6,7 +6,7 @@ the game's hammer, or along a line, round a circle or a rectangle, or in a grid.
 **Where:** tool rail, **EDIT** section · **Key:** `U` (in the Workshop `T` too) · **Works in:** saved worlds, live,
 the [Workshop](workshop.md), and a dungeon's rooms with [Build here](dungeons.md)
 
-![The Build tool in a world: a hut on levelled ground, a fence being laid along a line beside it, the Build dock along the bottom and the building bar beside the rail](images/build-world.jpg)
+![The Build tool in a world: a hut on levelled ground, a fence being laid along a line beside it, the Build dock along the bottom and the building bar beside the rail](images/build-world.webp)
 *Build in a world: a hut put up on levelled ground and a roundpole fence being laid along a line of three points
 (**Lay** on **Line**, shown before **Place (Enter)**). Bottom: the Build dock with the pieces of the **Building** tab
 and the **Lay** row. Top: the building bar, with **Snap**, **Grid**, **Turn by**, **Lift** and **Built by**.*
@@ -66,10 +66,10 @@ more room.
 | **Place (Enter)** | Puts down what the see-through preview shows, as one undo step. A double-click on a line's last point does the same. |
 | **Clear shape (Esc)** | Removes the line, the figure or the box drawn. It stays after placing, its preview empty, until you clear it. |
 
-![A fence along a line through points](images/plant-line.jpg)
+![A fence along a line through points](images/plant-line.webp)
 *A fence laid end to end along a line through four points, see-through until `Enter` puts it down.*
 
-![A ring of stake walls and a stone wall rectangle two layers high](images/line-shapes.jpg)
+![A ring of stake walls and a stone wall rectangle two layers high](images/line-shapes.webp)
 ***Circle** (a ring of stake walls) and **Rectangle** (stone walls, **Layers** 2), each put down with `Enter`.*
 
 - A line that starts within 1 m of a piece already there continues it, at its level (with **Snap** on **Auto** or
@@ -81,7 +81,7 @@ more room.
 
 ## Which side is the front
 
-![A see-through chair about to be put down with its back to a wall, a yellow arrow on the floor before its seat](images/build-front.jpg)
+![A see-through chair about to be put down with its back to a wall, a yellow arrow on the floor before its seat](images/build-front.webp)
 *A chair following the pointer: the arrow on the floor points the way who sits there will look.*
 
 A **yellow arrow** on the ground, or on the floor the piece stands on, points out of the front of the piece you are
@@ -120,7 +120,7 @@ its step (0.1 m at 0.5 m). `R` turns a quarter turn in all three, whatever the s
 Hold `Alt` while building to place a piece by a quarter metre, without snapping, whatever the **Snap** setting (like
 holding `Alt` in game, with a step). See [Snapping](concepts/objects.md#snapping).
 
-![Manual snapping: a wall following the pointer beside the hut's wall, its second snap point marked](images/workshop-snap-manual.jpg)
+![Manual snapping: a wall following the pointer beside the hut's wall, its second snap point marked](images/workshop-snap-manual.webp)
 ***Snap** on **Manual**, `E` pressed once: the bar reads `Point 2 of 4 · Q / E`, and the see-through wall that follows
 the pointer meets the hut's wall by its top corner, marked with a cross.*
 
@@ -149,7 +149,7 @@ and right, a round tower. It works in worlds, live, in the Workshop and in dunge
    down, or press `Esc` to cancel.
 3. Build. The mirror pieces show see-through with the piece, before you click.
 
-![Symmetry with one axis: a gatehouse, the mirror pieces shown on the other side before the click](images/build-symmetry.jpg)
+![Symmetry with one axis: a gatehouse, the mirror pieces shown on the other side before the click](images/build-symmetry.webp)
 *One axis through the middle of a gatehouse: the wall that follows the pointer and its mirror piece, both see-through.*
 
 - **One undo step.** A piece and its mirror pieces go down, and come back with `Ctrl+Z`, together.
@@ -162,7 +162,7 @@ and right, a round tower. It works in worlds, live, in the Workshop and in dunge
 - The axis is a setting of the view. It is not saved in the world, and it goes when you open another world or an area it
   is not in.
 
-![A round tower built with symmetry around a point, 8 times](images/build-symmetry-tower.jpg)
+![A round tower built with symmetry around a point, 8 times](images/build-symmetry-tower.webp)
 *Around a point × 8: each click with one wall made a whole ring, and one torch lights it all round. The fence follows the
 pointer.*
 

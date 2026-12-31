@@ -1,4 +1,4 @@
-<!-- source: e9f26daf -->
+<!-- source: 1d0658fa -->
 # Hayaang humubog o magtayo si Claude
 
 Ikonekta ang Claude Code o Claude Desktop sa editor, saka hilingin kay Claude sa simpleng salita na hubugin ang lupa,
@@ -23,7 +23,7 @@ magtanim o magtayo.
 8. Panatilihin ito gamit ang **I-save sa mundo**, **I-apply nang live** o **I-save ang blueprint**, o bawiin ito
    (sa ibaba).
 
-<!-- picture: claude-code-mcp.jpg: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
+<!-- picture: claude-code-mcp.webp: a terminal running Claude Code after typing /mcp, the list showing "valheim-editor" as connected, next to the editor window with a 3 × 3 area open -->
 
 ## Tingnan kung gumana
 

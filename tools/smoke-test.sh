@@ -2,7 +2,8 @@
 # Starts a packaged editor the way a player does (the program file from the release package) and
 # checks it really works, through its test driver: it starts, loads SPIRV-Cross (spirv), takes the
 # game's data from the tests' copies beside the world (CI has no Valheim, without which no world
-# opens), opens the test world, opens an area in the 3D editor, and draws frames with no OpenGL error. CI runs it on the Linux package (under Xvfb,
+# opens), opens the test world, opens an area in the 3D editor, draws frames with no OpenGL error, and Claude's
+# server answers what the editor shows (the packages leave out the parts of ASP.NET Core it does not use). CI runs it on the Linux package (under Xvfb,
 # with Mesa's software OpenGL); tools/smoke-test.ps1 does the same with the Windows one.
 # Usage: tools/smoke-test.sh <program file> <world folder>
 set -euo pipefail
@@ -11,8 +12,18 @@ world=$(realpath "${2:?world folder}")
 data=$(dirname "$world")
 home=$(mktemp -d); trap 'rm -rf "$home"' EXIT
 
+# Claude's connection on, on a port of its own (not the usual 5731: the user's editor may have it).
+port=$((20000 + RANDOM % 20000)); pass="smoke-$RANDOM-$RANDOM"
+mkdir -p "$home/.local/share/ValheimWorldEditor"
+printf '{"ClaudeConnect":true,"ClaudePort":%s,"ClaudeToken":"%s"}' "$port" "$pass" > "$home/.local/share/ValheimWorldEditor/settings.json"
+ask_claudes_server() {
+  curl -sS --max-time 60 --retry 30 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$port/mcp" \
+    -H "Authorization: Bearer $pass" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+    -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"editor_state","arguments":{}}}' > "$home/claude.txt" 2>&1 || true
+}
+
 # A home of its own: no settings, worlds or game look of this computer's (plain colours then).
-out=$( { printf 'spirv\ngamedata %s\nworld %s\narea 0 0 1\nwait 2000\nstate\nquit\n' "$data" "$world"; } \
+out=$( { printf 'spirv\ngamedata %s\nworld %s\narea 0 0 1\nwait 2000\nstate\n' "$data" "$world"; ask_claudes_server; echo quit; } \
   | HOME="$home" XDG_DATA_HOME="$home/.local/share" XDG_CONFIG_HOME="$home/.config" timeout 180 "$prog" --driver 2>&1 ) || true
 printf '%s\n' "$out" | grep '^@@' | cut -c1-200
 # When it fails: what the app said besides the driver, and its log (which says how it draws).
@@ -33,6 +44,7 @@ state=$(grep '^@@ ok ' <<< "$answers" | tail -1)
 field() { sed -nE "s/.*\"$1\":(\"([^\"]*)\"|([0-9]+)).*/\\2\\3/p" <<< "$state"; }
 page=$(field page); frames=$(field frames); gl=$(field glErrors); objects=$(field objects)
 problems=()
+grep -q '"result"' "$home/claude.txt" || problems+=("Claude's server answered: $(head -c 300 "$home/claude.txt")")
 [[ $page == editor ]] || problems+=("page is '$page', not the 3D editor")
 (( ${frames:-0} > 0 )) || problems+=("no frame drawn")
 (( ${gl:-0} == 0 )) || problems+=("$gl OpenGL error(s)")
@@ -40,4 +52,4 @@ if (( ${#problems[@]} )); then
   joined=$(printf '; %s' "${problems[@]}")
   fail "${joined:2}"
 fi
-echo "smoke test: ok ($frames frames, ${objects:-0} objects, no OpenGL error)"
+echo "smoke test: ok ($frames frames, ${objects:-0} objects, no OpenGL error, Claude's server answers)"

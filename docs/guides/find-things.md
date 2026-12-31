@@ -14,7 +14,7 @@ Search the whole world for an object, an item in any chest, or a text on a sign 
 7. Optional: change the chest's contents or the sign's text (see
    [Change what a chest holds or a sign says](fill-a-chest.md)), then **Save to world** (or **Apply live**).
 
-![Search the world for Beech1: every beech pinned in orange, one picked with a gold ring](../images/map-search.jpg)
+![Search the world for Beech1: every beech pinned in orange, one picked with a gold ring](../images/map-search.webp)
 *Each pin is one object found; the one picked in the list is larger, with a gold ring.*
 
 ## Check it worked

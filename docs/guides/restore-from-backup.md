@@ -15,7 +15,7 @@ rest of the world.
    another copy, choose **Another folder…** and pick it (live, this is the only way). The line under it says which save
    it is.
 
-   ![The Region tool on Back to a backup: the Backup list set to Editor and a date, a box drawn round a hill and trees](../images/backup-list.jpg)
+   ![The Region tool on Back to a backup: the Backup list set to Editor and a date, a box drawn round a hill and trees](../images/backup-list.webp)
    *The copy the editor made before the first save, chosen in **Backup**.*
 
    For a rented server's world, "Editor · date" is a download the editor kept.
@@ -26,7 +26,7 @@ rest of the world.
 7. Press **Back to the backup (Enter)**.
 8. Look at the result. If it is right, **Save to world** (or **Apply live**).
 
-![A griefed hut restored from the game's backup, before and after](../images/area-backup.jpg)
+![A griefed hut restored from the game's backup, before and after](../images/area-backup.webp)
 *Left: a polygon round a hut with part of its near wall gone, **Back to a backup** chosen, the **Backup**
 list open on the game's backup and **Your buildings** on. Right: after **Back to the backup (Enter)**, the wall is
 whole again; the line above the button names the backup's save, the status bar counts what came back.*

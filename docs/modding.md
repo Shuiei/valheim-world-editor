@@ -353,7 +353,7 @@ A shape shows from the side where its triangles turn clockwise, as in Unity. Bef
 side: a closed box showed its inside. If your extension turned its triangles the other way to make up for that, turn
 them back. Shapes with `BothSides` look the same in both.
 
-![A mod's locomotive drawn by an add-on, before editor 1.151.0 with its inner faces showing, and since with its outside](images/addon-shapes-side.jpg)
+![A mod's locomotive drawn by an add-on, before editor 1.151.0 with its inner faces showing, and since with its outside](images/addon-shapes-side.webp)
 
 ### World generators
 

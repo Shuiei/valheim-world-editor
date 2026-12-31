@@ -18,7 +18,7 @@ entrance yet (a backup first: see [Back up a world](back-up-a-world.md)).
 9. Click **Go to the entrance** to come back down.
 10. Click **Save to world** (or **Apply live**).
 
-![The entrance of a generated dungeon on the ground](../images/dungeon-entrance.jpg)
+![The entrance of a generated dungeon on the ground](../images/dungeon-entrance.webp)
 *The entrance after **Place in the world**: a burial chamber's mound, its door facing the camera.*
 
 To change the dungeon by hand before placing it (move furniture, fill chests), save (or apply) your changes, then

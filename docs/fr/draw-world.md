@@ -7,7 +7,7 @@ le jeu en fera.
 **Où :** page d'accueil, **Création** → **Un nouveau monde** → **Dessiner un monde** · **Touche :** aucune ·
 **Fonctionne dans :** la page d'accueil (aucun monde n'a besoin d'être ouvert)
 
-<!-- picture: draw-world.jpg: Dessiner un monde, une île avec une chaîne de montagnes, une Forêt noire, des Plaines, une rivière et le point de départ -->
+<!-- picture: draw-world.webp: Dessiner un monde, une île avec une chaîne de montagnes, une Forêt noire, des Plaines, une rivière et le point de départ -->
 
 Vous dessinez la carte maîtresse : le monde entier vu de dessus, le nord en haut, un pixel faisant environ 10 m. Le
 dessin décide de la forme des terres et de l'emplacement de chaque biome. Tout le reste reste l'affaire du jeu : les
@@ -231,7 +231,7 @@ L'éditeur lit les mods installés dans votre Valheim ou dans votre profil de ge
 Installez les mêmes mods Expand World et les mêmes réglages sur le serveur et dans le jeu de chaque joueur, comme
 Expand World le demande.
 
-![La vue Monde de Dessiner un monde, un monde dessiné sous Expand World Size, rayon 20000 et étirement 2, avec sa ligne sous Monde](../images/draw-world-expand-world.jpg)
+![La vue Monde de Dessiner un monde, un monde dessiné sous Expand World Size, rayon 20000 et étirement 2, avec sa ligne sous Monde](../images/draw-world-expand-world.webp)
 
 *Sous Expand World Size (rayon 20000, étirement 2), le dessin donne un monde deux fois plus large ; la ligne sous Monde
 dit ce que le monde suit.*

@@ -180,7 +180,7 @@ para sa mga trader o boss ang paghahanap.
   pagsara sa pahina. Para tanggalin ang mundong ginawa mo, burahin ang folder nito mula sa folder ng mga mundo kung saan
   ito na-save.
 
-![Isang bagong mundo, Generator Riverheim 1.2.1 kasama ang tala nito, at mundo ng isang seed ng Riverheim kasama ang simula, mga boss at mga trader](../images/new-world-riverheim.jpg)
+![Isang bagong mundo, Generator Riverheim 1.2.1 kasama ang tala nito, at mundo ng isang seed ng Riverheim kasama ang simula, mga boss at mga trader](../images/new-world-riverheim.webp)
 *Kapag ginagamit ang add-on ng Riverheim, nakasulat sa **Generator** ang Riverheim at ang bersiyon nito, at sinasabi ng
 tala sa ilalim nito kung ano ang hinihingi ng mundo ng Riverheim sa mga player nito. Ang mapa at ang mga detalye ay ang
 sariling mundo ng Riverheim para sa seed na ito.*

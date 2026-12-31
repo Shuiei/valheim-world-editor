@@ -1,4 +1,4 @@
-<!-- source: 133e1e92 -->
+<!-- source: 37c05dc0 -->
 # Linisin ang mga puno at bato, patagin ang puwesto ng gusali
 
 Alisin ang mga puno, bato at palumpong sa isang lugar at patagin ito para maging puwestong mapagtatayuan.

@@ -6,7 +6,7 @@ slopes, terraces, a paved square at exactly the average height.
 **Where:** tool rail, **CREATE** section · **Key:** none (`Ctrl+Enter` runs the script) · **Works in:** saved worlds, live
 (not the Workshop)
 
-![The Script tool: the Terraced hill example run on a 3 × 3 area, its code in the panel and the result line under it](images/script.jpg)
+![The Script tool: the Terraced hill example run on a 3 × 3 area, its code in the panel and the result line under it](images/script.webp)
 *The Terraced hill example run on a 3 × 3 area: the code in the panel, and under it the result line saying what the
 script changed.*
 
@@ -309,7 +309,7 @@ The output box says what happened; the status bar says it in short. In every cas
 - "**The area changed while the script ran: nothing changed. Run it again.**" You edited, undid or saved while it
   ran (or another area opened). Run it again and wait for it.
 
-![The Script tool after Run: Groud misspelt on line 2, the output listing the mistake, the status bar saying nothing changed](images/script-error.jpg)
+![The Script tool after Run: Groud misspelt on line 2, the output listing the mistake, the status bar saying nothing changed](images/script-error.webp)
 *A misspelt name: the output names the line and the mistake; the status bar says nothing changed.*
 
 ### Stopping a script

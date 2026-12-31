@@ -30,7 +30,7 @@ public sealed class HelpLanguagesTests
         [Zz + "/README.md"] = "# Aide\n\n## Premiers pas\n\n- [La carte du monde](map.md) : ce qu'elle montre.\n- [Choisir](select.md)\n\n## Guides\n\n- [Sauvegarder](guides/back-up-a-world.md)\n",
         [Zz + "/map.md"] = FakeDocsLanguage.Translation(
             "map.md",
-            "Le zorglub de la carte. Voir [la sélection](select.md#titre-2).\n\n![La carte](images/map.jpg)",
+            "Le zorglub de la carte. Voir [la sélection](select.md#titre-2).\n\n![La carte](images/map.webp)",
             FakeDocsLanguage.Current("map.md")),
         [Zz + "/select.md"] = "<!-- source: 00000000 -->\n\n# Choisir\n\n## Une seule partie\n\nTexte.\n",
         [Zz + "/guides/back-up-a-world.md"] = "# Sauvegarder\n\nVoir [la carte](../map.md#titre-3).\n",
@@ -61,7 +61,7 @@ public sealed class HelpLanguagesTests
         Assert.Equal(english, HelpDocs.Pages);
         Assert.Equal(["README.md", "guides/back-up-a-world.md"], HelpDocs.Translations(Zz));
         Assert.Equal("guides/x.md", HelpDocs.EnglishPath(Zz + "/guides/x.md"));
-        Assert.Equal("images/map.jpg", HelpDocs.EnglishPath(Zz + "/images/map.jpg"));
+        Assert.Equal("images/map.webp", HelpDocs.EnglishPath(Zz + "/images/map.webp"));
         Assert.Equal("yy/map.md", HelpDocs.EnglishPath("yy/map.md"));
         Assert.Equal("guides/x.md", HelpDocs.EnglishPath("guides/x.md"));
         Assert.Equal("# Aide", HelpDocs.Text(Zz + "/README.md"));
@@ -121,26 +121,22 @@ public sealed class HelpLanguagesTests
     public void ATranslationsPictureIsItsOwnOrElseTheEnglishOneOfTheSameName()
     {
         using var fake = Translated(take: false);
-        Assert.Equal("images/map.jpg", HelpDocs.Picture(Zz + "/map.md", "images/map.jpg"));
-        Assert.Equal("images/map.jpg", HelpDocs.Picture(Zz + "/map.md", "../images/map.jpg"));
-        Assert.Equal("images/map.jpg", HelpDocs.Picture(Zz + "/guides/back-up-a-world.md", "../images/map.jpg"));
-        Assert.Equal("images/nowhere.jpg", HelpDocs.Picture(Zz + "/map.md", "images/nowhere.jpg"));
-        Assert.Equal("images/map.jpg", HelpDocs.Picture("map.md", "images/map.jpg"));
-        // A translation's WebP picture not carried yet: the English JPEG of the same name.
-        Assert.Equal("images/map.jpg", HelpDocs.Picture(Zz + "/map.md", "images/map.webp"));
+        Assert.Equal("images/map.webp", HelpDocs.Picture(Zz + "/map.md", "images/map.webp"));
+        Assert.Equal("images/map.webp", HelpDocs.Picture(Zz + "/map.md", "../images/map.webp"));
+        Assert.Equal("images/map.webp", HelpDocs.Picture(Zz + "/guides/back-up-a-world.md", "../images/map.webp"));
         Assert.Equal("images/nowhere.webp", HelpDocs.Picture(Zz + "/map.md", "images/nowhere.webp"));
         Assert.Equal("images/map.webp", HelpDocs.Picture("map.md", "images/map.webp"));
         // Drawn: the English picture, enlarged by a click.
-        Assert.Equal(["enlarge images/map.jpg"], ClickPicture());
-        using var s = HelpDocs.Open("images/map.jpg")!;
+        Assert.Equal(["enlarge images/map.webp"], ClickPicture());
+        using var s = HelpDocs.Open("images/map.webp")!;
         using var bytes = new MemoryStream();
         s.CopyTo(bytes);
-        fake.Add(Zz + "/images/map.jpg", bytes.ToArray());
-        Assert.Equal(Zz + "/images/map.jpg", HelpDocs.Picture(Zz + "/map.md", "images/map.jpg"));
-        Assert.Equal("images/map.jpg", HelpDocs.Picture(Zz + "/map.md", "../images/map.jpg"));
-        Assert.Equal(["enlarge " + Zz + "/images/map.jpg"], ClickPicture());
         fake.Add(Zz + "/images/map.webp", bytes.ToArray());
         Assert.Equal(Zz + "/images/map.webp", HelpDocs.Picture(Zz + "/map.md", "images/map.webp"));
+        Assert.Equal("images/map.webp", HelpDocs.Picture(Zz + "/map.md", "../images/map.webp"));
+        Assert.Equal(["enlarge " + Zz + "/images/map.webp"], ClickPicture());
+        // (A file that is no picture cannot be tried here: the tests' stand-in for drawing takes any bytes for one.)
+        Assert.Null(HelpDocs.PictureOf("images/nowhere.webp"));
     }
 
     /// <summary>Draws the made-up translation of the map's page and clicks its picture: what was enlarged.</summary>

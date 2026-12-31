@@ -10,6 +10,14 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+  <!-- -p:Downloads=false: a build that downloads nothing and offers nothing to download (ReleaseFiles.Fetch), for a
+       site that does not want programs that do. Language folders put next to the program by hand still work. -->
+  <PropertyGroup Condition="'$(Downloads)' == 'false'">
+    <DefineConstants>$(DefineConstants);NO_DOWNLOADS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Downloads)' == 'false'">
+    <Compile Remove="App/ReleaseDownload.cs" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ValheimWorldEditor" />
     <InternalsVisibleTo Include="Desktop.Tests" />

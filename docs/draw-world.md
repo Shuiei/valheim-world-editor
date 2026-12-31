@@ -6,7 +6,7 @@ from it.
 **Where:** start page, **Create** → **A new world** → **Draw a world** · **Key:** none · **Works in:** the start page
 (no world needs to be open)
 
-<!-- picture: draw-world.jpg: Draw a world, an island with a mountain range, a Black Forest, Plains, a river and the start point -->
+<!-- picture: draw-world.webp: Draw a world, an island with a mountain range, a Black Forest, Plains, a river and the start point -->
 
 You draw the master map: the whole world seen from above, north up, one pixel about 10 m. The drawing decides the
 land's shape and where each biome is. Everything else stays the game's: the hills, rocks and trees of each biome, the
@@ -102,11 +102,11 @@ accepts (Moder high in the Mountain, the Queen low in the Mistlands, near the co
 the biome's edge. Where the ground under the marker is not right, it looks further out, and the
 [Checks](#checks) say how far it went.
 
-![Draw a world with markers for six bosses' altars and Haldor, Haldor chosen under Markers](images/draw-world-markers.jpg)
+![Draw a world with markers for six bosses' altars and Haldor, Haldor chosen under Markers](images/draw-world-markers.webp)
 
 *Markers on an island: each a square of its colour on the map, Haldor chosen to place or move.*
 
-![The same drawing's World view: each marked place on its marker, Bonemass's altar on the only Swamp, far away](images/draw-world-markers-world.jpg)
+![The same drawing's World view: each marked place on its marker, Bonemass's altar on the only Swamp, far away](images/draw-world-markers-world.webp)
 
 *Its World view: each altar and Haldor where their markers are. Bonemass's marker is off its biome, so the game put its
 altar on the only Swamp, at the island's edge, and the Checks say how far.*
@@ -137,16 +137,16 @@ World resets zones of the world.
 The zones are kept in the saved picture (notes in the PNG file, not its colours), so a picture painted in another
 program has none until you paint them here.
 
-![Draw a world with five zones on an island: Ravensholm, Southwatch, The Grey Marsh, Ironwood, Twin Isles](images/draw-world-zones.jpg)
+![Draw a world with five zones on an island: Ravensholm, Southwatch, The Grey Marsh, Ironwood, Twin Isles](images/draw-world-zones.webp)
 
 *Five zones, each tinted in its colour with its name in its middle.*
 
-![The game's map (M) after walking into Ravensholm and Southwatch: their names and icons, and their outlines where the player has been](images/draw-world-zones-game.jpg)
+![The game's map (M) after walking into Ravensholm and Southwatch: their names and icons, and their outlines where the player has been](images/draw-world-zones-game.webp)
 
 *In the game, after walking into Ravensholm and Southwatch: their names with their icons, and their red and orange
 outlines only where the player has explored. The Grey Marsh and Ironwood are not found yet: nothing of them shows.*
 
-![The minimap: where the two zones meet, each outline in its own colour](images/draw-world-zones-minimap.jpg)
+![The minimap: where the two zones meet, each outline in its own colour](images/draw-world-zones-minimap.webp)
 
 *The minimap where the two zones meet.*
 
@@ -181,7 +181,7 @@ was. Where that is as high as the game's mountains, the drawing shows it in red,
 once it covers 100 cells or more (about a hectare): paint it Mountain for snow and Mountain creatures, or lower it in
 the heightmap.
 
-![Draw a world with a heightmap's hill painted Meadows, in red, and the Checks saying it is as high as mountains](images/draw-world-high-ground.jpg)
+![Draw a world with a heightmap's hill painted Meadows, in red, and the Checks saying it is as high as mountains](images/draw-world-high-ground.webp)
 
 *A hill of the heightmap painted Meadows rises over the mountains' height: the drawing shows it in red, and the Checks
 say how much of it there is.*
@@ -219,7 +219,7 @@ Those about the world come once **World** has laid it out (a few seconds more):
 
 A check is a warning, not a stop: you can still make the world.
 
-![Draw a world's World view of an island drawn without Ashlands, with its Checks: no Ashlands, few Sunken crypts, no Charred fortresses](images/draw-world-checks.jpg)
+![Draw a world's World view of an island drawn without Ashlands, with its Checks: no Ashlands, few Sunken crypts, no Charred fortresses](images/draw-world-checks.webp)
 
 *An island drawn without Ashlands and with a small Swamp: the Checks name the biome missing, the Sunken crypts the game
 lays out few of (1 of 175, so little iron) and the Charred fortresses it lays out none of.*
@@ -255,7 +255,7 @@ World view shows the world as the game with them makes it, with a line under **W
 
 Install the same Expand World mods and settings on the server and in every player's game, as Expand World asks.
 
-![Draw a world's World view of a drawn world under Expand World Size, radius 20000 and stretch 2, with its line under World](images/draw-world-expand-world.jpg)
+![Draw a world's World view of a drawn world under Expand World Size, radius 20000 and stretch 2, with its line under World](images/draw-world-expand-world.webp)
 
 *Under Expand World Size (radius 20000, stretch 2) the drawing makes a world twice as wide; the line under World says
 what the world follows.*

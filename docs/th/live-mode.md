@@ -6,7 +6,7 @@
 **ที่อยู่:** หน้าเริ่มต้น **แก้ไขแบบไลฟ์** ใน **หน้าแรก** หรือ **เกมของฉัน** หรือ **เซิร์ฟเวอร์เฉพาะ** · **ปุ่ม:** `Ctrl+S` นำไปใช้ ·
 **ใช้ได้กับ:** เกมของคุณเอง (เล่นคนเดียว หรือโลกที่คุณโฮสต์) และเซิร์ฟเวอร์เฉพาะ
 
-![เอดิเตอร์ 3D ที่เชื่อมต่อกับเซิร์ฟเวอร์ที่กำลังรัน: ไลฟ์ โหลดใหม่ และ อัตโนมัติ บนแถบด้านบน และกระท่อมใหม่ ที่มีจุดสีเขียว](../images/live.jpg)
+![เอดิเตอร์ 3D ที่เชื่อมต่อกับเซิร์ฟเวอร์ที่กำลังรัน: ไลฟ์ โหลดใหม่ และ อัตโนมัติ บนแถบด้านบน และกระท่อมใหม่ ที่มีจุดสีเขียว](../images/live.webp)
 *เชื่อมต่อกับเซิร์ฟเวอร์ที่กำลังรัน: **ไลฟ์** **โหลดใหม่** และ **อัตโนมัติ** บนแถบด้านบน และกระท่อมที่เกม
 ยังไม่มี ("ยังไม่ได้นำไปใช้: พื้นดิน 1 โซน, เพิ่ม 40 ชิ้น" จุดสีเขียวบนชิ้นส่วนใหม่)*
 
@@ -49,7 +49,7 @@ SFTP หรือตัวจัดการไฟล์ ของแผงค�
 เกมไม่ตอบ จะไม่มีอะไรถูกทำเครื่องหมาย ว่านำไปใช้แล้ว และการนำไปใช้ครั้งถัดไป จะส่งอีกครั้ง การนำไปใช้ทำงาน
 ทีละครั้ง: การกดครั้งที่สอง จะรอ และส่งเฉพาะสิ่งที่ยังรออยู่
 
-![กระท่อมเดิม หลัง นำไปใช้แบบไลฟ์: นำไปใช้ทั้งหมดแล้ว ไม่มีจุดสีเขียว และแถบสถานะ แสดงผลการนำไปใช้](../images/live-applied.jpg)
+![กระท่อมเดิม หลัง นำไปใช้แบบไลฟ์: นำไปใช้ทั้งหมดแล้ว ไม่มีจุดสีเขียว และแถบสถานะ แสดงผลการนำไปใช้](../images/live-applied.webp)
 *หลัง **นำไปใช้แบบไลฟ์**: "นำไปใช้ทั้งหมดแล้ว" จุดสีเขียวหายไป และแถบสถานะแสดง "นำไปใช้กับเกมที่รันอยู่แล้ว: …"*
 
 **อัตโนมัติ** ทำให้ทุกการเปลี่ยนแปลง เป็นการนำไปใช้ จะรอจนจบการลาก การลากแปรงยาวๆ จึงส่งไปเป็นการนำไปใช้ครั้งเดียว
@@ -79,7 +79,7 @@ SFTP หรือตัวจัดการไฟล์ ของแผงค�
 
 รายละเอียดอยู่ใน [การติดตามเกม](concepts/live-editing.md#การติดตามเกม)
 
-<!-- picture: live-apply-over.jpg: live world, a 3 × 3 area where you raised ground in one zone and a player then dug in the same zone; Apply live pressed: the "Apply over the game's changes" question with its text naming the zone, and the Apply and Not now buttons, over the 3D view -->
+<!-- picture: live-apply-over.webp: live world, a 3 × 3 area where you raised ground in one zone and a player then dug in the same zone; Apply live pressed: the "Apply over the game's changes" question with its text naming the zone, and the Apply and Not now buttons, over the 3D view -->
 
 ## ผู้เล่น
 
@@ -87,7 +87,7 @@ SFTP หรือตัวจัดการไฟล์ ของแผงค�
 ตำแหน่งขยับตามผู้เล่น (ทุก 2 วินาทีใน 3D ทุก 5 วินาทีบนแผนที่) บนแถบด้านบน ข้าง **ไลฟ์** เลือก
 ผู้เล่นในรายการ แล้วกด **ไป**: กล้องจะไปหาผู้เล่นนั้น และพื้นที่จะย้ายไปหา เมื่อผู้เล่นอยู่นอกพื้นที่
 
-<!-- picture: live-players.jpg: live world with two players connected, 3D view at about 60 m showing two blue posts with their names over a base, the top bar's player list beside LIVE with a name chosen and the Go button visible -->
+<!-- picture: live-players.webp: live world with two players connected, 3D view at about 60 m showing two blue posts with their names over a base, the top bar's player list beside LIVE with a name chosen and the Go button visible -->
 
 ## การย้ายสิ่งของ
 

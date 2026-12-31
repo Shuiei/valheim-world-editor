@@ -18,7 +18,7 @@
 1. เปิด [หน้ารุ่นเผยแพร่](https://github.com/Shuiei/valheim-world-editor/releases/latest)
 2. ดาวน์โหลดไฟล์ สำหรับคอมพิวเตอร์ของคุณ:
    - Windows: `ValheimWorldEditor-v<version>-win-x64.zip`
-   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.gz`
+   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.xz`
    - macOS: `ValheimWorldEditor-v<version>-macos-arm64-experimental.zip`
 
 เอดิเตอร์มีอยู่บน [Nexus Mods](https://www.nexusmods.com/valheim/mods/4348) ด้วย เอดิเตอร์เป็นโปรแกรม ไม่ใช่ม็อด:
@@ -32,7 +32,7 @@ Thunderstore และ Hexium มีเฉพาะปลั๊กอินข�
 3. หาก Windows แสดง "Windows protected your PC" ให้คลิก **More info** (จะแสดงชื่อผู้เผยแพร่) แล้วคลิก **Run anyway**
    Windows จะถามแบบนี้ จนกว่า SmartScreen จะรู้จักลายเซ็นของเอดิเตอร์
 
-<!-- picture: install-smartscreen.jpg: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
+<!-- picture: install-smartscreen.webp: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
 
 ## เปิดบน Linux
 

@@ -19,7 +19,7 @@ Wala ka nang ibang kailangang i-install. Kasama na sa download ang lahat ng kail
 1. Buksan ang [pahina ng mga release](https://github.com/Shuiei/valheim-world-editor/releases/latest).
 2. I-download ang file para sa computer mo:
    - Windows: `ValheimWorldEditor-v<version>-win-x64.zip`
-   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.gz`
+   - Linux: `ValheimWorldEditor-v<version>-linux-x64.tar.xz`
    - macOS: `ValheimWorldEditor-v<version>-macos-arm64-experimental.zip`
 
 Nasa [Nexus Mods](https://www.nexusmods.com/valheim/mods/4348) din ang editor. Program ang editor, hindi mod: ang plugin
@@ -34,7 +34,7 @@ lang nito ang dala ng Thunderstore at Hexium (tingnan ang [Ang plugin para sa li
    publisher), saka ang **Run anyway**. Itatanong ito ng Windows hangga't hindi pa kilala ng SmartScreen ang signature
    ng editor.
 
-<!-- picture: install-smartscreen.jpg: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
+<!-- picture: install-smartscreen.webp: Windows 11, the blue "Windows protected your PC" dialog after More info was clicked, the publisher line and the Run anyway button visible, nothing else on screen -->
 
 ## Simulan ito sa Linux
 

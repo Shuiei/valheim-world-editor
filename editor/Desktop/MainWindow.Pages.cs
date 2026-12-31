@@ -44,6 +44,14 @@ public sealed partial class MainWindow
         _pages.Content = StartPage.View;
     }
 
+    /// <summary>The start page made anew (the driver: with what it was given since).</summary>
+    internal void ShowNewStart()
+    {
+        StartPage?.Stop();
+        StartPage = null;
+        ShowStart();
+    }
+
     /// <summary>
     /// Opens a world (offline or live), then shows its map, the status bar emptied; back to the start page, with why,
     /// when it cannot be opened.

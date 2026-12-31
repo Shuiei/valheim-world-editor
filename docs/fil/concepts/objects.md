@@ -1,4 +1,4 @@
-<!-- source: 551a19e3 -->
+<!-- source: 76b8bb1f -->
 # Mga object
 
 Lahat ng nasa mundo ng Valheim na hindi lupa ay isang **object**: isang puno, bato, dingding, chest, creature, isang

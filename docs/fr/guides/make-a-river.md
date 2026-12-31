@@ -1,4 +1,4 @@
-<!-- source: d55dc125 -->
+<!-- source: fa88bbd7 -->
 # Creuser une rivière ou un étang
 
 Creusez une rivière, un canal ou un étang qui se remplit d'eau.

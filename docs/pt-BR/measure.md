@@ -1,4 +1,4 @@
-<!-- source: 164ad5c4 -->
+<!-- source: 448ba5c6 -->
 # Medir e sobreposições
 
 Clique em dois pontos e leia a distância, a diferença de altura e o declive entre eles. Duas sobreposições de terreno,

@@ -1,4 +1,4 @@
-<!-- source: 133e1e92 -->
+<!-- source: 37c05dc0 -->
 # Dégager arbres et rochers, aplanir un terrain à bâtir
 
 Retirez les arbres, rochers et buissons d'un endroit et aplanissez-le en un terrain plat pour y construire.

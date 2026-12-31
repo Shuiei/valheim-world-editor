@@ -1,4 +1,4 @@
-<!-- source: 164ad5c4 -->
+<!-- source: 448ba5c6 -->
 # Messen und Einblendungen
 
 Klicke zwei Punkte an und lies die Entfernung, den Höhenunterschied und die Neigung zwischen ihnen ab. Zwei
