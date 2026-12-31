@@ -5,6 +5,13 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.154.1 — unreleased
+
+### Fixed
+- **Ships show their deck instead of a white sheet.** The inside of the Karve, the longship and the Drakkar was covered by
+  a white surface: the one the game uses, without ever showing it, to keep the sea out of the hull. The editor now does
+  the same: the deck shows, without water in the hull, and a click goes through to it.
+
 ## v1.154.0 — unreleased
 
 ### Added

@@ -283,7 +283,9 @@ no data tables. Everything is read at run time from the player's install:
   2 or 3 left on a shader without modes (the game's pieces and rocks keep one) still cuts out at half.
   `GlView` draws see-through batches after every opaque one (`DrawGlass`; rooms' and locations' in
   `DrawSolid`), blended, depth tested without writing depth (`uBlend` in the object shader);
-  `BuildingPicture` blends them over the opaque triangles the same way.
+  `BuildingPicture` blends them over the opaque triangles the same way. The surface across a ship's hull
+  (the game's `Custom/WaterMask`) is never seen: it goes into the depth only, right before the water
+  (`DrawWaterMasks`), which is then not drawn inside the hull.
 - The tests run without Valheim on trimmed copies in `editor/tests/fixtures/<kind>.json`
   (`GameData.UseCopies`; the driver's `gamedata <folder>`), made again after a game update with
   `ValheimWorldEditor --export-test-data editor/tests/fixtures`. Those copies are the game's data:

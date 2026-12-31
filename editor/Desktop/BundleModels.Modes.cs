@@ -31,4 +31,11 @@ internal sealed partial class BundleModels
     /// <param name="shader">The shader's name.</param>
     internal static bool Foliage(string shader) =>
         shader.Contains("Vegetation", StringComparison.Ordinal) || shader.Contains("Grass", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Whether a material is never seen, and only hides the water behind it: the game's Custom/WaterMask, on a surface
+    /// across the hull of its ships.
+    /// </summary>
+    /// <param name="shader">The shader's name.</param>
+    internal static bool HidesWater(string shader) => shader.EndsWith("/WaterMask", StringComparison.Ordinal);
 }

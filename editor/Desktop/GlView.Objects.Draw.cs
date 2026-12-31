@@ -9,7 +9,7 @@ public sealed partial class GlView
     /// <summary>
     /// Draws a model part's instances from another buffer than its own (its material set up), then points its vertex
     /// array back at its own instances. With <paramref name="runs"/>, only the runs whose cell is in view are drawn
-    /// (nothing at all, not even the material, when none is).
+    /// (nothing at all, not even the material, when none is). A part that only hides the water is not drawn.
     /// </summary>
     /// <param name="b">The model part.</param>
     /// <param name="vbo">The buffer of the instances' matrices.</param>
@@ -18,7 +18,7 @@ public sealed partial class GlView
     /// <param name="u">The object shader's material uniforms.</param>
     private unsafe void DrawFrom(Batch b, uint vbo, int count, (int Cell, int Start, int Count)[]? runs, MaterialUniforms u)
     {
-        if (runs != null && !runs.Any(r => Shows(r.Cell, float.MaxValue)))
+        if (b.Material.HidesWater || runs != null && !runs.Any(r => Shows(r.Cell, float.MaxValue)))
         {
             return;
         }
@@ -105,6 +105,36 @@ public sealed partial class GlView
             _gl.BindVertexArray(0);
         }
         return drawn;
+    }
+
+    /// <summary>
+    /// The surfaces that hide the water (across the ships' hulls), right before it: into the depth only, so the water
+    /// behind them is not drawn and they are not seen, as in the game.
+    /// </summary>
+    private void DrawWaterMasks()
+    {
+        bool started = false;
+        foreach (var b in _batches)
+        {
+            if (!b.Material.HidesWater || !_shown[(int)b.Kind])
+            {
+                continue;
+            }
+            if (!started)
+            {
+                started = true;
+                _gl.UseProgram(_objectProg);
+                _gl.ColorMask(false, false, false, false);
+            }
+            UseMaterial(b, MaterialUniforms.Of(_u, _objectProg));
+            _gl.BindVertexArray(b.Vao);
+            DrawCells(b);
+        }
+        if (started)
+        {
+            _gl.ColorMask(true, true, true, true);
+            _gl.BindVertexArray(0);
+        }
     }
 
     /// <summary>The object shader's uniforms a batch's material sets (their locations in the program).</summary>

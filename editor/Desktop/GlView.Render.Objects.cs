@@ -67,7 +67,7 @@ public sealed partial class GlView
             }
             foreach (var b in _batches)
             {
-                if (!_shown[(int)b.Kind] || seeThrough && (b.Kind == ObjectKind.Buildings) != pass || !pass && b.Material.Transparent)
+                if (b.Material.HidesWater || !_shown[(int)b.Kind] || seeThrough && (b.Kind == ObjectKind.Buildings) != pass || !pass && b.Material.Transparent)
                 {
                     continue;
                 }
