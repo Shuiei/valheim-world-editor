@@ -25,7 +25,7 @@ internal sealed partial class BundleModels
                 return ModModel(name, reported);
             }
             // An installed mod's prefab no live game reported: its own model, as its bundle holds it.
-            return _mods.Value?.LoadModel(name, room: false) is { } own ? ViewModel(name, own, Mod.ToString()) : null;
+            return _mods.Value is { } mods && mods.LoadModel(name, room: false) is { } own ? ViewModel(name, own, mods) : null;
         }
         return ViewModel(name, m);
     }
@@ -33,10 +33,17 @@ internal sealed partial class BundleModels
     /// <summary>A model's parts placed in the view's space.</summary>
     /// <param name="name">The prefab name.</param>
     /// <param name="m">Its model, as a bundles' reader read it.</param>
-    /// <param name="from">What its meshes' and materials' ids start with: none for the game's, <see cref="Mod"/> for the mods'.</param>
-    private static ModelStore.Model ViewModel(string name, GameBundles.Model m, string from = "")
+    /// <param name="mods">The mods' bundles when it is of one of them (their placeholders are then the game's own meshes
+    /// and materials); null: of the game's.</param>
+    private ModelStore.Model ViewModel(string name, GameBundles.Model m, GameBundles? mods = null)
     {
-        var parts = m.Parts.Select(p => new ModelStore.Part(from + p.Mesh.Key, p.Sub, p.Material is { } mat ? from + mat.Key : "", ViewMatrix(p.Matrix))).ToList();
+        string Id(AssetsTools.NET.Extra.AssetClassID kind, GameBundles.Where at) =>
+            GameBundles.BuiltInName(at) is { } own ? Primitive + own : mods == null ? at.Key : Real(mods, kind, at) ?? Mod + at.Key;
+        // A plain shape with an effect or a decal on it is left out.
+        bool Seen(GameBundles.Part p) => GameBundles.BuiltInName(p.Mesh) == null || p.Material is not { } at || (mods ?? _game).LoadMaterial(at) is not { } mat
+            || !Effect(mat.Shader) && !Decal(mat);
+        var parts = m.Parts.Where(Seen).Select(p => new ModelStore.Part(Id(AssetsTools.NET.Extra.AssetClassID.Mesh, p.Mesh), p.Sub,
+            p.Material is { } mat ? Id(AssetsTools.NET.Extra.AssetClassID.Material, mat) : "", ViewMatrix(p.Matrix))).ToList();
         return new ModelStore.Model(name, parts, new Vector3(m.RootScale[0], m.RootScale[1], m.RootScale[2])) { Lamps = [.. m.Lights.Select(Lamps.Of)] };
     }
 

@@ -71,7 +71,7 @@ public sealed partial class InspectorPanel
     /// <summary>The current edit session, null when no world is open.</summary>
     private readonly Func<EditSession?> _session;
     /// <summary>The object's name.</summary>
-    private readonly TextBlock _title = new() { FontSize = 14, FontWeight = FontWeight.SemiBold };
+    internal TextBlock Title { get; } = new() { FontSize = 14, FontWeight = FontWeight.SemiBold };
     /// <summary>The object's id, place and turn.</summary>
     private readonly TextBlock _where = new() { FontSize = 11, Foreground = Ui.Muted, TextWrapping = TextWrapping.Wrap };
     /// <summary>The contents and stand sections, rebuilt by <c>RenderItems</c> and <c>RenderStand</c>.</summary>

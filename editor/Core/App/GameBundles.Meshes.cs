@@ -10,7 +10,7 @@ public sealed partial class GameBundles
     /// <summary>
     /// How many submeshes a mesh has (0 when it cannot be read).
     /// </summary>
-    private int SubmeshCount(Where mesh) => Read(mesh.Bundle, mesh.PathId)?["m_SubMeshes.Array"].Children.Count ?? 0;
+    private int SubmeshCount(Where mesh) => mesh.Bundle == BuiltIn ? 1 : Read(mesh.Bundle, mesh.PathId)?["m_SubMeshes.Array"].Children.Count ?? 0;
 
     /// <summary>
     /// A mesh's vertices and triangles, null when there is no such object (a compressed mesh too: Unity's mesh

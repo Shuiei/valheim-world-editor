@@ -18,6 +18,7 @@ public sealed partial class MainWindow
         {
             var session = await Task.Run(() => WorldSession.Open(WorldScene.FindWorld(world)));
             World = session;
+            _ = ScanModPieces();
             var scene = await Task.Run(() => WorldScene.Load(session, zoneX, zoneZ, size));
             await ShowEditor(scene);
         }

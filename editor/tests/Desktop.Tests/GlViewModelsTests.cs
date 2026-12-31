@@ -53,4 +53,61 @@ public class GlViewModelsTests
         Assert.DoesNotContain("bark.png", v.TexturesClaimed);
         Assert.Contains(said, t => t.Contains("no memory left for the texture"));
     }
+
+    /// <summary>
+    /// Models of prefabs nothing names until the mods are read.
+    /// </summary>
+    private sealed class NamedLater : ModelStore.ISource
+    {
+        public volatile bool Read;
+
+        public string? ObjectName(int prefab) => prefab == StableHash.Of("Beech1") ? "Beech1" : Read ? "zz_shelf" : null;
+
+        public ModelStore.Model? Model(string name) => new(name, [new ModelStore.Part("m", 0, "wood", Matrix4x4.Identity)], Vector3.One);
+
+        public ModelStore.MeshData? Mesh(string id) => new([0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0], [[0, 1, 2]]);
+
+        public ModelStore.MaterialData Material(string id) => new(Vector4.One, null, 0, false, new Vector4(1, 1, 0, 0));
+
+        public ModelStore.ImageData? Texture(string id) => null;
+    }
+
+    /// <summary>Waits until so many models are read.</summary>
+    private static async Task WaitFor(GlView v, int models)
+    {
+        for (int i = 0; i < 200 && v.ModelsWaiting.Length < models; i++)
+        {
+            await Task.Delay(50);
+        }
+        Assert.Equal(models, v.ModelsWaiting.Length);
+    }
+
+    [AvaloniaFact]
+    public async Task AnObjectNamedSinceItWasShownGetsItsModelAndTheOthersStay()
+    {
+        var v = new GlView();
+        var w = new Window { Width = 400, Height = 300, Content = v };
+        w.Show();
+        int shelf = StableHash.Of("vwe_test_shelf_of_a_mod"), beech = StableHash.Of("Beech1");
+        var s = TestScenes.Flat(2,
+            new WorldScene.Thing(1, beech, new Vector3(30, 30, 32), Vector3.Zero, 0, false),
+            new WorldScene.Thing(2, shelf, new Vector3(32, 30, 32), Vector3.Zero, 0, false));
+        var source = new NamedLater();
+        v.Show(s.Scene, new ModelStore(source));
+        v.ReadModels();
+        await WaitFor(v, 2);
+        Assert.False(v.ModelsWaiting.Single(m => m.Prefab == shelf).HasModel);
+
+        // Nothing named since: nothing read again.
+        v.NamesChanged();
+        v.ReadNames();
+        Assert.Equal(2, v.ModelsWaiting.Length);
+
+        source.Read = true;
+        v.ReadNames();
+        await WaitFor(v, 3);
+
+        Assert.True(v.ModelsWaiting.Last(m => m.Prefab == shelf).HasModel);
+        Assert.Single(v.ModelsWaiting, m => m.Prefab == beech);
+    }
 }

@@ -39,7 +39,7 @@ public static partial class PieceCost
         foreach (JsonProperty p in doc.RootElement.GetProperty("pieces").EnumerateObject())
         {
             var res = p.Value.GetProperty("r").EnumerateArray().Select(r => (r[0].GetString()!, r[1].GetInt32())).ToArray();
-            pieces[p.Name] = new Info(p.Value.GetProperty("n").GetString()!, p.Value.TryGetProperty("st", out var st) ? st.GetString() : null, res);
+            pieces[p.Name] = new Info(p.Value.TryGetProperty("n", out var n) && n.GetString() is { } name ? name : p.Name, p.Value.TryGetProperty("st", out var st) ? st.GetString() : null, res);
         }
         var items = doc.RootElement.GetProperty("items").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!);
         _catalogue = new Data(pieces, items);

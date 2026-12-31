@@ -5,6 +5,26 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
+## v1.155.0 — unreleased
+
+### Added
+- **Your installed mods' pieces have their names and models as soon as a world is open.** Until now they were plain boxes
+  with a number for a name until you opened the Workshop or connected to a game. The editor now reads the mods' files in
+  the background when the first world opens, without making you wait. The first time, and after a mod's update, it takes
+  up to a minute for ten big mods (the status bar says so); after that about a second. (#795)
+
+### Fixed
+- **Mods' pieces look much more like in the game.** Checked with the 1838 pieces of ten popular mods, 733 of which were
+  drawn wrong (#795):
+  - Pieces that had no model at all have one (all of VALKEA, nearly all of GlassPieces).
+  - Pieces that borrow the game's wood, stone or metal have its textures instead of a flat colour (OdinArchitect,
+    MissingPieces).
+  - Straw, leaves, nets and grates are cut out, without black or white around them; surfaces a mod hides are hidden.
+  - Parts made of simple shapes (panes, boards, crates' sides) and thin parts seen from behind are no longer missing.
+- **The game's own pieces gain from it too**: the fur, straw and wolf rugs have their real outline instead of a black and
+  white square, the Yule tree has its baubles, and campfires and braziers have their bed of ash.
+- **Costs of mods' pieces**: one piece without a name no longer hides the costs of all the others.
+
 ## v1.154.2 — unreleased
 
 ### Fixed

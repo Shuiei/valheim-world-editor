@@ -101,6 +101,8 @@ public sealed class ModScanTests : IDisposable
         int wall = StableHash.Of("zz_wall");
         Assert.Equal("zz_wall", PrefabCatalog.Get(wall)?.Name);
         Assert.Equal("hammer", PieceCatalog.Get(wall)?.Tool);
+        // Without an English name: its cost is known all the same, and every other mod's with it.
+        Assert.Equal("zz_wall", PieceCost.Get("zz_wall")?.Name);
         Assert.True(ModPrefabs.IsModded("zz_wall"));
         Assert.Equal("Zeta Mod", ModPrefabs.ModOf("zz_wall"));
         Assert.False(ModPrefabs.IsModded("woodwall"));

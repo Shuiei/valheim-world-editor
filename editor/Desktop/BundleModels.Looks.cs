@@ -19,6 +19,12 @@ internal sealed partial class BundleModels
     /// </summary>
     internal static readonly string[] MainTextures = ["_MainTex", "_Albedo", "_BaseMap", "_BaseColorMap", "_MainTexture", "_Diffuse", "_BaseTexture"];
 
+    /// <summary>The names a material's colour is kept under, in the order looked for (as <see cref="MainTextures"/>).</summary>
+    internal static readonly string[] MainColors = ["_Color", "_BaseColor", "_AlbedoColor", "_MainColor"];
+
+    /// <summary>What ends the id of a texture whose edges are bled, for a cut-out.</summary>
+    private const string Bled = "|cut";
+
     /// <summary>A material by its id (see <see cref="ViewMaterial"/>); a plain white one when it cannot be read.</summary>
     public ModelStore.MaterialData Material(string id)
     {
@@ -29,7 +35,7 @@ internal sealed partial class BundleModels
         }
         var material = ViewMaterial(m);
         // A mod's textures are in its bundles too.
-        return id.StartsWith(Mod) && material.Map != null ? material with { Map = Mod + material.Map } : material;
+        return id.StartsWith(Mod) && material.Map != null ? material with { Map = ModTexture(game, material.Map) } : material;
     }
 
     /// <summary>
@@ -38,8 +44,8 @@ internal sealed partial class BundleModels
     /// </summary>
     public ModelStore.ImageData? Texture(string id)
     {
-        bool cut = id.EndsWith("|cut", StringComparison.Ordinal);
-        if (Source(cut ? id[..^4] : id) is not var (game, key) || GameBundles.Where.FromKey(key) is not { } at || game.LoadTexture(at, TextureMax) is not { } t || GameTextures.Rgba(t) is not { } rgba)
+        bool cut = id.EndsWith(Bled, StringComparison.Ordinal);
+        if (Source(cut ? id[..^Bled.Length] : id) is not var (game, key) || GameBundles.Where.FromKey(key) is not { } at || game.LoadTexture(at, TextureMax) is not { } t || GameTextures.Rgba(t) is not { } rgba)
         {
             return null;
         }
