@@ -38,7 +38,7 @@ public sealed partial class GameBundles
                     var v = c["second"];
                     colors[c["first"].AsString] = [v["r"].AsFloat, v["g"].AsFloat, v["b"].AsFloat, v["a"].AsFloat];
                 }
-                return new Material(m["m_Name"].AsString, look.Name, shaderAt, texs, floats, colors) { ShaderProperties = look.Properties, CullsNothing = look.CullsNothing };
+                return new Material(m["m_Name"].AsString, look.Name, shaderAt, texs, floats, colors) { ShaderProperties = look.Properties, CullsNothing = look.CullsNothing, Blends = look.Blends };
             }
             finally
             {

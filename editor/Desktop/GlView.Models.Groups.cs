@@ -44,6 +44,13 @@ public sealed partial class GlView
     /// </summary>
     private static (int Prefab, bool Piece, bool Tamed) KeyOf(WorldScene.Thing t) => (t.Prefab, t.Piece || t.Joined, t.Tamed);
 
+    /// <summary>A group without things yet, of the kind its prefab's name says.</summary>
+    private Group NewGroup((int Prefab, bool Piece, bool Tamed) key)
+    {
+        string? name = NameOf(key.Prefab);
+        return new Group { Key = key, Name = name, Kind = ObjectKinds.Of(name, key.Piece, key.Tamed) };
+    }
+
     /// <summary>The group a thing belongs to (made, and its model read, if it is the first of its kind).</summary>
 #pragma warning disable S3241 // OnThingsChanged marks the group it returns dirty (MarkDirty(GroupOf(s, i))).
     private Group GroupOf(WorldScene s, int i, bool start = true)
@@ -53,7 +60,7 @@ public sealed partial class GlView
         EnsureSize(i + 1);
         if (!_groups.TryGetValue(key, out var g))
         {
-            g = _groups[key] = new Group { Key = key, Kind = ObjectKinds.Of(NameOf(t.Prefab), t.Piece || t.Joined, t.Tamed) };
+            g = _groups[key] = NewGroup(key);
             if (start)
             {
                 Interlocked.Increment(ref _pending);
@@ -79,7 +86,7 @@ public sealed partial class GlView
         {
             if (!_groups.TryGetValue((prefab, piece, false), out var g))
             {
-                g = _groups[(prefab, piece, false)] = new Group { Key = (prefab, piece, false), Kind = ObjectKinds.Of(NameOf(prefab), piece) };
+                g = _groups[(prefab, piece, false)] = NewGroup((prefab, piece, false));
                 Interlocked.Increment(ref _pending);
                 Load(g);
             }

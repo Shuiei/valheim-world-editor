@@ -12,14 +12,15 @@ internal sealed partial class BundleModels
     /// particle shaders: blended by an alpha no lower than <see cref="LeastAlpha"/>, that alpha for refracting glass
     /// (a glass shader that distorts what is behind it)), else opaque. A _Mode 2 or 3 left on a shader that has no such
     /// modes (the game's own rocks keep one) cuts out at half, as the exporter did. A shader that always cuts out
-    /// (<see cref="AlwaysCuts"/>) does so at the material's _Cutoff, whatever its _Mode.
+    /// (<see cref="AlwaysCuts"/>) does so at the material's _Cutoff, and a decal (<see cref="Decal"/>) is see-through,
+    /// whatever its _Mode.
     /// </summary>
     internal static ModelStore.MaterialData ViewMaterial(GameBundles.Material m)
     {
         string shader = m.Shader;
         bool vegetation = shader.Contains("Vegetation", StringComparison.Ordinal);
         float mode = m.Floats.GetValueOrDefault("_Mode", 0);
-        var (cut, seeThrough, halfCut) = Modes(shader, mode, vegetation);
+        var (cut, seeThrough, halfCut) = Decal(m) ? (false, true, false) : Modes(shader, mode, vegetation);
         float cutoff = !seeThrough && AlwaysCuts(m) ? MathF.Round(m.Floats.GetValueOrDefault("_Cutoff", 0.5f), 3) : Cutoff(m, cut, halfCut);
         bool doubleSided = m.Floats.GetValueOrDefault("_Cull", 2) == 0 || m.CullsNothing || vegetation
             || shader.Contains("Grass", StringComparison.Ordinal) || shader.Contains("/Rug", StringComparison.Ordinal);

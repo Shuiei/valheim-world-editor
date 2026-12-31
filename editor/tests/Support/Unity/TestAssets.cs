@@ -66,11 +66,18 @@ public static class TestAssets
     public sealed record SubProgram(uint Blob, int Keywords, int GpuType, uint Parameters);
 
     /// <summary>
+    /// How a shader's first pass draws: the culling and the part of what is behind it keeps (each a value, or taken from the
+    /// material's property so named), and the shader's properties.
+    /// </summary>
+    public sealed record ShaderState(double Cull = 2, string CullFrom = "<noninit>", double Behind = 0, string BehindFrom = "<noninit>", string[]? Properties = null);
+
+    /// <summary>
     /// A shader: its parsed name, a pass named <paramref name="pass"/> whose vertex program lists these sub-programs,
     /// and a program blob per platform, each cut into LZ4 parts of <paramref name="part"/> bytes (as Unity packs them).
+    /// Its first pass draws as <paramref name="state"/> says (none: the front of its faces, over what is behind).
     /// Returns its path id.
     /// </summary>
-    public static long Shader(TestBundle b, string name, IReadOnlyDictionary<int, byte[]> blobs, IEnumerable<SubProgram>? deferred = null, string pass = "DEFERRED", int part = 1 << 16)
+    public static long Shader(TestBundle b, string name, IReadOnlyDictionary<int, byte[]> blobs, IEnumerable<SubProgram>? deferred = null, string pass = "DEFERRED", int part = 1 << 16, ShaderState? state = null)
     {
         var blob = new List<byte>();
         var offsets = new List<List<uint>>();
@@ -94,10 +101,12 @@ public static class TestAssets
             full.Add(f);
         }
         var subs = (deferred ?? []).ToList();
+        state ??= new ShaderState();
         return b.Assets.Add(UnityClass.Shader, UnityTypes.Shader, new Fields
         {
             ["m_ParsedForm"] = new Fields
             {
+                ["m_PropInfo"] = new Fields { ["m_Props"] = (state.Properties ?? []).Select(p => new Fields { ["m_Name"] = p }).ToList() },
                 ["m_Name"] = name,
                 ["m_SubShaders"] = new List<Fields>
                 {
@@ -105,7 +114,15 @@ public static class TestAssets
                     {
                         ["m_Passes"] = new List<Fields>
                         {
-                            new() { ["m_State"] = new Fields { ["m_Name"] = "FORWARD" } },
+                            new()
+                            {
+                                ["m_State"] = new Fields
+                                {
+                                    ["m_Name"] = "FORWARD",
+                                    ["rtBlend0"] = new Fields { ["destBlend"] = new Fields { ["val"] = state.Behind, ["name"] = state.BehindFrom } },
+                                    ["culling"] = new Fields { ["val"] = state.Cull, ["name"] = state.CullFrom },
+                                },
+                            },
                             new()
                             {
                                 ["m_State"] = new Fields { ["m_Name"] = pass },

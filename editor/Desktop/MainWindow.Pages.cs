@@ -87,6 +87,8 @@ public sealed partial class MainWindow
         SayPutAside();
         if (World is { } opened)
         {
+            // Not waited for either: its objects of mods get their names and models when it is done.
+            _ = ScanModPieces();
             KeepAgainstCrash(opened);
             // Not waited for: the world is open, whoever asked for it (Claude too) goes on.
             RecoveryOffered = OfferRecovery(opened);
