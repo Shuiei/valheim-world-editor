@@ -25,6 +25,20 @@ public class PrintModelTests
     /// <summary>Whether a place on the printer's bed, in millimetres, is inside the print.</summary>
     private static bool IsIn(PrintResult made, Vector3 at) => new TriangleTree([.. made.Mesh.Triangles.Select(i => made.Mesh.Points[i])]).Inside(at);
 
+    /// <summary>How much of a ball's surface faces more than 10 degrees away from where a ball's does (0..1).</summary>
+    private static float Rough(SurfaceMesh mesh, Vector3 middle)
+    {
+        var (all, off) = (0f, 0f);
+        foreach (int[] t in mesh.Triangles.Chunk(3))
+        {
+            var (a, b, c) = (mesh.Points[t[0]], mesh.Points[t[1]], mesh.Points[t[2]]);
+            var face = Vector3.Cross(b - a, c - a);
+            all += face.Length();
+            off += Vector3.Dot(Vector3.Normalize(face), Vector3.Normalize((a + b + c) / 3 - middle)) < MathF.Cos(MathF.PI / 18) ? face.Length() : 0;
+        }
+        return off / all;
+    }
+
     [Fact]
     public void PiecesThatRunIntoEachOtherAreOneSolid()
     {
@@ -52,6 +66,14 @@ public class PrintModelTests
         var made = Make(Of(Sheet(new(0, 0), new(2, 2), 1)), Plain with { Thickness = 1 });
         Assert.Equal(1, made.Thickened);
         Assert.InRange(made.Size.Z, 0.7f, 1.4f);
+    }
+
+    [Fact]
+    public void WhatIsRoundIsSmooth()
+    {
+        var made = Make(Of(Ball(1)), Plain);
+        Assert.InRange(made.Size.X, 19.5f, 20.5f);
+        Assert.InRange(Rough(made.Mesh, new Vector3(0, 0, made.Size.Z / 2)), 0, 0.01f);
     }
 
     [Fact]

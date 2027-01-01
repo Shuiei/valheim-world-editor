@@ -18,6 +18,23 @@ internal static class ExportScenes
         return new ExportPart(0, at, [.. at.Select(_ => Vector3.UnitY)], new Vector2[8], triangles);
     }
 
+    /// <summary>A ball round the origin, of so many flat faces that it is all but round.</summary>
+    public static ExportPart Ball(float radius)
+    {
+        const int Round = 96, Down = 48;
+        Vector3[] at = [.. from j in Enumerable.Range(0, Down + 1) from i in Enumerable.Range(0, Round) select Place(i * MathF.Tau / Round, j * MathF.PI / Down)];
+        uint[] triangles = [.. from j in Enumerable.Range(0, Down) from i in Enumerable.Range(0, Round) from corner in Face(i, j) select (uint)corner];
+        return new ExportPart(0, at, at, new Vector2[at.Length], triangles);
+
+        Vector3 Place(float round, float down) => radius * new Vector3(MathF.Sin(down) * MathF.Cos(round), MathF.Cos(down), MathF.Sin(down) * MathF.Sin(round));
+
+        static int[] Face(int i, int j)
+        {
+            var (a, b) = (j * Round + i, j * Round + (i + 1) % Round);
+            return [a, b, b + Round, a, b + Round, a + Round];
+        }
+    }
+
     /// <summary>A flat sheet, without any thickness, lying between two corners at a height.</summary>
     public static ExportPart Sheet(Vector2 min, Vector2 max, float y) => new(0, [new(min.X, y, min.Y), new(min.X, y, max.Y), new(max.X, y, max.Y), new(max.X, y, min.Y)],
         [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY, Vector3.UnitY], [new(0, 0), new(0, 1), new(1, 1), new(1, 0)], [0, 1, 2, 0, 2, 3]);

@@ -67,6 +67,17 @@ internal sealed class FieldGrid
         return _full[block] || _blocks[block] is { } points && points[(z % Side * Side + y % Side) * Side + x % Side] < 0;
     }
 
+    /// <summary>How far a point of the grid is from the surface; past its edges all is outside.</summary>
+    public float Distance(int x, int y, int z)
+    {
+        if (x < 0 || y < 0 || z < 0 || x >= X * Side || y >= Y * Side || z >= Z * Side)
+        {
+            return Band;
+        }
+        int block = At(x / Side, y / Side, z / Side);
+        return _full[block] ? -Band : _blocks[block]?[(z % Side * Side + y % Side) * Side + x % Side] ?? Band;
+    }
+
     /// <summary>Makes all of a block inside.</summary>
     public void Fill(int block)
     {

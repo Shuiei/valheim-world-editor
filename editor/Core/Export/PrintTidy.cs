@@ -7,8 +7,8 @@ namespace TerrainEditor.Export;
 /// </summary>
 internal static class PrintTidy
 {
-    /// <summary>How far a point changed is from the surface then, in cells.</summary>
-    private const float Little = 0.3f;
+    /// <summary>How far a point changed is from the surface then, in cells: as far as it was, within these, for a shallow dent not to become a pimple.</summary>
+    private const float Least = 0.02f, Most = 0.3f;
 
     /// <summary>Does it.</summary>
     /// <param name="grid">The building.</param>
@@ -26,7 +26,8 @@ internal static class PrintTidy
                 float[] there = grid.Block(block)!;
                 foreach (int i in points)
                 {
-                    there[i] = there[i] < 0 ? Little : -Little;
+                    float far = Math.Clamp(MathF.Abs(there[i]), Least, Most);
+                    there[i] = there[i] < 0 ? far : -far;
                 }
             }
         });

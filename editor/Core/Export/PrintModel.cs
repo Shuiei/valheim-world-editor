@@ -31,13 +31,13 @@ public sealed record PrintResult(SurfaceMesh Mesh, float Thickness, int Thickene
 /// <summary>
 /// Makes a building one closed solid for a 3D printer. The game's models are not: pieces run into each other, straw and
 /// cloth are sheets, and faces nobody sees are missing. Each piece is put in a grid (<see cref="PrintPiece"/>,
-/// <see cref="PrintField"/>), what cannot be seen from outside is filled (<see cref="PrintInside"/>), and the surface of it
-/// all is taken (<see cref="SolidSurface"/>), then made of fewer triangles (<see cref="SurfaceSimplifier"/>).
+/// <see cref="PrintField"/>), what cannot be seen from outside is filled (<see cref="PrintInside"/>), the grid's marks are
+/// smoothed away (<see cref="PrintSmooth"/>), and the surface of it all is taken (<see cref="SolidSurface"/>), then made of fewer triangles (<see cref="SurfaceSimplifier"/>).
 /// </summary>
 public static class PrintModel
 {
-    /// <summary>How many cells the least thickness is: fewer, and thin parts would break up.</summary>
-    private const float CellsPerThickness = 2.5f;
+    /// <summary>How many cells the least thickness is, and for a large print at least: fewer, and thin parts would break up.</summary>
+    private const float CellsPerThickness = 4, LeastCellsPerThickness = 2.5f;
 
     /// <summary>The most cells along the longest side.</summary>
     private const float MostCells = 1200;
@@ -52,7 +52,7 @@ public static class PrintModel
     private const float MostGap = 0.5f;
 
     /// <summary>How far making it of fewer triangles may move the surface, in cells.</summary>
-    private const float MostMoved = 0.25f;
+    private const float MostMoved = 0.45f;
 
     /// <summary>The printed size of a building in millimetres, its height last, before anything is made thicker.</summary>
     /// <param name="bounds">The box round it, in metres.</param>
@@ -95,7 +95,7 @@ public static class PrintModel
         float perMetre = 1000 / settings.Scale;
         var size = SizeOf(bounds, settings);
         float cell = MathF.Max(settings.Thickness / CellsPerThickness, MathF.Max(size.X, MathF.Max(size.Y, size.Z)) / MostCells);
-        float least = cell * CellsPerThickness;
+        float least = MathF.Max(settings.Thickness, cell * LeastCellsPerThickness);
         // A block free all round: the surface ends before the grid does.
         var room = new Vector3(BaseMargin + BaseThickness + least) / cell + new Vector3(FieldGrid.Side + FieldGrid.Band);
         var toGrid = Matrix4x4.CreateTranslation(-bounds.Min) * Matrix4x4.CreateScale(perMetre / cell) * Matrix4x4.CreateTranslation(room);
@@ -109,7 +109,7 @@ public static class PrintModel
         // (A little into the building, which then stands on it.)
         var plate = settings.Base ? new PrintBase(grid, (Vector3.Transform(bounds.Min, toGrid) - margin) with { Y = top - BaseThickness / cell },
             (Vector3.Transform(bounds.Max, toGrid) + margin) with { Y = top + PrintPiece.LeastThicken }) : null;
-        if (Surface(grid, plate, perMetre / cell, cancel) is not var (surface, parts))
+        if (Surface(grid, plate, (perMetre / cell, least / cell), cancel) is not var (surface, parts))
         {
             return null;
         }
@@ -125,14 +125,16 @@ public static class PrintModel
     /// <summary>The surface of what is in the grid and the base under it, what is loose but near joined to the rest.</summary>
     /// <param name="grid">The building.</param>
     /// <param name="plate">The base; null for none.</param>
-    /// <param name="perMetre">How many cells a metre is.</param>
+    /// <param name="cells">How many cells a metre is, and the least thickness.</param>
     /// <param name="cancel">Stops it.</param>
     /// <returns>It and its parts; null when there is nothing.</returns>
-    private static (SurfaceMesh Mesh, SurfaceParts Parts)? Surface(FieldGrid grid, PrintBase? plate, float perMetre, CancellationToken cancel)
+    private static (SurfaceMesh Mesh, SurfaceParts Parts)? Surface(FieldGrid grid, PrintBase? plate, (float PerMetre, float Least) cells, CancellationToken cancel)
     {
-        float rise = MostRise * perMetre;
+        float rise = MostRise * cells.PerMetre;
         plate?.JoinTo(grid);
         PrintInside.Fill(grid, plate?.Top ?? float.MinValue, plate == null ? 1 : rise, cancel);
+        PrintTidy.Clean(grid, cancel);
+        PrintSmooth.Do(grid, cancel);
         PrintTidy.Clean(grid, cancel);
         var mesh = SolidSurface.Of(grid, cancel);
         var parts = SurfaceParts.Of(mesh, plate != null);
@@ -141,7 +143,7 @@ public static class PrintModel
             plate.JoinTo(grid);
             Again();
         }
-        if (parts != null && PrintGaps.Close(grid, mesh, parts, MostGap * perMetre, CellsPerThickness))
+        if (parts != null && PrintGaps.Close(grid, mesh, parts, MostGap * cells.PerMetre, cells.Least))
         {
             Again();
         }

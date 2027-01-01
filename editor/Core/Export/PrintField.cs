@@ -10,7 +10,10 @@ internal sealed class PrintField(FieldGrid grid)
     private const int Part = 4;
 
     /// <summary>The places looked at round one that is cut out: on so many rings, so many on each.</summary>
-    private const int Rings = 3, Around = 8;
+    private const int Rings = 3, Around = 12;
+
+    /// <summary>How many times the edge between two rings is looked for in the middle of what is left.</summary>
+    private const int Halvings = 3;
 
     /// <summary>Farther than any surface.</summary>
     private const float None = 1e6f;
@@ -171,17 +174,44 @@ internal sealed class PrintField(FieldGrid grid)
         var across = Vector3.Cross(Vector3.Normalize(Vector3.Cross(t.B - t.A, t.C - t.A)), along);
         for (int ring = 1; ring <= Rings; ring++)
         {
+            Vector3? found = null;
+            float least = reach * ring / Rings;
             for (int i = 0; i < Around; i++)
             {
                 var (sin, cos) = MathF.SinCos((i + ring / 2f) * MathF.Tau / Around);
-                var at = Nearest(from + (along * cos + across * sin) * (reach * ring / Rings), t.A, t.B, t.C);
+                var way = along * cos + across * sin;
+                // (Only what is nearer than the nearest so far.)
+                var at = Nearest(from + way * least, t.A, t.B, t.C);
                 if (cut.IsThere(at))
                 {
-                    return at;
+                    (found, least) = Edge(t, cut, from, way, (reach * (ring - 1) / Rings, least), at);
                 }
+            }
+            if (found != null)
+            {
+                return found;
             }
         }
         return null;
+    }
+
+    /// <summary>Where a triangle that is cut out begins along a line: the edge is then straight, not in the grid's steps.</summary>
+    /// <param name="t">The triangle.</param>
+    /// <param name="cut">What cuts it out.</param>
+    /// <param name="from">Where the line starts.</param>
+    /// <param name="way">The way it goes.</param>
+    /// <param name="between">How far along it the triangle is cut out, and how far it is there.</param>
+    /// <param name="at">The place where it is there.</param>
+    /// <returns>The place, as how much of each corner it is, and how far along.</returns>
+    private static (Vector3 At, float Far) Edge(in PrintTriangle t, PrintCut cut, Vector3 from, Vector3 way, (float Out, float In) between, Vector3 at)
+    {
+        for (int i = 0; i < Halvings; i++)
+        {
+            float middle = (between.Out + between.In) / 2;
+            var there = Nearest(from + way * middle, t.A, t.B, t.C);
+            (between, at) = cut.IsThere(there) ? ((between.Out, middle), there) : ((middle, between.In), at);
+        }
+        return (at, between.In);
     }
 
     /// <summary>Makes the points of a part of a block that are inside the piece negative.</summary>
