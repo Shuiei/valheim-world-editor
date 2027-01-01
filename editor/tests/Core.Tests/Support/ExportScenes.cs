@@ -46,7 +46,7 @@ internal static class ExportScenes
         var sides = new Dictionary<(int, int), int>();
         for (int i = 0; i < mesh.Triangles.Length; i++)
         {
-            var side = (mesh.Triangles[i], mesh.Triangles[i % 3 == 2 ? i - 2 : i + 1]);
+            var side = (mesh.Triangles[i], mesh.Triangles[SurfaceMesh.After(i)]);
             sides[side] = sides.GetValueOrDefault(side) + 1;
         }
         return sides.Count(s => s.Value != 1 || sides.GetValueOrDefault((s.Key.Item2, s.Key.Item1)) != 1);

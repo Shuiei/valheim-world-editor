@@ -113,12 +113,13 @@ internal sealed class FieldGrid
     public void Change(int block, Func<int, int, int, float, float> change)
     {
         float[] points = Block(block) ?? NewBlock(_full[block] ? -Band : Band);
-        for (int i = 0, z = 0; z < Side; z++)
+        for (int z = 0; z < Side; z++)
         {
             for (int y = 0; y < Side; y++)
             {
-                for (int x = 0; x < Side; x++, i++)
+                for (int x = 0; x < Side; x++)
                 {
+                    int i = (z * Side + y) * Side + x;
                     points[i] = Math.Clamp(change(x, y, z, points[i]), -Band, Band);
                 }
             }

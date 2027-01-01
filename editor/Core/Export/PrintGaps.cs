@@ -63,7 +63,8 @@ internal sealed class PrintGaps
         {
             return false;
         }
-        var gaps = new PrintGaps(grid, mesh, [parts.Main, .. large], widest);
+        large.Insert(0, parts.Main);
+        var gaps = new PrintGaps(grid, mesh, large, widest);
         var chosen = gaps.Chosen(gaps.Gaps(gaps.Crossings()));
         // (A cell into the parts at both ends, to be joined.)
         Fill(grid, chosen, least / 2);

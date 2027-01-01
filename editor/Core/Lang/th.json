@@ -2082,7 +2082,7 @@
   "export.label.joined": "ตัดส่วนที่ลอยอยู่ออก",
   "export.label.export": "ส่งออก…",
   "export.label.stop": "หยุด",
-  "export.label.close": "ปิด",
+  "export.label.close": "ปิดหน้าต่าง",
   "export.msg.personal": "ไฟล์นี้มีโมเดลของ Iron Gate จากเกม Valheim ของคุณ ใช้ส่วนตัวเท่านั้น",
   "export.msg.reading": "กำลังอ่านสิ่งก่อสร้าง…",
   "export.msg.size": "ขนาดเมื่อพิมพ์: {0} × {1} × {2} ซม.",

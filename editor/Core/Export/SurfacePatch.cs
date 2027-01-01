@@ -18,7 +18,7 @@ internal sealed class SurfacePatch
     private const float LeastShape = 0.004f;
 
     /// <summary>The sum of the squared distances to planes, as a function of the point (the ten numbers of a quadric).</summary>
-    private struct Planes
+    private record struct Planes
     {
         /// <summary>Its numbers.</summary>
         private double _xx, _xy, _xz, _yy, _yz, _zz, _x, _y, _z, _one;

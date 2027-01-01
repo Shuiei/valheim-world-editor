@@ -29,7 +29,7 @@ internal static class SurfaceFolds
                 // Each point round another is the next after it in exactly one triangle.
                 if (middles.TryGetValue(triangles[i], out var so))
                 {
-                    middles[triangles[i]] = (so.Sum + points[triangles[i % 3 == 2 ? i - 2 : i + 1]], so.Count + 1);
+                    middles[triangles[i]] = (so.Sum + points[triangles[SurfaceMesh.After(i)]], so.Count + 1);
                 }
             }
             foreach (var (p, (sum, count)) in middles)
@@ -53,7 +53,7 @@ internal static class SurfaceFolds
         var found = new HashSet<int>();
         for (int i = 0; i < triangles.Length; i++)
         {
-            var (a, b) = (triangles[i], triangles[i % 3 == 2 ? i - 2 : i + 1]);
+            var (a, b) = (triangles[i], triangles[SurfaceMesh.After(i)]);
             if (!beside.Remove((b, a), out int other))
             {
                 beside[(a, b)] = i / 3;

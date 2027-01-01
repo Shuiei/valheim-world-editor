@@ -5,7 +5,12 @@ namespace TerrainEditor.Export;
 /// <summary>A surface of triangles.</summary>
 /// <param name="Points">Its points.</param>
 /// <param name="Triangles">Three indices a triangle, anticlockwise seen from outside.</param>
-public sealed record SurfaceMesh(Vector3[] Points, int[] Triangles);
+public sealed record SurfaceMesh(Vector3[] Points, int[] Triangles)
+{
+    /// <summary>Where in <see cref="Triangles"/> the corner after one is, in the same triangle.</summary>
+    /// <param name="corner">Where the one is.</param>
+    public static int After(int corner) => corner - corner % 3 + (corner + 1) % 3;
+}
 
 /// <summary>
 /// The surface of the solid in a grid, as triangles: closed, each side of a triangle shared by exactly two. Marching cubes

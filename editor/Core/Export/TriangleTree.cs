@@ -16,7 +16,7 @@ internal sealed class TriangleTree
     private const float Far = 2;
 
     /// <summary>A box of the tree.</summary>
-    private struct Node
+    private record struct Node
     {
         /// <summary>The box.</summary>
         public Vector3 Min, Max;
@@ -152,7 +152,7 @@ internal sealed class TriangleTree
         float la = a.Length(), lb = b.Length(), lc = c.Length();
         float over = Vector3.Dot(a, Vector3.Cross(b, c));
         float under = la * lb * lc + Vector3.Dot(a, b) * lc + Vector3.Dot(b, c) * la + Vector3.Dot(c, a) * lb;
-        return over == 0 && under == 0 ? 0 : 2 * MathF.Atan2(over, under);
+        return 2 * MathF.Atan2(over, under);
     }
 
     /// <summary>How far along a ray the first triangle is met; null when none is before <paramref name="most"/>.</summary>

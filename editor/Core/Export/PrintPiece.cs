@@ -95,7 +95,7 @@ internal sealed class PrintPiece
                 var (a, b, c) = ((int)part.Triangles[i], (int)part.Triangles[i + (mirrored ? 2 : 1)], (int)part.Triangles[i + (mirrored ? 1 : 2)]);
                 var cut = CutOf(scene, part, a, b, c);
                 float share = cut?.Share() ?? 1;
-                if (share == 0 || Vector3.Cross(at[b] - at[a], at[c] - at[a]).LengthSquared() < 1e-12f)
+                if (share <= 0 || Vector3.Cross(at[b] - at[a], at[c] - at[a]).LengthSquared() < 1e-12f)
                 {
                     continue;
                 }
