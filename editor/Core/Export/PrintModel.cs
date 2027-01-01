@@ -128,7 +128,7 @@ public static class PrintModel
     private static (SurfaceMesh Mesh, SurfaceParts Parts)? Surface(FieldGrid grid, PrintBase? plate, float rise, CancellationToken cancel)
     {
         plate?.JoinTo(grid);
-        PrintInside.Fill(grid, cancel);
+        PrintInside.Fill(grid, plate?.Top ?? float.MinValue, plate == null ? 1 : rise, cancel);
         PrintTidy.Clean(grid, cancel);
         var mesh = SolidSurface.Of(grid, cancel);
         var parts = SurfaceParts.Of(mesh, plate != null);

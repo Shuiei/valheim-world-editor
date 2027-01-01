@@ -22,6 +22,9 @@ public class PrintModelTests
         return made;
     }
 
+    /// <summary>Whether a place on the printer's bed, in millimetres, is inside the print.</summary>
+    private static bool IsIn(PrintResult made, Vector3 at) => new TriangleTree([.. made.Mesh.Triangles.Select(i => made.Mesh.Points[i])]).Inside(at);
+
     [Fact]
     public void PiecesThatRunIntoEachOtherAreOneSolid()
     {
@@ -97,9 +100,22 @@ public class PrintModelTests
         var made = Make(House(), Plain);
         // 60 x 60 x 33 mm in all. Its walls alone are about a third of that; the niche is a small part.
         Assert.InRange(Volume(made.Mesh), 0.85 * 118800, 0.99 * 118800);
-        // The niche: points well behind the door, and none at the far wall, where the box stood.
-        Assert.Contains(made.Mesh.Points, p => p.Y > -22 && p.Y < 20 && p.X is > -8 and < 8 && p.Z is > 5 and < 20);
-        Assert.DoesNotContain(made.Mesh.Points, p => p.Y is > 12 and < 26 && MathF.Abs(p.X) < 26 && p.Z is > 4 and < 29);
+        // Free just behind the door, solid by the far wall.
+        Assert.False(IsIn(made, new(0, 22, 12)));
+        Assert.True(IsIn(made, new(0, -20, 20)));
+    }
+
+    [Fact]
+    public void AHouseALittleOverTheBaseRestsOnIt()
+    {
+        // A floor 8 m wide 0.6 m up, held by one post in a corner, and a table as high, 1 m wide.
+        var floor = Box(new(0, 0.6f, 0), new(8, 1, 8));
+        var made = Make(Of(floor, Box(Vector3.Zero, new(0.3f, 1, 0.3f)), Box(new(11, 0.6f, 4), new(12, 1, 5)), Box(new(11, 0, 4), new(11.3f, 1, 4.3f))), new PrintSettings(100));
+        // The base, 126 x 86 x 2 mm, the floor, 80 x 80 x 4, and more than half of the gap under it, 80 x 80 x 6.
+        Assert.InRange(Volume(made.Mesh), 21672 + 25600 + 0.5 * 38400, 21672 + 25600 + 38400 + 1000);
+        Assert.True(IsIn(made, new(-20, 0, 5)));
+        // Under the table nothing.
+        Assert.False(IsIn(made, new(55, -7, 5)));
     }
 
     [Fact]

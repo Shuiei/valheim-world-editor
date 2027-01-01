@@ -273,7 +273,8 @@ name, at its real size in metres, with the game's textures and see-through glass
 | **Leave out what hangs in the air** | Drops the bits joined to nothing, such as loose leaves. |
 
 Rooms are filled, since nobody sees them: the roof and the floors then need no supports inside. Doors and windows stay
-as niches, and a porch or an open shelter stays open. Once written, the dialog says what was thickened or left out.
+as niches, and a porch or an open shelter stays open. With the base, the low gap under a wide house is filled too.
+Once written, the dialog says what was thickened or left out.
 
 Tips for the print:
 

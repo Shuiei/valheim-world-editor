@@ -11,10 +11,10 @@ public static partial class Driver
     /// <param name="call">The command as given.</param>
     private static async Task<string> CmdExport(Call call)
     {
-        if (call.Args is [var answer])
+        if (call.Args is [var file])
         {
-            ExportDialog.AskPath = (_, _, _) => Task.FromResult<string?>(answer);
-            return new JsonObject { ["asked"] = answer }.ToJsonString();
+            ExportDialog.AskPath = (_, _, _) => Task.FromResult(call.Args.FirstOrDefault());
+            return new JsonObject { ["asked"] = file }.ToJsonString();
         }
         float longest = call.F(0);
         string path = string.Join(' ', call.Args.Skip(1));

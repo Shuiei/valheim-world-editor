@@ -75,7 +75,7 @@ public sealed class ExportDialogTests : IDisposable
     public async Task ABlenderFileIsWrittenWhereAsked()
     {
         string path = Path.Combine(_dir, "hut.glb");
-        ExportDialog.AskPath = (_, name, format) => Task.FromResult<string?>((name, format) == ("Hut", ModelFormat.Glb) ? path : null);
+        ExportDialog.AskPath = (_, name, format) => Task.FromResult((name, format) == ("Hut", ModelFormat.Glb) ? path : null);
         await Open(BoxModels.Shown(("box", Vector3.Zero), ("ghost", Vector3.Zero)) with { Hidden = 2 }, async d =>
         {
             Assert.Contains(Lang.T("export.msg.hidden", 2), Texts(d));
@@ -112,7 +112,7 @@ public sealed class ExportDialogTests : IDisposable
     public async Task APrintSaysWhatItLeftOutAndTheChoicesAreKept()
     {
         string path = Path.Combine(_dir, "hut.stl");
-        ExportDialog.AskPath = (_, _, format) => Task.FromResult<string?>(format == ModelFormat.Stl ? path : null);
+        ExportDialog.AskPath = (_, _, format) => Task.FromResult(format == ModelFormat.Stl ? path : null);
         await Open(BoxModels.Shown(("box", Vector3.Zero), ("box", new(0, 6, 0))), async d =>
         {
             Of<RadioButton>(d, Lang.T("export.label.printer")).IsChecked = true;

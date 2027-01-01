@@ -2,12 +2,16 @@ namespace TerrainEditor.Export;
 
 /// <summary>
 /// Fills what cannot be seen of a printed building from outside: its rooms, and the gaps between its pieces. Doors and
-/// windows stay as niches. Less to print, and the roof and the floors rest on what is under them.
+/// windows stay as niches. Less to print, and the roof and the floors rest on what is under them. Close over the base more is
+/// filled: a house that stands a little above it, which is seen from the sides only, then rests on it.
 /// </summary>
 internal sealed class PrintInside
 {
     /// <summary>The least share of all directions a place is seen from to stay open.</summary>
     private const float LeastSeen = 0.04f;
+
+    /// <summary>The same close over the base.</summary>
+    private const float LeastSeenLow = 0.12f;
 
     /// <summary>How many cells away from the edge of what is filled the next share of the directions is, about.</summary>
     private const float CellsPerShare = 130;
@@ -17,6 +21,9 @@ internal sealed class PrintInside
 
     /// <summary>The building.</summary>
     private readonly FieldGrid _grid;
+
+    /// <summary>The height of the base's top, and how far over it is close.</summary>
+    private readonly float _floor, _close;
 
     /// <summary>What is seen of each place.</summary>
     private readonly SeenFrom _from;
@@ -28,18 +35,20 @@ internal sealed class PrintInside
     private readonly byte[]?[] _step;
 
     /// <summary>Looks at a building.</summary>
-    private PrintInside(FieldGrid grid, CancellationToken cancel)
+    private PrintInside(FieldGrid grid, float floor, float close, CancellationToken cancel)
     {
-        (_grid, _from) = (grid, new SeenFrom(grid, cancel));
+        (_grid, _from, _floor, _close) = (grid, new SeenFrom(grid, cancel), floor, close);
         (_seen, _step) = (new float[grid.Count][], new byte[grid.Count][]);
     }
 
     /// <summary>Fills it.</summary>
     /// <param name="grid">The building, and its base.</param>
+    /// <param name="floor">The height of the base's top, in cells; far below everything when there is none.</param>
+    /// <param name="close">How far over it is close, in cells.</param>
     /// <param name="cancel">Stops it.</param>
-    public static void Fill(FieldGrid grid, CancellationToken cancel)
+    public static void Fill(FieldGrid grid, float floor, float close, CancellationToken cancel)
     {
-        var inside = new PrintInside(grid, cancel);
+        var inside = new PrintInside(grid, floor, close, cancel);
         var all = new ParallelOptions { CancellationToken = cancel };
         Parallel.For(0, grid.Count, all, inside.Start);
         for (int step = 1; step <= Steps; step++)
@@ -129,7 +138,7 @@ internal sealed class PrintInside
             _grid.Change(block, (x, y, z, was) =>
             {
                 int i = (z * FieldGrid.Side + y) * FieldGrid.Side + x;
-                return was < 0 ? was : steps[i] == byte.MaxValue ? -1 : MathF.Min(was, Edge(seen[i]));
+                return was < 0 ? was : steps[i] == byte.MaxValue ? -1 : MathF.Min(was, Edge(seen[i], by * FieldGrid.Side + y));
             });
             return;
         }
@@ -138,16 +147,21 @@ internal sealed class PrintInside
             return;
         }
         var (least, most) = _from.In(bx, by, bz);
-        if (most < LeastSeen)
+        if (most < Least((by + 1) * FieldGrid.Side))
         {
             _grid.Fill(block);
         }
-        else if (least < LeastSeen)
+        else if (least < Least(by * FieldGrid.Side))
         {
-            _grid.Change(block, (x, y, z, was) => MathF.Min(was, Edge(_from.Of(bx * FieldGrid.Side + x, by * FieldGrid.Side + y, bz * FieldGrid.Side + z) ?? 0)));
+            _grid.Change(block, (x, y, z, was) => MathF.Min(was, Edge(_from.Of(bx * FieldGrid.Side + x, by * FieldGrid.Side + y, bz * FieldGrid.Side + z) ?? 0, by * FieldGrid.Side + y)));
         }
     }
 
     /// <summary>How far the edge of what is filled is, about, where this much is seen: negative in it.</summary>
-    private static float Edge(float seen) => (seen - LeastSeen) * CellsPerShare;
+    /// <param name="seen">How much is seen.</param>
+    /// <param name="height">The place's height, in cells.</param>
+    private float Edge(float seen, int height) => (seen - Least(height)) * CellsPerShare;
+
+    /// <summary>The share a place at this height must be seen from: as close over the base up to there, then less and less as far again.</summary>
+    private float Least(int height) => float.Lerp(LeastSeenLow, LeastSeen, Math.Clamp((height - _floor) / _close - 1, 0, 1));
 }
