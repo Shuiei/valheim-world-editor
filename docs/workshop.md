@@ -273,7 +273,8 @@ name, at its real size in metres, with the game's textures and see-through glass
 | **Leave out what hangs in the air** | Drops the bits joined to nothing, such as loose leaves. A part less than half a metre from the rest, such as a handrail just over its posts, is joined to it instead, and a large one, such as a stair that stood on a hillside, gets a plinth. |
 
 Rooms are filled, since nobody sees them: the roof and the floors then need no supports inside. Doors and windows stay
-as niches, and a porch or an open shelter stays open. With the base, the low gap under a wide house is filled too.
+as niches, and a porch or an open shelter stays open. With the base, the low gap under a house is filled too. The
+surface is smoothed a little: edges are rounded by about 0.2 mm.
 Once written, the dialog says what was thickened or left out.
 
 Tips for the print:

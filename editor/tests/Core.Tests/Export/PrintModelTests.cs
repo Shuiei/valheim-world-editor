@@ -153,9 +153,10 @@ public class PrintModelTests
         // A floor 8 m wide 0.6 m up, held by one post in a corner, and a table as high, 1 m wide.
         var floor = Box(new(0, 0.6f, 0), new(8, 1, 8));
         var made = Make(Of(floor, Box(Vector3.Zero, new(0.3f, 1, 0.3f)), Box(new(11, 0.6f, 4), new(12, 1, 5)), Box(new(11, 0, 4), new(11.3f, 1, 4.3f))), new PrintSettings(100));
-        // The base, 126 x 86 x 2 mm, the floor, 80 x 80 x 4, and more than half of the gap under it, 80 x 80 x 6.
-        Assert.InRange(Volume(made.Mesh), 21672 + 25600 + 0.5 * 38400, 21672 + 25600 + 38400 + 1000);
+        // The base, 126 x 86 x 2 mm, the floor, 80 x 80 x 4, and most of the gap under it, 80 x 80 x 6.
+        Assert.InRange(Volume(made.Mesh), 21672 + 25600 + 0.85 * 38400, 21672 + 25600 + 38400 + 1000);
         Assert.True(IsIn(made, new(-20, 0, 5)));
+        Assert.True(IsIn(made, new(17, 0, 5)));
         // Under the table nothing.
         Assert.False(IsIn(made, new(55, -7, 5)));
     }
