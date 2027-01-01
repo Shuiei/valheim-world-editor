@@ -270,7 +270,7 @@ name, at its real size in metres, with the game's textures and see-through glass
 | **Longest side (cm)** | The print's longest side, base included. |
 | **Thinnest part (mm)** | Straw, cloth, ropes and leaves are thinner than a printer can make: they get this thickness. 0.8 mm suits the usual 0.4 mm nozzle. |
 | **A flat base under it** | A plate 2 mm thick at ground level, which rises to things that stand a little above it. What is under the ground is cut off. |
-| **Leave out what hangs in the air** | Drops the bits joined to nothing, such as loose leaves. |
+| **Leave out what hangs in the air** | Drops the bits joined to nothing, such as loose leaves. A part less than half a metre from the rest, such as a handrail just over its posts, is joined to it instead, and a large one, such as a stair that stood on a hillside, gets a plinth. |
 
 Rooms are filled, since nobody sees them: the roof and the floors then need no supports inside. Doors and windows stay
 as niches, and a porch or an open shelter stays open. With the base, the low gap under a wide house is filled too.

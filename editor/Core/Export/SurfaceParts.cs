@@ -9,6 +9,9 @@ namespace TerrainEditor.Export;
 /// <param name="Max">Its other corner.</param>
 internal sealed record SurfacePart(List<int> Triangles, double Size, Vector3 Min, Vector3 Max)
 {
+    /// <summary>The longest side of the box round it.</summary>
+    public float Longest => MathF.Max(Max.X - Min.X, MathF.Max(Max.Y - Min.Y, Max.Z - Min.Z));
+
     /// <summary>Whether another's box is in this one's.</summary>
     public bool Holds(SurfacePart o) => Vector3.Min(Min, o.Min) == Min && Vector3.Max(Max, o.Max) == Max;
 }

@@ -48,6 +48,9 @@ public static class PrintModel
     /// <summary>How far above the base things may stand for it to rise to them, in metres.</summary>
     private const float MostRise = 1;
 
+    /// <summary>The widest gap closed between a part and the rest, in metres.</summary>
+    private const float MostGap = 0.5f;
+
     /// <summary>How far making it of fewer triangles may move the surface, in cells.</summary>
     private const float MostMoved = 0.25f;
 
@@ -106,7 +109,7 @@ public static class PrintModel
         // (A little into the building, which then stands on it.)
         var plate = settings.Base ? new PrintBase(grid, (Vector3.Transform(bounds.Min, toGrid) - margin) with { Y = top - BaseThickness / cell },
             (Vector3.Transform(bounds.Max, toGrid) + margin) with { Y = top + PrintPiece.LeastThicken }) : null;
-        if (Surface(grid, plate, MostRise * perMetre / cell, cancel) is not var (surface, parts))
+        if (Surface(grid, plate, perMetre / cell, cancel) is not var (surface, parts))
         {
             return null;
         }
@@ -115,18 +118,19 @@ public static class PrintModel
         IEnumerable<int> kept = settings.KeepLoose ? [.. parts.Main.Triangles, .. parts.Loose.SelectMany(p => p.Triangles)] : parts.Main.Triangles;
         var mesh = SurfaceSimplifier.Of(SurfaceSimplifier.Used(surface.Points, [.. kept]), MostMoved, 48, done => progress?.Report(0.7f + 0.3f * done), cancel);
         SurfaceFolds.Open(mesh);
-        float largest = parts.Loose.Select(p => p.Max - p.Min).Select(size => MathF.Max(size.X, MathF.Max(size.Y, size.Z))).DefaultIfEmpty().Max();
+        float largest = parts.Loose.Select(p => p.Longest).DefaultIfEmpty().Max();
         return new PrintResult(Standing(mesh, cell), least, thickened, parts.Loose.Count, largest * cell);
     }
 
-    /// <summary>The surface of what is in the grid and the base under it, which rises to what stands a little over it.</summary>
+    /// <summary>The surface of what is in the grid and the base under it, what is loose but near joined to the rest.</summary>
     /// <param name="grid">The building.</param>
     /// <param name="plate">The base; null for none.</param>
-    /// <param name="rise">How far it may rise, in cells.</param>
+    /// <param name="perMetre">How many cells a metre is.</param>
     /// <param name="cancel">Stops it.</param>
     /// <returns>It and its parts; null when there is nothing.</returns>
-    private static (SurfaceMesh Mesh, SurfaceParts Parts)? Surface(FieldGrid grid, PrintBase? plate, float rise, CancellationToken cancel)
+    private static (SurfaceMesh Mesh, SurfaceParts Parts)? Surface(FieldGrid grid, PrintBase? plate, float perMetre, CancellationToken cancel)
     {
+        float rise = MostRise * perMetre;
         plate?.JoinTo(grid);
         PrintInside.Fill(grid, plate?.Top ?? float.MinValue, plate == null ? 1 : rise, cancel);
         PrintTidy.Clean(grid, cancel);
@@ -135,11 +139,20 @@ public static class PrintModel
         if (parts != null && plate?.RiseTo(mesh, parts.Loose, rise) == true)
         {
             plate.JoinTo(grid);
-            PrintTidy.Clean(grid, cancel);
-            mesh = SolidSurface.Of(grid, cancel);
-            parts = SurfaceParts.Of(mesh, true);
+            Again();
+        }
+        if (parts != null && PrintGaps.Close(grid, mesh, parts, MostGap * perMetre, CellsPerThickness))
+        {
+            Again();
         }
         return parts == null ? null : (mesh, parts);
+
+        void Again()
+        {
+            PrintTidy.Clean(grid, cancel);
+            mesh = SolidSurface.Of(grid, cancel);
+            parts = SurfaceParts.Of(mesh, plate != null);
+        }
     }
 
     /// <summary>How many blocks these cells are.</summary>

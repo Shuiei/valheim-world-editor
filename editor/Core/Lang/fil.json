@@ -2076,7 +2076,7 @@
   "export.hint.printer": "Ang labas ng gusali bilang iisang solid, puno ang mga silid, walang kulay, sa laking pipiliin mo.",
   "export.label.file": "File",
   "export.label.scale": "Iskala 1:",
-  "export.label.longest": "Pinakamahabang gilid (cm)",
+  "export.label.longest": "Pinakamahaba (cm)",
   "export.label.thickness": "Pinakamanipis (mm)",
   "export.label.base": "Patag na base sa ilalim",
   "export.label.joined": "Huwag isama ang mga nakalutang",

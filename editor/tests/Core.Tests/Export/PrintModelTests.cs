@@ -75,6 +75,26 @@ public class PrintModelTests
     }
 
     [Fact]
+    public void ARailJustOverItsPostsIsJoinedToThem()
+    {
+        var posts = new[] { 0f, 2, 4 }.Select(x => Box(new(x, 0, 0), new(x + 0.3f, 2, 0.3f)));
+        var made = Make(Of([.. posts, Box(new(0, 2.3f, 0), new(4.3f, 2.6f, 0.3f))]), new PrintSettings(50));
+        Assert.Equal(0, made.Loose);
+        // The first post goes up to the rail; between the posts it stays open.
+        Assert.True(IsIn(made, new(-40, 0, 45)));
+        Assert.False(IsIn(made, new(-20, 0, 45)));
+    }
+
+    [Fact]
+    public void ALargePartOverNoGroundGetsAPlinth()
+    {
+        // A stair of a house on a hillside: 4 m long, 2 m over the base.
+        var made = Make(Of(Box(Vector3.Zero, new(3, 3, 3)), Box(new(6, 2, 0), new(10, 3, 1))), new PrintSettings(100));
+        Assert.Equal(0, made.Loose);
+        Assert.True(IsIn(made, new(30, 10, 12)));
+    }
+
+    [Fact]
     public void WhatHangsInTheAirIsLeftOutUnlessItIsKept()
     {
         var scene = Of(Box(Vector3.Zero, new(3, 1, 3)), Box(new(1, 4, 1), new(2, 5, 2)));
