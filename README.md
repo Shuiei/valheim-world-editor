@@ -57,6 +57,8 @@ Use the plugin and add-ons of the same release as the editor. Step by step: [Ins
   (Auto, Manual or Free), its support check, and a running bill of materials. Keep it as a
   [Homestead](https://thunderstore.io/c/valheim/p/sighsorry/Homestead/) blueprint to build in game, or paste it into
   any world ([Workshop](docs/workshop.md)).
+- **Export a building as a 3D model**, for Blender or a 3D printer
+  ([Export a 3D model](docs/workshop.md#export-a-3d-model)).
 - **Generate a whole dungeon** for any biome and style, with its monsters, loot and an optional boss behind a locked
   gate, or edit the game's own dungeons room by room ([Dungeons](docs/dungeons.md)).
 - **See a seed's world before it exists**: biomes, the start, bosses' altars and traders; search many seeds for one

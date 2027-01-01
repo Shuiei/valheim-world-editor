@@ -63,6 +63,9 @@ public static class HelpTopics
     /// <summary>The Workshop and its plot.</summary>
     public static HelpTarget Workshop { get; } = new("workshop.md");
 
+    /// <summary>The Workshop's Export 3D model.</summary>
+    public static HelpTarget Export { get; } = new("workshop.md", "export-a-3d-model");
+
     /// <summary>The Build tool: its dock and the building bar.</summary>
     public static HelpTarget Build { get; } = new("build.md");
 
@@ -110,6 +113,6 @@ public static class HelpTopics
 
     /// <summary>Every place above, each tool's included (HelpTopicsTests).</summary>
     public static IEnumerable<HelpTarget> All =>
-        [StartPage, RentedServer, Map, BulkEdits, Density, Generate, Bookmarks, WorldSettings, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, InspectorMany, Mask, NoLimit, Workshop, Build, BuildingBar, Blueprints, Live, Settings, Recovery, Backups, LookInside,
+        [StartPage, RentedServer, Map, BulkEdits, Density, Generate, Bookmarks, WorldSettings, NewWorld, DrawWorld, Editor, History, ViewPanel, Controls, Inspector, InspectorMany, Mask, NoLimit, Workshop, Export, Build, BuildingBar, Blueprints, Live, Settings, Recovery, Backups, LookInside,
             .. Enum.GetValues<ToolMode>().Select(m => Tool(m)), .. Enum.GetValues<BrushTool>().Select(b => Tool(ToolMode.Brush, b))];
 }

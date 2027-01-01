@@ -306,7 +306,8 @@ public sealed partial class Scenes
     /// <summary>
     /// The Workshop's pictures, with blueprints made as a player has them from friends (files opened in the Workshop,
     /// then saved to the library): workshop-save-dialog.webp (the Save blueprint dialog over a small hut),
-    /// workshop-overview.webp (the hut on the plot, the Build dock on the wooden pieces), workshop-snap-manual.webp (Manual
+    /// workshop-overview.webp (the hut on the plot, the Build dock on the wooden pieces),
+    /// workshop-export.webp (the Export 3D model dialog, for a printer), workshop-snap-manual.webp (Manual
     /// snapping: a wall beside the hut's, its second snap point marked), workshop-row.webp (a row of walls being dragged
     /// out), workshop.webp (a tall stone and wood house tinted by the support check, its overhang red), workshop-library.webp (the Library searching
     /// "hut": two huts with their pictures), workshop-cut.webp (the house cut at 3 m, seen from above) and
@@ -334,6 +335,12 @@ public sealed partial class Scenes
         SaveBlueprint(e, "A hut with a fire pit", "house, wood", Out("workshop-save-dialog.webp"));
         PlotCamera(e, -2, 0, 200, 40, 20, -14, 0);
         e.Shot(Out("workshop-overview.webp"));
+        e.Send("click Export 3D model");
+        e.Send("wait 1000");
+        e.Send("click For a 3D printer");
+        e.Send("wait 500");
+        e.Shot(Out("workshop-export.webp"));
+        e.Send("click Close");
         // Snapping by hand: the wall's second snap point chosen (E), marked on the wall that follows the pointer beside the
         // hut's wall.
         e.Send("click Manual");

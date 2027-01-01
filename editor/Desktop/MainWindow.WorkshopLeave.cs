@@ -26,7 +26,7 @@ public partial class MainWindow
         InWorkshop = false;
         ToolTip.SetTip(SubtitleText, null);
         MapButton.Content = Icons.With("back", Lang.T("top.label.map"));
-        SupportBox.IsVisible = false;
+        SupportBox.IsVisible = ExportButton.IsVisible = false;
         DiscardButton.IsVisible = true;
         LastSupport = null;
         View.ShowSupport(null);

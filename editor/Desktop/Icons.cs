@@ -45,6 +45,7 @@ public static class Icons
         ["map"] = "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14",
         ["search"] = "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-5-5",
         ["save"] = "M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7",
+        ["cube"] = "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
         ["close"] = "M6 6l12 12M18 6L6 18",
         ["folder"] = "M3 6h6l2 2h10v11H3z",
         ["home"] = "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6",
