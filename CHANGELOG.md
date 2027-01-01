@@ -5,18 +5,13 @@ version number. Newest first. Changes to the plugin are under **WorldEditorBridg
 the plugin is unchanged in versions without that part. Mods newly supported, or a new version of one, are under
 **Mods**.
 
-## v1.158.0 — unreleased
+## v1.158.0 — 2027-01-01
 
 ### Added
-- **Export a building as a 3D model.** In the Workshop, **Export 3D model** writes your building for Blender (`.glb`, with
-  its textures) or for a 3D printer (`.3mf` or `.stl`) at the size you choose. (#818)
-
-## v1.157.0 — unreleased
-
-### Added
-- **The editor tells you when a newer version is out, and can update itself**: click **Update now** in the pop-up, or
-  download it manually from the links below. You can skip a version, or turn this off in Settings. On a Mac there are only
-  the links. (#815)
+- **Export a building as a 3D model.** In the Workshop, click **Export 3D model** to save your building for Blender or for
+  a 3D printer, at the size you choose.
+- **Update pop-up.** The editor tells you when a newer version is out. Click **Update now**, or download it yourself. You
+  can skip a version, or turn this off in Settings. On a Mac there are only the download links.
 
 ## v1.156.0 — 2026-12-30
 
