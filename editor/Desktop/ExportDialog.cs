@@ -33,12 +33,16 @@ internal sealed partial class ExportDialog : IDisposable
     private readonly NumericUpDown _scale = Number(1, 10000, 5, "0.#").Tip("export.scale"), _longest = Number(1, 300, 1, "0.0").Tip("export.longest"),
         _thickness = Number(0.2m, 10, 0.1m, "0.0#").Tip("export.thickness");
 
-    /// <summary>Whether it has a base, and whether what hangs in the air is left out.</summary>
+    /// <summary>Whether it has a base, whether its rooms stay empty, and whether what hangs in the air is left out.</summary>
     private readonly CheckBox _base = new CheckBox { Content = Lang.T("export.label.base"), FontSize = 12.5 }.Tip("export.base"),
+        _rooms = new CheckBox { Content = Lang.T("export.label.rooms"), FontSize = 12.5 }.Tip("export.rooms"),
         _joined = new CheckBox { Content = Lang.T("export.label.joined"), FontSize = 12.5 }.Tip("export.joined");
 
     /// <summary>The printed size, what goes on, and what was written.</summary>
     private readonly TextBlock _size = Text(""), _says = Text(Lang.T("export.msg.reading"));
+
+    /// <summary>What empty rooms need.</summary>
+    private readonly TextBlock _roomsNote = new() { Text = Lang.T("export.msg.rooms"), FontSize = 12, Foreground = Ui.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(28, -6, 0, 0) };
 
     /// <summary>What was written, or went wrong: to be copied.</summary>
     private readonly SelectableTextBlock _result = new() { TextWrapping = TextWrapping.Wrap, FontSize = 12.5, IsVisible = false };
@@ -88,6 +92,7 @@ internal sealed partial class ExportDialog : IDisposable
         _file.SelectedIndex = prefs.Get("export.stl", false) ? 1 : 0;
         _thickness.Value = Math.Clamp(prefs.Get("export.thickness", 0.8m), _thickness.Minimum, _thickness.Maximum);
         _base.IsChecked = prefs.Get("export.base", true);
+        _rooms.IsChecked = _roomsNote.IsVisible = prefs.Get("export.rooms", false);
         _joined.IsChecked = prefs.Get("export.joined", true);
         _print.Children.AddRange([
             Ui.Row(Lang.T("export.label.file"), _file, columns: "150,Auto"),
@@ -96,6 +101,8 @@ internal sealed partial class ExportDialog : IDisposable
             _size,
             Ui.Row(Lang.T("export.label.thickness"), _thickness, columns: "150,Auto"),
             _base,
+            _rooms,
+            _roomsNote,
             _joined,
         ]);
         _print.IsVisible = printer;
@@ -119,6 +126,7 @@ internal sealed partial class ExportDialog : IDisposable
         _scale.ValueChanged += (_, _) => Sizes(fromScale: true);
         _longest.ValueChanged += (_, _) => Sizes(fromScale: false);
         _base.IsCheckedChanged += (_, _) => Sizes(fromScale: true);
+        _rooms.IsCheckedChanged += (_, _) => _roomsNote.IsVisible = _rooms.IsChecked == true;
         _export.Click += async (_, _) => await Export();
         _stop.Click += (_, _) => _running?.Cancel();
         _close.Click += (_, _) => _dialog.Close();
@@ -184,6 +192,7 @@ internal sealed partial class ExportDialog : IDisposable
     {
         Thickness = (float)(_thickness.Value ?? 0.8m),
         Base = _base.IsChecked == true,
+        EmptyRooms = _rooms.IsChecked == true,
         KeepLoose = _joined.IsChecked != true,
     };
 

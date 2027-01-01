@@ -1,7 +1,7 @@
 namespace TerrainEditor.Export;
 
 /// <summary>
-/// Fills what cannot be seen of a printed building from outside: its rooms, and the gaps between its pieces. Doors and
+/// Fills what cannot be seen of a printed building from outside: its rooms (unless they are kept empty), and the gaps between its pieces. Doors and
 /// windows stay as niches. Less to print, and the roof and the floors rest on what is under them. Close over the base more is
 /// filled, and most under what stands a little above it: a house seen from the sides only then rests on it, all across.
 /// </summary>
@@ -28,6 +28,9 @@ internal sealed class PrintInside
     /// <summary>The height of the base's top, and how far over it is close.</summary>
     private readonly float _floor, _close;
 
+    /// <summary>Whether the rooms stay empty: then only the gaps are filled, and what is low under something.</summary>
+    private readonly bool _rooms;
+
     /// <summary>The height of the lowest thing close over the base at each point of the grid, row by row; 0 where there is none.</summary>
     private readonly int[] _lowest;
 
@@ -41,9 +44,9 @@ internal sealed class PrintInside
     private readonly byte[]?[] _step;
 
     /// <summary>Looks at a building.</summary>
-    private PrintInside(FieldGrid grid, float floor, float close, CancellationToken cancel)
+    private PrintInside(FieldGrid grid, float floor, float close, bool rooms, CancellationToken cancel)
     {
-        (_grid, _from, _floor, _close) = (grid, new SeenFrom(grid, cancel), floor, close);
+        (_grid, _from, _floor, _close, _rooms) = (grid, new SeenFrom(grid, cancel), floor, close, rooms);
         (_seen, _step) = (new float[grid.Count][], new byte[grid.Count][]);
         _lowest = Lowest(cancel);
     }
@@ -78,10 +81,11 @@ internal sealed class PrintInside
     /// <param name="grid">The building, and its base.</param>
     /// <param name="floor">The height of the base's top, in cells; far below everything when there is none.</param>
     /// <param name="close">How far over it is close, in cells.</param>
+    /// <param name="rooms">Whether the rooms stay empty.</param>
     /// <param name="cancel">Stops it.</param>
-    public static void Fill(FieldGrid grid, float floor, float close, CancellationToken cancel)
+    public static void Fill(FieldGrid grid, float floor, float close, bool rooms, CancellationToken cancel)
     {
-        var inside = new PrintInside(grid, floor, close, cancel);
+        var inside = new PrintInside(grid, floor, close, rooms, cancel);
         var all = new ParallelOptions { CancellationToken = cancel };
         Parallel.For(0, grid.Count, all, inside.Start);
         for (int step = 1; step <= Steps; step++)
@@ -198,6 +202,6 @@ internal sealed class PrintInside
     private float Edge(float seen, int x, int y, int z) =>
         (seen - (y < _lowest[z * _grid.X * FieldGrid.Side + x] ? LeastSeenUnder : Least(y))) * CellsPerShare;
 
-    /// <summary>The share a place at this height must be seen from: as close over the base up to there, then less and less as far again.</summary>
-    private float Least(int height) => float.Lerp(LeastSeenLow, LeastSeen, Math.Clamp((height - _floor) / _close - 1, 0, 1));
+    /// <summary>The share a place at this height must be seen from (any does when the rooms stay empty): as close over the base up to there, then less and less as far again.</summary>
+    private float Least(int height) => _rooms ? -1 : float.Lerp(LeastSeenLow, LeastSeen, Math.Clamp((height - _floor) / _close - 1, 0, 1));
 }

@@ -114,6 +114,7 @@ internal sealed partial class ExportDialog
         _prefs.Set("export.stl", _file.SelectedIndex == 1);
         _prefs.Set("export.thickness", _thickness.Value ?? 0.8m);
         _prefs.Set("export.base", _base.IsChecked == true);
+        _prefs.Set("export.rooms", _rooms.IsChecked == true);
         _prefs.Set("export.joined", _joined.IsChecked == true);
     }
 

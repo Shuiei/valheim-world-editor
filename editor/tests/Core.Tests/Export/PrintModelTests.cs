@@ -148,6 +148,31 @@ public class PrintModelTests
     }
 
     [Fact]
+    public void RoomsStayEmptyWhenAsked()
+    {
+        var made = Make(House(), Plain with { EmptyRooms = true });
+        // Its walls, floor and roof, and the box in it: about 40 of its 119 cm3.
+        Assert.InRange(Volume(made.Mesh), 38000, 43000);
+        Assert.False(IsIn(made, new(0, -20, 20)));
+    }
+
+    [Fact]
+    public void AClosedRoomStaysEmptyTooButNotAGapBetweenPieces()
+    {
+        // A house without a door, a crate hanging in it, and by it two boards 1 mm apart, closed all round.
+        var scene = Of(Box(new(0, 0, 0), new(4, 0.3f, 4)), Box(new(0, 3, 0), new(4, 3.3f, 4)), Box(new(0, 0, 0), new(0.3f, 3.3f, 4)), Box(new(3.7f, 0, 0), new(4, 3.3f, 4)),
+            Box(new(0, 0, 0), new(4, 3.3f, 0.3f)), Box(new(0, 0, 3.7f), new(4, 3.3f, 4)), Box(new(1.5f, 1.3f, 1.5f), new(2, 1.8f, 2)),
+            Box(new(4, 0, 0), new(4.3f, 3.3f, 4)), Box(new(4.4f, 0, 0), new(4.7f, 3.3f, 4)), Box(new(4, 0, 0), new(4.7f, 3.3f, 0.3f)), Box(new(4, 0, 3.7f), new(4.7f, 3.3f, 4)),
+            Box(new(4, 0, 0), new(4.7f, 0.3f, 4)), Box(new(4, 3, 0), new(4.7f, 3.3f, 4)));
+        var made = Make(scene, Plain with { EmptyRooms = true });
+        Assert.Equal(1, made.Loose);
+        // (The middle of the room is 3.5 mm left of the print's.)
+        Assert.False(IsIn(made, new(-3.5f, 10, 8)));
+        Assert.True(IsIn(made, new(20, 0, 15)));
+        Assert.True(IsIn(Make(scene, Plain), new(-3.5f, 10, 8)));
+    }
+
+    [Fact]
     public void AHouseALittleOverTheBaseRestsOnIt()
     {
         // A floor 8 m wide 0.6 m up, held by one post in a corner, and a table as high, 1 m wide.

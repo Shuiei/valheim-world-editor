@@ -117,6 +117,9 @@ public sealed class ExportDialogTests : IDisposable
         {
             Of<RadioButton>(d, Lang.T("export.label.printer")).IsChecked = true;
             d.GetLogicalDescendants().OfType<ComboBox>().Single().SelectedIndex = 1;
+            Assert.DoesNotContain(Lang.T("export.msg.rooms"), d.GetLogicalDescendants().OfType<TextBlock>().Where(t => t.IsVisible).Select(t => t.Text));
+            Of<CheckBox>(d, Lang.T("export.label.rooms")).IsChecked = true;
+            Assert.Contains(Lang.T("export.msg.rooms"), d.GetLogicalDescendants().OfType<TextBlock>().Where(t => t.IsVisible).Select(t => t.Text));
             d.GetLogicalDescendants().OfType<NumericUpDown>().First().Value = 200;
             Click(d, Lang.T("export.label.export"));
             string said = await Result(d);
@@ -125,6 +128,7 @@ public sealed class ExportDialogTests : IDisposable
         });
         Assert.True(_prefs.Get("export.printer", false));
         Assert.True(_prefs.Get("export.stl", false));
+        Assert.True(_prefs.Get("export.rooms", false));
         await Open(BoxModels.Shown(("box", Vector3.Zero)), d =>
         {
             Assert.True(Of<RadioButton>(d, Lang.T("export.label.printer")).IsChecked);

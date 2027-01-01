@@ -12,6 +12,9 @@ public sealed record PrintSettings(float Scale)
     /// <summary>Whether a flat base is put under it.</summary>
     public bool Base { get; init; } = true;
 
+    /// <summary>Whether the rooms stay empty, as they are in the game; else they are filled.</summary>
+    public bool EmptyRooms { get; init; }
+
     /// <summary>Whether parts that are not joined to the rest are kept.</summary>
     public bool KeepLoose { get; init; }
 }
@@ -50,6 +53,9 @@ public static class PrintModel
 
     /// <summary>The widest gap closed between a part and the rest, in metres.</summary>
     private const float MostGap = 0.5f;
+
+    /// <summary>How wide a closed hollow must be to be a room, in times the least thickness.</summary>
+    private const float LeastRoom = 2;
 
     /// <summary>How far making it of fewer triangles may move the surface, in cells.</summary>
     private const float MostMoved = 0.45f;
@@ -109,13 +115,13 @@ public static class PrintModel
         // (A little into the building, which then stands on it.)
         var plate = settings.Base ? new PrintBase(grid, (Vector3.Transform(bounds.Min, toGrid) - margin) with { Y = top - BaseThickness / cell },
             (Vector3.Transform(bounds.Max, toGrid) + margin) with { Y = top + PrintPiece.LeastThicken }) : null;
-        if (Surface(grid, plate, (perMetre / cell, least / cell), cancel) is not var (surface, parts))
+        if (Surface(grid, plate, (perMetre / cell, least / cell), settings.EmptyRooms, cancel) is not var (surface, parts))
         {
             return null;
         }
         progress?.Report(0.7f);
         // What is left out first: it need not be made simpler.
-        IEnumerable<int> kept = settings.KeepLoose ? [.. parts.Main.Triangles, .. parts.Loose.SelectMany(p => p.Triangles)] : parts.Main.Triangles;
+        IEnumerable<int> kept = settings.KeepLoose ? parts.Loose.Prepend(parts.Main).Concat(parts.Rooms).SelectMany(p => p.Triangles) : parts.Rooms.Prepend(parts.Main).SelectMany(p => p.Triangles);
         var mesh = SurfaceSimplifier.Of(SurfaceSimplifier.Used(surface.Points, [.. kept]), MostMoved, 48, done => progress?.Report(0.7f + 0.3f * done), cancel);
         SurfaceFolds.Open(mesh);
         float largest = parts.Loose.Select(p => p.Longest).DefaultIfEmpty().Max();
@@ -126,18 +132,20 @@ public static class PrintModel
     /// <param name="grid">The building.</param>
     /// <param name="plate">The base; null for none.</param>
     /// <param name="cells">How many cells a metre is, and the least thickness.</param>
+    /// <param name="rooms">Whether the rooms stay empty.</param>
     /// <param name="cancel">Stops it.</param>
     /// <returns>It and its parts; null when there is nothing.</returns>
-    private static (SurfaceMesh Mesh, SurfaceParts Parts)? Surface(FieldGrid grid, PrintBase? plate, (float PerMetre, float Least) cells, CancellationToken cancel)
+    private static (SurfaceMesh Mesh, SurfaceParts Parts)? Surface(FieldGrid grid, PrintBase? plate, (float PerMetre, float Least) cells, bool rooms, CancellationToken cancel)
     {
         float rise = MostRise * cells.PerMetre;
         plate?.JoinTo(grid);
-        PrintInside.Fill(grid, plate?.Top ?? float.MinValue, plate == null ? 1 : rise, cancel);
+        PrintInside.Fill(grid, plate?.Top ?? float.MinValue, plate == null ? 1 : rise, rooms, cancel);
         PrintTidy.Clean(grid, cancel);
         PrintSmooth.Do(grid, cancel);
         PrintTidy.Clean(grid, cancel);
+        float? room = rooms ? LeastRoom * cells.Least : null;
         var mesh = SolidSurface.Of(grid, cancel);
-        var parts = SurfaceParts.Of(mesh, plate != null);
+        var parts = SurfaceParts.Of(mesh, plate != null, room);
         if (parts != null && plate?.RiseTo(mesh, parts.Loose, rise) == true)
         {
             plate.JoinTo(grid);
@@ -153,7 +161,7 @@ public static class PrintModel
         {
             PrintTidy.Clean(grid, cancel);
             mesh = SolidSurface.Of(grid, cancel);
-            parts = SurfaceParts.Of(mesh, plate != null);
+            parts = SurfaceParts.Of(mesh, plate != null, room);
         }
     }
 

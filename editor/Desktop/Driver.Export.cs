@@ -17,7 +17,8 @@ public static partial class Driver
             return new JsonObject { ["asked"] = file }.ToJsonString();
         }
         float longest = call.F(0);
-        string path = string.Join(' ', call.Args.Skip(1));
+        bool rooms = call.Args[1] == "rooms";
+        string path = string.Join(' ', call.Args.Skip(rooms ? 2 : 1));
         var format = Enum.GetValues<ModelFormat>().First(f => path.EndsWith("." + BuildingExport.Extension(f), StringComparison.OrdinalIgnoreCase));
         var shown = call.W.View.ShownNow() ?? throw new InvalidOperationException("no building, or no Valheim");
         var clock = Stopwatch.StartNew();
@@ -25,7 +26,7 @@ public static partial class Driver
         {
             var read = BuildingReader.Read(shown, Path.GetFileNameWithoutExtension(path), CancellationToken.None);
             double readIn = clock.Elapsed.TotalSeconds;
-            var settings = new PrintSettings(1);
+            var settings = new PrintSettings(1) { EmptyRooms = rooms };
             var made = BuildingExport.Write(read.Scene, format, read.Scene.Bounds() is { } bounds ? settings with { Scale = PrintModel.ScaleFor(bounds, longest * 10, settings) } : settings,
                 path, null, CancellationToken.None);
             return new JsonObject
