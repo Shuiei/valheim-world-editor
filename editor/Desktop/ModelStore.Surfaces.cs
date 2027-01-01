@@ -59,6 +59,21 @@ public sealed partial class ModelStore
         }
     }
 
+    /// <summary>The name in Unity of the material or texture with that id, or the id when it has none that can be read.</summary>
+    /// <param name="id">Its id.</param>
+    public string NameOf(string id)
+    {
+        try
+        {
+            return _source.NameOf(id) is { Length: > 0 } name ? name : id;
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            Log.CaughtBrief(e, $"reading the name of {id}");
+            return id;
+        }
+    }
+
     /// <summary>
     /// A texture's pixels, RGBA, the bottom row first (as Unity keeps them); null when it could not be read.
     /// </summary>

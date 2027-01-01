@@ -129,6 +129,30 @@ public static class SafeFile
         }
     }
 
+    /// <summary>
+    /// Writes a large file as it is made, through a temporary one next to it, moved over the old one once it is whole; the
+    /// temporary one is deleted when anything fails.
+    /// </summary>
+    /// <param name="path">The file to write.</param>
+    /// <param name="write">Writes its contents.</param>
+    public static void Write(string path, Action<Stream> write)
+    {
+        string temp = $"{path}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 1 << 16))
+            {
+                write(stream);
+                stream.Flush(flushToDisk: true);
+            }
+            Move(temp, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+    }
+
     private static void WriteFlushed(string path, byte[] bytes)
     {
         using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);

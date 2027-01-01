@@ -32,6 +32,9 @@ internal sealed partial class ShapeLooks(Func<string, bool> claim, Action<string
     /// <summary>The looks asked for so far: null when not read yet, or when nothing asked for could be.</summary>
     private readonly Dictionary<Asked, ModelStore.MaterialData?> _looks = [];
 
+    /// <summary>The pictures asked for so far, by their ids (see <see cref="IdOf"/>).</summary>
+    private readonly Dictionary<string, ShapePicture> _pictures = [];
+
     /// <summary>Those asked for and not handed to a worker yet, with the picture's file.</summary>
     private readonly List<(Asked Asked, ShapePicture? Picture)> _waiting = [];
 
@@ -59,6 +62,7 @@ internal sealed partial class ShapeLooks(Func<string, bool> claim, Action<string
         lock (_sync)
         {
             _looks.Clear();
+            _pictures.Clear();
             _waiting.Clear();
             _generation++;
             Volatile.Write(ref _version, _version + 1);
@@ -127,6 +131,10 @@ internal sealed partial class ShapeLooks(Func<string, bool> claim, Action<string
             if (_looks.Count < Most)
             {
                 _looks[asked] = null;
+                if (shape.Picture != null)
+                {
+                    _pictures[asked.Picture!] = shape.Picture;
+                }
                 _waiting.Add((asked, shape.Picture));
                 return null;
             }

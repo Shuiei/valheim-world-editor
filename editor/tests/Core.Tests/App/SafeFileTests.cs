@@ -140,4 +140,26 @@ public class SafeFileTests
             Directory.Delete(dir, recursive: true);
         }
     }
+
+    [Fact]
+    public void AFileWrittenAsItIsMadeReplacesTheOldOneOnlyOnceWhole()
+    {
+        string dir = Directory.CreateTempSubdirectory("vwe-safefile-").FullName;
+        try
+        {
+            string path = Path.Combine(dir, "model.glb");
+            SafeFile.Write(path, to => to.Write([1, 2, 3]));
+            Assert.Throws<InvalidDataException>(() => SafeFile.Write(path, to =>
+            {
+                to.WriteByte(9);
+                throw new InvalidDataException("half way");
+            }));
+            Assert.Equal([1, 2, 3], File.ReadAllBytes(path));
+            Assert.Single(Directory.GetFiles(dir));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }

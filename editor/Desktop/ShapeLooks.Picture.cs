@@ -18,6 +18,26 @@ internal sealed partial class ShapeLooks
     internal static string IdOf(ShapePicture picture) =>
         Ids.GetValue(picture, p => "\0picture:" + Convert.ToHexStringLower(SHA256.HashData(p.File)));
 
+    /// <summary>The pixels of a picture among those asked for; null when none of them has that id, or it is no picture.</summary>
+    /// <param name="id">Its id.</param>
+    public ModelStore.ImageData? PictureOf(string id)
+    {
+        ShapePicture? picture;
+        lock (_sync)
+        {
+            _pictures.TryGetValue(id, out picture);
+        }
+        try
+        {
+            return picture == null ? null : Decode(picture);
+        }
+        catch (InvalidDataException)
+        {
+            // Said in the log when it was read to be drawn: it is not drawn either.
+            return null;
+        }
+    }
+
     /// <summary>
     /// A picture's pixels as the textures are kept: the bottom row first, no larger than the game's
     /// (<see cref="BundleModels.TextureMax"/>).

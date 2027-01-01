@@ -243,6 +243,47 @@ What is kept:
 - **Editor-only pieces**: statues, props, ships and creatures. Homestead's hammer skips them; pasting from the editor
   places them. The library counts them (`2 of 40 piece(s) only the editor can place`), and the cost leaves them out.
 
+## Export a 3D model
+
+Take your building out of the editor: into Blender for pictures and videos, or onto your desk with a 3D printer.
+
+1. Open or build it in the Workshop, then click **Export 3D model** in the top bar.
+2. Choose **For Blender** or **For a 3D printer**.
+3. For a printer, set its size: type the **Scale**, or the **Longest side** in centimetres. Each follows the other.
+4. Click **Export…** and choose where to write the file. **Stop** stops it, and nothing is written.
+
+![The Export as a 3D model dialog over a house: For a 3D printer chosen, with its file, scale, size and thickness](images/workshop-export.webp)
+*A house to be printed 15 cm wide: the scale that makes, and the size on the printer's bed.*
+
+What you see is what is written: an object hidden in the view is left out, and the dialog says how many. The plot's
+ground and the support check's colours are never in the file.
+
+**For Blender** writes one `.glb` file. Open it with **File → Import → glTF 2.0**. Each piece is an object with its
+name, at its real size in metres, with the game's textures and see-through glass.
+
+**For a 3D printer** writes the outside of the building as one closed solid:
+
+| Setting | What it does |
+|---|---|
+| **File** | **3MF** is smaller and holds its size in millimetres. **STL** opens in every slicer; if it asks, the file is in millimetres. |
+| **Scale 1:** | How many times smaller than in the game: at 100, a 2 m wall is 2 cm wide. |
+| **Longest side (cm)** | The print's longest side, base included. |
+| **Thinnest part (mm)** | Straw, cloth, ropes and leaves are thinner than a printer can make: they get this thickness. 0.8 mm suits the usual 0.4 mm nozzle. |
+| **A flat base under it** | A plate 2 mm thick at ground level, which rises to things that stand a little above it. What is under the ground is cut off. |
+| **Leave out what hangs in the air** | Drops the bits joined to nothing, such as loose leaves. |
+
+Rooms are filled, since nobody sees them: the roof and the floors then need no supports inside. Doors and windows stay
+as niches, and a porch or an open shelter stays open. Once written, the dialog says what was thickened or left out.
+
+Tips for the print:
+
+- **Larger is better.** At 15 cm a whole village loses its small details; a single house keeps its shingles.
+- Overhanging roofs and balconies still need supports: turn them on in your slicer.
+- To print one building of several, hide the others first ([Select](select.md)).
+
+> [!IMPORTANT]
+> The file holds Iron Gate's own models, read from your copy of Valheim. Keep it for your personal use.
+
 ## Blueprints panel
 
 ![The Blueprints panel with a saved hut](images/blueprints.webp)

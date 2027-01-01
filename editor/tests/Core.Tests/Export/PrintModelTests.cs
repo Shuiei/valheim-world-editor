@@ -1,0 +1,149 @@
+using System.Numerics;
+using TerrainEditor.Export;
+using Xunit;
+using static WorldEditor.Tests.ExportScenes;
+
+namespace WorldEditor.Tests;
+
+/// <summary>
+/// A building made ready to print: one closed solid at the size asked, its thin parts thickened, what hangs in the air
+/// left out, its rooms filled.
+/// </summary>
+public class PrintModelTests
+{
+    /// <summary>How the tests print: 1:100 and nothing under it.</summary>
+    private static readonly PrintSettings Plain = new(100) { Base = false };
+
+    private static PrintResult Make(ExportScene scene, PrintSettings settings)
+    {
+        var made = PrintModel.Make(scene, settings, null, TestContext.Current.CancellationToken)!;
+        Assert.Equal(0, OpenSides(made.Mesh));
+        Assert.Equal(0, Folds(made.Mesh));
+        return made;
+    }
+
+    [Fact]
+    public void PiecesThatRunIntoEachOtherAreOneSolid()
+    {
+        var made = Make(Of(Box(Vector3.Zero, new(2, 2, 2)), Box(new(1, 1, 1), new(3, 3, 3))), Plain);
+        Assert.Equal(0, made.Loose);
+        Assert.Equal(0, made.Thickened);
+        // Two cubes of 2 cm, 1 cm of each in the other.
+        Assert.InRange(Volume(made.Mesh), 14500, 15100);
+        Assert.InRange(made.Size.X, 29.5f, 30.5f);
+    }
+
+    [Fact]
+    public void ItStandsOnTheBedInItsMiddleWithZUp()
+    {
+        var made = Make(Of(Box(new(10, 5, 10), new(14, 6, 12))), Plain);
+        Assert.Equal(0, made.Mesh.Points.Min(p => p.Z), 3);
+        Assert.Equal(0, made.Mesh.Points.Min(p => p.X) + made.Mesh.Points.Max(p => p.X), 2);
+        Assert.InRange(made.Size.Z, 9.5f, 10.5f);
+        Assert.InRange(made.Size.Y, 19.5f, 20.5f);
+    }
+
+    [Fact]
+    public void ASheetGetsTheLeastThickness()
+    {
+        var made = Make(Of(Sheet(new(0, 0), new(2, 2), 1)), Plain with { Thickness = 1 });
+        Assert.Equal(1, made.Thickened);
+        Assert.InRange(made.Size.Z, 0.7f, 1.4f);
+    }
+
+    [Fact]
+    public void ABaseGoesUnderItAndJoinsWhatStandsApart()
+    {
+        var two = Of(Box(Vector3.Zero, new(1, 1, 1)), Box(new(3, 0, 0), new(4, 1, 1)));
+        Assert.Equal(1, Make(two, Plain).Loose);
+        var made = Make(two, new PrintSettings(100));
+        Assert.Equal(0, made.Loose);
+        var said = PrintModel.SizeOf(two.Bounds()!.Value, new PrintSettings(100));
+        Assert.Equal(46, said.X, 3);
+        Assert.Equal(12, said.Z, 3);
+        Assert.InRange((made.Size - said).Length(), 0, 1);
+    }
+
+    [Fact]
+    public void TheBaseRisesToWhatStandsALittleOverIt()
+    {
+        var made = Make(Of(Box(Vector3.Zero, new(1, 1, 1)), Box(new(4, 0.6f, 0), new(5, 1.6f, 1))), new PrintSettings(100));
+        Assert.Equal(0, made.Loose);
+    }
+
+    [Fact]
+    public void WhatHangsInTheAirIsLeftOutUnlessItIsKept()
+    {
+        var scene = Of(Box(Vector3.Zero, new(3, 1, 3)), Box(new(1, 4, 1), new(2, 5, 2)));
+        var left = Make(scene, new PrintSettings(100));
+        var kept = Make(scene, new PrintSettings(100) { KeepLoose = true });
+        Assert.Equal((1, 1), (left.Loose, kept.Loose));
+        Assert.InRange(left.LargestLoose, 9.5f, 10.5f);
+        Assert.InRange(left.Size.Z, 11, 13);
+        Assert.InRange(kept.Size.Z, 51, 53);
+    }
+
+    [Fact]
+    public void WhatIsUnderTheGroundIsCutOffByTheBase()
+    {
+        var scene = Of(Box(new(0, -2, 0), new(2, 1, 2)));
+        Assert.InRange(Make(scene, new PrintSettings(100)).Size.Z, 11, 13);
+        Assert.InRange(Make(scene, Plain).Size.Z, 29, 31);
+    }
+
+    [Fact]
+    public void ARoomIsFilledAndItsDoorStaysANiche()
+    {
+        var made = Make(House(), Plain);
+        // 60 x 60 x 33 mm in all. Its walls alone are about a third of that; the niche is a small part.
+        Assert.InRange(Volume(made.Mesh), 0.85 * 118800, 0.99 * 118800);
+        // The niche: points well behind the door, and none at the far wall, where the box stood.
+        Assert.Contains(made.Mesh.Points, p => p.Y > -22 && p.Y < 20 && p.X is > -8 and < 8 && p.Z is > 5 and < 20);
+        Assert.DoesNotContain(made.Mesh.Points, p => p.Y is > 12 and < 26 && MathF.Abs(p.X) < 26 && p.Z is > 4 and < 29);
+    }
+
+    [Fact]
+    public void AnOpenShelterStaysOpen()
+    {
+        // A roof on four posts: all under it is seen.
+        var made = Make(Of(Box(new(-3, 3, -3), new(3, 3.3f, 3)), Box(new(-3, 0, -3), new(-2.7f, 3, -2.7f)), Box(new(2.7f, 0, -3), new(3, 3, -2.7f)),
+            Box(new(-3, 0, 2.7f), new(-2.7f, 3, 3)), Box(new(2.7f, 0, 2.7f), new(3, 3, 3))), Plain);
+        Assert.InRange(Volume(made.Mesh), 10000, 14000);
+    }
+
+    [Fact]
+    public void TheScaleForASizeGivesThatSize()
+    {
+        var bounds = (new Vector3(-4, -1, 0), new Vector3(6, 7, 5));
+        foreach (bool flat in new[] { false, true })
+        {
+            var settings = new PrintSettings(1) { Base = flat };
+            var size = PrintModel.SizeOf(bounds, settings with { Scale = PrintModel.ScaleFor(bounds, 150, settings) });
+            Assert.Equal(150, MathF.Max(size.X, MathF.Max(size.Y, size.Z)), 2);
+        }
+    }
+
+    [Fact]
+    public void AVeryLargePrintSaysItIsThicker()
+    {
+        var made = PrintModel.Make(Of(Box(Vector3.Zero, new(1, 1, 30))), new PrintSettings(50) { Thickness = 0.4f, Base = false }, null, TestContext.Current.CancellationToken)!;
+        Assert.InRange(made.Thickness, 1.2f, 1.3f);
+    }
+
+    [Fact]
+    public void NothingIsNotPrintedAndAStopStopsIt()
+    {
+        Assert.Null(PrintModel.Make(new ExportScene("Empty", [], [], [], []), Plain, null, TestContext.Current.CancellationToken));
+        Assert.ThrowsAny<OperationCanceledException>(() => PrintModel.Make(House(), Plain, null, new CancellationToken(true)));
+    }
+
+    [Fact]
+    public void CutOutPartsOfATextureAreNotPrinted()
+    {
+        // A sheet whose texture is there in its left half only.
+        var image = new ExportImage("half", 2, 1, [255, 255, 255, 255, 255, 255, 255, 0]);
+        var scene = new ExportScene("Leaf", [image], [new ExportMaterial("leaf", Vector4.One, 0, 0.5f, true, false)], [new ExportMesh("leaf", [Sheet(new(0, 0), new(4, 2), 0)])],
+            [new ExportObject("leaf", 0, Vector3.One, Quaternion.Identity, Vector3.Zero)]);
+        Assert.InRange(Make(scene, Plain).Size.X, 19, 22);
+    }
+}

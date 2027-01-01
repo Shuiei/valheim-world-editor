@@ -58,6 +58,11 @@ public sealed partial class ModelStore
         ImageData? Texture(string id);
 
         /// <summary>
+        /// The name in Unity of the material or texture with that id; null when the source knows none.
+        /// </summary>
+        string? NameOf(string id) => null;
+
+        /// <summary>
         /// What a prefab stops a walker with, or null when the source knows nothing of it.
         /// </summary>
         DungeonSolids.Shape? Solids(string name) => null;

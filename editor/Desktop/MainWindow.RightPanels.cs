@@ -101,7 +101,7 @@ public sealed partial class MainWindow
             Orientation = Orientation.Horizontal,
             Spacing = 4,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { UndoButton, RedoButton, Sep(), _liveBadge, PlayersControl(), ReloadButton, AutoApplyBox, SupportBox, _pendingPill, DiscardButton, SaveButton, Sep(), MaterialsButton, HistoryButton, ViewButton, HelpButton },
+            Children = { UndoButton, RedoButton, Sep(), _liveBadge, PlayersControl(), ReloadButton, AutoApplyBox, SupportBox, _pendingPill, DiscardButton, SaveButton, Sep(), ExportButton, MaterialsButton, HistoryButton, ViewButton, HelpButton },
         };
         Grid.SetColumn(right, 1);
         bar.Children.Add(left);

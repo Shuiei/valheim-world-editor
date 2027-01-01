@@ -38,6 +38,10 @@ internal sealed partial class BundleModels
         return id.StartsWith(Mod) && material.Map != null ? material with { Map = ModTexture(game, material.Map) } : material;
     }
 
+    /// <inheritdoc/>
+    public string? NameOf(string id) =>
+        Source(id.EndsWith(Bled, StringComparison.Ordinal) ? id[..^Bled.Length] : id) is var (game, key) && GameBundles.Where.FromKey(key) is { } at ? game.NameAt(at) : null;
+
     /// <summary>
     /// A texture by its id, RGBA no larger than <see cref="TextureMax"/>; a "|cut" one has its edges bled. Null when
     /// it cannot be read.

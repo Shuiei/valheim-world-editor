@@ -47,6 +47,9 @@ namespace TerrainEditor.Desktop;
 ///    hit &lt;n&gt;                        the search's result n (from 0) picked, as a click in its list
 ///    zones                          the map's zone filter: show the matching zones
 ///    workshop [file.blueprint]      the Workshop opened (on that blueprint); how long it took
+///    export &lt;cm&gt; &lt;file.glb|.3mf|.stl&gt; the Workshop's building written as a 3D model (printed, its longest side so
+///                                   many cm)
+///    export &lt;file&gt;                  where the Export dialog writes next, in place of asking
 ///    docs &lt;page[#anchor]&gt;            the Help window on that place of the documentation ("map.md#controls")
 ///    docs search &lt;words&gt;            the Help window's search: {"hits": what it found}
 ///    docs shot &lt;file.png&gt;            a picture of the Help window
@@ -126,6 +129,7 @@ public static partial class Driver
         ["bench"] = CmdBench,
         ["workshop"] = CmdWorkshop,
         ["bounds"] = CmdBounds,
+        ["export"] = CmdExport,
         ["docs"] = CmdDocs,
         ["helpfiles"] = CmdHelpFiles,
         ["newversion"] = CmdNewVersion,

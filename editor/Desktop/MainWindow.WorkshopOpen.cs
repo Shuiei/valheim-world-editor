@@ -74,7 +74,7 @@ public partial class MainWindow
         EnterBuilding();
         MapButton.Content = Icons.With("back", Lang.T("workshop.label.start"));
         MapButton.IsVisible = true;
-        SupportBox.IsVisible = true;
+        SupportBox.IsVisible = ExportButton.IsVisible = true;
         DiscardButton.IsVisible = false;
         ShowWorkshopCost();
         Tools.ChooseMode(ToolMode.Place);

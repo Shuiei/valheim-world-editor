@@ -73,6 +73,8 @@ public partial class MainWindow
     {
         SupportBox.Tip("workshop.support");
         SupportBox.IsCheckedChanged += (_, _) => RefreshSupport();
+        ExportButton.Tip("top.export");
+        ExportButton.Click += async (_, _) => await ExportBuilding();
         Blueprints.EditAsked += async path => await OpenWorkshop(path);
     }
 

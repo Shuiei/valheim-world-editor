@@ -10,7 +10,7 @@ public sealed partial class MainWindow
     private const double NamesLeast = 120;
 
     /// <summary>
-    /// Whether the top bar's word buttons (Map, Reload, History, View) show only their icons: the window is too narrow
+    /// Whether the top bar's word buttons (Map, Reload, Export 3D model, Materials, History, View) show only their icons: the window is too narrow
     /// for their words. Their tips still say what they do.
     /// </summary>
     internal bool TopBarCompact { get; private set; }
@@ -24,7 +24,7 @@ public sealed partial class MainWindow
     /// The words of the top bar's buttons that can do without them (the icon stays).
     /// </summary>
     private IEnumerable<TextBlock> TopBarWords() =>
-        new[] { MapButton, ReloadButton, MaterialsButton, HistoryButton, ViewButton }.Select(b => b.Content).OfType<Panel>().SelectMany(p => p.Children.OfType<TextBlock>());
+        new[] { MapButton, ReloadButton, ExportButton, MaterialsButton, HistoryButton, ViewButton }.Select(b => b.Content).OfType<Panel>().SelectMany(p => p.Children.OfType<TextBlock>());
 
     /// <summary>
     /// After each layout: the word buttons drop their words when the names would have less than
