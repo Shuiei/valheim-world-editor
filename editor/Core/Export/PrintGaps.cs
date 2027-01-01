@@ -47,7 +47,7 @@ internal sealed class PrintGaps
     private readonly float _widest;
 
     /// <summary>Looks at a building.</summary>
-    private PrintGaps(FieldGrid grid, SurfaceMesh mesh, List<SurfacePart> parts, float widest) => (_grid, _mesh, _parts, _widest) = (grid, mesh, parts, widest);
+    public PrintGaps(FieldGrid grid, SurfaceMesh mesh, List<SurfacePart> parts, float widest) => (_grid, _mesh, _parts, _widest) = (grid, mesh, parts, widest);
 
     /// <summary>Joins what is loose but near.</summary>
     /// <param name="grid">The building.</param>
